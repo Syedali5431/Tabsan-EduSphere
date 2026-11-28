@@ -19,7 +19,7 @@ internal sealed class QuizConfiguration : IEntityTypeConfiguration<Quiz>
         builder.Property(q => q.RowVersion).IsRowVersion();
 
         builder.Property(q => q.Title).HasMaxLength(300).IsRequired();
-        builder.Property(q => q.Instructions).HasMaxLength(4000);
+        builder.Property(q => q.Instructions).HasMaxLength(20_000); // editor HTML (formatting, tables, maths)
 
         // Plan M2 delivery settings
         builder.Property(q => q.AccessCode).HasMaxLength(100);

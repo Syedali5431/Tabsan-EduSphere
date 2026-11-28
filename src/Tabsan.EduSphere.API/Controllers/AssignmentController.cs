@@ -338,7 +338,9 @@ public class AssignmentController : ControllerBase
         if (effectiveTenantId.HasValue && scope.TenantId != effectiveTenantId.Value)
             return Forbid();
 
-        if (effectiveCampusId.HasValue && scope.CampusId != effectiveCampusId.Value)
+        // For everyone but a SuperAdmin the campus is their own: an admin may run the course's department on another campus.
+        if (effectiveCampusId.HasValue && scope.CampusId != effectiveCampusId.Value
+            && (_accessScope.IsSuperAdmin() || !await _accessScope.CoversOfferingAsync(offeringId, scope.CampusId, ct)))
             return Forbid();
 
         return null;
@@ -350,13 +352,12 @@ public class AssignmentController : ControllerBase
         if (_accessScope.IsSuperAdmin()) return null;
         var scope = await _db.Assignments.IgnoreQueryFilters().AsNoTracking()
             .Where(a => a.Id == assignmentId)
-            .Join(_db.CourseOfferings.AsNoTracking(), a => a.CourseOfferingId, o => o.Id, (_, o) => new { o.TenantId, o.CampusId })
+            .Join(_db.CourseOfferings.AsNoTracking(), a => a.CourseOfferingId, o => o.Id, (_, o) => new { o.Id, o.TenantId, o.CampusId })
             .FirstOrDefaultAsync(ct);
         if (scope is null) return null; // the action reports not-found itself
         var tenant = _accessScope.GetTenantId();
-        var campus = _accessScope.GetCampusId();
         if (tenant.HasValue && scope.TenantId != tenant) return Forbid();
-        if (campus.HasValue && scope.CampusId != campus) return Forbid();
+        if (!await _accessScope.CoversOfferingAsync(scope.Id, scope.CampusId, ct)) return Forbid();
         return null;
     }
 
@@ -373,7 +374,7 @@ public class AssignmentController : ControllerBase
                 _db.CourseOfferings.AsNoTracking(),
                 a => a.CourseOfferingId,
                 o => o.Id,
-                (_, o) => new { o.TenantId, o.CampusId })
+                (_, o) => new { o.Id, o.TenantId, o.CampusId })
             .FirstOrDefaultAsync(ct);
 
         if (scope is null)
@@ -382,7 +383,8 @@ public class AssignmentController : ControllerBase
         if (effectiveTenantId.HasValue && scope.TenantId != effectiveTenantId.Value)
             return Forbid();
 
-        if (effectiveCampusId.HasValue && scope.CampusId != effectiveCampusId.Value)
+        if (effectiveCampusId.HasValue && scope.CampusId != effectiveCampusId.Value
+            && (_accessScope.IsSuperAdmin() || !await _accessScope.CoversOfferingAsync(scope.Id, scope.CampusId, ct)))
             return Forbid();
 
         return null;

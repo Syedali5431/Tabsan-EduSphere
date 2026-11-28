@@ -112,6 +112,8 @@ public class MobileSchoolTests
         Assert.Equal($"{AppText.Get("YourReply")}: {AppText.Get("Going")} (+2)", replied.MyReply);
         Assert.Equal(string.Format(AppText.Get("RepliesSoFar"), 1, 0) + " · " + string.Format(AppText.Get("PlacesTaken"), 3, 40), replied.CountsText);
         Assert.Equal(AppText.Get("ReplySaved"), school.Notice);
+        school.Section = SchoolViewModel.FormsSection;
+        Assert.Null(school.Notice); // the events' message does not stay over the forms
     }
 
     [Fact]

@@ -43,6 +43,17 @@ public sealed class SubmissionWorkspaceController : ControllerBase
         return ToResult(await _service.GetSettingsAsync(assignmentId, ct));
     }
 
+    /// <summary>The Google or Microsoft document students start from (an empty link removes it).</summary>
+    [HttpPut("{assignmentId:guid}/starter-document")]
+    [Authorize(Roles = "SuperAdmin,Admin,Faculty")]
+    public async Task<IActionResult> SetStarterDocument(Guid assignmentId, [FromBody] StarterDocumentRequest request, CancellationToken ct)
+    {
+        if (await DeniedAsync(assignmentId: assignmentId, ct: ct) is { } denied) return denied;
+        return ToResult(await _service.SetStarterDocumentAsync(Actor(), assignmentId, request?.Url, ct));
+    }
+
+    public sealed record StarterDocumentRequest(string? Url);
+
     [HttpPut("{assignmentId:guid}/settings")]
     [Authorize(Roles = "SuperAdmin,Admin,Faculty")]
     public async Task<IActionResult> SaveSettings(Guid assignmentId, [FromBody] AssignmentSettingsRequest request, CancellationToken ct)
@@ -63,7 +74,7 @@ public sealed class SubmissionWorkspaceController : ControllerBase
     [Authorize(Roles = "Student")]
     [RequestSizeLimit(MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
-    public async Task<IActionResult> Submit(Guid assignmentId, [FromForm] string? textContent, List<IFormFile>? files, CancellationToken ct)
+    public async Task<IActionResult> Submit(Guid assignmentId, [FromForm] string? textContent, [FromForm] string? documentUrl, List<IFormFile>? files, CancellationToken ct)
     {
         // Plan M7: an assignment placed in a locked module cannot be submitted yet.
         if (await Services.ModuleGate.LockReasonAsync(HttpContext, Actor().StudentProfileId, Domain.Lms.ModuleItemType.Assignment, assignmentId, ct) is { } locked)
@@ -78,7 +89,7 @@ public sealed class SubmissionWorkspaceController : ControllerBase
                 streams.Add(s);
                 incoming.Add(new IncomingFile(f.FileName, f.ContentType, f.Length, s));
             }
-            var result = await _service.SubmitAsync(Actor(), assignmentId, textContent, incoming, ct);
+            var result = await _service.SubmitAsync(Actor(), assignmentId, textContent, incoming, documentUrl, ct);
             return result.Ok ? Ok(result.Value) : ToResult(result);
         }
         finally
@@ -261,9 +272,8 @@ public sealed class SubmissionWorkspaceController : ControllerBase
             .Select(o => new { o.TenantId, o.CampusId }).FirstOrDefaultAsync(ct);
         if (scope is null) return NotFound();
         var tenant = _accessScope.GetTenantId();
-        var campus = _accessScope.GetCampusId();
         if (tenant.HasValue && scope.TenantId != tenant) return Forbid();
-        if (campus.HasValue && scope.CampusId != campus) return Forbid();
+        if (!await _accessScope.CoversOfferingAsync(offeringId.Value, scope.CampusId, ct)) return Forbid();
         return null;
     }
 

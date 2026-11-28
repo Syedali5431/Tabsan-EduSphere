@@ -49,7 +49,37 @@ else if (c is not null)
                             <strong>@(m.Mine ? T.Text("You") : m.SenderName)</strong>
                             <time class="text-muted ms-1" datetime="@DateTime.SpecifyKind(m.SentAt, DateTimeKind.Utc).ToString("o")" data-local-time="long">@m.SentAt.ToString("dd MMM yyyy HH:mm") UTC</time>
                         </div>
-                        <div class="message-body">@m.Body</div>
+                        @if (m.Removed)
+                        {
+                            <div class="message-body fst-italic text-muted" data-removed>@T["This message was removed by the school."]</div>
+                        }
+                        else
+                        {
+                            <div class="message-body">@m.Body</div>
+                        }
+                        @if (!m.Mine && !m.Removed)
+                        {
+                            <details class="message-report small mt-1" data-report-message="@m.Id">
+                                <summary class="text-muted">@T["Report this message"]</summary>
+                                <form method="post" asp-action="ReportMessage" class="mt-2 d-grid gap-2" style="max-width: 28rem;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <input type="hidden" name="messageId" value="@m.Id" />
+                                    <label class="form-label mb-0" for="report-reason-@m.Id">@T["Why are you reporting it?"]</label>
+                                    <select class="form-select form-select-sm" id="report-reason-@m.Id" name="reason" required>
+                                        <option value="SafetyConcern">@T["Someone may not be safe"]</option>
+                                        <option value="Bullying">@T["Bullying or unkind"]</option>
+                                        <option value="Inappropriate">@T["Inappropriate"]</option>
+                                        <option value="Spam">@T["Spam"]</option>
+                                        <option value="Other">@T["Something else"]</option>
+                                    </select>
+                                    <label class="form-label mb-0" for="report-note-@m.Id">@T["Anything the school should know (optional)"]</label>
+                                    <textarea class="form-control form-control-sm" id="report-note-@m.Id" name="note" rows="2" maxlength="1000"></textarea>
+                                    <p class="text-muted mb-0">@T["Only the school's safeguarding staff see your report. If someone is in danger now, tell an adult or call for help straight away."]</p>
+                                    <div><button class="btn btn-sm btn-outline-danger">@T["Send the report"]</button></div>
+                                </form>
+                            </details>
+                        }
                     </li>
                 }
             </ol>

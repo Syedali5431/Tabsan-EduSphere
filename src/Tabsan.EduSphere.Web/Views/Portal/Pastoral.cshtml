@@ -124,6 +124,30 @@
     </section>
 }
 
+@if (o.MoodTrend is { Count: > 0 } trend)
+{
+    <section class="card border-0 shadow-sm mb-3" aria-labelledby="pf-trend" data-mood-trend>
+        <div class="card-body">
+            <h3 class="h6" id="pf-trend">@T["How students are feeling, week by week"]</h3>
+            <p class="small text-muted">@T["The average check-in (1 very low to 5 great) of the students you look after, with how many check-ins were low."]</p>
+            <div class="d-flex align-items-end gap-2 overflow-auto pb-1" style="min-height: 9rem;" role="list">
+                @foreach (var w in trend)
+                {
+                    var height = (int)Math.Round(w.AverageMood / 5m * 100m);
+                    var color = w.AverageMood < 2.5m ? "bg-danger" : w.AverageMood < 3.5m ? "bg-warning" : "bg-success";
+                    <div class="text-center small flex-shrink-0" style="width: 3.5rem;" role="listitem" data-mood-week="@w.WeekStart.ToString("yyyy-MM-dd")"
+                         title="@T.Text("Average {0} from {1} check-ins; {2} low").Replace("{0}", w.AverageMood.ToString("0.0")).Replace("{1}", w.CheckIns.ToString()).Replace("{2}", w.Low.ToString())">
+                        <div class="fw-semibold">@w.AverageMood.ToString("0.0")</div>
+                        <div class="d-flex align-items-end" style="height: 6rem;"><div class="@color rounded-top w-100" style="height: @(height)%;"></div></div>
+                        <div class="text-muted">@w.WeekStart.ToString("d MMM")</div>
+                        @if (w.Low > 0) { <div class="text-danger" aria-label="@T["Low check-ins"]">↓@w.Low</div> }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
 @if (o.NeedsAttention.Count > 0)
 {
     <section class="card border-danger mb-3" aria-labelledby="pf-attention" data-needs-attention>

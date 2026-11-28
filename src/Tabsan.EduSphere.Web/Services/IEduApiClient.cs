@@ -1947,6 +1947,8 @@ public partial class EduApiClient : IEduApiClient
     {
         if (statusCode == System.Net.HttpStatusCode.Unauthorized)
             return new InvalidOperationException("Your session has expired or is invalid. Please sign in again.");
+        if (statusCode == System.Net.HttpStatusCode.TooManyRequests)
+            return new ApiRateLimitedException();
 
         var message = string.IsNullOrWhiteSpace(body)
             ? $"API request failed with status {(int)statusCode}."
@@ -2112,6 +2114,7 @@ public partial class EduApiClient : IEduApiClient
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
 
+            if (root.TryGetProperty("sub", out var subject) && Guid.TryParse(subject.GetString(), out var userId)) identity.UserId = userId;
             if (root.TryGetProperty("unique_name", out var un)) identity.UserName = un.GetString();
             else if (root.TryGetProperty("sub", out var sub)) identity.UserName = sub.GetString();
 

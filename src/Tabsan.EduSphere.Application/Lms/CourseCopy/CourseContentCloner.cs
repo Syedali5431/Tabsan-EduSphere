@@ -13,6 +13,8 @@ public sealed class CourseCopyOutcome
     public CourseContent Copy { get; } = new();
     public Dictionary<string, int> Copied { get; } = [];
     public List<CourseCopyNoteDto> NotCopied { get; } = [];
+    /// <summary>Each copied module, module item, assignment, quiz and bank with the original it came from (kind, source, copy).</summary>
+    public List<(string Kind, Guid SourceId, Guid TargetId)> Links { get; } = [];
 }
 
 /// <summary>
@@ -50,6 +52,10 @@ public static class CourseContentCloner
         private readonly Dictionary<Guid, Guid> _tools = [];
         private int _materialsCreated;
 
+        private bool Existing(Guid sourceId) => plan.Existing?.ContainsKey(sourceId) == true;
+        private Guid? ExistingCopy(Guid sourceId) => plan.Existing is { } e && e.TryGetValue(sourceId, out var id) ? id : null;
+        private void Link(string kind, Guid source, Guid target) => outcome.Links.Add((kind, source, target));
+
         public void Run()
         {
             // ── What to copy: the chosen items, plus what they need ──
@@ -66,7 +72,7 @@ public static class CourseContentCloner
 
             foreach (var item in items)
             {
-                if (item.TargetId is not { } t) continue;
+                if (item.TargetId is not { } t || Existing(t)) continue;
                 switch (item.ItemType)
                 {
                     case ModuleItemType.Assignment:
@@ -82,7 +88,7 @@ public static class CourseContentCloner
                 }
             }
             foreach (var group in src.QuestionGroups.Where(g => quizIds.Contains(g.QuizId)))
-                if (src.Banks.Any(b => b.Id == group.QuestionBankId)) bankIds.Add(group.QuestionBankId);
+                if (src.Banks.Any(b => b.Id == group.QuestionBankId) && !Existing(group.QuestionBankId)) bankIds.Add(group.QuestionBankId);
 
             // ── Copy, in the order the links need ──
             CopyModules(modules);
@@ -137,6 +143,7 @@ public static class CourseContentCloner
                 if (Publish(m.IsPublished)) copy.Publish();
                 _modules[m.Id] = copy.Id;
                 _copy.Modules.Add(copy);
+                Link(CourseCopyLinkKinds.Module, m.Id, copy.Id);
             }
             foreach (var v in src.Videos.Where(v => _modules.ContainsKey(v.ModuleId)))
             {
@@ -179,6 +186,7 @@ public static class CourseContentCloner
                     if (Publish(a.IsPublished)) copy.Publish();
                     _assignments[a.Id] = copy.Id;
                     _copy.Assignments.Add(copy);
+                    Link(CourseCopyLinkKinds.Assignment, a.Id, copy.Id);
                 }
                 catch (ArgumentException) { Skip(CourseCopyNotes.Invalid, a.Title); }
             }
@@ -214,6 +222,7 @@ public static class CourseContentCloner
                 var copy = new QuestionBank(b.TenantId, _target, b.DepartmentId, b.Title, b.Description, b.IsShared, _user);
                 _banks[b.Id] = copy.Id;
                 _copy.Banks.Add(copy);
+                Link(CourseCopyLinkKinds.Bank, b.Id, copy.Id);
                 foreach (var q in src.Questions.Where(q => q.QuestionBankId == b.Id && !q.IsArchived).OrderBy(q => q.OrderIndex))
                 {
                     var question = QuizQuestion.ForBank(copy.Id, q.Text, q.Type, q.Marks, q.OrderIndex, q.ConfigJson, q.Tags, q.Difficulty);
@@ -234,6 +243,7 @@ public static class CourseContentCloner
                 if (Publish(q.IsPublished)) copy.Publish();
                 _quizzes[q.Id] = copy.Id;
                 _copy.Quizzes.Add(copy);
+                Link(CourseCopyLinkKinds.Quiz, q.Id, copy.Id);
                 foreach (var question in src.Questions.Where(x => x.QuizId == q.Id && !x.IsArchived).OrderBy(x => x.OrderIndex))
                 {
                     var clone = question.CloneToQuiz(copy.Id, question.OrderIndex);
@@ -243,7 +253,7 @@ public static class CourseContentCloner
                 }
                 // Draw from the copied bank where the course's own bank was copied; shared and department banks stay as they are.
                 foreach (var g in src.QuestionGroups.Where(g => g.QuizId == q.Id).OrderBy(g => g.OrderIndex))
-                    _copy.QuestionGroups.Add(new QuizQuestionGroup(copy.Id, _banks.GetValueOrDefault(g.QuestionBankId, g.QuestionBankId), g.Title,
+                    _copy.QuestionGroups.Add(new QuizQuestionGroup(copy.Id, _banks.TryGetValue(g.QuestionBankId, out var bank) ? bank : ExistingCopy(g.QuestionBankId) ?? g.QuestionBankId, g.Title,
                         g.PickCount, g.MarksPerQuestion, g.OrderIndex, g.TagFilter));
             }
         }
@@ -300,15 +310,15 @@ public static class CourseContentCloner
                 Guid? target = null;
                 if (item.TargetId is { } t)
                 {
-                    target = item.ItemType switch
+                    target = (Guid?)(item.ItemType switch
                     {
                         ModuleItemType.Video => _videos.TryGetValue(t, out var v) ? v : null,
                         ModuleItemType.Material => _materials.TryGetValue(t, out var m) ? m : null,
                         ModuleItemType.Assignment => _assignments.TryGetValue(t, out var a) ? a : null,
                         ModuleItemType.Quiz => _quizzes.TryGetValue(t, out var q) ? q : null,
                         ModuleItemType.ExternalTool => _tools.TryGetValue(t, out var l) ? l : null,
-                        _ => null
-                    };
+                        _ => (Guid?)null
+                    }) ?? (item.ItemType is ModuleItemType.Assignment or ModuleItemType.Quiz ? ExistingCopy(t) : null);
                 }
                 if (ModuleItem.NeedsTarget(item.ItemType) && target is null)
                 {
@@ -316,6 +326,7 @@ public static class CourseContentCloner
                     {
                         ModuleItemType.Discussion => CourseCopyNotes.Discussion,
                         ModuleItemType.ScormPackage => CourseCopyNotes.Scorm,
+                        ModuleItemType.Activity => CourseCopyNotes.Activity,
                         ModuleItemType.Assignment when src.Assignments.Any(a => a.Id == item.TargetId && a.ScormPackageId is not null) => CourseCopyNotes.Scorm,
                         _ => CourseCopyNotes.Missing
                     };
@@ -330,6 +341,7 @@ public static class CourseContentCloner
                     copy.SetRequirement(item.RequirementType, item.MinScorePercent);
                     copy.SetPublished(item.IsPublished);
                     _copy.Items.Add(copy);
+                    Link(CourseCopyLinkKinds.Item, item.Id, copy.Id);
                 }
                 catch (ArgumentException) { Skip(CourseCopyNotes.Invalid, item.Title); }
             }

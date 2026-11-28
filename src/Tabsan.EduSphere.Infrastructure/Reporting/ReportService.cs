@@ -998,7 +998,7 @@ public sealed class ReportService : IReportService
 
     // ── Private Helpers ────────────────────────────────────────────────────────
 
-    private static byte[] BuildExcelBytes(string sheetName, string[] headers, IList<object[]> rows)
+    internal static byte[] BuildExcelBytes(string sheetName, string[] headers, IList<object[]> rows)
     {
         using var wb = new XLWorkbook();
         var ws = wb.Worksheets.Add(sheetName);
@@ -1025,7 +1025,7 @@ public sealed class ReportService : IReportService
         return ms.ToArray();
     }
 
-    private static byte[] BuildCsvBytes(string[] headers, IEnumerable<string[]> rows)
+    internal static byte[] BuildCsvBytes(string[] headers, IEnumerable<string[]> rows)
     {
         var sb = new StringBuilder();
         sb.AppendLine(string.Join(",", headers.Select(EscapeCsvCell)));
@@ -1045,7 +1045,7 @@ public sealed class ReportService : IReportService
         return cell;
     }
 
-    private static byte[] BuildPdfBytes(string title, string[] headers, IList<string[]> rows, (string Label, string Value)? footerSummary = null)
+    internal static byte[] BuildPdfBytes(string title, string[] headers, IList<string[]> rows, (string Label, string Value)? footerSummary = null)
     {
         // Plan M11 — labels in the request's language; the "Student" column is still found by its English header.
         var englishHeaders = headers;

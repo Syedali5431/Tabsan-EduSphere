@@ -449,6 +449,20 @@ public sealed class ConversationViewModel : PageViewModel
         var id = Conversation.Id;
         if (await RunAsync(() => _client.ArchiveConversationAsync(id))) Archived?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Why a message can be reported: the reason sent to the server and the words shown.</summary>
+    public static readonly IReadOnlyList<(string Reason, string TextKey)> ReportReasons =
+    [
+        ("SafetyConcern", "ReportSafety"), ("Bullying", "ReportBullying"), ("Inappropriate", "ReportInappropriate"), ("Spam", "ReportSpam"), ("Other", "ReportOther")
+    ];
+
+    /// <summary>Reports someone else's message to the school; true when it was sent.</summary>
+    public async Task<bool> ReportAsync(ConversationMessageItem message, string reason)
+    {
+        if (Conversation is null || !message.CanReport) return false;
+        var id = Conversation.Id;
+        return await RunAsync(() => _client.ReportMessageAsync(id, message.Id, reason));
+    }
 }
 
 /// <summary>
@@ -579,6 +593,10 @@ public sealed class CourseViewModel : PageViewModel
     public Task OpenQuizAsync(CourseQuiz quiz)
         => _portalBaseUrl() is { } portal ? _launcher.OpenAsync(new Uri($"{portal.TrimEnd('/')}/Portal/TakeQuiz?quizId={quiz.Id}")) : Task.CompletedTask;
 
+    /// <summary>An attempt started in the app that has to continue in the browser (questions the app cannot show).</summary>
+    public Task OpenAttemptInBrowserAsync(Guid attemptId)
+        => _portalBaseUrl() is { } portal ? _launcher.OpenAsync(new Uri($"{portal.TrimEnd('/')}/Portal/TakeQuizAttempt?attemptId={attemptId}")) : Task.CompletedTask;
+
     /// <summary>What an assignment card says: teachers see how much waits to be graded, students their own work's state.</summary>
     /// <summary>The assignment's chip on a course page. A parent reads "Not handed in", as on the Homework tab: "Hand in" is
     /// the student's action, and a parent cannot hand in.</summary>
@@ -595,6 +613,7 @@ public sealed class SubmitAssignmentViewModel : PageViewModel
     private readonly EduSphereClient _client;
     private readonly IPickers _pickers;
     private string _text = "";
+    private string _documentUrl = "";
 
     public SubmitAssignmentViewModel(EduSphereClient client, IPickers pickers)
     {
@@ -607,6 +626,8 @@ public sealed class SubmitAssignmentViewModel : PageViewModel
 
     public CourseAssignment? Assignment { get; set; }
     public string Text { get => _text; set => Set(ref _text, value); }
+    /// <summary>A link to the student's Google or Microsoft document (optional).</summary>
+    public string DocumentUrl { get => _documentUrl; set => Set(ref _documentUrl, value); }
     public ObservableCollection<UploadFile> Files { get; } = [];
     public AsyncCommand TakePhotoCommand { get; }
     public AsyncCommand AddFilesCommand { get; }
@@ -628,11 +649,12 @@ public sealed class SubmitAssignmentViewModel : PageViewModel
     public async Task SubmitAsync()
     {
         if (Assignment is null) return;
-        if (string.IsNullOrWhiteSpace(Text) && Files.Count == 0) { Error = AppText.Get("AddSomething"); return; }
-        if (await RunAsync(() => _client.SubmitAssignmentAsync(Assignment.Id, Text, Files.ToList())))
+        if (string.IsNullOrWhiteSpace(Text) && Files.Count == 0 && string.IsNullOrWhiteSpace(DocumentUrl)) { Error = AppText.Get("AddSomething"); return; }
+        if (await RunAsync(() => _client.SubmitAssignmentAsync(Assignment.Id, Text, Files.ToList(), documentUrl: DocumentUrl)))
         {
             Notice = AppText.Get("Submitted");
             Text = "";
+            DocumentUrl = "";
             Files.Clear();
             Submitted?.Invoke(this, EventArgs.Empty);
         }

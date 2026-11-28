@@ -1,7 +1,7 @@
 # SuperAdmin User Guide
 
-Version: 1.9  
-Date: 15 June 2026  
+Version: 2.0  
+Date: 29 November 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-15 Certificate Enhancements
 
 ## 1. Purpose
@@ -284,6 +284,18 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - **Request limits** (`RateLimiting`): per signed-in user 600 requests/minute, per API token 1,200, per address without sign-in 300. Over the limit, callers get 429 with Retry-After. `ExemptIps` lists addresses (or ranges such as `10.0.0.0/8`) never limited by address — by default only the server itself, which covers a portal on the same server. **When the portal runs on another server or container, add its address or network**: the portal makes the sign-in calls for all users, and they would otherwise share one 300/minute allowance (a problem at the start of an exam). Behind a reverse proxy, also set `ReverseProxy:Enabled` and `KnownProxies` so the API sees real client addresses.
 - **API tokens** (`ApiTokens`): `AllowedRoles` (default Admin and SuperAdmin), `MaxLifetimeDays` (365), `MaxTokensPerUser` (20). Creating and revoking tokens is audited (`ApiTokenCreated`, `ApiTokenRevoked`).
 - **Accessibility:** the portal passes automated WCAG 2.1 AA checks; see `Docs/Accessibility-Conformance-Report.md` for the conformance report and known limitations. Custom theme and branding colours are not covered by the audit — check contrast when you change them.
+
+### 9.16 Course building, school life and insights (Plans M15–M18, November 2026)
+
+- **Menus** (seeded at API start): Message Safeguarding, Students at Risk, Report Builder, Course Catalogue, Bookings, House Points, Badges, My Badges, Portfolios, School News, Events, Forms, Pastoral Care and Wellbeing. Adjust role visibility in Sidebar Settings as usual.
+- **Super admins see every school** in Students at Risk and the Report Builder (with a School column); other school pages (pastoral care, house points, activities) follow the super admin's own tenant.
+- **AI for teachers:** `AiChat:Provider`, `AiChat:ApiKey`, `AiChat:Model`, `AiChat:BaseUrl`, `AiChat:MaxTokens`. Keep the key in a secret store, not in appsettings.json.
+- **Students at Risk:** `AtRisk:Enabled`, `AtRisk:HighScore` (50), `AtRisk:MediumScore` (25), `AtRisk:CheckEveryHours` (6). The InsightsWorker also sends scheduled custom reports.
+- **Open Badges:** badge and certificate check links (`/verify/...`) and shared portfolios are public on purpose; everything else needs a sign-in.
+- **Admins of several campuses:** assign an admin to departments of other campuses (Departments › admin assignments) and they can open those departments' courses — module progress, quizzes, assignments, results, enrolment, live classes, outcomes, SCORM and LTI — as well as their own campus's. Remove the assignment to take that away.
+- **Request limits:** a person using the portal and the app heavily at once can reach the per-user limit (600 requests a minute); the portal then shows "Too many requests. Please wait a moment and try again." with Retry-After instead of an error page.
+- **Database:** the migrations up to `HousePoints` (20261128211710) are in `Scripts/01-Schema-Current.sql` and are applied by the API at start-up.
+
 
 ## 10. Operational Workflows
 

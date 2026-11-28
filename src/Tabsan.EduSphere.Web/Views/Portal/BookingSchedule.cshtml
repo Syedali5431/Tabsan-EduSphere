@@ -1,0 +1,213 @@
+@model Tabsan.EduSphere.Web.Models.Portal.BookingSchedulePageModel
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("Bookings");
+    ViewData["ActivePage"] = "bookings";
+    var s = Model.Schedule;
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-booking-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected || s is null)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1" data-schedule-title>@s.Title</h2>
+        <p class="text-muted mb-0">@s.Course · @s.Organiser
+            @if (s.Location is not null) { <span>· @s.Location</span> }
+            @if (s.MeetingLink is not null) { <span>· <a href="@s.MeetingLink" target="_blank" rel="noopener noreferrer">@T["Video meeting"] ↗</a></span> }
+        </p>
+        @if (!string.IsNullOrWhiteSpace(s.Details)) { <p class="small mb-0 mt-1">@s.Details</p> }
+    </div>
+    <a asp-action="Bookings" asp-route-offeringId="@(s.CanManage ? s.OfferingId : null)" class="btn btn-sm btn-outline-secondary">@T["All bookings"]</a>
+</div>
+
+@if (s.CanManage)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+            <form asp-action="AddBookingSlots" method="post" class="card border-0 shadow-sm h-100" data-community-form data-add-slots>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@s.Id" />
+                <div class="card-body row g-2">
+                    <h3 class="h6 col-12 mb-1">@T["Add times"]</h3>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="slot-from">@T["First time starts (your time)"]</label>
+                        <input id="slot-from" type="datetime-local" class="form-control form-control-sm" data-utc-for="from" required />
+                        <input type="hidden" name="from" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="slot-until">@T["Last time ends (your time)"]</label>
+                        <input id="slot-until" type="datetime-local" class="form-control form-control-sm" data-utc-for="until" required />
+                        <input type="hidden" name="until" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small" for="slot-minutes">@T["Minutes each"]</label>
+                        <input id="slot-minutes" name="minutes" type="number" min="5" max="240" value="10" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small" for="slot-gap">@T["Minutes between"]</label>
+                        <input id="slot-gap" name="gapMinutes" type="number" min="0" max="120" value="5" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-12"><button class="btn btn-sm btn-primary">@T["Add the times"]</button></div>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-6">
+            <form asp-action="SaveBookingSchedule" method="post" class="card border-0 shadow-sm h-100" data-community-form data-edit-schedule>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@s.Id" />
+                <input type="hidden" name="offeringId" value="@s.OfferingId" />
+                <input type="hidden" name="audience" value="@s.Audience" />
+                <div class="card-body row g-2">
+                    <h3 class="h6 col-12 mb-1">@T["Settings"]</h3>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="ed-title">@T["Title"]</label>
+                        <input id="ed-title" name="title" class="form-control form-control-sm" required maxlength="120" value="@s.Title" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="ed-place">@T["Place"]</label>
+                        <input id="ed-place" name="location" class="form-control form-control-sm" maxlength="200" value="@s.Location" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="ed-link">@T["Video meeting link"]</label>
+                        <input id="ed-link" name="meetingLink" type="url" class="form-control form-control-sm" maxlength="500" value="@s.MeetingLink" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="ed-closes">@T["Booking closes (your time, optional)"]</label>
+                        <input id="ed-closes" type="datetime-local" class="form-control form-control-sm" data-utc-for="closesAt" />
+                        <input type="hidden" name="closesAt" value="@CommunityFormat.Iso(s.ClosesAt)" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small" for="ed-details">@T["Details"]</label>
+                        <textarea id="ed-details" name="details" class="form-control form-control-sm" rows="2" maxlength="1000">@s.Details</textarea>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap align-items-center gap-2">
+                        <div class="form-check me-auto">
+                            <input class="form-check-input" type="checkbox" name="isOpen" value="true" id="ed-open" checked="@s.IsOpen" />
+                            <label class="form-check-label small" for="ed-open">@T["Open for booking"]</label>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary">@T["Save"]</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <h3 class="h6">@T.Format("{0} of {1} booked", s.Slots.Count(x => !x.Free), s.Slots.Count)</h3>
+            @if (s.Slots.Count == 0)
+            {
+                <p class="text-muted small mb-0" data-no-slots>@T["No times yet. Add some above."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" data-slots>
+                        <thead><tr><th scope="col">@T["Time"]</th><th scope="col">@T["Booked for"]</th><th scope="col">@T["Booked by"]</th><th scope="col">@T["Note"]</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var slot in s.Slots)
+                            {
+                                <tr data-slot="@slot.Id" data-free="@(slot.Free ? "true" : "false")">
+                                    <td><time datetime="@CommunityFormat.Iso(slot.StartsAt)" data-local-time="short">@slot.StartsAt.ToString("u")</time> – <time datetime="@CommunityFormat.Iso(slot.EndsAt)" data-local-time="time">@slot.EndsAt.ToString("HH:mm")</time></td>
+                                    @if (slot.Booking is { } b)
+                                    {
+                                        <td class="fw-semibold">@b.Student</td><td>@b.BookedBy</td><td class="small">@b.Note</td>
+                                    }
+                                    else
+                                    {
+                                        <td colspan="3" class="text-muted small">@T["Free"]</td>
+                                    }
+                                    <td class="text-nowrap text-end">
+                                        @if (slot.Booking is { CanCancel: true } booked)
+                                        {
+                                            <form asp-action="CancelBooking" method="post" class="d-inline" onsubmit="return confirm('@T.Js("Cancel this booking? The family or student is told.")')">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="bookingId" value="@booked.Id" />
+                                                <input type="hidden" name="id" value="@s.Id" />
+                                                <button class="btn btn-sm btn-outline-secondary">@T["Cancel booking"]</button>
+                                            </form>
+                                        }
+                                        <form asp-action="RemoveBookingSlot" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@s.Id" />
+                                            <input type="hidden" name="slotId" value="@slot.Id" />
+                                            <button class="btn btn-sm btn-outline-danger" aria-label="@T["Remove this time"]">×</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <form asp-action="DeleteBookingSchedule" method="post" onsubmit="return confirm('@T.Js("Delete these bookings? Everyone who booked is told.")')">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@s.Id" />
+        <input type="hidden" name="offeringId" value="@s.OfferingId" />
+        <button class="btn btn-sm btn-outline-danger">@T["Delete these bookings"]</button>
+    </form>
+}
+else
+{
+    foreach (var person in s.For)
+    {
+        <div class="card border-0 shadow-sm mb-3" data-booking-for="@person.StudentProfileId">
+            <div class="card-body">
+                @if (s.For.Count > 1) { <h3 class="h6">@person.Name</h3> }
+                @if (person.Booking is { } mine)
+                {
+                    <p class="mb-2" data-my-time>
+                        @T["Your time:"] <time class="fw-semibold" datetime="@CommunityFormat.Iso(mine.StartsAt)" data-local-time="short">@mine.StartsAt.ToString("u")</time>
+                    </p>
+                    @if (mine.CanCancel)
+                    {
+                        <form asp-action="CancelBooking" method="post" class="mb-2" onsubmit="return confirm('@T.Js("Cancel this booking?")')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="bookingId" value="@mine.Id" />
+                            <input type="hidden" name="id" value="@s.Id" />
+                            <button class="btn btn-sm btn-outline-danger">@T["Cancel"]</button>
+                        </form>
+                    }
+                    <p class="small text-muted mb-2">@T["Choosing another time moves your booking."]</p>
+                }
+                @{ var free = s.Slots.Where(x => x.Bookable).ToList(); }
+                @if (free.Count == 0)
+                {
+                    <p class="text-muted small mb-0">@T["No free times are left."]</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2" data-free-slots>
+                        @foreach (var slot in free)
+                        {
+                            <form asp-action="BookSlot" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <input type="hidden" name="slotId" value="@slot.Id" />
+                                <input type="hidden" name="studentProfileId" value="@person.StudentProfileId" />
+                                <button class="btn btn-sm btn-outline-primary" data-book-slot="@slot.Id"><time datetime="@CommunityFormat.Iso(slot.StartsAt)" data-local-time="short">@slot.StartsAt.ToString("u")</time></button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

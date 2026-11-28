@@ -177,6 +177,19 @@ function accessMatrix() {
   }
   // student-only items not in the SuperAdmin menu
   for (const [action, item] of all.student) if (!all.superadmin.has(action)) rows.push(['Student Related', item.text, '–', '–', '–', '✓', '–']);
+  // Menus added since those captures (Plan M15-M18), as the school demo accounts see them (sidebar-access.mjs).
+  if (fs.existsSync('out/access/superadmin.json')) {
+    const live = {};
+    for (const r of ['superadmin', 'admin', 'faculty', 'student', 'finance'])
+      live[r] = new Map(JSON.parse(fs.readFileSync(`out/access/${r}.json`, 'utf8')).sidebar.map(s => [s.action, s]));
+    const known = new Set([...all.superadmin.keys(), ...all.student.keys()]);
+    const added = new Map();
+    for (const r of Object.keys(live)) for (const [action, item] of live[r]) if (!known.has(action) && !added.has(action)) added.set(action, item);
+    const yes = (r, action) => (live[r].has(action) ? '✓' : '–');
+    for (const [action, item] of added)
+      rows.push([item.group ? item.group.replace(/\b\w/g, c => c.toUpperCase()).replace(/\B\w+/g, w => w.toLowerCase()) : '', item.text,
+        yes('superadmin', action), yes('admin', action), yes('faculty', action), yes('student', action), yes('finance', action)]);
+  }
   return rows;
 }
 
@@ -216,8 +229,8 @@ const glossary = [
   const logoFullMeta = await sharp(logoFull).metadata();
   const logoMark = await sharp(fs.readFileSync(LOGO_DIR + '/tabsan-mark.png')).resize({ width: 96 }).png().toBuffer();
   const hero = await loadImage(resolveImage('testadmin:Departments'));
-  const today = '25 October 2026';
-  const VERSION = '1.6';
+  const today = '29 November 2026';
+  const VERSION = '1.7';
 
   const band = (children, padTop, padBottom) => new d.Table({
     width: { size: BODY_W, type: d.WidthType.DXA }, columnWidths: [BODY_W],
@@ -245,7 +258,7 @@ const glossary = [
 
   const docInfo = [
     new d.Paragraph({ heading: d.HeadingLevel.HEADING_1, pageBreakBefore: true, children: [new d.TextRun('About This Manual')] }),
-    para('This manual describes Tabsan EduSphere as installed from the main branch on 25 October 2026, including single sign-on, the online learning features (course modules, quizzes and question banks, the grading workspace, peer review, similarity checking, learning outcomes, live classes, external tools and SCORM packages), languages, phone notifications and the integration settings. Screenshots were captured from the live application using the demonstration data set.'),
+    para('This manual describes Tabsan EduSphere as of 29 November 2026, including single sign-on, the online learning features (course modules, quizzes and question banks, the grading workspace, peer review, similarity checking, learning outcomes, live classes, external tools and SCORM packages), languages, phone notifications, the integration settings, and the features added since version 1.6: the content editor and AI tools for teachers, course copy, templates and course files, wikis, glossaries, databases and branching lessons, video captions and questions, badges, certificates and portfolios, the course catalogue, school news, events and forms, bookings, house points, pastoral care, message safeguarding, Students at Risk, the Report Builder and the mobile app. Screenshots were captured from the live application using the demonstration data sets.'),
     dataTable(['Item', 'Detail'], [
       ['Product', 'Tabsan EduSphere Campus Portal'],
       ['Document', 'User Manual'],
@@ -262,7 +275,7 @@ const glossary = [
 
   const appendix = [
     new d.Paragraph({ heading: d.HeadingLevel.HEADING_1, pageBreakBefore: true, children: [new d.TextRun('Appendix A   Menu Access by Role')] }),
-    para('The table lists every sidebar menu and the roles that see it with the default settings. SuperAdmin can change Admin, Faculty and Student visibility in Sidebar Settings. Admin access was captured with the testadmin account.'),
+    para('The table lists every sidebar menu and the roles that see it with the default settings. SuperAdmin can change Admin, Faculty and Student visibility in Sidebar Settings. Admin access was captured with the testadmin account; the menus added for schools, school life and insights (the last rows) with the school demonstration accounts. Parents use the mobile app.'),
     dataTable(['Section', 'Menu', 'Super Admin', 'Admin', 'Faculty', 'Student', 'Finance'], accessMatrix(), [1900, 2700, 950, 900, 900, 900, 900]),
     new d.Paragraph({ heading: d.HeadingLevel.HEADING_1, pageBreakBefore: true, children: [new d.TextRun('Appendix B   Glossary')] }),
     dataTable(['Term', 'Meaning'], glossary, [2600, 6700]),

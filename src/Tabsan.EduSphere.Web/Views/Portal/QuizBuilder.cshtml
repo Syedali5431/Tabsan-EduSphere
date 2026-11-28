@@ -157,6 +157,104 @@ else
                 </div>
             </div>
 
+            @* ── Draft questions with AI ─────────────────────────────────── *@
+            @if (Model.AiAvailable || Model.AiDrafts is { Count: > 0 })
+            {
+                <div class="card border-0 shadow-sm mb-3" id="ai-questions">
+                    <div class="card-body">
+                        <h3 class="h5 mb-1">@T["Draft questions with AI"]</h3>
+                        <p class="text-muted small mb-3">@T["The AI writes drafts from a topic or from text you paste. Nothing is added until you choose; check every question before students see it."]</p>
+                        @if (Model.AiDrafts is { Count: > 0 } drafts)
+                        {
+                            <form asp-action="AddDraftQuestions" method="post" class="mb-3">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="quizId" value="@quiz.QuizId" />
+                                <ol class="list-unstyled mb-3">
+                                    @for (var i = 0; i < drafts.Count; i++)
+                                    {
+                                        var d = drafts[i];
+                                        var label = QuizBuilderPageModel.QuestionTypes.FirstOrDefault(t => t.Value == (d.Type == "ShortAnswer" ? "FillInBlank" : d.Type)).Label ?? d.Type;
+                                        <li class="border rounded p-2 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="chosen" value="@i" id="ai-draft-@i" checked />
+                                                <label class="form-check-label" for="ai-draft-@i">
+                                                    <strong>@(i + 1).</strong> @d.Text
+                                                    <span class="badge bg-light text-dark border ms-1">@T.Text(label)</span>
+                                                    <span class="text-muted small">@T.Format("{0} mark(s)", d.Marks)</span>
+                                                </label>
+                                            </div>
+                                            @if (d.Options.Count > 0)
+                                            {
+                                                <ul class="small mb-1 ms-4">
+                                                    @foreach (var o in d.Options)
+                                                    {
+                                                        <li>@o.Text @if (o.IsCorrect) { <span class="badge bg-success ms-1">@T["Correct"]</span> }</li>
+                                                    }
+                                                </ul>
+                                            }
+                                            @if (d.Accepted.Count > 0)
+                                            {
+                                                <div class="small ms-4">@T["Accepted answers:"] @string.Join(" / ", d.Accepted)</div>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(d.Explanation))
+                                            {
+                                                <div class="small text-muted ms-4">@T["Why:"] @d.Explanation</div>
+                                            }
+                                        </li>
+                                    }
+                                </ol>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="btn btn-sm btn-primary">@T["Add the ticked questions"]</button>
+                                    <button class="btn btn-sm btn-outline-secondary" formaction="@Url.Action("DiscardDraftQuestions")">@T["Discard the drafts"]</button>
+                                </div>
+                            </form>
+                        }
+                        @if (Model.AiAvailable)
+                        {
+                            <form asp-action="DraftQuizQuestions" method="post" class="row g-2" data-busy-text="@T["Writing drafts…"]">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="quizId" value="@quiz.QuizId" />
+                                <div class="col-md-6">
+                                    <label class="form-label small" for="ai-topic">@T["Topic"]</label>
+                                    <input id="ai-topic" name="topic" class="form-control form-control-sm" maxlength="300" placeholder="@T["e.g. Photosynthesis"]" />
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="form-label small" for="ai-level">@T["Class or level (optional)"]</label>
+                                    <input id="ai-level" name="level" class="form-control form-control-sm" maxlength="60" placeholder="@T["e.g. Grade 7"]" />
+                                </div>
+                                <div class="col-3 col-md-1">
+                                    <label class="form-label small" for="ai-count">@T["How many"]</label>
+                                    <input id="ai-count" name="count" type="number" min="1" max="20" value="5" class="form-control form-control-sm" required />
+                                </div>
+                                <div class="col-3 col-md-2">
+                                    <label class="form-label small" for="ai-language">@T["Language"]</label>
+                                    <select id="ai-language" name="language" class="form-select form-select-sm">
+                                        <option value="en" selected="@(T.Language == "en")">English</option>
+                                        <option value="ur" selected="@(T.Language == "ur")">اردو</option>
+                                        <option value="ar" selected="@(T.Language == "ar")">العربية</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small" for="ai-source">@T["Text to ask about (optional)"]</label>
+                                    <textarea id="ai-source" name="source" class="form-control form-control-sm" rows="4" maxlength="20000" placeholder="@T["Paste a passage or your lesson notes; the questions will only ask about what it says."]"></textarea>
+                                </div>
+                                <fieldset class="col-12">
+                                    <legend class="form-label small mb-1">@T["Question types"]</legend>
+                                    @foreach (var (value, text) in new[] { ("MultipleChoice", "Multiple choice (one answer)"), ("TrueFalse", "True / False"), ("ShortAnswer", "Short answer (marked automatically)"), ("Essay", "Essay (manual)") })
+                                    {
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" name="types" value="@value" id="ai-type-@value" checked="@(value == "MultipleChoice")" />
+                                            <label class="form-check-label small" for="ai-type-@value">@T.Text(text)</label>
+                                        </div>
+                                    }
+                                </fieldset>
+                                <div class="col-12"><button class="btn btn-sm btn-outline-primary">@T["Draft questions"]</button></div>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+
             @* ── Question banks ──────────────────────────────────────────── *@
             <div class="card border-0 shadow-sm mb-3" id="banks">
                 <div class="card-body">

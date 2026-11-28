@@ -44,6 +44,13 @@ internal static class Ui
 		return label;
 	}
 
+	/// <summary>Gives a control's text the body colour of the light or dark theme.</summary>
+	public static T InkText<T>(T view, BindableProperty textColor) where T : BindableObject
+	{
+		view.SetAppThemeColor(textColor, InkLight, InkDark);
+		return view;
+	}
+
 	public static Label Body(string? text = null)
 	{
 		var label = new Label { Text = text, FontSize = 14, LineHeight = 1.15 };

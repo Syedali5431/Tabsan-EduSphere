@@ -95,7 +95,9 @@ public sealed class AnnouncementItem
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = "";
-    public string Body { get; set; } = "";
+    private string _body = "";
+    /// <summary>The words only (the portal's content editor may have formatted it).</summary>
+    public string Body { get => _body; set => _body = PlainText.Of(value); }
     public DateTime PostedAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public string? CourseTitle { get; set; }
@@ -163,7 +165,9 @@ public sealed class AssignmentItem
     public Guid Id { get; set; }
     public Guid CourseOfferingId { get; set; }
     public string Title { get; set; } = "";
-    public string? Description { get; set; }
+    private string? _description;
+    /// <summary>The words only (the portal's content editor may have formatted it).</summary>
+    public string? Description { get => _description; set => _description = value is null ? null : PlainText.Of(value); }
     public DateTime DueDate { get; set; }
     public decimal MaxMarks { get; set; }
     public bool IsPublished { get; set; }
@@ -303,10 +307,12 @@ public sealed class ConversationSummary
     public int Unread { get; set; }
     public bool Archived { get; set; }
     public bool LastFromMe { get; set; }
+    /// <summary>The last message was removed by the school.</summary>
+    public bool LastRemoved { get; set; }
 
     public string People => string.Join(", ", With.Select(p => p.Name));
     /// <summary>"Ms Khan: See you Friday", "You: Thank you".</summary>
-    public string Preview => LastMessage is null ? ""
+    public string Preview => LastRemoved ? AppText.Get("MessageRemoved") : LastMessage is null ? ""
         : LastFromMe ? $"{AppText.Get("You")}: {LastMessage}"
         : string.IsNullOrWhiteSpace(LastSenderName) ? LastMessage : $"{LastSenderName}: {LastMessage}";
     public bool HasUnread => Unread > 0;
@@ -314,13 +320,19 @@ public sealed class ConversationSummary
 
 public sealed class ConversationMessageItem
 {
+    private string _body = "";
+
     public Guid Id { get; set; }
     public Guid SenderUserId { get; set; }
     public string SenderName { get; set; } = "";
-    public string Body { get; set; } = "";
+    /// <summary>The text, or "This message was removed by the school." when the school removed it.</summary>
+    public string Body { get => Removed ? AppText.Get("MessageRemoved") : _body; set => _body = value ?? ""; }
     public DateTime SentAt { get; set; }
     public bool Mine { get; set; }
+    public bool Removed { get; set; }
     public string Who => Mine ? AppText.Get("You") : SenderName;
+    /// <summary>Someone else's message that is still there can be reported to the school.</summary>
+    public bool CanReport => !Mine && !Removed;
 }
 
 public sealed class ConversationDetail
@@ -458,7 +470,9 @@ public sealed class HomeworkItem
     public string CourseTitle { get; set; } = "";
     public string? SemesterName { get; set; }
     public string Title { get; set; } = "";
-    public string? Description { get; set; }
+    private string? _description;
+    /// <summary>The words only (the portal's content editor may have formatted it).</summary>
+    public string? Description { get => _description; set => _description = value is null ? null : PlainText.Of(value); }
     public DateTime DueDate { get; set; }
     public decimal MaxMarks { get; set; }
     public bool Submitted { get; set; }
@@ -524,7 +538,9 @@ public sealed class CourseAssignment
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = "";
-    public string? Description { get; set; }
+    private string? _description;
+    /// <summary>The words only (the portal's content editor may have formatted it).</summary>
+    public string? Description { get => _description; set => _description = value is null ? null : PlainText.Of(value); }
     public DateTime DueDate { get; set; }
     public decimal MaxMarks { get; set; }
     public bool Submitted { get; set; }
@@ -592,7 +608,9 @@ public sealed class DiscussionReply
     public Guid Id { get; set; }
     public Guid AuthorId { get; set; }
     public string AuthorName { get; set; } = "";
-    public string Body { get; set; } = "";
+    private string _body = "";
+    /// <summary>The words only (the portal's content editor may have formatted it).</summary>
+    public string Body { get => _body; set => _body = PlainText.Of(value); }
     public DateTime CreatedAt { get; set; }
 }
 
@@ -620,6 +638,22 @@ public sealed class NewsPostDetail
     public DateTime PublishAt { get; set; }
     public bool IsPinned { get; set; }
     public string AuthorName { get; set; } = "";
+    public bool AllowComments { get; set; }
+    public bool CanComment { get; set; }
+    public List<NewsCommentItem> Comments { get; set; } = [];
+
+    /// <summary>A picture uploaded to the school (it is fetched with the person's sign-in): its id.</summary>
+    public Guid? UploadedPictureId => ImageUrl is { } u && u.StartsWith("/Portal/EditorImage/", StringComparison.Ordinal)
+        && Guid.TryParse(u["/Portal/EditorImage/".Length..], out var id) ? id : null;
+}
+
+public sealed class NewsCommentItem
+{
+    public Guid Id { get; set; }
+    public string AuthorName { get; set; } = "";
+    public string Body { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+    public bool CanRemove { get; set; }
 }
 
 public sealed class EventReplyCounts

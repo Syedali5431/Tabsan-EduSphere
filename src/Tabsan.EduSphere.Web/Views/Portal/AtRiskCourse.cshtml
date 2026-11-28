@@ -1,0 +1,118 @@
+@model Tabsan.EduSphere.Web.Models.Portal.AtRiskCoursePageModel
+@{
+    ViewData["Title"] = T.Text("Students at risk");
+    ViewData["ActivePage"] = "at_risk";
+    var course = Model.Course;
+
+    string LevelLabel(string level) => level switch { "High" => T.Text("High risk"), "Medium" => T.Text("Medium risk"), _ => T.Text("Low risk") };
+    string LevelClass(string level) => level switch { "High" => "text-bg-danger", "Medium" => "text-bg-warning", _ => "text-bg-light border" };
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@T["Students at risk"]@(course is null ? "" : " — " + course.Course)</h2>
+        <p class="text-muted mb-0">@T["Checked just now from attendance, work, marks and activity. Talk to the students at the top first."]</p>
+    </div>
+    <a asp-action="AtRisk" class="btn btn-sm btn-outline-secondary">@T["All courses"]</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+@if (course is null) { return; }
+
+@{
+    var rows = Model.Show == "all" ? course.Students : course.Students.Where(s => s.Level != "Low").ToList();
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3" data-risk-summary>
+    <span class="badge text-bg-danger fs-6" data-count-high>@T.Format("{0} high risk", course.High)</span>
+    <span class="badge text-bg-warning fs-6" data-count-medium>@T.Format("{0} medium risk", course.Medium)</span>
+    <span class="badge text-bg-light border fs-6">@T.Format("{0} low risk", course.Low)</span>
+    <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="@T["Which students"]">
+        <a asp-action="AtRiskCourse" asp-route-offeringId="@course.OfferingId" class="btn @(Model.Show == "risk" ? "btn-primary" : "btn-outline-primary")">@T["Students at risk"]</a>
+        <a asp-action="AtRiskCourse" asp-route-offeringId="@course.OfferingId" asp-route-show="all" class="btn @(Model.Show == "all" ? "btn-primary" : "btn-outline-primary")">@T["Every student"]</a>
+    </div>
+</div>
+
+@if (rows.Count == 0)
+{
+    <p class="text-muted" data-no-risk>@T["No student in this course is at risk right now."]</p>
+}
+else
+{
+    <div class="d-flex flex-column gap-2 mb-3" data-risk-list>
+        @foreach (var s in rows)
+        {
+            <div class="card border-0 shadow-sm@(s.AcknowledgedAt is null ? "" : " opacity-75")" data-risk-row="@s.StudentProfileId" data-level="@s.Level">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <strong>@s.Name</strong>
+                        <span class="text-muted small">@s.RegistrationNumber</span>
+                        <span class="badge @LevelClass(s.Level)" data-risk-level>@LevelLabel(s.Level)</span>
+                        <span class="small text-muted" data-risk-score>@T.Format("Score {0} of 100", s.Score)</span>
+                        @if (s.FlaggedAt is { } since && s.Level != "Low")
+                        {
+                            <span class="small text-muted">@T.Format("At risk since {0}", since.ToLocalTime().ToString("d"))</span>
+                        }
+                        <span class="ms-auto d-flex gap-1">
+                            <a asp-action="NewMessage" asp-route-to="@s.UserId" class="btn btn-sm btn-outline-secondary">@T["Message"]</a>
+                            <a asp-action="PastoralNote" asp-route-studentId="@s.StudentProfileId" class="btn btn-sm btn-outline-secondary">@T["Pastoral note"]</a>
+                        </span>
+                    </div>
+                    <div class="progress mb-2" style="height: 6px;" role="progressbar" aria-label="@T["Risk score"]" aria-valuenow="@s.Score" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar @(s.Level == "High" ? "bg-danger" : s.Level == "Medium" ? "bg-warning" : "bg-success")" style="width: @(s.Score)%"></div>
+                    </div>
+                    @if (s.Reasons.Count > 0)
+                    {
+                        <ul class="small mb-2" data-risk-reasons>
+                            @foreach (var r in s.Reasons)
+                            {
+                                <li data-reason="@r.Key">@T.Format(r.Text, r.Args.Cast<object>().ToArray()) <span class="text-muted">(@T.Format("{0} points", r.Points))</span></li>
+                            }
+                        </ul>
+                    }
+                    <div class="d-flex flex-wrap gap-3 small text-muted mb-2">
+                        <span>@T["Attendance"]: @(s.AttendancePercent is { } a ? a.ToString("0.#") + "%" : "—")</span>
+                        <span>@T["Average mark"]: @(s.AverageGrade is { } g ? g.ToString("0.#") + "%" : "—")</span>
+                        <span>@T["Missing work"]: @s.MissingWork</span>
+                        <span>@T["Days since last active"]: @(s.DaysInactive?.ToString() ?? "—")</span>
+                    </div>
+                    @if (s.AcknowledgedAt is { } ackAt)
+                    {
+                        <div class="small" data-followed-up>
+                            <span class="badge text-bg-success">@T["Followed up"]</span>
+                            @T.Format("{0} on {1}", s.AcknowledgedBy ?? T.Text("Someone"), ackAt.ToLocalTime().ToString("d"))
+                            @if (!string.IsNullOrWhiteSpace(s.AcknowledgedNote)) { <span>— @s.AcknowledgedNote</span> }
+                        </div>
+                    }
+                    else if (s.Level != "Low")
+                    {
+                        <form asp-action="AcknowledgeRisk" method="post" class="row g-2 align-items-end" data-acknowledge-form>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="offeringId" value="@course.OfferingId" />
+                            <input type="hidden" name="studentProfileId" value="@s.StudentProfileId" />
+                            <input type="hidden" name="show" value="@Model.Show" />
+                            <div class="col-md-9">
+                                <label class="form-label small mb-1" for="note-@s.StudentProfileId">@T["What was done (optional)"]</label>
+                                <input id="note-@s.StudentProfileId" name="note" maxlength="500" class="form-control form-control-sm" placeholder="@T["Spoke to the student; called home; made a plan…"]" />
+                            </div>
+                            <div class="col-md-3"><button class="btn btn-sm btn-outline-success w-100">@T["Mark as followed up"]</button></div>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<partial name="_RiskModelExplained" />

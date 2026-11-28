@@ -77,7 +77,8 @@ public sealed class AnnouncementService : IAnnouncementService
         await _repo.AddAsync(announcement, ct);
         await _repo.SaveChangesAsync(ct);
 
-        await _broadcastProvider.BroadcastAsync(request.OfferingId, request.Title, request.Body, ct);
+        // Notifications carry the words only (the announcement itself may be formatted in the content editor).
+        await _broadcastProvider.BroadcastAsync(request.OfferingId, request.Title, Domain.Common.RichText.ToPlainText(request.Body), ct);
 
         var author = await _users.GetByIdAsync(announcement.AuthorId, ct);
         return MapAnnouncement(announcement, author?.Username ?? "Unknown");

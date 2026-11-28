@@ -331,7 +331,9 @@ public class StudentLifecycleRepository : IStudentLifecycleRepository
     public Task<bool> ReceiptNoExistsAsync(string receiptNo, Guid? excludeReceiptId = null, CancellationToken ct = default)
     {
         var normalized = receiptNo.Trim();
-        var query = ApplyPaymentAccessScope(_db.PaymentReceipts.AsNoTracking())
+        // Receipt numbers are unique across the installation (index ix_pr_receipt_no), so look beyond the caller's school:
+        // a number used by another school ended in a raw database error instead of "already exists" (found 2026-11-30).
+        var query = _db.PaymentReceipts.IgnoreQueryFilters().AsNoTracking()
             .Where(pr => pr.ReceiptNo == normalized);
 
         if (excludeReceiptId.HasValue)

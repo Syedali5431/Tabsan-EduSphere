@@ -1,5 +1,22 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-11-30 — Product Requirements Synchronization (admins of departments on several campuses)
+- Decided: an admin assigned to departments on other campuses (by a SuperAdmin) may open those departments' courses and students. The course pages that checked only the admin's own campus — module progress, live classes, quizzes, assignments and their policies, the submission workspace, similarity checking, results, enrolment, learning outcomes, SCORM and LTI — now also accept the admin's assigned departments (FR-M18.12, §28.13a). Admins without the assignment, removed assignments and teachers are still limited to their campus; a campus asked for explicitly must still match. Tested with an admin of campus A assigned to a department of campus B (10 course pages) and on the demo (`demo.admin`, Module Progress of a DHA course).
+
+### 2026-11-29 — Product Requirements Synchronization (Plans M15–M18; the portal and the app tested by every role; eight fixes)
+- Added §28 with the requirements of Plans M15 (course copy and templates), M16 (school news, events and forms), M17 (pastoral care and wellbeing) and M18 (parity with Moodle, Schoolbox and Canvas, second round), and moved Approval to §29. Super admins see every school in Students at Risk and the Report Builder (decided 2026-11-29).
+- **Tested:** every portal page linked from the menus, two levels deep, for ten demo accounts (SuperAdmin, three school admins, two teachers, two students, finance, parent: 2,220 pages); the new features clicked through in the portal; the Android app on an emulator as teacher, student and parent (School page, bookings, quizzes, news with pictures and comments, pastoral notes, handing in with a document link, reporting a message); the new demo data script run three times (the second and third runs add nothing). Tests: unit 883/883, web integration 177/177, integration 435/436 (1 long-standing skip).
+- **Fixed (each with a test):**
+  - Live-class times in the portal (the "Starting soon" banner, the live class and attendance pages, the calendar feed's last use) were moved by the server's own time zone and then labelled UTC — 11 hours early on a server in Sydney. They now show the API's UTC times as they are.
+  - A student could cancel a parent–teacher interview their parent had booked. Now only the person who booked, a parent of the student, or the course's staff can.
+  - App: a news post's picture never appeared (the page was drawn before the picture arrived).
+  - App: after submitting a quiz, the score was not shown and "Your answers are saved" stayed on screen.
+  - App: an answer was ticked only by its small box, not its text; one-answer questions now use radio buttons. Before the quiz starts it now says "Time limit" and "Attempts used" instead of "Time left".
+  - App: the School page's four buttons (students and parents) were cut short on a phone ("Wellb"); they now sit in two rows.
+  - Portal: badges using Bootstrap 5.2's `text-bg-*` classes (the portal ships 5.1) were white on white — "1 high risk" on Students at Risk, "High risk" and "Followed up" badges, and others on 15 pages and the calendar. site.css now defines them; a test checks every one used.
+  - Portal: when a user reaches the API's per-minute request limit, pages answered with the error page (§27.9). They now answer 429 with "Too many requests. Please wait a moment and try again." (Retry-After 30 s; JSON for scripts).
+- **Scripts and documents:** `Scripts/School-Demo-Data/05-School-Life-Demo.mjs` (houses and points, bookings, news with a picture and comments, an event with replies, badges, a wiki, a glossary and a branching lesson, a practice quiz, a risk check with a follow-up, a pastoral note, a join code, saved reports), added to `Run-School-Demo-Data.ps1` and the READMEs; User Manual 1.7 (chapters 17–20, 187 pages, new screenshots from the school demo data and the app); Faculty, Student, Admin and SuperAdmin guides and the guide index.
+
 ### 2026-11-10 — Product Requirements Synchronization (database links checked; student groups tested end to end; three fixes)
 - **Database links**, in the School demo database and the Northfield database:
   - 147 tables, every one with a primary key. All 124 foreign keys are enabled and trusted. EF reports no pending migrations and no model changes. (`Persistence/Migrations/20260429045000_AddPaymentReceiptReceiptNo.cs` has no `[DbContext]` attribute, so EF ignores it. `Phase51_PaymentReceiptNoCompatibility` replaced it.)
@@ -6513,13 +6530,83 @@ This section covers the requirements delivered after Plan M, from 26 October to 
   - low colour contrast: Departments, Enrollment report, User Settings and LTI Tools.
 
   All were fixed the same day (see the 2026-11-08 entry "accessibility regressions fixed"), and the spec passes again, now for all six roles (SuperAdmin, Admin, Teacher, Finance, Student, Parent), with 0 findings. Still open: it scans the signed-in user's own theme. The other themes were checked by hand on the 13 pages only.
-- **A burst over the API's request limit** (600 a minute per user) makes portal pages answer a bare HTTP 500 instead of a message such as "Too many requests, wait a moment". Normal use stays far below the limit; scripted use, or many pages opened at once, can reach it.
+- ~~**A burst over the API's request limit** (600 a minute per user) makes portal pages answer a bare HTTP 500 instead of a message such as "Too many requests, wait a moment".~~ Closed on 29 November 2026: the portal answers 429 with that message and Retry-After (§28.15).
 - **The older browser specs** (from before Plan M: role menus, login, MFA, certificates, attendance, FYP, edge cases, full student lifecycle) do not match the current portal and the School demo data. Examples: they expect a student to land on a page with no messages, menu items the portal has renamed, University demo accounts, an MFA account, and a certificates folder on another developer's PC. They need updating before they can be used as a regression check. The Plan M specs and the accessibility, language and PWA specs are current.
 - **Security: the API's `/setup` page while the database is unreachable.** Closed on 8 November 2026 for working servers: the page answers 404 once the database works (FR-S7.12). It still opens, without sign-in, whenever the API cannot reach its database, for example while SQL Server is stopped or restarting. During that time anyone who can reach the API could point it at another database. The Installation and Connection Guide therefore keeps telling installers to block `/setup` at IIS or nginx as a second line of defence (§7.5 of that guide). The page shows the server, database and user name at those times, but never the password (FR-S7.17).
 
 ---
 
-## 28. Approval
+## 28. Course Building, School Life, Pastoral Care and Insights (Plans M15–M18 — November 2026)
+
+Plans M15–M18 close the remaining gaps with Moodle, Schoolbox and Canvas found in the comparison of November 2026. The stages are described in `Docs/Phased-Architecture-Plan/M-Canvas-LMS-Parity-Gap-Closure.md`; the User Manual 1.7 (chapters 17–20) shows every page.
+
+### 28.1 Course copy, templates and course files (M15.1, M18.2, M18.4)
+- **FR-M15.1** A teacher copies content into a course from another course they teach or from a template: modules (with their pages, videos and links), assignments (with rubrics, submission and grading settings), quizzes (with their questions and the course's question banks), files and links, external tools and course settings, chosen part by part. Students' work and grades are never copied.
+- **FR-M18.4** A course can be shared as a template. A course copied from it may follow it; the template's owner sends its changes to the followers, which receive new and changed items while keeping what their own teachers changed, and quizzes that students have started keep their questions. A follower can stop following.
+- **FR-M18.2** Export a course as Common Cartridge (.imscc: modules, pages, links, assignments, quizzes and pictures); import Common Cartridge (.imscc or .zip), Moodle backups (.mbz) and QTI quizzes (.xml or .zip).
+
+### 28.2 Content editor and AI tools for teachers (M18.1, M18.3)
+- **FR-M18.1** One rich-text editor for pages, announcements, assignment instructions, news, wiki and lesson pages, essay answers and portfolio entries: headings, lists, links, tables, quotes, code and pictures (PNG, JPEG, GIF, WebP, uploaded to the school and visible only to signed-in users). Everything saved is cleaned on the server (no scripts, styles or event attributes).
+- **FR-M18.3** With an AI provider configured (`AiChat:Provider` Anthropic or OpenAI-compatible, `ApiKey`, `Model`, `BaseUrl`, `MaxTokens`): the editor rewrites selected text (simplify, summarise, translate to English, Urdu or Arabic, add questions), the quiz builder drafts questions from a topic or text, and the rubric page drafts a rubric. Drafts are shown first and change nothing until accepted. Without a provider the AI controls are hidden.
+
+### 28.3 Course activities (M18.7)
+- **FR-M18.7** Four activities a teacher adds to a course and its modules, hidden until published: a **wiki** (pages written together, every version kept and restorable), a **glossary** (terms, definitions and other spellings; student entries optionally approved), a **database** (teacher-defined fields: text, long text, number, date, link, choice; records added by the class) and a branching **lesson** (pages whose answers lead to the next page, another page or the end). Module requirements and release rules apply to them.
+
+### 28.4 Videos (M18.8)
+- **FR-M18.8** Caption files (WebVTT or SubRip, one per language, one shown first) and questions at chosen times on a module's video; the player stops at each question, the student answers and continues, and the teacher sees the answers.
+
+### 28.5 Documents from Google and Microsoft (M18.9)
+- **FR-M18.9** Students may hand in a link to a Google Docs/Sheets/Slides file or a Word/Excel/PowerPoint file in OneDrive or SharePoint (portal and app); other links are refused. A teacher can set a starting document that students copy with one click. The teacher opens the document from the grading workspace.
+
+### 28.6 Badges, certificates and portfolios (M18.6)
+- **FR-M18.6** Badges for a course or the whole school (name, description, criteria, emblem, colour), given by a teacher or by the course when a student finishes it or a module; a badge can issue a PDF certificate. Each award has a public verification link and an Open Badges assertion; awards can be revoked with a reason. Students collect work, reflections, badges, files and links in portfolios that are private, shared with staff, or shared by link.
+
+### 28.7 Course catalogue and join codes (M18.11)
+- **FR-M18.11a** Students browse and search the courses open for enrolment (teacher, term, places left, prerequisites) and join one; seats and prerequisites apply. A teacher or admin can turn on a join code for a course (also while it is closed for enrolment), replace it or turn it off.
+
+### 28.8 School news, events and forms (M16.1–M16.3, M18.11)
+- **FR-M16.1** News for the whole school, a campus, a year level or one class and chosen roles; scheduled, pinned, withdrawn; notified on the web and on phones. **FR-M18.11b** News has an optional uploaded picture, and comments when the writer allows them (the writer and the school's managers can remove one).
+- **FR-M16.2** Events (sports, excursions, meetings, performances, holidays, exams) with replies (going, maybe, not going), a reply date, places, guests per person and an optional consent form. **FR-M18.11c** Everyone invited is reminded the day before.
+- **FR-M16.3** Online forms (consent, permission slips, surveys); parents answer once per child; the school sees who has and has not answered and downloads the answers.
+
+### 28.9 Bookings (M18.11)
+- **FR-M18.11d** Teachers (and the school's admins) offer sets of times for a course: parent–teacher interviews (parents book, in the app) or office hours (students book), with a place or a video link, slot length and gap, and an optional closing time. Booking another time moves the booking; two people cannot take the same time. Staff see who booked and their note; cancelling or removing a time tells the booker; everyone is reminded the day before. A booking can be cancelled before it starts by the person who made it, a parent of the student, or the course's staff — not by a student whose family booked it.
+
+### 28.10 House points (M18.11)
+- **FR-M18.11e** The school's houses (name, colour, motto); students put in a house by registration number or sorted evenly; staff give or take points with a reason to students of a class or to a whole house, and can remove points they gave; a leaderboard and the latest points; students see their house, its place and their points, parents each child's (portal and app).
+
+### 28.11 Pastoral care and wellbeing (M17.1–M17.4, M18.11)
+- **FR-M17.1** Notes about students: praise, behaviour, wellbeing, learning support and family contact, with tone and severity, confidential to the wellbeing team or shared with the student and family, with follow-ups by a date. **FR-M18.11f** Teachers write notes from the app's course page.
+- **FR-M17.2** Alerts for serious concerns and an overview by class with follow-ups due. **FR-M17.3** Support plans with review dates. **FR-M17.4** Students check in with their mood and can ask to talk; check-ins needing someone wait for the wellbeing team. **FR-M18.11g** The class overview shows the mood trend by week; a student's page shows their mood over time.
+
+### 28.12 Message safeguarding (M18.5)
+- **FR-M18.5** Anyone can report another person's message (someone may not be safe, bullying, inappropriate, spam, something else) in the portal or the app; messages containing the school's watch words are flagged. Admins review each with the messages around it, close it as no concern or a concern with the action taken, hide the message, or pause the sender's messaging for some days. The school sets the watch words and whether students may start conversations.
+
+### 28.13 Students at risk and the Report Builder (M18.10)
+- **FR-M18.10a** Every few hours (`AtRisk:CheckEveryHours`, 6) each student in each course gets a risk score out of 100 from attendance, missing work, low marks, falling marks, inactivity and late work; 50 or more is high risk and 25 or more medium (`AtRisk:HighScore`, `AtRisk:MediumScore`). Teachers see their courses, admins their school, super admins every school (with the school's name). Each student shows the reasons with their points; staff message the student, write a pastoral note or mark them followed up with a note (reminders stop until the risk rises). Teachers are told when a student becomes high risk.
+- **FR-M18.10b** Custom reports on eight sources (students, enrolments, attendance, assignment work, quiz attempts, results, courses, students at risk) with chosen columns, filters, sort, grouping with count/average/total/lowest/highest; saved, shared with roles (each sees only their own data), sent daily, weekly or monthly by notification and email, downloaded as CSV, Excel or PDF. Each row carries its school.
+
+### 28.13a Admins of departments on several campuses (decided 2026-11-30)
+- **FR-M18.12** A SuperAdmin can assign an admin to departments on any campus of the school. Such an admin sees those departments' courses in the course lists and can open them: module progress, live classes, quizzes, assignments and their policies, the submission workspace, similarity checking, results, enrolment, learning outcomes, SCORM and LTI accept a course (or, for results, a student) of a department the admin is assigned to, as well as courses of the admin's own campus. A campus asked for explicitly must still be the course's; admins without the assignment, removed assignments, teachers and students stay limited to their own campus.
+
+### 28.14 Mobile app additions (M18.9, M18.11)
+- **FR-M18.11h** The app's School page (news with pictures and comments, events, forms, wellbeing; bookings; each child's house and points), booking and moving times, quizzes in the app (multiple choice, true/false, multiple answers, short answer, number, essay; a countdown, saving every minute and on leaving, the score on submitting; other question types open in the browser), pastoral notes for teachers, handing in with a document link, and reporting a message.
+
+### 28.15 Acceptance evidence (29 November 2026)
+- Portal: 2,220 pages opened by ten demo accounts across every role; no page failed except under the request limit, which now answers 429 with a message. New features clicked through (bookings, house points, news, events, at risk, report builder, safeguarding, catalogue, join codes, activities, badges).
+- App (Android emulator, release build): teacher, student and parent flows listed in FR-M18.11h.
+- Tests: unit 883/883, web integration 177/177, integration 435/436 (1 long-standing skip). The fixes of 29 November are listed in the change log entry of that date.
+
+### 28.16 Open items
+- **H5P:** a built-in H5P player needs the player library downloaded and hosted; until then H5P content is used through an LTI tool (§26.7).
+- **iOS:** builds, testing and the App Store need a Mac.
+- **Store listings and push:** Google Play and App Store listings, and the institution's own Firebase project for native push (§26.19).
+- ~~**Admins assigned to departments on other campuses (decision needed).** A SuperAdmin can assign an admin to departments of any campus of the school (the demo's `demo.admin` has all three), and course lists follow those assignments. But the APIs of quizzes, module progress, assignments and their policies, the submission workspace, live classes, LTI, SCORM and similarity checking allow only the admin's own campus (the campus in their sign-in), so such an admin sees other campuses' courses and is refused when opening some pages (found by the crawl of 29 November: Module Progress for a DHA course). Either assignments are limited to the admin's campus, or those checks accept the admin's assigned departments.~~ Decided on 30 November 2026: those checks accept the admin's assigned departments (§28.13a).
+- **LTI certification** with 1EdTech, and **accessibility testing with real users** (screen readers, keyboard-only and low-vision users) beyond the automated WCAG checks.
+
+---
+
+## 29. Approval
 
 | Name | Role | Signature | Date |
 |-----|------|----------|------|

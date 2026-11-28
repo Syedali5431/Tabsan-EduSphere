@@ -214,9 +214,42 @@ public class ApplicationDbContext : DbContext
     public DbSet<Tabsan.EduSphere.Domain.Messaging.Conversation> Conversations => Set<Tabsan.EduSphere.Domain.Messaging.Conversation>();
     public DbSet<Tabsan.EduSphere.Domain.Messaging.ConversationParticipant> ConversationParticipants => Set<Tabsan.EduSphere.Domain.Messaging.ConversationParticipant>();
     public DbSet<Tabsan.EduSphere.Domain.Messaging.ConversationMessage> ConversationMessages => Set<Tabsan.EduSphere.Domain.Messaging.ConversationMessage>();
+    public DbSet<Tabsan.EduSphere.Domain.Messaging.MessageReport> MessageReports => Set<Tabsan.EduSphere.Domain.Messaging.MessageReport>();
+    public DbSet<Tabsan.EduSphere.Domain.Messaging.MessagingPause> MessagingPauses => Set<Tabsan.EduSphere.Domain.Messaging.MessagingPause>();
+    public DbSet<Tabsan.EduSphere.Domain.Messaging.MessagingSettings> MessagingSettings => Set<Tabsan.EduSphere.Domain.Messaging.MessagingSettings>();
+    public DbSet<Tabsan.EduSphere.Domain.Achievements.Badge> Badges => Set<Tabsan.EduSphere.Domain.Achievements.Badge>();
+    public DbSet<Tabsan.EduSphere.Domain.Achievements.BadgeAward> BadgeAwards => Set<Tabsan.EduSphere.Domain.Achievements.BadgeAward>();
+    public DbSet<Tabsan.EduSphere.Domain.Achievements.Portfolio> Portfolios => Set<Tabsan.EduSphere.Domain.Achievements.Portfolio>();
+    public DbSet<Tabsan.EduSphere.Domain.Achievements.PortfolioEntry> PortfolioEntries => Set<Tabsan.EduSphere.Domain.Achievements.PortfolioEntry>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.CourseActivity> CourseActivities => Set<Tabsan.EduSphere.Domain.Lms.CourseActivity>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.WikiPage> WikiPages => Set<Tabsan.EduSphere.Domain.Lms.WikiPage>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.WikiRevision> WikiRevisions => Set<Tabsan.EduSphere.Domain.Lms.WikiRevision>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.GlossaryEntry> GlossaryEntries => Set<Tabsan.EduSphere.Domain.Lms.GlossaryEntry>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.DatabaseField> DatabaseFields => Set<Tabsan.EduSphere.Domain.Lms.DatabaseField>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.DatabaseRecord> DatabaseRecords => Set<Tabsan.EduSphere.Domain.Lms.DatabaseRecord>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.LessonPage> LessonPages => Set<Tabsan.EduSphere.Domain.Lms.LessonPage>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.LessonAttempt> LessonAttempts => Set<Tabsan.EduSphere.Domain.Lms.LessonAttempt>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.VideoCaption> VideoCaptions => Set<Tabsan.EduSphere.Domain.Lms.VideoCaption>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.VideoQuestion> VideoQuestions => Set<Tabsan.EduSphere.Domain.Lms.VideoQuestion>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.VideoQuestionAnswer> VideoQuestionAnswers => Set<Tabsan.EduSphere.Domain.Lms.VideoQuestionAnswer>();
+    // Insights: students at risk (the kept checks) and custom reports.
+    public DbSet<Tabsan.EduSphere.Domain.Insights.StudentRiskFlag> StudentRiskFlags => Set<Tabsan.EduSphere.Domain.Insights.StudentRiskFlag>();
+    public DbSet<Tabsan.EduSphere.Domain.Insights.CustomReport> CustomReports => Set<Tabsan.EduSphere.Domain.Insights.CustomReport>();
+    // Bookings: parent–teacher interviews and office hours.
+    public DbSet<Tabsan.EduSphere.Domain.Community.BookingSchedule> BookingSchedules => Set<Tabsan.EduSphere.Domain.Community.BookingSchedule>();
+    public DbSet<Tabsan.EduSphere.Domain.Community.BookingSlot> BookingSlots => Set<Tabsan.EduSphere.Domain.Community.BookingSlot>();
+    public DbSet<Tabsan.EduSphere.Domain.Community.SlotBooking> SlotBookings => Set<Tabsan.EduSphere.Domain.Community.SlotBooking>();
+    // Comments on school news.
+    public DbSet<Tabsan.EduSphere.Domain.Community.NewsComment> NewsComments => Set<Tabsan.EduSphere.Domain.Community.NewsComment>();
+    // House points.
+    public DbSet<Tabsan.EduSphere.Domain.Pastoral.House> Houses => Set<Tabsan.EduSphere.Domain.Pastoral.House>();
+    public DbSet<Tabsan.EduSphere.Domain.Pastoral.HouseMember> HouseMembers => Set<Tabsan.EduSphere.Domain.Pastoral.HouseMember>();
+    public DbSet<Tabsan.EduSphere.Domain.Pastoral.HousePointAward> HousePointAwards => Set<Tabsan.EduSphere.Domain.Pastoral.HousePointAward>();
     // Course copy: courses shared as templates, and the copies made into each course.
     public DbSet<Tabsan.EduSphere.Domain.Lms.CourseTemplate> CourseTemplates => Set<Tabsan.EduSphere.Domain.Lms.CourseTemplate>();
     public DbSet<Tabsan.EduSphere.Domain.Lms.CourseCopyRun> CourseCopyRuns => Set<Tabsan.EduSphere.Domain.Lms.CourseCopyRun>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.CourseTemplateFollower> CourseTemplateFollowers => Set<Tabsan.EduSphere.Domain.Lms.CourseTemplateFollower>();
+    public DbSet<Tabsan.EduSphere.Domain.Lms.CourseCopyLink> CourseCopyLinks => Set<Tabsan.EduSphere.Domain.Lms.CourseCopyLink>();
     // School community: news, events with replies, online forms with answers.
     public DbSet<Tabsan.EduSphere.Domain.Community.NewsPost> NewsPosts => Set<Tabsan.EduSphere.Domain.Community.NewsPost>();
     public DbSet<Tabsan.EduSphere.Domain.Community.NewsRead> NewsReads => Set<Tabsan.EduSphere.Domain.Community.NewsRead>();
@@ -225,6 +258,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Tabsan.EduSphere.Domain.Community.SchoolForm> SchoolForms => Set<Tabsan.EduSphere.Domain.Community.SchoolForm>();
     public DbSet<Tabsan.EduSphere.Domain.Community.FormField> FormFields => Set<Tabsan.EduSphere.Domain.Community.FormField>();
     public DbSet<Tabsan.EduSphere.Domain.Community.FormResponse> FormResponses => Set<Tabsan.EduSphere.Domain.Community.FormResponse>();
+    // Pictures added in the content editor.
+    public DbSet<Tabsan.EduSphere.Domain.Lms.EditorImage> EditorImages => Set<Tabsan.EduSphere.Domain.Lms.EditorImage>();
     // Pastoral care and wellbeing: notes, follow-ups, support plans, check-ins and each school's wellbeing team.
     public DbSet<Tabsan.EduSphere.Domain.Pastoral.PastoralRecord> PastoralRecords => Set<Tabsan.EduSphere.Domain.Pastoral.PastoralRecord>();
     public DbSet<Tabsan.EduSphere.Domain.Pastoral.PastoralNote> PastoralNotes => Set<Tabsan.EduSphere.Domain.Pastoral.PastoralNote>();

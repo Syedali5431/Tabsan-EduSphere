@@ -1,7 +1,13 @@
 {
+ "\"{0}\" cannot be used here.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "\"{0}\" is not available yet.": [
   "Views/Portal/ScormPlay.cshtml",
   "wwwroot/js/scorm-page.js"
+ ],
+ "\"{0}\" looks like a heading. Use a heading so it can be found and read as one.": [
+  "wwwroot/js/rich-editor.js"
  ],
  "#{0} · Random questions from a bank": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -12,8 +18,15 @@
  "#{0} · {1} · {2} marks · {3} response(s)": [
   "Views/Portal/QuizStatistics.cshtml"
  ],
+ "&larr; Back to Discussion": [
+  "Views/Portal/DiscussionThread.cshtml",
+  "Views/Portal/DiscussionThreadDetail.cshtml"
+ ],
  "(and a key file path in": [
   "Views/Portal/LtiTools.cshtml"
+ ],
+ "(first column)": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "(it requires a licence that includes SSO), then return to this page.": [
   "Views/Portal/SsoSettings.cshtml"
@@ -38,6 +51,12 @@
  "(no file)": [
   "Views/Portal/QuizReview.cshtml"
  ],
+ "(no filter)": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "(no grouping)": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
  "(one per line)": [
   "Views/Portal/LtiTools.cshtml"
  ],
@@ -53,7 +72,11 @@
   "Views/Portal/_QuizQuestionEditor.cshtml"
  ],
  "(student from another department)": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
+ ],
+ "(the students ticked)": [
+  "Views/Portal/HousePoints.cshtml"
  ],
  "(with DepartmentId) and": [
   "Views/Portal/UserImport.cshtml"
@@ -142,10 +165,15 @@
  ", use valid IDs from your current database.": [
   "Views/Portal/UserImport.cshtml"
  ],
+ "-- Choose --": [
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/Badges.cshtml"
+ ],
  "-- Select Assignment --": [
   "Views/Portal/RubricManage.cshtml"
  ],
  "-- Select Offering --": [
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/Gradebook.cshtml",
   "Views/Portal/RubricManage.cshtml"
  ],
@@ -172,6 +200,9 @@
  ],
  "0 = unlimited": [
   "Views/Portal/_AssignmentSettingsForm.cshtml"
+ ],
+ "0 leaves their messaging as it is. While paused they can read messages but not send any.": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "0 students × 0 courses selected": [
   "Views/Portal/Enrollments.cshtml"
@@ -209,8 +240,26 @@
  "; for students also": [
   "Views/Portal/UserImport.cshtml"
  ],
+ "A \"{\" is not closed.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "A Common Cartridge (.imscc or .zip), a Moodle backup (.mbz) or a QTI quiz (.xml or .zip)": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "A badge": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "A concern: say below what was done": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
  "A deleted course": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "A draft rubric is in the form below. Check it, change anything you need, then save it.": [
+  "Controllers"
+ ],
+ "A file was handed in with it.": [
+  "Views/Portal/_PortfolioEntries.cshtml"
  ],
  "A formal university degree certificate will be generated as a PDF.": [
   "Views/Portal/ReportDegreeCertificate.cshtml"
@@ -218,14 +267,32 @@
  "A group set splits the class into groups (for example “Project teams”). A student is in at most one group of each set. Choose a set on an assignment to make it group work.": [
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
+ "A heading is empty.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "A heading skips a level ({0} after {1}). Use the next level down.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "A high score is a prompt to look closer, not proof of plagiarism: quotations, references and shared templates also match.": [
   "Views/Portal/SimilarityReport.cshtml"
  ],
  "A key is stored. Leave this empty to keep it, or paste a new one to replace it. Entering a JWKS URL replaces the stored key.": [
   "Views/Portal/LtiTools.cshtml"
  ],
+ "A link": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "A link has no text.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "A link shows its address. Use words that describe the page instead.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "A modern workspace for institutional operations": [
   "Views/Portal/Dashboard.cshtml"
+ ],
+ "A new activity is hidden from students until you publish it.": [
+  "Views/Portal/Activities.cshtml"
  ],
  "A new calendar link is ready. The old link no longer works: subscribe again with the new one.": [
   "Controllers"
@@ -233,20 +300,51 @@
  "A new signing key is active. The previous key stays published for a while so tools that cached it keep working.": [
   "Controllers"
  ],
+ "A note for the students (optional)": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "A parent linked to a School student follows that child's results, attendance, fees and announcements in the EduSphere mobile app. One parent can have several children, and a child can have several parents.": [
   "Views/Portal/ParentLinks.cshtml"
  ],
  "A picture already online, starting with https://.": [
   "Views/Portal/EditNews.cshtml"
  ],
+ "A picture can be up to 5 MB.": [
+  "Controllers",
+  "wwwroot/js/rich-editor.js"
+ ],
+ "A picture has no description. Describe it for people who cannot see it.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "A picture is marked as decoration (no description). If it shows something important, describe it.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "A preview is not available for this file. Use Download to open it.": [
   "wwwroot/js/submission-page.js"
+ ],
+ "A reflection": [
+  "Views/Portal/Portfolio.cshtml"
  ],
  "A student attains an outcome when their mastery — combining evidence aligned directly to the program outcome and to the course outcomes mapped to it, using the outcome's calculation method — reaches the mastery points. Attainment is the share of assessed students who attained it.": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
  "A student's own earlier attempts and their group's work are not counted as matches.": [
   "Views/Portal/SimilaritySettings.cshtml"
+ ],
+ "A table has no header row. Screen readers use it to read each cell.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "A teacher approves new entries before the class sees them.": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "A teacher approves new terms before the class sees them.": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "A teacher approves students' entries first": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "A wiki the class writes together, a glossary of terms, a database of entries with your fields, and lessons whose answers lead to different pages. Add them to a module so students find them.": [
+  "Views/Portal/Activities.cshtml"
  ],
  "A4 Landscape": [
   "Views/Portal/ReportDegreeCertificate.cshtml"
@@ -268,6 +366,15 @@
  "AI assistant is currently unavailable.": [
   "Controllers",
   "wwwroot/js/site.js"
+ ],
+ "AI draft: check before saving": [
+  "Views/Portal/RubricManage.cshtml"
+ ],
+ "AI help": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "AI help is available to teaching staff.": [
+  "Controllers"
  ],
  "API Base URL": [
   "Views/Portal/Dashboard.cshtml"
@@ -342,8 +449,12 @@
  "ASPNETCORE_ENVIRONMENT": [
   "Views/Shared/Error.cshtml"
  ],
+ "Abandoned": [
+  "Views (inline expressions)"
+ ],
  "About": [
-  "Views/Portal/PastoralNote.cshtml"
+  "Views/Portal/PastoralNote.cshtml",
+  "Views/Portal/ReportBuilder.cshtml"
  ],
  "Absent": [
   "Views (inline expressions)",
@@ -369,6 +480,9 @@
  ],
  "Academic readability": [
   "Views/Portal/Dashboard.cshtml"
+ ],
+ "Accepted answers:": [
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "Accepted file type:": [
   "Views/Portal/UserImport.cshtml"
@@ -401,6 +515,9 @@
  "Access token URL": [
   "Views/Portal/LtiTools.cshtml"
  ],
+ "Accessibility check: {0} thing(s) to fix": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Accessible (your role)": [
   "Views/Portal/ModuleComposition.cshtml"
  ],
@@ -428,9 +545,13 @@
   "Views/Portal/StudentLifecycle.cshtml"
  ],
  "Actions": [
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/Badges.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
   "Views/Portal/News.cshtml",
   "Views/Portal/Payments.cshtml",
   "Views/Portal/Programs.cshtml",
+  "Views/Portal/ReportBuilder.cshtml",
   "Views/Portal/Results.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml",
@@ -438,9 +559,11 @@
  ],
  "Activate": [
   "Views (inline expressions)",
+  "Views/Portal/Announcements.cshtml",
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/Buildings.cshtml",
   "Views/Portal/Departments.cshtml",
+  "Views/Portal/Quizzes.cshtml",
   "Views/Portal/Rooms.cshtml",
   "Views/Portal/TimetableStudent.cshtml",
   "Views/Portal/TimetableTeacher.cshtml"
@@ -449,7 +572,8 @@
   "Views (inline expressions)"
  ],
  "Activate Enrollment": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
  ],
  "Activate Reports for Scope": [
   "Views/Portal/ReportCenter.cshtml"
@@ -471,6 +595,7 @@
   "Views (inline expressions)",
   "Views/Portal/AcademicDeadlines.cshtml",
   "Views/Portal/AdminUsers.cshtml",
+  "Views/Portal/Announcements.cshtml",
   "Views/Portal/Buildings.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
   "Views/Portal/Courses.cshtml",
@@ -483,6 +608,7 @@
   "Views/Portal/ReportSettings.cshtml",
   "Views/Portal/ResultCalculation.cshtml",
   "Views/Portal/Rooms.cshtml",
+  "Views/Portal/RubricManage.cshtml",
   "Views/Portal/SidebarSettings.cshtml"
  ],
  "Active Academic Vocabulary": [
@@ -500,10 +626,16 @@
  "Active only": [
   "Views/Portal/CourseMaterial.cshtml"
  ],
+ "Activities": [
+  "Views (inline expressions)",
+  "Views/Portal/Activities.cshtml"
+ ],
  "Activities that report with xAPI (Tin Can) send their statements here. Create credentials for each activity provider and enter the endpoint, key and secret in it.": [
   "Views/Portal/XapiSettings.cshtml"
  ],
  "Activity": [
+  "Views (inline expressions)",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/XapiSettings.cshtml"
  ],
  "Actor": [
@@ -570,6 +702,9 @@
  "Add Video": [
   "Views/Portal/LmsManage.cshtml"
  ],
+ "Add a comment": [
+  "Views/Portal/NewsPost.cshtml"
+ ],
  "Add a comment…": [
   "wwwroot/js/submission-viewer.js"
  ],
@@ -606,6 +741,9 @@
  ],
  "Add calendar, Subscribe from web, then paste the link.": [
   "Views/Portal/AcademicCalendar.cshtml"
+ ],
+ "Add captions": [
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Add comment": [
   "Views/Portal/AssignmentSubmission.cshtml",
@@ -644,11 +782,53 @@
  "Add question group": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
+ "Add questions that check understanding": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Add the answer options and mark the one correct answer.": [
   "wwwroot/js/quiz-editor.js"
  ],
+ "Add the badge": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Add the entry": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Add the field": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Add the house": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Add the link": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
  "Add the options and tick every correct one. With partial credit, wrong picks cancel right picks.": [
   "wwwroot/js/quiz-editor.js"
+ ],
+ "Add the page": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Add the question": [
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "Add the reflection": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Add the term": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Add the ticked questions": [
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Add the times": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Add the work": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Add times": [
+  "Views/Portal/BookingSchedule.cshtml"
  ],
  "Add to Google Calendar": [
   "Views/Portal/AcademicCalendar.cshtml"
@@ -660,11 +840,23 @@
   "Views/Portal/LiveClasses.cshtml",
   "Views/Shared/Components/UpcomingLiveClasses/Default.cshtml"
  ],
+ "Add to the portfolio": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
  "Add to the team": [
   "Views/Portal/PastoralSetup.cshtml"
  ],
  "Add to your own calendar": [
   "Views/Portal/AcademicCalendar.cshtml"
+ ],
+ "Added to the portfolio.": [
+  "Controllers"
+ ],
+ "Added: {0}": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Adding the picture…": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Additional certificate file not found.": [
   "Controllers"
@@ -723,6 +915,14 @@
  "Administrative access": [
   "Views/Portal/AdminUsers.cshtml"
  ],
+ "Admins": [
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "Admission date": [
+  "Views (inline expressions)"
+ ],
  "Advanced Audit": [
   "Sidebar"
  ],
@@ -746,6 +946,12 @@
  ],
  "After {0}": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
+ ],
+ "Align left": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Align right": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Aligned": [
   "Views/Portal/Outcomes.cshtml"
@@ -900,6 +1106,9 @@
   "Views/Portal/UserImport.cshtml",
   "Views/Portal/UserSettings.cshtml"
  ],
+ "All activities": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "All answers saved": [
   "Views/Portal/TakeQuizAttempt.cshtml",
   "wwwroot/js/take-quiz.js"
@@ -910,12 +1119,18 @@
  "All banks I can use": [
   "Views/Portal/QuestionBanks.cshtml"
  ],
+ "All bookings": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
  "All campuses": [
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/Buildings.cshtml",
   "Views/Portal/Departments.cshtml",
   "Views/Portal/Rooms.cshtml",
   "Views/Portal/TimetableTeacher.cshtml"
+ ],
+ "All courses": [
+  "Views/Portal/AtRiskCourse.cshtml"
  ],
  "All day": [
   "Views/Portal/AcademicCalendar.cshtml",
@@ -951,8 +1166,19 @@
  "All news": [
   "Views/Portal/NewsPost.cshtml"
  ],
+ "All pages": [
+  "Views/Portal/WikiPage.cshtml"
+ ],
+ "All portfolios": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
  "All programs": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "All reports": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/ReportBuilderRun.cshtml"
  ],
  "All required courses have been planned or passed — no additional recommendations.": [
   "Views/Portal/StudyPlanRecommendations.cshtml"
@@ -1009,8 +1235,17 @@
  "Already linked to this parent": [
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "Already up to date.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Also anyone with its link": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
  "Also configured:": [
   "Views/Portal/SsoSettings.cshtml"
+ ],
+ "Also reported": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "Amount": [
   "Views/Portal/Payments.cshtml",
@@ -1069,10 +1304,12 @@
   "Views/Portal/CourseLms.cshtml"
  ],
  "Anonymous": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/GradingWorkspace.cshtml"
  ],
  "Anonymous (names revealed)": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/GradingWorkspace.cshtml"
  ],
  "Anonymous grading (hide names until grades are posted)": [
   "Views/Portal/_AssignmentSettingsForm.cshtml"
@@ -1082,6 +1319,7 @@
  ],
  "Answer": [
   "Views/Portal/FormResponses.cshtml",
+  "Views/Portal/Lesson.cshtml",
   "Views/Portal/QuizReview.cshtml",
   "Views/Portal/_QuizQuestionEditor.cshtml"
  ],
@@ -1093,6 +1331,13 @@
  ],
  "Answer options": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
+ ],
+ "Answer them as you watch.": [
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "Answer {0}": [
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Answered": [
   "Views/Portal/FillForm.cshtml",
@@ -1106,6 +1351,9 @@
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/SchoolForms.cshtml"
  ],
+ "Answers (for a question)": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Answers are taken until then; a day before, everyone who has not answered is reminded.": [
   "Views/Portal/EditForm.cshtml"
  ],
@@ -1117,6 +1365,12 @@
  ],
  "Any program": [
   "Views/Portal/Outcomes.cshtml"
+ ],
+ "Anyone with this link sees the portfolio. Choose another option to turn the link off; sharing by link again makes a new one.": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Anything the school should know (optional)": [
+  "Views/Portal/MessageThread.cshtml"
  ],
  "Anything you would like to add?": [
   "Views/Portal/Wellbeing.cshtml"
@@ -1178,6 +1432,7 @@
   "Views/Portal/GraduationApplicationDetail.cshtml"
  ],
  "Approve": [
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/Fyp.cshtml",
   "Views/Portal/GraduationApplicationDetail.cshtml",
   "Views/Portal/GraduationApplications.cshtml",
@@ -1193,6 +1448,9 @@
   "Views (inline expressions)"
  ],
  "Approved modification request correction.": [
+  "Controllers"
+ ],
+ "Approved.": [
   "Controllers"
  ],
  "Approver": [
@@ -1218,6 +1476,9 @@
  ],
  "Ask about courses, schedules, results, or portal workflows.": [
   "Views/Shared/ChatPanel.cshtml"
+ ],
+ "Ask its owner for a new link.": [
+  "Views/Portal/../Credentials/Portfolio.cshtml"
  ],
  "Ask me anything about your studies!": [
   "Views/Portal/AiChat.cshtml"
@@ -1251,6 +1512,7 @@
   "Views/Portal/Helpdesk.cshtml"
  ],
  "Assignment": [
+  "Views (inline expressions)",
   "Views/Portal/HelpdeskDetail.cshtml",
   "Views/Portal/ReportAssignments.cshtml",
   "Views/Portal/Results.cshtml",
@@ -1277,8 +1539,12 @@
  "Assignment updated.": [
   "Controllers"
  ],
+ "Assignment work": [
+  "Views (inline expressions)"
+ ],
  "Assignments": [
   "Sidebar",
+  "Views (inline expressions)",
   "Views/Portal/Analytics.cshtml",
   "Views/Portal/AssignmentPolicies.cshtml",
   "Views/Portal/Assignments.cshtml",
@@ -1291,8 +1557,20 @@
  "At (UTC)": [
   "Views/Portal/AuditLogs.cshtml"
  ],
+ "At (m:ss)": [
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
  "At least one type must remain enabled.": [
   "Views/Portal/InstitutionPolicy.cshtml"
+ ],
+ "At risk in more than one course": [
+  "Views/Portal/AtRisk.cshtml"
+ ],
+ "At risk since": [
+  "Views (inline expressions)"
+ ],
+ "At risk since {0}": [
+  "Views/Portal/AtRiskCourse.cshtml"
  ],
  "Attach a file or add submission text before submitting.": [
   "Controllers"
@@ -1329,11 +1607,17 @@
  ],
  "Attendance": [
   "Sidebar",
+  "Views (inline expressions)",
+  "Views/Portal/AtRiskCourse.cshtml",
   "Views/Portal/Attendance.cshtml",
   "Views/Shared/_Layout.cshtml"
  ],
  "Attendance %": [
+  "Views (inline expressions)",
   "Views/Portal/ReportLowAttendance.cshtml"
+ ],
+ "Attendance (from 3 classes): under 60% gives 30 points, under 75% gives 20, under 85% gives 8.": [
+  "Views/Portal/_RiskModelExplained.cshtml"
  ],
  "Attendance ({0})": [
   "Views/Portal/LiveClasses.cshtml"
@@ -1386,6 +1670,9 @@
   "Views/Portal/ReportAttendance.cshtml",
   "Views/Portal/ReportLowAttendance.cshtml"
  ],
+ "Attended {0}% of classes ({1} of {2})": [
+  "Views (inline expressions)"
+ ],
  "Attribute mapping": [
   "Views/Portal/SsoSettings.cshtml"
  ],
@@ -1427,14 +1714,34 @@
  "Available Timetables": [
   "Views/Portal/TimetableAdmin.cshtml"
  ],
+ "Average": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
  "Average CGPA": [
   "Views/Portal/ReportGpa.cshtml"
  ],
  "Average CGPA:": [
   "Views/Portal/ReportGpa.cshtml"
  ],
+ "Average mark": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "Average mark %": [
+  "Views (inline expressions)"
+ ],
+ "Average mark {0}% across {1} marked pieces of work": [
+  "Views (inline expressions)"
+ ],
  "Average marks": [
   "Views/Portal/QuizStatistics.cshtml"
+ ],
+ "Average {0}": [
+  "Views (inline expressions)",
+  "Views/Portal/_ReportResults.cshtml"
+ ],
+ "Average {0} from {1} check-ins; {2} low": [
+  "Views (inline expressions)",
+  "Views/Portal/Pastoral.cshtml"
  ],
  "Avg Marks": [
   "Views/Portal/Analytics.cshtml"
@@ -1453,6 +1760,9 @@
  ],
  "Awaiting marking": [
   "Views/Portal/QuizReview.cshtml"
+ ],
+ "Awarded to {0} by {1} on {2}.": [
+  "Views/Portal/../Credentials/Verify.cshtml"
  ],
  "Bachelor": [
   "Views/Portal/ReportDegreeCertificate.cshtml"
@@ -1482,6 +1792,7 @@
   "Views/Portal/SimilarityReport.cshtml"
  ],
  "Back to course content": [
+  "Views/Portal/Activities.cshtml",
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Back to live classes": [
@@ -1502,11 +1813,24 @@
  "Back to the course content": [
   "Views/Portal/ScormReport.cshtml"
  ],
+ "Back to the module": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Back to the package": [
   "Views/Portal/ScormPlay.cshtml"
  ],
  "Backup & DR": [
   "Sidebar"
+ ],
+ "Badge": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Badges": [
+  "Sidebar",
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Badges and certificates you earned. Each one has a link that shows anyone it is genuine, for an application or your CV.": [
+  "Views/Portal/MyBadges.cshtml"
  ],
  "Bank": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -1554,10 +1878,51 @@
  "Blank [[": [
   "wwwroot/js/quiz-editor.js"
  ],
+ "Body": [
+  "Views/Portal/LmsManage.cshtml"
+ ],
  "Body (HTML allowed)": [
   "Views/Portal/LmsManage.cshtml"
  ],
+ "Bold": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Book": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Book a time with your teacher, and see the times you have booked.": [
+  "Views (inline expressions)",
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Booked by": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Booked for": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Booked. You will get a reminder the day before.": [
+  "Controllers"
+ ],
+ "Booking closes (your time, optional)": [
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Bookings": [
+  "Sidebar",
+  "Views (inline expressions)",
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Bookings not found.": [
+  "Controllers"
+ ],
  "Bring in modules, pages, assignments, quizzes and files from another course you teach, or from a template, instead of building the course again.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Bring in the latest changes": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Bringing in the changes…": [
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Browse Course Materials": [
@@ -1597,14 +1962,32 @@
  "Bulk Grade Upload (CSV)": [
   "Views/Portal/Gradebook.cshtml"
  ],
+ "Bulleted list": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Bullying or unkind": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
+  "Views/Portal/MessageThread.cshtml"
+ ],
  "Button label": [
   "Views/Portal/SsoSettings.cshtml"
  ],
  "By": [
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/Pastoral.cshtml",
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "By a teacher": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "By notification and email.": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "CGPA": [
+  "Views (inline expressions)"
  ],
  "CGPA:": [
   "Views/Portal/DegreeAudit.cshtml",
@@ -1737,6 +2120,8 @@
   "Views/Portal/AcademicDeadlines.cshtml",
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/Attendance.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
   "Views/Portal/Courses.cshtml",
   "Views/Portal/Departments.cshtml",
@@ -1748,13 +2133,24 @@
   "Views/Portal/Payments.cshtml",
   "Views/Portal/Prerequisites.cshtml",
   "Views/Portal/Quizzes.cshtml",
-  "Views/Portal/Results.cshtml"
+  "Views/Portal/Results.cshtml",
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Cancel booking": [
+  "Views/Portal/BookingSchedule.cshtml"
  ],
  "Cancel editing": [
   "Views/Portal/LiveClasses.cshtml"
  ],
  "Cancel the event": [
   "Views/Portal/EventReplies.cshtml"
+ ],
+ "Cancel this booking?": [
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Cancel this booking? The family or student is told.": [
+  "Views/Portal/BookingSchedule.cshtml"
  ],
  "Cancel this class? Students will be told.": [
   "Views/Portal/LiveClasses.cshtml"
@@ -1763,6 +2159,7 @@
   "Views/Portal/Payments.cshtml"
  ],
  "Cancelled": [
+  "Views (inline expressions)",
   "Views/Portal/AcademicCalendar.cshtml",
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
@@ -1780,6 +2177,12 @@
  "Capacity": [
   "Views/Portal/Rooms.cshtml"
  ],
+ "Caption file (.vtt or .srt)": [
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "Captions and questions": [
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
  "Card-based layout aligned to the new design system": [
   "Views/Portal/Dashboard.cshtml"
  ],
@@ -1794,9 +2197,17 @@
   "Views/Portal/HelpdeskCreate.cshtml",
   "Views/Portal/PastoralNote.cshtml"
  ],
+ "Centre": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Certificate": [
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/GraduationApplications.cshtml",
   "Views/Portal/GraduationApply.cshtml"
+ ],
+ "Certificate (PDF)": [
+  "Views/Portal/../Credentials/Verify.cshtml",
+  "Views/Portal/MyBadges.cshtml"
  ],
  "Certificate Preview": [
   "Views/Portal/ReportDegreeCertificate.cshtml"
@@ -1824,6 +2235,8 @@
   "Views/Portal/News.cshtml",
   "Views/Portal/NewsPost.cshtml",
   "Views/Portal/PastoralStudent.cshtml",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderRun.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml",
   "Views/Shared/_LanguageSwitcher.cshtml"
@@ -1854,12 +2267,29 @@
   "Controllers",
   "Views/Portal/PastoralPlan.cshtml"
  ],
+ "Change the report": [
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "Change the title or text": [
+  "Views/Portal/_PortfolioEntries.cshtml"
+ ],
  "Change your password": [
   "Views/Portal/ForceChangePassword.cshtml",
   "Views/Portal/UserSettings.cshtml"
  ],
+ "Change your time": [
+  "Views (inline expressions)",
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Changed by the AI. Read it before you save.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Changed by your translators": [
   "Views/Portal/LanguageSettings.cshtml"
+ ],
+ "Changed in this course, so the course's own version was kept.": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Changes apply to attempts started after you save. To rescore finished attempts, use": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -1867,8 +2297,18 @@
  "Changes take effect immediately for all users.": [
   "Views/Portal/InstitutionPolicy.cshtml"
  ],
+ "Check a badge": [
+  "Views (inline expressions)",
+  "Views/Portal/../Credentials/Verify.cshtml"
+ ],
+ "Check accessibility": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Check again": [
   "wwwroot/js/grading-workspace.js"
+ ],
+ "Check every course now": [
+  "Views/Portal/AtRisk.cshtml"
  ],
  "Check every handed-in attempt": [
   "Views/Portal/AssignmentOptions.cshtml"
@@ -1882,11 +2322,26 @@
  "Check submissions": [
   "Views/Portal/SimilaritySettings.cshtml"
  ],
+ "Check that the whole link was copied.": [
+  "Views/Portal/../Credentials/Verify.cshtml"
+ ],
+ "Check this badge": [
+  "Views/Portal/_PortfolioEntries.cshtml"
+ ],
  "Check-ins": [
+  "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "Check-ins over time": [
   "Views/Portal/PastoralStudent.cshtml"
  ],
  "Check-ins waiting for someone": [
   "Views/Portal/Pastoral.cshtml"
+ ],
+ "Checked": [
+  "Views (inline expressions)"
+ ],
+ "Checked just now from attendance, work, marks and activity. Talk to the students at the top first.": [
+  "Views/Portal/AtRiskCourse.cshtml"
  ],
  "Checker": [
   "Views/Portal/SimilaritySettings.cshtml"
@@ -1895,6 +2350,7 @@
   "Views/Portal/AssignmentOptions.cshtml"
  ],
  "Checking…": [
+  "Views/Portal/AtRisk.cshtml",
   "Views/Portal/Notifications.cshtml"
  ],
  "Checks handed-in assignment work for copied text. Turn it on per assignment in the assignment's options.": [
@@ -1902,6 +2358,12 @@
  ],
  "Children of {0}": [
   "Views/Portal/ParentLinks.cshtml"
+ ],
+ "Choice": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Choices (one per line)": [
+  "Views/Portal/Activity.cshtml"
  ],
  "Choices so far": [
   "Views/Portal/FormResponses.cshtml"
@@ -1912,16 +2374,26 @@
  "Choose a bank to see and edit its questions.": [
   "Views/Portal/QuestionBanks.cshtml"
  ],
+ "Choose a caption file.": [
+  "Controllers"
+ ],
  "Choose a class": [
   "Views/Portal/PastoralNote.cshtml"
  ],
  "Choose a class or find a student first.": [
   "Views/Portal/PastoralNote.cshtml"
  ],
+ "Choose a class…": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Choose a course file.": [
+  "Controllers"
+ ],
  "Choose a course to see its modules.": [
   "Views/Portal/CourseLms.cshtml"
  ],
  "Choose a course…": [
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Choose a department and {0}, tick the courses and the students, then enroll them all at once.": [
@@ -1954,6 +2426,9 @@
   "Views/Portal/ScormPlay.cshtml",
   "wwwroot/js/scorm-page.js"
  ],
+ "Choose a picture.": [
+  "Controllers"
+ ],
  "Choose a program…": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
@@ -1963,7 +2438,14 @@
  "Choose a student or group and a due date.": [
   "Controllers"
  ],
+ "Choose a time": [
+  "Views (inline expressions)",
+  "Views/Portal/Bookings.cshtml"
+ ],
  "Choose an .xlsx file to import.": [
+  "Controllers"
+ ],
+ "Choose an assignment first.": [
   "Controllers"
  ],
  "Choose an offering…": [
@@ -1997,6 +2479,9 @@
  "Choose when the event starts.": [
   "Controllers"
  ],
+ "Choose when the first time starts and when the last one ends.": [
+  "Controllers"
+ ],
  "Choose your own group.": [
   "Views (inline expressions)"
  ],
@@ -2006,6 +2491,9 @@
   "Views/Portal/ParentLinks.cshtml",
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/TakeQuizAttempt.cshtml"
+ ],
+ "Choosing another time moves your booking.": [
+  "Views/Portal/BookingSchedule.cshtml"
  ],
  "Class": [
   "Views (inline expressions)",
@@ -2021,6 +2509,10 @@
  ],
  "Class list": [
   "Views (inline expressions)"
+ ],
+ "Class or level (optional)": [
+  "Views/Portal/QuizBuilder.cshtml",
+  "Views/Portal/RubricManage.cshtml"
  ],
  "Class {0}": [
   "Views/Portal/ParentLinks.cshtml"
@@ -2053,6 +2545,9 @@
  "Clear Filter": [
   "Views/Portal/Payments.cshtml"
  ],
+ "Clear formatting": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Click": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
@@ -2077,13 +2572,31 @@
  ],
  "Close": [
   "Views/Portal/AcademicCalendar.cshtml",
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/Announcements.cshtml",
+  "Views/Portal/Assignments.cshtml",
+  "Views/Portal/AtRisk.cshtml",
+  "Views/Portal/AtRiskCourse.cshtml",
+  "Views/Portal/Badges.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml",
+  "Views/Portal/CourseCatalog.cshtml",
   "Views/Portal/CourseCopy.cshtml",
+  "Views/Portal/DiscussionThread.cshtml",
+  "Views/Portal/DiscussionThreadDetail.cshtml",
+  "Views/Portal/Enrollments.cshtml",
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/HelpdeskDetail.cshtml",
+  "Views/Portal/HousePoints.cshtml",
+  "Views/Portal/Lesson.cshtml",
   "Views/Portal/LmsManage.cshtml",
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/MessageThread.cshtml",
   "Views/Portal/Messages.cshtml",
+  "Views/Portal/MyBadges.cshtml",
   "Views/Portal/NewMessage.cshtml",
   "Views/Portal/News.cshtml",
   "Views/Portal/NewsPost.cshtml",
@@ -2091,16 +2604,23 @@
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Portal/PastoralStudent.cshtml",
   "Views/Portal/Payments.cshtml",
+  "Views/Portal/Portfolio.cshtml",
+  "Views/Portal/Portfolios.cshtml",
   "Views/Portal/Prerequisites.cshtml",
   "Views/Portal/QuestionBanks.cshtml",
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/QuizGrading.cshtml",
   "Views/Portal/QuizStatistics.cshtml",
+  "Views/Portal/Quizzes.cshtml",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/ReportBuilderRun.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml",
   "Views/Portal/SsoSettings.cshtml",
   "Views/Portal/UserImport.cshtml",
-  "Views/Portal/Wellbeing.cshtml"
+  "Views/Portal/Wellbeing.cshtml",
+  "Views/Portal/WikiPage.cshtml"
  ],
  "Close AI assistant": [
   "Views/Shared/ChatPanel.cshtml",
@@ -2112,8 +2632,12 @@
  "Close the form": [
   "Views/Portal/FormResponses.cshtml"
  ],
+ "Close the report": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
  "Closed": [
   "Views/Portal/AssignmentSubmission.cshtml",
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/Discussion.cshtml",
   "Views/Portal/DiscussionThread.cshtml",
   "Views/Portal/DiscussionThreadDetail.cshtml",
@@ -2143,6 +2667,9 @@
   "Views/Portal/StudyPlanRecommendations.cshtml",
   "Views/Portal/TenantManagement.cshtml"
  ],
+ "Collect your best work, what you learned and your badges. Keep a portfolio to yourself, share it with your teachers, or share it by link.": [
+  "Views/Portal/Portfolios.cshtml"
+ ],
  "College": [
   "Views/Portal/AdminUsers.cshtml",
   "Views/Portal/Departments.cshtml",
@@ -2155,6 +2682,16 @@
  ],
  "College mode": [
   "Views/Portal/Dashboard.cshtml"
+ ],
+ "Colour": [
+  "Views/Portal/Badges.cshtml",
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Column": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "Columns": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Coming": [
   "Views/Portal/SchoolEvents.cshtml"
@@ -2174,6 +2711,12 @@
  ],
  "Comments": [
   "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Comments ({0})": [
+  "Views/Portal/NewsPost.cshtml"
+ ],
+ "Common Cartridge": [
+  "Views (inline expressions)"
  ],
  "Compact (14px)": [
   "Views/Portal/DashboardSettings.cshtml"
@@ -2221,9 +2764,16 @@
  "Concern": [
   "Views (inline expressions)"
  ],
+ "Concern: acted on": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
  "Concerns": [
   "Views/Portal/Pastoral.cshtml",
   "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "Condition": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Confidential": [
   "Views/Portal/PastoralStudent.cshtml"
@@ -2238,12 +2788,20 @@
  "Configure API": [
   "Views/Portal/AcademicCalendar.cshtml",
   "Views/Portal/AcademicDeadlines.cshtml",
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/AdminUsers.cshtml",
   "Views/Portal/AiChat.cshtml",
   "Views/Portal/Analytics.cshtml",
   "Views/Portal/Assignments.cshtml",
+  "Views/Portal/AtRisk.cshtml",
+  "Views/Portal/AtRiskCourse.cshtml",
   "Views/Portal/Attendance.cshtml",
+  "Views/Portal/Badges.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/CampusManagement.cshtml",
+  "Views/Portal/CourseCatalog.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
   "Views/Portal/CourseMaterialStudent.cshtml",
   "Views/Portal/Courses.cshtml",
@@ -2254,8 +2812,12 @@
   "Views/Portal/Helpdesk.cshtml",
   "Views/Portal/HelpdeskCreate.cshtml",
   "Views/Portal/HelpdeskDetail.cshtml",
+  "Views/Portal/HousePoints.cshtml",
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/MessageThread.cshtml",
   "Views/Portal/Messages.cshtml",
+  "Views/Portal/MyBadges.cshtml",
   "Views/Portal/NewMessage.cshtml",
   "Views/Portal/News.cshtml",
   "Views/Portal/Notifications.cshtml",
@@ -2263,9 +2825,14 @@
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Portal/PastoralStudent.cshtml",
   "Views/Portal/Payments.cshtml",
+  "Views/Portal/Portfolio.cshtml",
+  "Views/Portal/Portfolios.cshtml",
   "Views/Portal/Programs.cshtml",
   "Views/Portal/QuestionBanks.cshtml",
   "Views/Portal/Quizzes.cshtml",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/ReportBuilderRun.cshtml",
   "Views/Portal/ResultCalculation.cshtml",
   "Views/Portal/Results.cshtml",
   "Views/Portal/RubricManage.cshtml",
@@ -2340,7 +2907,11 @@
   "Views/Portal/LtiTools.cshtml"
  ],
  "Continue": [
-  "Views/Lti/AutoPost.cshtml"
+  "Views/Lti/AutoPost.cshtml",
+  "Views/Portal/Lesson.cshtml"
+ ],
+ "Continue the video": [
+  "wwwroot/js/video-questions.js"
  ],
  "Contributes to": [
   "Views/Portal/Outcomes.cshtml"
@@ -2365,6 +2936,7 @@
  ],
  "Copy": [
   "Views/Portal/AcademicCalendar.cshtml",
+  "Views/Portal/ReportBuilder.cshtml",
   "Views/Portal/SsoSettings.cshtml"
  ],
  "Copy content from another course": [
@@ -2382,6 +2954,9 @@
  ],
  "Copy selected into this quiz": [
   "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Copy, import or export content": [
+  "Views/Portal/LmsManage.cshtml"
  ],
  "Copying into": [
   "Views/Portal/CourseCopy.cshtml"
@@ -2402,7 +2977,8 @@
   "Views/Portal/DegreeAudit.cshtml"
  ],
  "Correct": [
-  "Views/Portal/Attendance.cshtml"
+  "Views/Portal/Attendance.cshtml",
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "Correct Attendance": [
   "Views/Portal/Attendance.cshtml"
@@ -2437,6 +3013,9 @@
  "Could not save — retrying.": [
   "wwwroot/js/take-quiz.js"
  ],
+ "Count": [
+  "Views (inline expressions)"
+ ],
  "Counts as": [
   "Views/Portal/LiveSessionAttendance.cshtml"
  ],
@@ -2444,10 +3023,15 @@
   "Views/Portal/DashboardSettings.cshtml"
  ],
  "Course": [
+  "Views (inline expressions)",
   "Views/Portal/Analytics.cshtml",
   "Views/Portal/AssignmentPolicies.cshtml",
   "Views/Portal/Assignments.cshtml",
+  "Views/Portal/AtRisk.cshtml",
   "Views/Portal/Attendance.cshtml",
+  "Views/Portal/Badges.cshtml",
+  "Views/Portal/Bookings.cshtml",
+  "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/CourseLms.cshtml",
   "Views/Portal/Courses.cshtml",
   "Views/Portal/Enrollments.cshtml",
@@ -2482,6 +3066,11 @@
  ],
  "Course Announcements": [
   "Views/Portal/Announcements.cshtml"
+ ],
+ "Course Catalogue": [
+  "Sidebar",
+  "Views (inline expressions)",
+  "Views/Portal/CourseCatalog.cshtml"
  ],
  "Course Code": [
   "Views/Portal/Courses.cshtml",
@@ -2535,6 +3124,12 @@
  "Course added to plan.": [
   "Controllers"
  ],
+ "Course code": [
+  "Views (inline expressions)"
+ ],
+ "Course code, title or department": [
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
  "Course content": [
   "Views/Portal/CourseMaterial.cshtml"
  ],
@@ -2585,6 +3180,8 @@
  ],
  "Courses": [
   "Sidebar",
+  "Views (inline expressions)",
+  "Views/Portal/AtRisk.cshtml",
   "Views/Portal/Courses.cshtml",
   "Views/Shared/_Layout.cshtml"
  ],
@@ -2594,8 +3191,20 @@
  "Courses and active offerings": [
   "Views/Portal/Courses.cshtml"
  ],
+ "Courses enrolled": [
+  "Views (inline expressions)"
+ ],
+ "Courses open for enrolment. Join one here, or type the join code your teacher gave you.": [
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
+ "Courses running now": [
+  "Views/Portal/AtRisk.cshtml"
+ ],
  "Courses that are closed, or whose {0} is closed, cannot take new enrollments.{1}": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "Courses that follow this template": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Courses:": [
   "Views/Portal/StudyPlan.cshtml"
@@ -2747,6 +3356,9 @@
  "Credits Earned": [
   "Views/Portal/GraduationEligibility.cshtml"
  ],
+ "Criteria": [
+  "Views/Portal/RubricManage.cshtml"
+ ],
  "Criterion": [
   "Views/Portal/RubricView.cshtml"
  ],
@@ -2809,8 +3421,14 @@
  "Dashboard is available only for SuperAdmin users.": [
   "Controllers"
  ],
+ "Database": [
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml"
+ ],
  "Date": [
+  "Views (inline expressions)",
   "Views/Portal/AcademicDeadlines.cshtml",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/Attendance.cshtml",
   "Views/Portal/EditForm.cshtml",
   "Views/Portal/GraduationApplicationDetail.cshtml"
@@ -2843,11 +3461,16 @@
  "Day Filter": [
   "Views/Portal/TimetableStudent.cshtml"
  ],
+ "Days since last active": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
  "Deactivate": [
   "Views (inline expressions)",
+  "Views/Portal/Announcements.cshtml",
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/Buildings.cshtml",
   "Views/Portal/Departments.cshtml",
+  "Views/Portal/Quizzes.cshtml",
   "Views/Portal/Rooms.cshtml",
   "Views/Portal/TimetableStudent.cshtml",
   "Views/Portal/TimetableTeacher.cshtml"
@@ -2856,7 +3479,8 @@
   "Views (inline expressions)"
  ],
  "Deactivate Enrollment": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
  ],
  "Deactivate Reports for Scope": [
   "Views/Portal/ReportCenter.cshtml"
@@ -2993,6 +3617,7 @@
   "Views/Portal/LmsManage.cshtml",
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/Quizzes.cshtml",
+  "Views/Portal/ReportBuilder.cshtml",
   "Views/Portal/RubricManage.cshtml",
   "Views/Portal/StudyPlan.cshtml"
  ],
@@ -3008,6 +3633,24 @@
  ],
  "Delete rubric?": [
   "Views/Portal/RubricManage.cshtml"
+ ],
+ "Delete the activity": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Delete the portfolio": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Delete the report {0}?": [
+  "Views/Portal/ReportBuilder.cshtml"
+ ],
+ "Delete these bookings": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Delete these bookings? Everyone who booked is told.": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Delete this activity and everything in it?": [
+  "Views/Portal/Activity.cshtml"
  ],
  "Delete this announcement?": [
   "Views/Portal/Announcements.cshtml"
@@ -3036,6 +3679,9 @@
  "Delete this plan?": [
   "Views/Portal/StudyPlan.cshtml"
  ],
+ "Delete this portfolio? Your work and badges stay where they are.": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
  "Delete this question?": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
@@ -3052,6 +3698,7 @@
   "Views/Portal/QuizBuilder.cshtml"
  ],
  "Department": [
+  "Views (inline expressions)",
   "Views/Portal/Analytics.cshtml",
   "Views/Portal/Announcements.cshtml",
   "Views/Portal/Assignments.cshtml",
@@ -3157,9 +3804,14 @@
  "Dept": [
   "Views/Portal/Courses.cshtml"
  ],
+ "Describe the picture for people who cannot see it (leave empty only if it is decoration):": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Description": [
   "Views/Portal/AcademicDeadlines.cshtml",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/Assignments.cshtml",
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
   "Views/Portal/EditEvent.cshtml",
@@ -3170,12 +3822,15 @@
   "Views/Shared/Components/ExternalTools/Default.cshtml"
  ],
  "Description (optional)": [
-  "Views/Portal/LiveClasses.cshtml"
+  "Views/Portal/LiveClasses.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Design note": [
   "Views/Portal/Dashboard.cshtml"
  ],
  "Details": [
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/HelpdeskCreate.cshtml",
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/Results.cshtml"
@@ -3200,6 +3855,9 @@
  ],
  "Disable 2FA": [
   "Views/Portal/TwoFactorSettings.cshtml"
+ ],
+ "Discard the drafts": [
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "Discrimination": [
   "Views/Portal/QuizStatistics.cshtml"
@@ -3250,7 +3908,8 @@
   "Views/Portal/GenerateCertificates.cshtml"
  ],
  "Done": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/AssignmentSubmission.cshtml"
  ],
  "Done — this device will show EduSphere notifications.": [
   "wwwroot/js/pwa.js"
@@ -3258,7 +3917,12 @@
  "Download": [
   "Views/Portal/GenerateCertificates.cshtml",
   "Views/Portal/GraduationApplicationDetail.cshtml",
-  "Views/Portal/ModuleItem.cshtml"
+  "Views/Portal/ModuleItem.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/ReportBuilderRun.cshtml"
+ ],
+ "Download .imscc file": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Download CSV": [
   "Views/Portal/Enrollments.cshtml"
@@ -3302,6 +3966,12 @@
  "Download file": [
   "Views/Portal/CourseMaterial.cshtml"
  ],
+ "Download its modules, pages, links, assignments, quizzes and pictures as a Common Cartridge file (.imscc), which Canvas, Moodle and most other systems import.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Download the report to get every row.": [
+  "Views/Portal/_ReportResults.cshtml"
+ ],
  "Download the template": [
   "Views/Portal/Outcomes.cshtml"
  ],
@@ -3314,8 +3984,28 @@
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/LmsManage.cshtml",
   "Views/Portal/News.cshtml",
+  "Views/Portal/QuizBuilder.cshtml",
+  "Views/Portal/Quizzes.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml"
+ ],
+ "Draft a rubric with AI": [
+  "Views/Portal/RubricManage.cshtml"
+ ],
+ "Draft questions": [
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Draft questions are ready. Check them, then add the ones you want.": [
+  "Controllers"
+ ],
+ "Draft questions removed.": [
+  "Controllers"
+ ],
+ "Draft questions with AI": [
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Draft with AI": [
+  "Views/Portal/RubricManage.cshtml"
  ],
  "Draw random questions": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -3328,6 +4018,9 @@
  ],
  "Drop {0}?": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "Dropped": [
+  "Views (inline expressions)"
  ],
  "Due": [
   "Views/Portal/AcademicCalendar.cshtml",
@@ -3350,6 +4043,9 @@
  ],
  "Due Date (UTC)": [
   "Views/Portal/Assignments.cshtml"
+ ],
+ "Due date": [
+  "Views (inline expressions)"
  ],
  "Due dates, availability windows, peer review dates and module unlock dates all move together.": [
   "Views/Portal/CourseCopy.cshtml"
@@ -3394,16 +4090,23 @@
  "Each prompt has one correct answer. Wrong extra answers make it harder.": [
   "wwwroot/js/quiz-editor.js"
  ],
+ "Each student gets points out of 100 in each course. 50 points or more is high risk, 25 or more is medium risk. Courses are checked every few hours, and teachers are told when a student becomes high risk.": [
+  "Views/Portal/_RiskModelExplained.cshtml"
+ ],
  "Each student or parent you write to gets a conversation of their own; they do not see each other's names or replies.": [
   "Views/Portal/NewMessage.cshtml"
  ],
  "Each student's mastery of the outcomes assessed in a course, from posted grades and finished quizzes.": [
   "Views/Portal/OutcomeMastery.cshtml"
  ],
+ "Earned {0}": [
+  "Views/Portal/MyBadges.cshtml"
+ ],
  "Edit": [
   "Views (inline expressions)",
   "Views/Portal/AcademicDeadlines.cshtml",
   "Views/Portal/AssignmentPolicies.cshtml",
+  "Views/Portal/AssignmentSubmission.cshtml",
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
   "Views/Portal/Departments.cshtml",
@@ -3438,6 +4141,12 @@
  "Edit question": [
   "Views/Portal/QuizStatistics.cshtml"
  ],
+ "Edit the page": [
+  "Views/Portal/WikiPage.cshtml"
+ ],
+ "Edit {0}": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "Edit: {0}": [
   "Views/Portal/Buildings.cshtml"
  ],
@@ -3469,6 +4178,7 @@
   "Views/Portal/DegreeAudit.cshtml"
  ],
  "Email": [
+  "Views (inline expressions)",
   "Views/Portal/AdminUsers.cshtml",
   "Views/Portal/UserImport.cshtml",
   "Views/Portal/UserSettings.cshtml"
@@ -3478,6 +4188,9 @@
  ],
  "Embed URL (e.g. YouTube)": [
   "Views/Portal/LmsManage.cshtml"
+ ],
+ "Embedded videos (YouTube, Vimeo) show their own captions. Questions are listed under the video.": [
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Empty: no limit. Guests take places too.": [
   "Views/Portal/EditEvent.cshtml"
@@ -3531,6 +4244,10 @@
  "English": [
   "Views/Portal/LanguageSettings.cshtml"
  ],
+ "Enrol": [
+  "Views (inline expressions)",
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
  "Enroll": [
   "Views/Portal/Enrollments.cshtml"
  ],
@@ -3547,10 +4264,12 @@
   "Views/Portal/Enrollments.cshtml"
  ],
  "Enrolled": [
+  "Views/Portal/CourseCatalog.cshtml",
   "Views/Portal/Enrollments.cshtml",
   "Views/Portal/ReportEnrollment.cshtml"
  ],
  "Enrolled on": [
+  "Views (inline expressions)",
   "Views/Portal/Enrollments.cshtml"
  ],
  "Enrolled successfully.": [
@@ -3581,12 +4300,16 @@
   "Views/Portal/Enrollments.cshtml"
  ],
  "Enrollment is deactivated for this scope.": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
  ],
  "Enrollments": [
   "Sidebar",
   "Views/Portal/Enrollments.cshtml",
   "Views/Shared/_Layout.cshtml"
+ ],
+ "Enrolments": [
+  "Views (inline expressions)"
  ],
  "Enter Attendance": [
   "Sidebar",
@@ -3635,6 +4358,9 @@
  "Entity Id": [
   "Views/Portal/AuditLogs.cshtml"
  ],
+ "Entries": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Error": [
   "Views/Portal/Gradebook.cshtml",
   "Views/Shared/Error.cshtml"
@@ -3659,6 +4385,9 @@
  ],
  "Errors": [
   "Views/Portal/UserImport.cshtml"
+ ],
+ "Essay (manual)": [
+  "Views (inline expressions)"
  ],
  "Event": [
   "Views/Portal/AcademicCalendar.cshtml",
@@ -3698,11 +4427,32 @@
  "Every course of the institution": [
   "Views/Portal/SimilaritySettings.cshtml"
  ],
+ "Every course was checked again.": [
+  "Controllers"
+ ],
+ "Every day": [
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "Every month": [
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "Every student": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
  "Every student in this list is already enrolled in the ticked courses (or does not match the search). Untick": [
   "Views/Portal/Enrollments.cshtml"
  ],
  "Every teacher in the school": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Every week": [
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Every year level": [
   "Views/Portal/PastoralSetup.cshtml",
@@ -3760,6 +4510,7 @@
   "Views/Portal/SchoolEvents.cshtml"
  ],
  "Excused": [
+  "Views (inline expressions)",
   "Views/Portal/Attendance.cshtml"
  ],
  "Existing Rules": [
@@ -3829,6 +4580,9 @@
  ],
  "Export the workbook: one row per English text, a column per language.": [
   "Views/Portal/LanguageSettings.cshtml"
+ ],
+ "Export this course": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Export to Excel": [
   "Views/Portal/OutcomeMastery.cshtml",
@@ -3934,6 +4688,9 @@
  "Failed to load courses.": [
   "Controllers"
  ],
+ "Falling marks (from 4 marked pieces): the latest two 15 points or more below the earlier ones gives 10 points.": [
+  "Views/Portal/_RiskModelExplained.cshtml"
+ ],
  "Father": [
   "Models/Portal/ParentLinkPageModels.cs",
   "Views/Portal/ParentLinks.cshtml"
@@ -3957,6 +4714,12 @@
  "Feedback:": [
   "Views/Portal/QuizReview.cshtml"
  ],
+ "Field name": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Fields": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "File": [
   "Views/Portal/CourseMaterial.cshtml"
  ],
@@ -3973,13 +4736,17 @@
   "Views/Portal/AssignmentSubmission.cshtml"
  ],
  "Files": [
-  "Views/Portal/AssignmentSubmission.cshtml"
+  "Views/Portal/AssignmentSubmission.cshtml",
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Files and links": [
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Fill %": [
   "Views/Portal/ReportEnrollment.cshtml"
+ ],
+ "Fill in the blanks": [
+  "Views (inline expressions)"
  ],
  "Fill in the form for this event": [
   "Views/Portal/SchoolEvents.cshtml"
@@ -4019,6 +4786,9 @@
  "Filter results by scoped academic context": [
   "Views/Portal/Results.cshtml"
  ],
+ "Filters": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
  "Final": [
   "Views/Portal/Results.cshtml"
  ],
@@ -4049,11 +4819,16 @@
   "Sidebar"
  ],
  "Find": [
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/Pastoral.cshtml",
-  "Views/Portal/PastoralNote.cshtml"
+  "Views/Portal/PastoralNote.cshtml",
+  "Views/Portal/Portfolios.cshtml"
  ],
  "Find [variables] in the question": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
+ ],
+ "Find a course": [
+  "Views/Portal/CourseCatalog.cshtml"
  ],
  "Find a student": [
   "Views/Portal/Pastoral.cshtml",
@@ -4062,8 +4837,17 @@
  "Find active files and links published by your faculty.": [
   "Views/Portal/CourseMaterialStudent.cshtml"
  ],
+ "Find by student or title": [
+  "Views/Portal/Portfolios.cshtml"
+ ],
  "Find people": [
   "Views/Portal/NewMessage.cshtml"
+ ],
+ "Find students": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Find students by name or number": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Finish \"{0}\" before choosing another part.": [
   "Views/Portal/ScormPlay.cshtml",
@@ -4074,14 +4858,25 @@
   "wwwroot/js/scorm-page.js"
  ],
  "Finished": [
+  "Views (inline expressions)",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/QuizGrading.cshtml",
   "Views/Portal/ReportQuizzes.cshtml"
+ ],
+ "First time starts (your time)": [
+  "Views/Portal/BookingSchedule.cshtml"
  ],
  "Fit to width": [
   "wwwroot/js/submission-viewer.js"
  ],
  "Fix the rows below in your CSV and re-upload the same template.": [
   "Views/Portal/UserImport.cshtml"
+ ],
+ "Flagged by the watch words": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
+ "Follow again": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Follow-up": [
   "Views/Portal/PastoralNote.cshtml",
@@ -4091,13 +4886,19 @@
   "Views/Portal/PastoralStudent.cshtml"
  ],
  "Follow-up note": [
+  "Views (inline expressions)",
   "Views/Portal/PastoralStudent.cshtml"
  ],
  "Follow-ups": [
   "Views/Portal/Pastoral.cshtml"
  ],
  "Followed up": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRiskCourse.cshtml",
   "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "Following": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Font Family": [
   "Views/Portal/DashboardSettings.cshtml"
@@ -4110,6 +4911,7 @@
  ],
  "For": [
   "Views/Portal/AssignmentOptions.cshtml",
+  "Views/Portal/HousePoints.cshtml",
   "Views/Portal/News.cshtml",
   "Views/Portal/PastoralPlan.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
@@ -4161,6 +4963,9 @@
  "Format:": [
   "Views/Portal/ReportDegreeCertificate.cshtml"
  ],
+ "Formatting": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Forms": [
   "Controllers",
   "Sidebar",
@@ -4174,6 +4979,9 @@
  ],
  "Formula": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
+ ],
+ "Free": [
+  "Views/Portal/BookingSchedule.cshtml"
  ],
  "Friday": [
   "Views/Portal/TimetableAdmin.cshtml"
@@ -4205,6 +5013,9 @@
  ],
  "Full credit for all": [
   "Views/Portal/QuizStatistics.cshtml"
+ ],
+ "Full — joining puts you on the waiting list": [
+  "Views/Portal/CourseCatalog.cshtml"
  ],
  "FullName, DepartmentId, InstitutionType, MobileNumber, CampusAssignments": [
   "Views/Portal/UserImport.cshtml"
@@ -4269,6 +5080,9 @@
   "Views/Portal/Attendance.cshtml",
   "Views/Portal/Results.cshtml"
  ],
+ "Give": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
  "Give every attempt full marks for this question?": [
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/QuizStatistics.cshtml"
@@ -4279,20 +5093,49 @@
  "Give one student (for example an extension) or one group their own dates. A student's own dates win over their group's.": [
   "Views/Portal/AssignmentOptions.cshtml"
  ],
+ "Give or edit": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "Give partial credit": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
+ ],
+ "Give points": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Give the badge": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Give the exact answer (with an optional ± tolerance) or an accepted range.": [
   "wwwroot/js/quiz-editor.js"
  ],
+ "Give {0}": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Given": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "Given automatically (every hour) once a student's due date has passed. Handing in late work replaces it.": [
   "Views/Portal/AssignmentPolicies.cshtml"
+ ],
+ "Given by": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Given by a teacher": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Global search": [
   "Views/Shared/_Layout.cshtml"
  ],
+ "Globe": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Glossary": [
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml"
+ ],
  "Go": [
-  "Views/Shared/_Layout.cshtml"
+  "Views/Shared/_Layout.cshtml",
+  "wwwroot/js/rich-editor.js"
  ],
  "Go To Timetable Admin": [
   "Views/Portal/Dashboard.cshtml"
@@ -4332,6 +5175,9 @@
  "Grade missing work now": [
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
+ "Grade point": [
+  "Views (inline expressions)"
+ ],
  "Grade posted": [
   "wwwroot/js/grading-workspace.js"
  ],
@@ -4368,10 +5214,12 @@
   "Views/Shared/Components/ExternalTools/Default.cshtml"
  ],
  "Grades posted automatically": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/GradingWorkspace.cshtml"
  ],
  "Grades posted manually": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/GradingWorkspace.cshtml"
  ],
  "Grading": [
   "Views/Portal/ModuleComposition.cshtml"
@@ -4409,6 +5257,7 @@
   "Views/Portal/StudentLifecycle.cshtml"
  ],
  "Graduated": [
+  "Views (inline expressions)",
   "Views/Portal/GenerateCertificates.cshtml"
  ],
  "Graduated Student": [
@@ -4443,6 +5292,9 @@
  ],
  "Great": [
   "Views (inline expressions)"
+ ],
+ "Group by (optional)": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Group name": [
   "Views/Portal/AssignmentPolicies.cshtml"
@@ -4495,11 +5347,24 @@
   "Views/Portal/Results.cshtml"
  ],
  "Handed in": [
+  "Views (inline expressions)",
   "Views/Portal/AcademicCalendar.cshtml",
   "wwwroot/js/calendar.js"
  ],
+ "Has it": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Has not signed in or taken part in the course yet": [
+  "Views (inline expressions)"
+ ],
+ "Heading": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Health plan": [
   "Views (inline expressions)"
+ ],
+ "Heart": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Help text": [
   "Views/Portal/EditForm.cshtml"
@@ -4511,11 +5376,18 @@
  "Helpdesk pagination": [
   "Views/Portal/Helpdesk.cshtml"
  ],
+ "Helping a classmate": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
  "Hidden": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/_ModuleItemsEditor.cshtml",
   "Views/Shared/Components/ExternalTools/Default.cshtml"
  ],
  "Hidden from students": [
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Hidden from students.": [
@@ -4537,12 +5409,43 @@
  "Hide students already in every ticked course": [
   "Views/Portal/Enrollments.cshtml"
  ],
+ "Hide the message from the conversation": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
+ "High": [
+  "Views (inline expressions)"
+ ],
+ "High risk": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRisk.cshtml",
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "Highest": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "Highest {0}": [
+  "Views (inline expressions)",
+  "Views/Portal/_ReportResults.cshtml"
+ ],
+ "History": [
+  "Views/Portal/WikiPage.cshtml"
+ ],
  "Holiday": [
   "Views/Portal/EditEvent.cshtml",
   "Views/Portal/SchoolEvents.cshtml"
  ],
  "Homework": [
   "Views/Portal/AcademicCalendar.cshtml"
+ ],
+ "House Points": [
+  "Sidebar"
+ ],
+ "House points": [
+  "Views (inline expressions)",
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "House points could not be loaded.": [
+  "Controllers"
  ],
  "How alignment works": [
   "Views/Portal/Outcomes.cshtml"
@@ -4553,14 +5456,29 @@
  "How far each student has worked through the course modules.": [
   "Views/Portal/ModuleProgress.cshtml"
  ],
+ "How it is earned:": [
+  "Views/Portal/../Credentials/Verify.cshtml"
+ ],
  "How it works": [
   "Views/Portal/SimilaritySettings.cshtml"
+ ],
+ "How many": [
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "How many students of a program attained each program learning outcome — for accreditation reviews (PEC, HEC, NCAAA, ABET-style).": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
  "How serious?": [
   "Views/Portal/PastoralNote.cshtml"
+ ],
+ "How students are feeling, week by week": [
+  "Views/Portal/Pastoral.cshtml"
+ ],
+ "How the risk score works": [
+  "Views/Portal/_RiskModelExplained.cshtml"
+ ],
+ "How to earn it": [
+  "Views/Portal/Badges.cshtml"
  ],
  "I would like to talk to someone": [
   "Views/Portal/Wellbeing.cshtml"
@@ -4574,6 +5492,9 @@
  "Identity provider value = EduSphere role, separated by semicolons. Roles: Student, Faculty, Admin, Finance, Parent.": [
   "Views/Portal/SsoSettings.cshtml"
  ],
+ "If the document does not show, the student needs to share it with the school (anyone with the link can view).": [
+  "wwwroot/js/grading-workspace.js"
+ ],
  "If the portal is published behind a proxy or tunnel and these show an internal address, set": [
   "Views/Portal/SsoSettings.cshtml"
  ],
@@ -4581,6 +5502,7 @@
   "Views/Portal/UserImport.cshtml"
  ],
  "Import": [
+  "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/Outcomes.cshtml",
   "Views/Portal/QuestionBanks.cshtml"
  ],
@@ -4608,6 +5530,9 @@
  "Import Users From CSV": [
   "Views/Portal/UserImport.cshtml"
  ],
+ "Import a course file": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
  "Import details": [
   "Views/Portal/Attendance.cshtml"
  ],
@@ -4616,6 +5541,9 @@
  ],
  "Import from Excel": [
   "Views/Portal/Outcomes.cshtml"
+ ],
+ "Import or export a course file": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Import questions from Excel": [
   "Views/Portal/QuestionBanks.cshtml"
@@ -4645,6 +5573,7 @@
   "Views/Portal/_ModuleItemsEditor.cshtml"
  ],
  "In progress": [
+  "Views (inline expressions)",
   "Views/Portal/Scorm.cshtml",
   "Views/Portal/ScormPlay.cshtml",
   "Views/Portal/ScormReport.cshtml",
@@ -4654,18 +5583,35 @@
  "In the source": [
   "Views/Portal/SimilarityReport.cshtml"
  ],
+ "In this conversation:": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
  "In this submission": [
   "Views (inline expressions)"
+ ],
+ "In use": [
+  "Views/Portal/HousePoints.cshtml"
  ],
  "Inactive": [
   "Views (inline expressions)",
   "Views/Portal/AdminUsers.cshtml",
+  "Views/Portal/Announcements.cshtml",
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/ModuleSettings.cshtml",
-  "Views/Portal/ReportSettings.cshtml"
+  "Views/Portal/Quizzes.cshtml",
+  "Views/Portal/ReportSettings.cshtml",
+  "Views/Portal/RubricManage.cshtml"
  ],
  "Inactive account": [
   "Views/Portal/ParentLinks.cshtml"
+ ],
+ "Inactivity (once the course has run a week): never active or 21 days without a sign-in or course activity gives 20 points, 14 days gives 12, 7 days gives 5.": [
+  "Views/Portal/_RiskModelExplained.cshtml"
+ ],
+ "Inappropriate": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
+  "Views/Portal/MessageThread.cshtml"
  ],
  "Inbox": [
   "Views/Portal/Messages.cshtml",
@@ -4701,6 +5647,9 @@
  ],
  "Initial Department Assignments": [
   "Views/Portal/AdminUsers.cshtml"
+ ],
+ "Insert": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Inside EduSphere": [
   "Views/Shared/Components/ExternalTools/Default.cshtml"
@@ -4781,6 +5730,9 @@
  "Internal note (staff only)": [
   "Views/Portal/HelpdeskDetail.cshtml"
  ],
+ "Interviews and appointments": [
+  "Views (inline expressions)"
+ ],
  "Invalid CSV header. Expected: StudentId,StudentName,ResultType,MarksObtained,MaxMarks.": [
   "Controllers"
  ],
@@ -4824,11 +5776,32 @@
  "Issuer / authority URL": [
   "Views (inline expressions)"
  ],
+ "It arrives as new modules after this course's own, hidden from students. Pictures and files come too (up to 300 MB).": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
  "It can result in displaying sensitive information from exceptions to end users.": [
   "Views/Shared/Error.cshtml"
  ],
+ "It could not be added.": [
+  "Controllers"
+ ],
+ "It could not be approved.": [
+  "Controllers"
+ ],
  "It could not be copied.": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "It could not be moved.": [
+  "Controllers"
+ ],
+ "It could not be removed.": [
+  "Controllers"
+ ],
+ "It could not be updated.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Italic": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Item": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
@@ -4842,6 +5815,11 @@
  "Items in the correct order": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
  ],
+ "Its link": [
+  "Views/Portal/Badges.cshtml",
+  "Views/Portal/MyBadges.cshtml",
+  "Views/Portal/Portfolio.cshtml"
+ ],
  "JPG or PNG, max 2MB": [
   "Views/Portal/UserImport.cshtml"
  ],
@@ -4850,15 +5828,35 @@
  ],
  "Join": [
   "Views (inline expressions)",
+  "Views/Portal/CourseCatalog.cshtml",
   "Views/Portal/MyGroups.cshtml",
   "Views/Shared/Components/UpcomingLiveClasses/Banner.cshtml",
   "Views/Shared/Components/UpcomingLiveClasses/Default.cshtml"
+ ],
+ "Join code": [
+  "Views/Portal/Enrollments.cshtml"
+ ],
+ "Join online": [
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Join the waiting list": [
+  "Views (inline expressions)",
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
+ "Join with a code": [
+  "Views/Portal/CourseCatalog.cshtml"
  ],
  "Joined": [
   "Views/Portal/LiveSessionAttendance.cshtml"
  ],
  "Joining opens (minutes before)": [
   "Views/Portal/LiveClassSettings.cshtml"
+ ],
+ "Keep this course up to date with the template": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Kept as changed in the course: {0}": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Key": [
   "Views/Portal/ModuleComposition.cshtml",
@@ -4875,6 +5873,8 @@
   "Views/Portal/AcademicCalendar.cshtml"
  ],
  "Kind": [
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/EditForm.cshtml"
  ],
  "Kind of event": [
@@ -4900,10 +5900,15 @@
   "Views/Portal/ModuleComposition.cshtml"
  ],
  "Language": [
+  "Views/Portal/QuizBuilder.cshtml",
+  "Views/Portal/RubricManage.cshtml",
   "Views/Shared/_LanguageSwitcher.cshtml"
  ],
  "Language & Translations": [
   "Views/Portal/LanguageSettings.cshtml"
+ ],
+ "Language code": [
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Languages and translations are managed by the SuperAdmin.": [
   "Controllers/PortalController.Language.cs"
@@ -4913,6 +5918,9 @@
  ],
  "Largest group": [
   "Views/Portal/AssignmentPolicies.cshtml"
+ ],
+ "Largest or latest first": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Last 12 months": [
   "Views/Portal/Pastoral.cshtml"
@@ -4939,11 +5947,17 @@
  "Last activity": [
   "Views/Portal/ScormReport.cshtml"
  ],
+ "Last brought up to date: {0}": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
  "Last changed {0}": [
   "Views/Portal/SsoSettings.cshtml"
  ],
  "Last check-in": [
   "Views/Portal/Pastoral.cshtml"
+ ],
+ "Last checked": [
+  "Views/Portal/AtRisk.cshtml"
  ],
  "Last enrollment run": [
   "Views/Portal/Enrollments.cshtml"
@@ -4957,10 +5971,20 @@
  "Last score": [
   "Views/Portal/ScormReport.cshtml"
  ],
+ "Last sent": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Last sign-in": [
+  "Views (inline expressions)"
+ ],
+ "Last time ends (your time)": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
  "Last used": [
   "Views/Portal/XapiSettings.cshtml"
  ],
  "Late": [
+  "Views (inline expressions)",
   "Views/Portal/Attendance.cshtml"
  ],
  "Late & missing work": [
@@ -4980,6 +6004,9 @@
   "Views/Portal/AssignmentPolicies.cshtml",
   "Views/Portal/Assignments.cshtml"
  ],
+ "Late work (from 2 handed in): half or more late gives 5 points.": [
+  "Views/Portal/_RiskModelExplained.cshtml"
+ ],
  "Late work accepted until (UTC)": [
   "Views/Portal/AssignmentOptions.cshtml"
  ],
@@ -4993,13 +6020,20 @@
   "Views/Portal/AssignmentOptions.cshtml"
  ],
  "Latest": [
+  "Views/Portal/PastoralStudent.cshtml",
   "Views/Portal/TimetableStudent.cshtml"
+ ],
+ "Latest points": [
+  "Views/Portal/HousePoints.cshtml"
  ],
  "Latest statements": [
   "Views/Portal/XapiSettings.cshtml"
  ],
  "Latest weight (%)": [
   "Views/Portal/Outcomes.cshtml"
+ ],
+ "Leads to": [
+  "Views/Portal/Activity.cshtml"
  ],
  "Learning": [
   "Views/Shared/_Layout.cshtml"
@@ -5055,8 +6089,20 @@
  "Leave “late work accepted until” empty to close at the due date. Work after the due date is late, and the course's late policy applies.": [
   "Views/Portal/AssignmentOptions.cshtml"
  ],
+ "Lesson": [
+  "Views (inline expressions)",
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/Lesson.cshtml"
+ ],
  "Let people sign in with their institution account (Microsoft, Google, or any OpenID Connect or SAML 2.0 identity provider).": [
   "Views/Portal/SsoSettings.cshtml"
+ ],
+ "Let readers comment": [
+  "Views/Portal/EditNews.cshtml"
+ ],
+ "Let them send messages again": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "Lets teachers pick content inside the tool and add it to their course.": [
   "Views/Portal/LtiTools.cshtml"
@@ -5100,9 +6146,18 @@
   "Views/Portal/LicenseUpdate.cshtml",
   "Views/Shared/_Layout.cshtml"
  ],
+ "Light bulb": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "Link": [
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
-  "Views/Portal/ParentLinks.cshtml"
+  "Views/Portal/ParentLinks.cshtml",
+  "Views/Portal/Portfolio.cshtml",
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Link address (https://…):": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Link paused. The parent no longer sees this child until the link is resumed.": [
   "Controllers/PortalController.ParentLinks.cs"
@@ -5112,6 +6167,9 @@
  ],
  "Link resumed.": [
   "Controllers/PortalController.ParentLinks.cs"
+ ],
+ "Link to share": [
+  "Views/Portal/MyBadges.cshtml"
  ],
  "Link to the account with the same institution ID on first sign-in": [
   "Views/Portal/SsoSettings.cshtml"
@@ -5133,6 +6191,9 @@
  ],
  "Linked {0}": [
   "Views/Portal/TwoFactorSettings.cshtml"
+ ],
+ "Links": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "List": [
   "Views/Portal/AcademicCalendar.cshtml"
@@ -5246,6 +6307,9 @@
  "Long answer": [
   "Views/Portal/EditForm.cshtml"
  ],
+ "Long text": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Looks after": [
   "Views/Portal/PastoralSetup.cshtml"
  ],
@@ -5262,8 +6326,28 @@
  "Low Attendance Warning": [
   "Views/Portal/ReportLowAttendance.cshtml"
  ],
+ "Low check-ins": [
+  "Views/Portal/Pastoral.cshtml"
+ ],
+ "Low risk": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "Lowest": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
  "Lowest grade (%)": [
   "Views/Portal/AssignmentPolicies.cshtml"
+ ],
+ "Lowest {0}": [
+  "Views (inline expressions)",
+  "Views/Portal/_ReportResults.cshtml"
+ ],
+ "Made by": [
+  "Views/Portal/ReportBuilder.cshtml"
+ ],
+ "Made by {0}": [
+  "Views/Portal/ReportBuilderRun.cshtml"
  ],
  "Main Campus": [
   "Views/Portal/CampusManagement.cshtml"
@@ -5271,14 +6355,45 @@
  "Main navigation": [
   "Views/Shared/_Layout.cshtml"
  ],
+ "Make a new code": [
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
+ ],
  "Make a new link": [
   "Views/Portal/AcademicCalendar.cshtml"
  ],
  "Make a new link? The current link stops working, and calendars subscribed to it stop updating.": [
   "Views/Portal/AcademicCalendar.cshtml"
  ],
+ "Make badges for your courses and give them by hand, or let the course give them when students finish it or one of its modules. A badge can come with a certificate.": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Make it": [
+  "Views/Portal/Activities.cshtml"
+ ],
+ "Make it simpler": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Make it, then add times": [
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Make my own copy": [
+  "Views/Portal/ReportBuilderRun.cshtml"
+ ],
  "Make sure users have linked accounts or that automatic linking is on.": [
   "Views/Portal/SsoSettings.cshtml"
+ ],
+ "Make the page": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Make the portfolio": [
+  "Views/Portal/Portfolios.cshtml"
+ ],
+ "Make your own copy": [
+  "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Make your own reports: choose what they are about, the columns, filters, sorting and totals. Save them, share them with colleagues, download them or have them sent to you. Everyone sees only the data they are allowed to see.": [
+  "Views/Portal/ReportBuilder.cshtml"
  ],
  "Manage API connectivity, keep academic workflows in sync, and present a premium SaaS experience across school, college, and university deployments.": [
   "Views/Portal/Dashboard.cshtml"
@@ -5332,6 +6447,9 @@
  "Mapped: {0}": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
+ "Mark %": [
+  "Views (inline expressions)"
+ ],
  "Mark All Read": [
   "Views/Portal/Notifications.cshtml"
  ],
@@ -5351,6 +6469,9 @@
  ],
  "Mark as done": [
   "Views (inline expressions)"
+ ],
+ "Mark as followed up": [
+  "Views/Portal/AtRiskCourse.cshtml"
  ],
  "Mark as read": [
   "Views/Portal/Notifications.cshtml"
@@ -5373,16 +6494,23 @@
  "Mark which statement is correct.": [
   "wwwroot/js/quiz-editor.js"
  ],
+ "Marked": [
+  "Views (inline expressions)"
+ ],
  "Marked as seen to.": [
   "Controllers"
  ],
  "Marked {0}, late deduction −{1}.": [
   "Views/Portal/AssignmentSubmission.cshtml"
  ],
+ "Marking a student as followed up keeps them on the list but stops reminders, until their risk rises.": [
+  "Views/Portal/_RiskModelExplained.cshtml"
+ ],
  "Marking adds Present for students who joined (for the minimum time, when the service reports minutes) and Absent for the others, for the class's date. Students who already have a mark for that day keep it.": [
   "Views/Portal/LiveSessionAttendance.cshtml"
  ],
  "Marks": [
+  "Views (inline expressions)",
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/Gradebook.cshtml",
   "Views/Portal/QuizReview.cshtml",
@@ -5393,6 +6521,9 @@
   "Views/Portal/Results.cshtml",
   "Views/Portal/ViewQuizzes.cshtml",
   "Views/Portal/_QuizQuestionEditor.cshtml"
+ ],
+ "Marks (from 2 marked pieces of work, assignments and quizzes): an average under 40% gives 25 points, under 50% gives 18, under 60% gives 8.": [
+  "Views/Portal/_RiskModelExplained.cshtml"
  ],
  "Marks (max {0})": [
   "Views/Portal/QuizGrading.cshtml"
@@ -5408,6 +6539,9 @@
  ],
  "Marks each": [
   "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Marks fell from {0}% to {1}% in the latest work": [
+  "Views (inline expressions)"
  ],
  "Marks out of": [
   "wwwroot/js/grading-workspace.js"
@@ -5445,6 +6579,9 @@
  "Materials": [
   "Views/Portal/CourseMaterial.cshtml"
  ],
+ "Maths": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Max": [
   "Views/Portal/Gradebook.cshtml",
   "Views/Portal/ReportEnrollment.cshtml",
@@ -5479,6 +6616,17 @@
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/SchoolEvents.cshtml"
  ],
+ "Medal": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Medium": [
+  "Views (inline expressions)"
+ ],
+ "Medium risk": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRisk.cshtml",
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
  "Meeting": [
   "Views/Portal/EditEvent.cshtml",
   "Views/Portal/SchoolEvents.cshtml"
@@ -5500,20 +6648,47 @@
  ],
  "Message": [
   "Views/Portal/Announcements.cshtml",
+  "Views/Portal/AtRiskCourse.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/NewMessage.cshtml",
   "Views/Shared/ChatPanel.cshtml"
+ ],
+ "Message Safeguarding": [
+  "Sidebar"
  ],
  "Message is required.": [
   "Controllers"
  ],
+ "Message safeguarding": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "Message settings": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
  "Message the assistant": [
   "Views/Shared/ChatPanel.cshtml"
+ ],
+ "Message...": [
+  "Views/Portal/Announcements.cshtml"
  ],
  "Messages": [
   "Sidebar",
   "Views/Portal/Helpdesk.cshtml",
   "Views/Portal/MessageThread.cshtml",
   "Views/Portal/Messages.cshtml"
+ ],
+ "Messages people reported, and messages that use the school's watch words. Look at each one with the messages around it and record what was done.": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "Messaging paused": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "Messaging paused for {0} days.": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
+ "Messaging paused until {0}": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "Met": [
   "Views/Portal/OutcomeAttainment.cshtml"
@@ -5564,8 +6739,23 @@
   "Views/Portal/LiveClasses.cshtml",
   "Views/Portal/LiveSessionAttendance.cshtml"
  ],
+ "Minutes between": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Minutes each": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Missing": [
+  "Views (inline expressions)"
+ ],
  "Missing grade (%)": [
   "Views/Portal/AssignmentPolicies.cshtml"
+ ],
+ "Missing work": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "Missing work: half or more of what is due gives 30 points, a quarter or more gives 20, any gives 10. A student's own extension counts.": [
+  "Views/Portal/_RiskModelExplained.cshtml"
  ],
  "Missing — automatic grade": [
   "wwwroot/js/grading-workspace.js"
@@ -5599,6 +6789,9 @@
  ],
  "Module (Entity)": [
   "Views/Portal/AuditLogs.cshtml"
+ ],
+ "Module (for a module badge)": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Module Composition": [
   "Sidebar",
@@ -5667,6 +6860,9 @@
  "Months": [
   "Views/Portal/Courses.cshtml"
  ],
+ "Moodle backup": [
+  "Views (inline expressions)"
+ ],
  "Most common": [
   "Views/Portal/Pastoral.cshtml"
  ],
@@ -5674,8 +6870,16 @@
   "Models/Portal/ParentLinkPageModels.cs",
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "Motto (optional)": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Move courses to and from Canvas, Moodle, Blackboard and other systems.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
  "Move down": [
-  "Views/Portal/TakeQuizAttempt.cshtml"
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/TakeQuizAttempt.cshtml",
+  "Views/Portal/_PortfolioEntries.cshtml"
  ],
  "Move every date by (days)": [
   "Views/Portal/CourseCopy.cshtml"
@@ -5684,17 +6888,28 @@
   "Views/Portal/MessageThread.cshtml"
  ],
  "Move up": [
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/TakeQuizAttempt.cshtml",
+  "Views/Portal/_PortfolioEntries.cshtml",
   "wwwroot/js/quiz-editor.js"
+ ],
+ "Moved.": [
+  "Controllers"
  ],
  "Multi-factor authentication is required. Enter your authenticator code and sign in again.": [
   "Controllers"
+ ],
+ "Multiple choice (one answer)": [
+  "Views (inline expressions)"
  ],
  "My Applications": [
   "Views/Portal/GraduationApply.cshtml"
  ],
  "My Attempts": [
   "Views/Portal/Quizzes.cshtml"
+ ],
+ "My Badges": [
+  "Sidebar"
  ],
  "My Enrolled Courses": [
   "Views/Portal/Enrollments.cshtml"
@@ -5715,6 +6930,10 @@
  "My attempts": [
   "Views/Portal/TakeQuiz.cshtml"
  ],
+ "My badges": [
+  "Views (inline expressions)",
+  "Views/Portal/MyBadges.cshtml"
+ ],
  "My groups": [
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/CourseLms.cshtml",
@@ -5724,26 +6943,33 @@
   "Views/Portal/LiveClassSettings.cshtml",
   "Views/Portal/SimilaritySettings.cshtml"
  ],
+ "My portfolios": [
+  "Views/Portal/Portfolios.cshtml"
+ ],
  "My tokens": [
   "Views/Portal/ApiTokens.cshtml"
  ],
  "Name": [
   "Views/Portal/Analytics.cshtml",
   "Views/Portal/AssignmentPolicies.cshtml",
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/Buildings.cshtml",
   "Views/Portal/CampusManagement.cshtml",
   "Views/Portal/Departments.cshtml",
   "Views/Portal/Enrollments.cshtml",
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/FormResponses.cshtml",
+  "Views/Portal/HousePoints.cshtml",
   "Views/Portal/LtiTools.cshtml",
   "Views/Portal/ModuleComposition.cshtml",
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Portal/Programs.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml",
   "Views/Portal/ReportSettings.cshtml",
   "Views/Portal/SidebarSettings.cshtml",
   "Views/Portal/StudentLifecycle.cshtml",
-  "Views/Portal/TenantManagement.cshtml"
+  "Views/Portal/TenantManagement.cshtml",
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Name of {0}": [
   "Views/Portal/CampusManagement.cshtml",
@@ -5769,6 +6995,9 @@
  "Near mastery": [
   "Views/Portal/OutcomeMastery.cshtml"
  ],
+ "Needs": [
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
  "Needs marking": [
   "Views/Portal/QuizGrading.cshtml"
  ],
@@ -5780,7 +7009,8 @@
   "Views (inline expressions)"
  ],
  "Never": [
-  "Views/Portal/ApiTokens.cshtml"
+  "Views/Portal/ApiTokens.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "New": [
   "Views/Portal/News.cshtml",
@@ -5808,11 +7038,20 @@
  "New Ticket": [
   "Views/Portal/Helpdesk.cshtml"
  ],
+ "New activity": [
+  "Views/Portal/Activities.cshtml"
+ ],
+ "New badge": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "New bank": [
   "Views/Portal/QuestionBanks.cshtml"
  ],
  "New conversation ready.": [
   "wwwroot/js/site.js"
+ ],
+ "New entry": [
+  "Views/Portal/Activity.cshtml"
  ],
  "New event": [
   "Controllers",
@@ -5830,15 +7069,31 @@
  "New group set": [
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
+ "New house": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "New in the template, but it opens a file, video or tool. Add it by hand.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
  "New message": [
   "Views/Portal/Messages.cshtml",
   "Views/Portal/NewMessage.cshtml"
+ ],
+ "New page": [
+  "Views/Portal/Activity.cshtml"
  ],
  "New password": [
   "Views/Portal/UserSettings.cshtml"
  ],
  "New password is required.": [
   "Controllers"
+ ],
+ "New portfolio": [
+  "Views/Portal/Portfolios.cshtml"
+ ],
+ "New report": [
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "New support plan": [
   "Controllers",
@@ -5850,6 +7105,9 @@
  ],
  "New token": [
   "Views/Portal/ApiTokens.cshtml"
+ ],
+ "Newer": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "News": [
   "Views/Portal/News.cshtml"
@@ -5890,7 +7148,8 @@
   "Views/Portal/FillForm.cshtml",
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/PastoralSetup.cshtml",
-  "Views/Portal/Rooms.cshtml"
+  "Views/Portal/Rooms.cshtml",
+  "Views/Portal/_ReportResults.cshtml"
  ],
  "No FYP projects found.": [
   "Views/Portal/Fyp.cshtml"
@@ -5901,6 +7160,9 @@
  "No School student matches this search. Only students of School departments you manage are listed.": [
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "No accessibility problems found.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "No accounts are linked. If your institution offers single sign-on, sign out and use its button on the login page.": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
@@ -5909,6 +7171,9 @@
  ],
  "No active students match this department and {0}.": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "No activities yet.": [
+  "Views/Portal/Activities.cshtml"
  ],
  "No admin users found yet.": [
   "Views/Portal/AdminUsers.cshtml"
@@ -5952,6 +7217,12 @@
  "No audit logs found for the selected filters.": [
   "Views/Portal/AuditLogs.cshtml"
  ],
+ "No badges yet.": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "No badges yet. Your teachers give badges, and some courses give them when you finish them.": [
+  "Views/Portal/MyBadges.cshtml"
+ ],
  "No blanks yet — add [[1]] to the question text.": [
   "wwwroot/js/quiz-editor.js"
  ],
@@ -5963,7 +7234,15 @@
  ],
  "No comments yet.": [
   "Views/Portal/AssignmentSubmission.cshtml",
+  "Views/Portal/NewsPost.cshtml",
   "wwwroot/js/grading-workspace.js"
+ ],
+ "No concern": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "No concern: nothing to act on": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "No content has been copied into this course yet.": [
   "Views/Portal/CourseCopy.cshtml"
@@ -5973,6 +7252,9 @@
  ],
  "No conversations yet.": [
   "Views/Portal/AiChat.cshtml"
+ ],
+ "No course follows this template yet. Teachers choose to follow it when they copy from it.": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "No course offerings are available for the selected department.": [
   "Controllers"
@@ -5985,6 +7267,13 @@
  ],
  "No courses added yet.": [
   "Views/Portal/StudyPlanDetail.cshtml"
+ ],
+ "No courses are open for enrolment right now.": [
+  "Views (inline expressions)",
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
+ "No courses are running now.": [
+  "Views/Portal/AtRisk.cshtml"
  ],
  "No courses found": [
   "Views/Portal/Courses.cshtml"
@@ -6022,6 +7311,9 @@
  "No enrollments yet": [
   "Views/Portal/Enrollments.cshtml"
  ],
+ "No entries yet.": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "No events coming up.": [
   "Views/Portal/SchoolEvents.cshtml"
  ],
@@ -6042,6 +7334,9 @@
  ],
  "No forms to fill in.": [
   "Views/Portal/SchoolForms.cshtml"
+ ],
+ "No free times are left.": [
+  "Views/Portal/BookingSchedule.cshtml"
  ],
  "No generated certificates.": [
   "Views/Portal/GenerateCertificates.cshtml"
@@ -6072,6 +7367,18 @@
  ],
  "No longer available": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
+ ],
+ "No longer given": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "No longer in the template. It is still in this course.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "No longer in the template: {0}": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "No longer shared as a template": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "No matching sources were found.": [
   "Views/Portal/SimilarityReport.cshtml"
@@ -6115,6 +7422,10 @@
  "No offerings found": [
   "Views/Portal/Courses.cshtml"
  ],
+ "No open course matches your search.": [
+  "Views (inline expressions)",
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
  "No outcomes are assessed in {0} yet. Add course outcomes on the": [
   "Views/Portal/OutcomeMastery.cshtml"
  ],
@@ -6123,6 +7434,9 @@
  ],
  "No outcomes yet. Add one below or import them from Excel.": [
   "Views/Portal/Outcomes.cshtml"
+ ],
+ "No pages yet.": [
+  "Views/Portal/Activity.cshtml"
  ],
  "No parent account": [
   "Views/Portal/FormResponses.cshtml"
@@ -6144,6 +7458,9 @@
  ],
  "No payment receipts matched the selected filters.": [
   "Views/Portal/ReportPayments.cshtml"
+ ],
+ "No portfolios have been shared yet.": [
+  "Views/Portal/Portfolios.cshtml"
  ],
  "No prerequisites defined.": [
   "Views/Portal/Prerequisites.cshtml"
@@ -6182,6 +7499,12 @@
  "No reports are available for your role.": [
   "Views/Portal/ReportCenter.cshtml"
  ],
+ "No reports have been reviewed yet.": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "No reports yet. Start one below.": [
+  "Views/Portal/ReportBuilder.cshtml"
+ ],
  "No response from the API.": [
   "Controllers"
  ],
@@ -6215,11 +7538,17 @@
  "No roster rows available for the current selection.": [
   "Views/Portal/Results.cshtml"
  ],
+ "No rows match this report.": [
+  "Views/Portal/_ReportResults.cshtml"
+ ],
  "No rubric grade found for this submission.": [
   "Views/Portal/RubricView.cshtml"
  ],
  "No sidebar menu items found. Run the application once to seed defaults.": [
   "Views/Portal/SidebarSettings.cshtml"
+ ],
+ "No sign-in or course activity for {0} days": [
+  "Views (inline expressions)"
  ],
  "No size limit": [
   "Views (inline expressions)"
@@ -6229,6 +7558,9 @@
  ],
  "No student data available.": [
   "Views/Portal/Analytics.cshtml"
+ ],
+ "No student in this course is at risk right now.": [
+  "Views/Portal/AtRiskCourse.cshtml"
  ],
  "No student you teach or look after matches.": [
   "Views/Portal/Pastoral.cshtml"
@@ -6267,8 +7599,14 @@
  "No support plan is running.": [
   "Views/Portal/PastoralStudent.cshtml"
  ],
+ "No teacher is offering times right now.": [
+  "Views/Portal/Bookings.cshtml"
+ ],
  "No tenants found.": [
   "Views/Portal/TenantManagement.cshtml"
+ ],
+ "No terms yet.": [
+  "Views/Portal/Activity.cshtml"
  ],
  "No threads yet. Be the first to start a discussion!": [
   "Views/Portal/Discussion.cshtml"
@@ -6277,7 +7615,14 @@
   "Views/Portal/Helpdesk.cshtml"
  ],
  "No time limit": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "No times offered yet for this course.": [
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "No times yet. Add some above.": [
+  "Views/Portal/BookingSchedule.cshtml"
  ],
  "No timetable available.": [
   "Views/Portal/TimetableStudent.cshtml"
@@ -6318,6 +7663,9 @@
  "Nobody found. You can write to the people your role connects you with: your teachers, your students and their parents, or the school office.": [
   "Views/Portal/NewMessage.cshtml"
  ],
+ "Nobody has started the lesson yet.": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Nobody is enrolled in this course yet.": [
   "Views/Portal/Enrollments.cshtml"
  ],
@@ -6326,6 +7674,12 @@
  ],
  "Nobody is on the team yet.": [
   "Views/Portal/PastoralSetup.cshtml"
+ ],
+ "Nobody yet.": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Nobody's messaging is paused.": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "Non-Semester-Based": [
   "Views/Portal/ResultCalculation.cshtml"
@@ -6347,12 +7701,19 @@
  "Normal (16px)": [
   "Views/Portal/DashboardSettings.cshtml"
  ],
+ "Normal text": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Not Eligible": [
   "Views/Portal/DegreeAudit.cshtml",
   "Views/Portal/GraduationEligibility.cshtml"
  ],
  "Not assigned": [
   "Views (inline expressions)"
+ ],
+ "Not checked yet": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRisk.cshtml"
  ],
  "Not connected to API.": [
   "Controllers",
@@ -6394,12 +7755,20 @@
   "Controllers",
   "Views/Portal/AcademicCalendar.cshtml",
   "Views/Portal/AcademicDeadlines.cshtml",
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/AdminUsers.cshtml",
   "Views/Portal/AiChat.cshtml",
   "Views/Portal/Analytics.cshtml",
   "Views/Portal/Assignments.cshtml",
+  "Views/Portal/AtRisk.cshtml",
+  "Views/Portal/AtRiskCourse.cshtml",
   "Views/Portal/Attendance.cshtml",
+  "Views/Portal/Badges.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/CampusManagement.cshtml",
+  "Views/Portal/CourseCatalog.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
   "Views/Portal/CourseMaterialStudent.cshtml",
   "Views/Portal/Courses.cshtml",
@@ -6413,8 +7782,12 @@
   "Views/Portal/Helpdesk.cshtml",
   "Views/Portal/HelpdeskCreate.cshtml",
   "Views/Portal/HelpdeskDetail.cshtml",
+  "Views/Portal/HousePoints.cshtml",
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/MessageThread.cshtml",
   "Views/Portal/Messages.cshtml",
+  "Views/Portal/MyBadges.cshtml",
   "Views/Portal/NewMessage.cshtml",
   "Views/Portal/News.cshtml",
   "Views/Portal/Notifications.cshtml",
@@ -6424,9 +7797,14 @@
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Portal/PastoralStudent.cshtml",
   "Views/Portal/Payments.cshtml",
+  "Views/Portal/Portfolio.cshtml",
+  "Views/Portal/Portfolios.cshtml",
   "Views/Portal/Programs.cshtml",
   "Views/Portal/QuestionBanks.cshtml",
   "Views/Portal/Quizzes.cshtml",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/ReportBuilderRun.cshtml",
   "Views/Portal/ResultCalculation.cshtml",
   "Views/Portal/Results.cshtml",
   "Views/Portal/RubricManage.cshtml",
@@ -6447,7 +7825,11 @@
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Not enrolled": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
+ ],
+ "Not following": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Not going": [
   "Views/Portal/EventReplies.cshtml",
@@ -6458,7 +7840,11 @@
   "wwwroot/js/grading-workspace.js"
  ],
  "Not graded yet — your grade appears here once your teacher posts it.": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Not imported": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Not in a group: {0}": [
   "Views/Portal/AssignmentPolicies.cshtml"
@@ -6469,6 +7855,12 @@
  "Not published": [
   "Views/Portal/AcademicCalendar.cshtml",
   "wwwroot/js/calendar.js"
+ ],
+ "Not quite.": [
+  "Views/Portal/Lesson.cshtml"
+ ],
+ "Not quite. The right answer is: {0}": [
+  "wwwroot/js/video-questions.js"
  ],
  "Not replied": [
   "Views/Portal/EventReplies.cshtml"
@@ -6484,6 +7876,8 @@
   "Views/Portal/QuestionBanks.cshtml"
  ],
  "Not yet": [
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/FormResponses.cshtml"
  ],
  "Not yet translated into {0}": [
@@ -6491,6 +7885,7 @@
  ],
  "Note": [
   "Views/Portal/AssignmentOptions.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/GraduationApplicationDetail.cshtml",
   "Views/Portal/QuizBuilder.cshtml",
@@ -6530,6 +7925,9 @@
  "Nothing has been shared with you yet.": [
   "Views/Portal/Wellbeing.cshtml"
  ],
+ "Nothing here yet.": [
+  "Views/Portal/_PortfolioEntries.cshtml"
+ ],
  "Nothing in the calendar this month.": [
   "Views/Portal/AcademicCalendar.cshtml",
   "wwwroot/js/calendar.js"
@@ -6542,6 +7940,9 @@
  ],
  "Nothing to mark — every submitted answer has a score.": [
   "Views/Portal/QuizGrading.cshtml"
+ ],
+ "Nothing to review.": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "Nothing to show.": [
   "Views/Portal/PeerReview.cshtml",
@@ -6568,6 +7969,7 @@
   "Views/Portal/Notifications.cshtml"
  ],
  "Number": [
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/AssignmentPolicies.cshtml",
   "Views/Portal/EditForm.cshtml",
   "Views/Portal/Rooms.cshtml"
@@ -6581,6 +7983,9 @@
  "Number of days": [
   "Views/Portal/PastoralSetup.cshtml"
  ],
+ "Numbered list": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "OIDC authorization URL": [
   "Views/Portal/LtiTools.cshtml"
  ],
@@ -6590,6 +7995,13 @@
   "Views/Portal/ModuleComposition.cshtml",
   "Views/Portal/Outcomes.cshtml"
  ],
+ "Offer new times": [
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Offer times for parent–teacher interviews or office hours. Parents book in the app, students here; you see who is coming and everyone gets a reminder the day before.": [
+  "Views (inline expressions)",
+  "Views/Portal/Bookings.cshtml"
+ ],
  "Offering deleted.": [
   "Controllers"
  ],
@@ -6598,6 +8010,10 @@
  ],
  "Office": [
   "Views (inline expressions)"
+ ],
+ "Office hours (students book)": [
+  "Views (inline expressions)",
+  "Views/Portal/Bookings.cshtml"
  ],
  "Offline — answers will be saved when the connection returns.": [
   "wwwroot/js/take-quiz.js"
@@ -6610,6 +8026,10 @@
  ],
  "Old password is required.": [
   "Controllers"
+ ],
+ "Older": [
+  "Views/Portal/MessageSafeguarding.cshtml",
+  "Views/Portal/PastoralStudent.cshtml"
  ],
  "On": [
   "Views/Portal/LtiTools.cshtml",
@@ -6632,6 +8052,33 @@
  ],
  "One or two sentences for the news list.": [
   "Views/Portal/EditNews.cshtml"
+ ],
+ "One row per class a student was marked for.": [
+  "Views (inline expressions)"
+ ],
+ "One row per course: teacher, enrolment, assignments and quizzes.": [
+  "Views (inline expressions)"
+ ],
+ "One row per group, with how many rows it has; dates group by month.": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "One row per piece of work handed in (or marked missing).": [
+  "Views (inline expressions)"
+ ],
+ "One row per quiz attempt.": [
+  "Views (inline expressions)"
+ ],
+ "One row per result entered for a student in a course.": [
+  "Views (inline expressions)"
+ ],
+ "One row per student in each course: attendance, work handed in and average mark.": [
+  "Views (inline expressions)"
+ ],
+ "One row per student: programme, department, status, CGPA and activity.": [
+  "Views (inline expressions)"
+ ],
+ "One word or phrase on each line. A message that uses one is flagged here, and the school's admins are told. Whole words only: \"kill\" does not flag \"skill\".": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "Only .txt or .csv template files are supported.": [
   "Controllers"
@@ -6729,6 +8176,9 @@
  "Only image/document/ppt files are allowed (.jpg, .jpeg, .png, .pdf, .doc, .docx, .ppt, .pptx).": [
   "Controllers"
  ],
+ "Only rows that match every filter are shown. Dates are written year-month-day, such as 2026-09-01.": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
  "Only students can submit payment proof.": [
   "Controllers"
  ],
@@ -6741,8 +8191,17 @@
  "Only teachers and admins write for the school.": [
   "Controllers"
  ],
+ "Only the school's safeguarding staff see your report. If someone is in danger now, tell an adult or call for help straight away.": [
+  "Views/Portal/MessageThread.cshtml"
+ ],
  "Only when I post them": [
   "Views/Portal/_AssignmentSettingsForm.cshtml"
+ ],
+ "Only you": [
+  "Views (inline expressions)",
+  "Views/Portal/Portfolio.cshtml",
+  "Views/Portal/Portfolios.cshtml",
+  "Views/Portal/ReportBuilder.cshtml"
  ],
  "Only {0} question(s) available — students will get fewer.": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -6753,9 +8212,11 @@
  "Open": [
   "Views (inline expressions)",
   "Views/Portal/Assignments.cshtml",
+  "Views/Portal/AtRisk.cshtml",
   "Views/Portal/CourseLms.cshtml",
   "Views/Portal/Enrollments.cshtml",
   "Views/Portal/FormResponses.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/QuizGrading.cshtml",
   "Views/Portal/SchoolForms.cshtml",
   "Views/Shared/Components/ExternalTools/Default.cshtml"
@@ -6795,6 +8256,12 @@
   "Views/Portal/EditForm.cshtml",
   "Views/Portal/FormResponses.cshtml"
  ],
+ "Open for booking": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Open for enrolment": [
+  "Views (inline expressions)"
+ ],
  "Open grading workspace": [
   "Views/Portal/Assignments.cshtml"
  ],
@@ -6822,6 +8289,12 @@
  "Open report": [
   "wwwroot/js/grading-workspace.js"
  ],
+ "Open the document": [
+  "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Open the file": [
+  "Views/Portal/_PortfolioEntries.cshtml"
+ ],
  "Open the follow-up again": [
   "Views/Portal/PastoralStudent.cshtml"
  ],
@@ -6831,11 +8304,17 @@
  "Open the link ↗": [
   "Views/Portal/ModuleItem.cshtml"
  ],
+ "Open the {0} document": [
+  "wwwroot/js/grading-workspace.js"
+ ],
  "Open ↗": [
   "Views/Portal/ModuleItem.cshtml"
  ],
  "OpenID Connect redirect URI": [
   "Views/Portal/SsoSettings.cshtml"
+ ],
+ "Opening a report is recorded in the audit log.": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "Opens": [
   "Views/Portal/QuizBuilder.cshtml",
@@ -6900,8 +8379,17 @@
  "Options & dates": [
   "Views/Portal/GradingWorkspace.cshtml"
  ],
+ "Or a Google or Microsoft document (optional)": [
+  "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Or add a picture from your computer or phone": [
+  "Views/Portal/EditNews.cshtml"
+ ],
  "Or paste the tool's public key instead.": [
   "Views/Portal/LtiTools.cshtml"
+ ],
+ "Or to a whole house": [
+  "Views/Portal/HousePoints.cshtml"
  ],
  "Or type your own final marks in the Grade box above.": [
   "wwwroot/js/grading-workspace.js"
@@ -6928,11 +8416,18 @@
  "Other teachers can start their courses from this course's content. They copy from it on this page, in their own courses.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Other words for it (optional, separated by commas)": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Otherwise everything arrives hidden from students, so you can check it first.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Out of": [
+  "Views (inline expressions)"
+ ],
  "Outcome": [
   "Views/Portal/Enrollments.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/Outcomes.cshtml"
  ],
  "Outcome links": [
@@ -6980,6 +8475,9 @@
  "Own due date": [
   "wwwroot/js/calendar.js"
  ],
+ "PNG, JPEG, GIF or WebP, up to 5 MB. It replaces the picture link.": [
+  "Views/Portal/EditNews.cshtml"
+ ],
  "Package (zip)": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
  ],
@@ -6992,12 +8490,27 @@
  "Package uploaded.": [
   "Controllers/PortalController.Scorm.cs"
  ],
+ "Page not found.": [
+  "Controllers"
+ ],
+ "Page title": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Page {0} of {1}": [
   "Views/Portal/AuditLogs.cshtml",
   "Views/Portal/GraduationApplications.cshtml",
   "Views/Portal/GraduationApply.cshtml",
   "Views/Portal/Helpdesk.cshtml",
   "Views/Portal/Payments.cshtml"
+ ],
+ "Pages": [
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/CourseCopy.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
+  "Views/Portal/WikiPage.cshtml"
+ ],
+ "Pages of the lesson": [
+  "Views/Portal/Activity.cshtml"
  ],
  "Paid": [
   "Views/Portal/ReportPayments.cshtml"
@@ -7046,6 +8559,10 @@
  "Parents use the EduSphere mobile app": [
   "Views/Portal/Start.cshtml"
  ],
+ "Parent–teacher interviews (parents book)": [
+  "Views (inline expressions)",
+  "Views/Portal/Bookings.cshtml"
+ ],
  "Part of (optional)": [
   "Views/Portal/Outcomes.cshtml"
  ],
@@ -7087,11 +8604,17 @@
  "Password rules:": [
   "Views/Portal/ForceChangePassword.cshtml"
  ],
+ "Paste a passage or your lesson notes; the questions will only ask about what it says.": [
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
  "Paste the API key": [
   "Views (inline expressions)"
  ],
  "Paste the client secret": [
   "Views (inline expressions)"
+ ],
+ "Paste the link to your Google Doc, Sheet or Slides, or your Word, Excel or PowerPoint file in OneDrive. Share it so your teacher can open it (anyone at school with the link can view).": [
+  "Views/Portal/AssignmentSubmission.cshtml"
  ],
  "Paste the secret": [
   "Views (inline expressions)"
@@ -7109,11 +8632,17 @@
  "Pastoral care and wellbeing": [
   "Views (inline expressions)"
  ],
+ "Pastoral note": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
  "Pause": [
   "Views/Portal/ParentLinks.cshtml"
  ],
  "Pause hides the child from the parent until you resume the link. Remove deletes the link.": [
   "Views/Portal/ParentLinks.cshtml"
+ ],
+ "Pause {0}'s messaging for (days)": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "Paused": [
   "Views/Portal/ParentLinks.cshtml"
@@ -7204,6 +8733,10 @@
  "Pick {0} from": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
+ "Picture": [
+  "Views/Portal/Badges.cshtml",
+  "wwwroot/js/rich-editor.js"
+ ],
  "Picture link": [
   "Views/Portal/EditNews.cshtml"
  ],
@@ -7221,9 +8754,12 @@
   "Views/Portal/UserImport.cshtml"
  ],
  "Place": [
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/EditEvent.cshtml"
  ],
  "Places": [
+  "Views (inline expressions)",
   "Views/Portal/EditEvent.cshtml"
  ],
  "Places taken": [
@@ -7267,11 +8803,18 @@
   "Controllers"
  ],
  "Points": [
+  "Views/Portal/HousePoints.cshtml",
   "Views/Portal/RubricManage.cshtml",
   "Views/Portal/RubricView.cshtml"
  ],
  "Points (optional)": [
   "Views/Shared/Components/ExternalTools/Default.cshtml"
+ ],
+ "Points for effort, kindness and achievement count for each student's house.": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Points given ({0}).": [
+  "Controllers"
  ],
  "Portal Branding": [
   "Views/Portal/DashboardSettings.cshtml"
@@ -7294,6 +8837,21 @@
  "Portal guide": [
   "Views/Shared/ChatPanel.cshtml"
  ],
+ "Portfolio": [
+  "Views (inline expressions)",
+  "Views/Portal/../Credentials/Portfolio.cshtml",
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Portfolio not found.": [
+  "Controllers"
+ ],
+ "Portfolios": [
+  "Sidebar",
+  "Views/Portal/Portfolios.cshtml"
+ ],
+ "Portfolios that students shared with the school's staff.": [
+  "Views/Portal/Portfolios.cshtml"
+ ],
  "Position": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
  ],
@@ -7310,6 +8868,9 @@
  ],
  "Post grades ({0})": [
   "Views/Portal/GradingWorkspace.cshtml"
+ ],
+ "Post the comment": [
+  "Views/Portal/NewsPost.cshtml"
  ],
  "Post to": [
   "Views/Portal/Discussion.cshtml"
@@ -7366,7 +8927,8 @@
  ],
  "Preview": [
   "Views/Portal/FormResponses.cshtml",
-  "Views/Portal/Gradebook.cshtml"
+  "Views/Portal/Gradebook.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Preview — nothing is recorded": [
   "Views/Portal/ScormPlay.cshtml"
@@ -7501,6 +9063,9 @@
  "ProgramId": [
   "Views/Portal/UserImport.cshtml"
  ],
+ "Programme": [
+  "Views (inline expressions)"
+ ],
  "Programs": [
   "Sidebar",
   "Views/Portal/Programs.cshtml",
@@ -7606,10 +9171,15 @@
   "Views (inline expressions)",
   "Views/Portal/Gradebook.cshtml",
   "Views/Portal/LmsManage.cshtml",
+  "Views/Portal/QuizBuilder.cshtml",
+  "Views/Portal/Quizzes.cshtml",
   "Views/Portal/ReportResults.cshtml",
   "Views/Portal/ReportTranscript.cshtml",
   "Views/Portal/Results.cshtml",
   "Views/Portal/SchoolEvents.cshtml"
+ ],
+ "Published (students see it)": [
+  "Views/Portal/Activity.cshtml"
  ],
  "Published Timetables": [
   "Views/Portal/TimetableStudent.cshtml"
@@ -7630,12 +9200,31 @@
  "Put every student who is not in a group yet into new groups at random?": [
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
+ "Put students in": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Put the old text back": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Put them in": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
  "QR + manual key": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
+ "QTI": [
+  "Views (inline expressions)"
+ ],
  "Question": [
   "Views/Portal/EditForm.cshtml",
-  "Views/Portal/_QuizQuestionEditor.cshtml"
+  "Views/Portal/_QuizQuestionEditor.cshtml",
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "Question (optional)": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Question about the video": [
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Question added to the bank.": [
   "Controllers"
@@ -7670,9 +9259,15 @@
  "Question type": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
  ],
+ "Question types": [
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
  "Question {0}": [
   "Views/Portal/QuizReview.cshtml",
   "Views/Portal/TakeQuizAttempt.cshtml"
+ ],
+ "Question:": [
+  "Views/Portal/Activity.cshtml"
  ],
  "Questions": [
   "Views/Portal/CourseCopy.cshtml",
@@ -7681,6 +9276,9 @@
  ],
  "Questions & settings": [
   "Views/Portal/Quizzes.cshtml"
+ ],
+ "Questions about the video": [
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Questions:": [
   "Views/Portal/TakeQuiz.cshtml"
@@ -7708,6 +9306,9 @@
  ],
  "Quiz attempt and scoring trends by course": [
   "Views/Portal/ReportQuizzes.cshtml"
+ ],
+ "Quiz attempts": [
+  "Views (inline expressions)"
  ],
  "Quiz builder": [
   "Controllers (page titles)"
@@ -7742,6 +9343,7 @@
  ],
  "Quizzes": [
   "Sidebar",
+  "Views (inline expressions)",
   "Views/Portal/AcademicCalendar.cshtml",
   "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/Quizzes.cshtml",
@@ -7749,6 +9351,9 @@
  ],
  "Quizzes are available only to Faculty/Admin/SuperAdmin.": [
   "Controllers"
+ ],
+ "Quote": [
+  "wwwroot/js/rich-editor.js"
  ],
  "RFC 6238 TOTP": [
   "Views/Portal/TwoFactorSettings.cshtml"
@@ -7858,6 +9463,9 @@
  "Redirect URIs": [
   "Views/Portal/LtiTools.cshtml"
  ],
+ "Redo": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Refuse sign-in when the identity provider's role does not match the EduSphere account": [
   "Views/Portal/SsoSettings.cshtml"
  ],
@@ -7923,8 +9531,15 @@
  "Registration URL": [
   "Views/Portal/LtiTools.cshtml"
  ],
+ "Registration number": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRisk.cshtml"
+ ],
  "Registration number or student name": [
   "Views/Portal/ParentLinks.cshtml"
+ ],
+ "Registration numbers (one per line, or separated by commas)": [
+  "Views/Portal/HousePoints.cshtml"
  ],
  "Registration:": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
@@ -7976,6 +9591,7 @@
   "Controllers"
  ],
  "Remarks": [
+  "Views (inline expressions)",
   "Views/Portal/Attendance.cshtml",
   "Views/Portal/Results.cshtml"
  ],
@@ -7992,6 +9608,7 @@
   "Controllers"
  ],
  "Remove": [
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/AssignmentOptions.cshtml",
   "Views/Portal/AssignmentPolicies.cshtml",
   "Views/Portal/EditForm.cshtml",
@@ -8004,10 +9621,15 @@
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/SsoSettings.cshtml",
   "Views/Portal/StudyPlanDetail.cshtml",
-  "Views/Portal/_ModuleItemsEditor.cshtml"
+  "Views/Portal/_ModuleItemsEditor.cshtml",
+  "Views/Portal/_PortfolioEntries.cshtml",
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Remove item": [
   "wwwroot/js/quiz-editor.js"
+ ],
+ "Remove link": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Remove option": [
   "wwwroot/js/quiz-editor.js"
@@ -8021,6 +9643,15 @@
  "Remove this course from the plan?": [
   "Views/Portal/StudyPlanDetail.cshtml"
  ],
+ "Remove this entry?": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Remove this field? Its values in the entries are no longer shown.": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Remove this from the portfolio?": [
+  "Views/Portal/_PortfolioEntries.cshtml"
+ ],
  "Remove this item from the module? The assignment, quiz or file itself is kept.": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
  ],
@@ -8029,6 +9660,9 @@
  ],
  "Remove this package? Students' attempts and grades are kept.": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
+ ],
+ "Remove this page?": [
+  "Views/Portal/Activity.cshtml"
  ],
  "Remove this prerequisite?": [
   "Views/Portal/Prerequisites.cshtml"
@@ -8039,11 +9673,20 @@
  "Remove this question group?": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
+ "Remove this term?": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Remove this time": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
  "Remove variable": [
   "wwwroot/js/quiz-editor.js"
  ],
  "Removed": [
   "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "Removed.": [
+  "Controllers"
  ],
  "Rename": [
   "Views/Portal/Programs.cshtml"
@@ -8077,7 +9720,13 @@
   "Controllers"
  ],
  "Report": [
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderRun.cshtml",
   "Views/Shared/Components/ScormPackages/Default.cshtml"
+ ],
+ "Report Builder": [
+  "Sidebar"
  ],
  "Report Card Template (.docx)": [
   "Views/Portal/GenerateCertificates.cshtml"
@@ -8098,6 +9747,12 @@
   "Views/Portal/ReportSettings.cshtml",
   "Views/Shared/_Layout.cshtml"
  ],
+ "Report builder": [
+  "Controllers",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/ReportBuilderRun.cshtml"
+ ],
  "Report card generated successfully.": [
   "Controllers"
  ],
@@ -8106,6 +9761,18 @@
  ],
  "Report created.": [
   "Controllers"
+ ],
+ "Report not found.": [
+  "Controllers"
+ ],
+ "Report this message": [
+  "Views/Portal/MessageThread.cshtml"
+ ],
+ "Reported by": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "Reported by {0}": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "Reports activated for selected scope.": [
   "Controllers"
@@ -8156,6 +9823,7 @@
   "Views/Portal/SsoSettings.cshtml"
  ],
  "Required": [
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/EditForm.cshtml"
  ],
  "Required Courses": [
@@ -8255,8 +9923,12 @@
  "Result re-check request for {0} ({1})": [
   "Controllers"
  ],
+ "Result type": [
+  "Views (inline expressions)"
+ ],
  "Results": [
   "Sidebar",
+  "Views (inline expressions)",
   "Views/Portal/Results.cshtml",
   "Views/Shared/_Layout.cshtml"
  ],
@@ -8276,6 +9948,9 @@
  ],
  "Review": [
   "Views (inline expressions)",
+  "Views/Portal/AssignmentSubmission.cshtml",
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/TakeQuiz.cshtml",
   "Views/Portal/ViewQuizzes.cshtml"
  ],
@@ -8294,6 +9969,9 @@
  ],
  "Review: {0}": [
   "Views/Portal/PeerReview.cshtml"
+ ],
+ "Reviewed": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "Reviewer": [
   "Views/Portal/AssignmentOptions.cshtml"
@@ -8324,6 +10002,24 @@
  ],
  "Revoked": [
   "Views/Portal/ApiTokens.cshtml"
+ ],
+ "Right": [
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "Right!": [
+  "Views/Portal/Lesson.cshtml",
+  "wwwroot/js/video-questions.js"
+ ],
+ "Risk": [
+  "Views (inline expressions)"
+ ],
+ "Risk score": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "Rocket": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Role": [
   "Views/Portal/AuditLogs.cshtml",
@@ -8455,6 +10151,9 @@
  "Rows": [
   "Views/Portal/AuditLogs.cshtml"
  ],
+ "Rows and columns, for example 3x4 (the first row is the header):": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Rows that were skipped": [
   "Views/Portal/QuestionBanks.cshtml"
  ],
@@ -8480,6 +10179,12 @@
  ],
  "Rubrics": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Run": [
+  "Views/Portal/ReportBuilder.cshtml"
+ ],
+ "Running…": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "SAML ACS URL (HTTP-POST)": [
   "Views/Portal/SsoSettings.cshtml"
@@ -8531,19 +10236,25 @@
  "Save": [
   "Views (inline expressions)",
   "Views/Portal/AcademicDeadlines.cshtml",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/AssignmentOptions.cshtml",
   "Views/Portal/AssignmentPolicies.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
   "Views/Portal/CampusManagement.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
   "Views/Portal/Departments.cshtml",
+  "Views/Portal/HousePoints.cshtml",
   "Views/Portal/LiveClassSettings.cshtml",
   "Views/Portal/ParentLinks.cshtml",
+  "Views/Portal/Portfolio.cshtml",
   "Views/Portal/QuizReview.cshtml",
   "Views/Portal/ResultCalculation.cshtml",
   "Views/Portal/Results.cshtml",
   "Views/Portal/SimilaritySettings.cshtml",
   "Views/Portal/SsoSettings.cshtml",
-  "Views/Portal/TenantManagement.cshtml"
+  "Views/Portal/TenantManagement.cshtml",
+  "Views/Portal/WikiPage.cshtml",
+  "Views/Portal/_PortfolioEntries.cshtml"
  ],
  "Save Assignments": [
   "Views/Portal/Departments.cshtml"
@@ -8603,6 +10314,9 @@
   "Views/Portal/EditForm.cshtml",
   "Views/Portal/EditNews.cshtml"
  ],
+ "Save badge": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "Save changes": [
   "Views (inline expressions)",
   "Views/Portal/FillForm.cshtml"
@@ -8632,17 +10346,24 @@
   "wwwroot/js/grading-workspace.js"
  ],
  "Save settings": [
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/_AssignmentSettingsForm.cshtml"
  ],
  "Save template": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Save the document": [
+  "Views/Portal/GradingWorkspace.cshtml"
+ ],
  "Save the note": [
   "Views/Portal/PastoralNote.cshtml"
  ],
  "Save the plan": [
   "Views/Portal/PastoralPlan.cshtml"
+ ],
+ "Save the report": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Save the settings": [
   "Views/Portal/PastoralSetup.cshtml"
@@ -8658,6 +10379,9 @@
  ],
  "Saved automatically. Ctrl+Enter saves now · Alt+→ / Alt+← next / previous student.": [
   "wwwroot/js/grading-workspace.js"
+ ],
+ "Saved reports": [
+  "Views/Portal/ReportBuilder.cshtml"
  ],
  "Saved · hidden until posted": [
   "wwwroot/js/grading-workspace.js"
@@ -8715,6 +10439,9 @@
  "School News": [
   "Sidebar"
  ],
+ "School badge": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "School mode": [
   "Views/Portal/Dashboard.cshtml"
  ],
@@ -8742,6 +10469,8 @@
   "Views/Portal/UserSettings.cshtml"
  ],
  "Score": [
+  "Views (inline expressions)",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/AssignmentOptions.cshtml",
   "Views/Portal/QuizGrading.cshtml",
   "Views/Portal/QuizReview.cshtml",
@@ -8753,14 +10482,19 @@
  "Score (out of {0}, optional)": [
   "Views/Portal/PeerReview.cshtml"
  ],
+ "Score {0} of 100": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
  "Scores are out of {0}.": [
   "Views/Portal/QuizStatistics.cshtml"
  ],
  "Search": [
   "Views/Portal/AuditLogs.cshtml",
+  "Views/Portal/CourseCatalog.cshtml",
   "Views/Portal/Enrollments.cshtml",
   "Views/Portal/NewMessage.cshtml",
   "Views/Portal/ParentLinks.cshtml",
+  "Views/Portal/Portfolios.cshtml",
   "Views/Portal/Search.cshtml",
   "Views/Portal/UserSettings.cshtml",
   "Views/Shared/_Layout.cshtml"
@@ -8818,6 +10552,9 @@
  ],
  "See replies": [
   "Views/Portal/SchoolEvents.cshtml"
+ ],
+ "See students": [
+  "Views/Portal/AtRisk.cshtml"
  ],
  "See the answers": [
   "Views/Portal/FillForm.cshtml"
@@ -9165,14 +10902,32 @@
  "Send it as: Authorization: Bearer <token> — base address {0}/api/v1/": [
   "Views/Portal/ApiTokens.cshtml"
  ],
+ "Send it to me": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
  "Send message": [
   "Views/Shared/ChatPanel.cshtml"
  ],
  "Send reminder notification this many days before the deadline. 0 = day-of reminder only.": [
   "Views/Portal/AcademicDeadlines.cshtml"
  ],
+ "Send the report": [
+  "Views/Portal/MessageThread.cshtml"
+ ],
+ "Send the template's changes to these courses": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Send the template's changes to these courses. In each course, what its teachers changed themselves is kept, and quizzes that students have started keep their questions.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Sending the changes…": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
  "Sending…": [
   "wwwroot/js/submission-page.js"
+ ],
+ "Sent": [
+  "Views/Portal/ReportBuilder.cshtml"
  ],
  "Sent as": [
   "Views/Portal/LibraryConfig.cshtml"
@@ -9210,11 +10965,19 @@
  "Set the marks from the rubric total (scaled to": [
   "wwwroot/js/grading-workspace.js"
  ],
+ "Set up houses": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
  "Set up pastoral care": [
   "Controllers",
   "Views/Portal/PastoralSetup.cshtml"
  ],
+ "Sets of times": [
+  "Views/Portal/Bookings.cshtml"
+ ],
  "Settings": [
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
   "Views/Portal/GradingWorkspace.cshtml",
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Shared/_Layout.cshtml"
@@ -9246,6 +11009,9 @@
  "Share as a template": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Share with": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
  "Share with other teachers": [
   "Views/Portal/QuestionBanks.cshtml"
  ],
@@ -9263,11 +11029,20 @@
  "Shared as a template": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Shared by link": [
+  "Views/Portal/Portfolios.cshtml"
+ ],
  "Shared secret / client secret": [
   "Views/Portal/LiveClassSettings.cshtml"
  ],
+ "Shared with": [
+  "Views/Portal/ReportBuilder.cshtml"
+ ],
  "Shared with parents": [
   "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "Shared with the school's staff": [
+  "Views/Portal/Portfolios.cshtml"
  ],
  "Shared with the student": [
   "Views/Portal/PastoralStudent.cshtml"
@@ -9278,16 +11053,23 @@
  "Short answer": [
   "Views/Portal/EditForm.cshtml"
  ],
+ "Short answer (marked automatically)": [
+  "Views (inline expressions)"
+ ],
  "Short description": [
   "Views/Portal/ReportSettings.cshtml"
  ],
  "Short summary of your issue": [
   "Views/Portal/HelpdeskCreate.cshtml"
  ],
+ "Short text": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Show": [
   "Views (inline expressions)",
   "Views/Portal/AcademicCalendar.cshtml",
   "Views/Portal/AssignmentPolicies.cshtml",
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/LiveClasses.cshtml",
   "Views/Portal/ModuleProgress.cshtml",
   "Views/Portal/MyGroups.cshtml",
@@ -9302,6 +11084,9 @@
  ],
  "Show deactivated": [
   "Views/Portal/TimetableTeacher.cshtml"
+ ],
+ "Show first": [
+  "Views/Portal/_VideoExtras.cshtml"
  ],
  "Show inactive": [
   "Views/Portal/Announcements.cshtml"
@@ -9344,6 +11129,9 @@
  ],
  "Showing the first 25. Type more of the name to narrow the list.": [
   "Views/Portal/ParentLinks.cshtml"
+ ],
+ "Showing {0} of {1} rows.": [
+  "Views/Portal/_ReportResults.cshtml"
  ],
  "Showing {0} plan(s)": [
   "Views/Portal/StudyPlan.cshtml"
@@ -9458,17 +11246,51 @@
  "Small (13px)": [
   "Views/Portal/DashboardSettings.cshtml"
  ],
+ "Small heading": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Some answers are still being marked.": [
   "Views/Portal/QuizReview.cshtml"
  ],
  "Some students have their own dates": [
   "wwwroot/js/calendar.js"
  ],
+ "Someone": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "Someone may not be safe": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
+  "Views/Portal/MessageThread.cshtml"
+ ],
+ "Something else": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
+  "Views/Portal/MessageThread.cshtml"
+ ],
+ "Something is missing at the end.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Sort by": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
+ "Sort the {0} students without a house evenly": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Spam": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
+  "Views/Portal/MessageThread.cshtml"
+ ],
  "Split at random": [
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
  "Split by": [
   "Views/Portal/AssignmentPolicies.cshtml"
+ ],
+ "Spoke to the student; called home; made a plan…": [
+  "Views/Portal/AtRiskCourse.cshtml"
  ],
  "Sports": [
   "Views/Portal/EditEvent.cshtml",
@@ -9486,6 +11308,9 @@
  ],
  "Stage": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
+ ],
+ "Star": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Start": [
   "Views (inline expressions)",
@@ -9506,6 +11331,12 @@
  "Start a new attempt? Your best score is kept.": [
   "Views/Portal/Scorm.cshtml"
  ],
+ "Start a new report": [
+  "Views/Portal/ReportBuilder.cshtml"
+ ],
+ "Start again": [
+  "Views/Portal/Lesson.cshtml"
+ ],
  "Start by choosing the department whose students you want to enroll.": [
   "Views/Portal/Enrollments.cshtml"
  ],
@@ -9525,6 +11356,7 @@
   "Views/Portal/LtiTools.cshtml"
  ],
  "Started": [
+  "Views (inline expressions)",
   "Views/Portal/QuizGrading.cshtml",
   "Views/Portal/Quizzes.cshtml",
   "Views/Portal/ReportQuizzes.cshtml",
@@ -9532,6 +11364,12 @@
  ],
  "Started {0}": [
   "Views/Portal/QuizReview.cshtml"
+ ],
+ "Starting document": [
+  "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Starting document (Google or Microsoft, optional)": [
+  "Views/Portal/GradingWorkspace.cshtml"
  ],
  "Starting soon": [
   "Views (inline expressions)"
@@ -9557,6 +11395,7 @@
   "Views/Portal/QuizStatistics.cshtml"
  ],
  "Status": [
+  "Views (inline expressions)",
   "Views/Portal/AdminUsers.cshtml",
   "Views/Portal/Announcements.cshtml",
   "Views/Portal/AssignmentOptions.cshtml",
@@ -9594,7 +11433,16 @@
  "Status updated for \"{0}\".": [
   "Controllers"
  ],
+ "Stop following": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Stop giving this badge": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "Stop sharing": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Stopped": [
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Stored encrypted and never shown again.": [
@@ -9612,8 +11460,11 @@
  "Student": [
   "Sidebar",
   "Views (inline expressions)",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/Analytics.cshtml",
+  "Views/Portal/AtRisk.cshtml",
   "Views/Portal/Attendance.cshtml",
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/DegreeAudit.cshtml",
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/FormResponses.cshtml",
@@ -9762,6 +11613,8 @@
   "Sidebar",
   "Views (inline expressions)",
   "Views/Portal/Analytics.cshtml",
+  "Views/Portal/AtRisk.cshtml",
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/Pastoral.cshtml",
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/Students.cshtml",
@@ -9769,8 +11622,25 @@
   "Views/Portal/_AudiencePicker.cshtml",
   "Views/Shared/_Layout.cshtml"
  ],
+ "Students add entries": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Students answer from 1 (very low) to 5 (great), can add a note and can ask to talk to someone. Low answers wait on the pastoral page for someone on the team.": [
   "Views/Portal/PastoralSetup.cshtml"
+ ],
+ "Students at Risk": [
+  "Sidebar"
+ ],
+ "Students at risk": [
+  "Views (inline expressions)",
+  "Views/Portal/AtRisk.cshtml",
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "Students at risk and the report builder are available to teachers and admins.": [
+  "Controllers"
+ ],
+ "Students at risk could not be loaded.": [
+  "Controllers"
  ],
  "Students below the attendance threshold": [
   "Views/Portal/ReportLowAttendance.cshtml"
@@ -9787,8 +11657,23 @@
  "Students could not be searched.": [
   "Controllers/PortalController.ParentLinks.cs"
  ],
+ "Students enrolled": [
+  "Views (inline expressions)"
+ ],
  "Students found": [
   "Views/Portal/Pastoral.cshtml"
+ ],
+ "Students have handed in work, so the marks were not changed.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Students have started this quiz, so its questions were not changed. Its settings were.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Students make their own copy of a Google document with one click. Share the document so students can open it.": [
+  "Views/Portal/GradingWorkspace.cshtml"
+ ],
+ "Students may start conversations": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "Students must work through items in order": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
@@ -9811,6 +11696,9 @@
  "Students see grades": [
   "Views/Portal/_AssignmentSettingsForm.cshtml"
  ],
+ "Students see the pages in this order. A question's answers can lead to another page, or end the lesson; otherwise students go on to the next page.": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Students sign up": [
   "Views (inline expressions)",
   "Views/Portal/AssignmentPolicies.cshtml"
@@ -9821,14 +11709,32 @@
  "Students type a short answer that you mark by hand.": [
   "wwwroot/js/quiz-editor.js"
  ],
+ "Students type this code on their Course Catalogue page to join. Seats and prerequisites still apply.": [
+  "Views/Portal/Enrollments.cshtml"
+ ],
  "Students upload a file that you mark by hand.": [
   "wwwroot/js/quiz-editor.js"
+ ],
+ "Students who earn it can download a certificate": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Students who may fail or drop out of a course, from their attendance, missing work, marks and activity. Every score comes with the reasons, so you know what to talk about.": [
+  "Views/Portal/AtRisk.cshtml"
  ],
  "Students will be able to…": [
   "Views/Portal/Outcomes.cshtml"
  ],
  "Students write a long answer that you mark by hand.": [
   "wwwroot/js/quiz-editor.js"
+ ],
+ "Students write pages": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Students' portfolios": [
+  "Views/Portal/Portfolios.cshtml"
+ ],
+ "Students' results": [
+  "Views/Portal/Activity.cshtml"
  ],
  "Study Plan": [
   "Sidebar"
@@ -9853,6 +11759,9 @@
  ],
  "Sub-line shown below the brand name in the sidebar.": [
   "Views/Portal/DashboardSettings.cshtml"
+ ],
+ "Subheading": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Subject": [
   "Views/Portal/GradingConfig.cshtml",
@@ -9884,6 +11793,7 @@
  "Submit": [
   "Views (inline expressions)",
   "Views/Portal/AssignmentSubmission.cshtml",
+  "Views/Portal/Assignments.cshtml",
   "Views/Portal/Payments.cshtml",
   "Views/Portal/ViewQuizzes.cshtml"
  ],
@@ -9915,7 +11825,8 @@
   "Views/Portal/HelpdeskCreate.cshtml"
  ],
  "Submit again": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/AssignmentSubmission.cshtml"
  ],
  "Submit for Review": [
   "Views/Portal/Assignments.cshtml"
@@ -9933,9 +11844,11 @@
   "wwwroot/js/take-quiz.js"
  ],
  "Submit your work": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/AssignmentSubmission.cshtml"
  ],
  "Submitted": [
+  "Views (inline expressions)",
   "Views/Portal/Analytics.cshtml",
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/GraduationApplications.cshtml",
@@ -9958,17 +11871,29 @@
  "Submitted:": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
  ],
+ "Subscript": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Suggested from the two terms' start dates. Use 0 to keep the dates, or a negative number to move them earlier.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Suggested prompts": [
   "Views/Shared/ChatPanel.cshtml"
  ],
+ "Summarise it": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Summary": [
-  "Views/Portal/EditNews.cshtml"
+  "Views/Portal/EditNews.cshtml",
+  "Views/Portal/Portfolio.cshtml"
  ],
  "Sunday": [
   "Views/Portal/TimetableAdmin.cshtml"
+ ],
+ "Super admins": [
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "SuperAdmin": [
   "Sidebar",
@@ -9977,6 +11902,9 @@
  ],
  "SuperAdmin only": [
   "Views/Portal/ModuleComposition.cshtml"
+ ],
+ "Superscript": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Supervisor": [
   "Views/Portal/Fyp.cshtml",
@@ -10026,6 +11954,9 @@
  "System menus (marked": [
   "Views/Portal/SidebarSettings.cshtml"
  ],
+ "Table": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Tabsan": [
   "Views/Login/Index.cshtml"
  ],
@@ -10059,12 +11990,30 @@
  "Take Action": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
  ],
+ "Take back": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "Take down": [
+  "Views/Portal/NewsPost.cshtml"
+ ],
+ "Take the badge back? Its link will say it was taken back.": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "Take the points back": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "Take this comment down": [
+  "Views/Portal/NewsPost.cshtml"
+ ],
+ "Take this comment down?": [
   "Views/Portal/NewsPost.cshtml"
  ],
  "Taken": [
   "Views/Portal/AcademicCalendar.cshtml",
   "wwwroot/js/calendar.js"
+ ],
+ "Taken back": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Taken down": [
   "Views/Portal/News.cshtml"
@@ -10089,6 +12038,9 @@
  ],
  "Teacher": [
   "Views (inline expressions)",
+  "Views/Portal/AtRisk.cshtml",
+  "Views/Portal/CourseCatalog.cshtml",
+  "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/Enrollments.cshtml",
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/PastoralSetup.cshtml",
@@ -10110,7 +12062,9 @@
   "Controllers"
  ],
  "Teachers": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/ReportBuilder.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Teachers of this course's department": [
   "Views/Portal/CourseCopy.cshtml"
@@ -10146,6 +12100,9 @@
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Templates": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Templates this course follows": [
   "Views/Portal/CourseCopy.cshtml"
  ],
  "Temporary Password": [
@@ -10218,6 +12175,16 @@
  "Tenants": [
   "Views/Portal/TenantManagement.cshtml"
  ],
+ "Term": [
+  "Views (inline expressions)",
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Term 3 parent–teacher interviews": [
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Terms": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "Test connection": [
   "Views/Portal/LiveClassSettings.cshtml",
   "Views/Portal/SimilaritySettings.cshtml",
@@ -10230,15 +12197,29 @@
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
  "Text": [
-  "Views/Portal/_ModuleItemsEditor.cshtml"
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/Portfolio.cshtml",
+  "Views/Portal/WikiPage.cshtml",
+  "Views/Portal/_ModuleItemsEditor.cshtml",
+  "Views/Portal/_PortfolioEntries.cshtml",
+  "wwwroot/js/rich-editor.js"
  ],
  "Text (optional)": [
   "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Text style": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Text to ask about (optional)": [
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "Thank you for checking in.": [
   "Controllers"
  ],
  "Thank you. Someone from the wellbeing team will find you soon.": [
+  "Controllers"
+ ],
+ "Thank you. The school will look at the message.": [
   "Controllers"
  ],
  "Thank you. Your answers are saved.": [
@@ -10249,6 +12230,24 @@
  ],
  "That part is not in this package.": [
   "wwwroot/js/scorm-page.js"
+ ],
+ "The AI can make mistakes: read the result before you save.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "The AI could not do that just now. Try again.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "The AI did not give an answer that could be used. Try again.": [
+  "Controllers"
+ ],
+ "The AI is working on it…": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "The AI reads the assignment's title and instructions and fills the form below. Nothing is saved until you check it and save it.": [
+  "Views/Portal/RubricManage.cshtml"
+ ],
+ "The AI writes drafts from a topic or from text you paste. Nothing is added until you choose; check every question before students see it.": [
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "The Development environment shouldn't be enabled for deployed applications.": [
   "Views/Shared/Error.cshtml"
@@ -10273,16 +12272,95 @@
  "The Single Sign-On module is not active.": [
   "Views/Portal/SsoSettings.cshtml"
  ],
+ "The activities could not be loaded.": [
+  "Controllers"
+ ],
+ "The activity could not be deleted.": [
+  "Controllers"
+ ],
+ "The activity could not be loaded.": [
+  "Controllers"
+ ],
+ "The activity could not be made.": [
+  "Controllers"
+ ],
+ "The activity could not be saved.": [
+  "Controllers"
+ ],
+ "The activity is saved.": [
+  "Controllers"
+ ],
+ "The activity was deleted.": [
+  "Controllers"
+ ],
  "The alignment could not be saved.": [
   "wwwroot/js/outcome-align.js"
  ],
  "The annotated PDF is not available.": [
   "Controllers"
  ],
+ "The answer could not be saved.": [
+  "Controllers",
+  "wwwroot/js/video-questions.js"
+ ],
  "The answers could not be downloaded.": [
   "Controllers"
  ],
  "The attendance could not be loaded.": [
+  "Controllers"
+ ],
+ "The average check-in (1 very low to 5 great) of the students you look after, with how many check-ins were low.": [
+  "Views/Portal/Pastoral.cshtml"
+ ],
+ "The badge could not be changed.": [
+  "Controllers"
+ ],
+ "The badge could not be given.": [
+  "Controllers"
+ ],
+ "The badge could not be loaded.": [
+  "Controllers"
+ ],
+ "The badge could not be saved.": [
+  "Controllers"
+ ],
+ "The badge could not be taken back.": [
+  "Controllers"
+ ],
+ "The badge is no longer given. Students keep the ones they have.": [
+  "Controllers"
+ ],
+ "The badge is saved.": [
+  "Controllers"
+ ],
+ "The badge was taken back. Its link now says so.": [
+  "Controllers"
+ ],
+ "The badges could not be loaded.": [
+  "Controllers"
+ ],
+ "The booking could not be cancelled.": [
+  "Controllers"
+ ],
+ "The booking was cancelled.": [
+  "Controllers"
+ ],
+ "The bookings are made. Now add the times.": [
+  "Controllers"
+ ],
+ "The bookings are saved.": [
+  "Controllers"
+ ],
+ "The bookings could not be deleted.": [
+  "Controllers"
+ ],
+ "The bookings could not be loaded.": [
+  "Controllers"
+ ],
+ "The bookings could not be saved.": [
+  "Controllers"
+ ],
+ "The bookings were deleted. Everyone who had booked was told.": [
   "Controllers"
  ],
  "The browser's language (English when it is not offered)": [
@@ -10300,10 +12378,25 @@
  "The calendar link could not be turned off.": [
   "Controllers"
  ],
+ "The captions could not be added.": [
+  "Controllers"
+ ],
+ "The captions could not be removed.": [
+  "Controllers"
+ ],
+ "The captions were added.": [
+  "Controllers"
+ ],
+ "The captions were removed.": [
+  "Controllers"
+ ],
  "The categories are saved.": [
   "Controllers"
  ],
  "The category could not be saved.": [
+  "Controllers"
+ ],
+ "The certificate could not be made.": [
   "Controllers"
  ],
  "The certificate includes the university seal, student name, degree title, CGPA, and official signatures.": [
@@ -10312,14 +12405,32 @@
  "The change could not be saved.": [
   "Controllers"
  ],
+ "The changes could not be brought in.": [
+  "Controllers"
+ ],
+ "The changes could not be saved in this course.": [
+  "Controllers"
+ ],
+ "The changes could not be sent.": [
+  "Controllers"
+ ],
  "The check-in could not be changed.": [
   "Controllers"
  ],
  "The class could not be opened.": [
   "Controllers"
  ],
+ "The comment could not be added.": [
+  "Controllers"
+ ],
+ "The comment could not be taken down.": [
+  "Controllers"
+ ],
  "The comment was not saved.": [
   "wwwroot/js/grading-workspace.js"
+ ],
+ "The comment was taken down.": [
+  "Controllers"
  ],
  "The content could not be copied.": [
   "Controllers"
@@ -10342,10 +12453,43 @@
  "The conversation is back in your inbox.": [
   "Controllers"
  ],
+ "The course": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "The course catalogue could not be loaded.": [
+  "Controllers"
+ ],
+ "The course catalogue is for students.": [
+  "Controllers"
+ ],
+ "The course could not be checked.": [
+  "Controllers"
+ ],
+ "The course could not be exported.": [
+  "Controllers"
+ ],
+ "The course could not be joined.": [
+  "Controllers"
+ ],
+ "The course file could not be imported.": [
+  "Controllers"
+ ],
+ "The course follows the template again.": [
+  "Controllers"
+ ],
+ "The course is full: you are on the waiting list for {0}.": [
+  "Controllers"
+ ],
  "The course is no longer shared as a template.": [
   "Controllers"
  ],
  "The course is shared as a template.": [
+  "Controllers"
+ ],
+ "The course no longer follows the template. Nothing in it has changed.": [
+  "Controllers"
+ ],
+ "The course was not found.": [
   "Controllers"
  ],
  "The course's content could not be loaded.": [
@@ -10353,6 +12497,9 @@
  ],
  "The course's own banks. Shared and department banks are used where they are.": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "The courses could not be checked.": [
+  "Controllers"
  ],
  "The courses to copy from could not be loaded.": [
   "Controllers"
@@ -10367,6 +12514,15 @@
   "Controllers"
  ],
  "The deployment could not be changed.": [
+  "Controllers"
+ ],
+ "The end of the lesson": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "The entry could not be added.": [
+  "Controllers"
+ ],
+ "The entry was added.": [
   "Controllers"
  ],
  "The event could not be cancelled.": [
@@ -10387,6 +12543,18 @@
  "The export failed.": [
   "Controllers"
  ],
+ "The field could not be added.": [
+  "Controllers"
+ ],
+ "The field could not be removed.": [
+  "Controllers"
+ ],
+ "The field was added.": [
+  "Controllers"
+ ],
+ "The field was removed.": [
+  "Controllers"
+ ],
  "The file could not be imported.": [
   "Controllers"
  ],
@@ -10399,10 +12567,16 @@
  "The file is validated server-side before activation.": [
   "Views/Portal/LicenseUpdate.cshtml"
  ],
+ "The follow-up could not be recorded.": [
+  "Controllers"
+ ],
  "The follow-up is done.": [
   "Controllers"
  ],
  "The follow-up is open again.": [
+  "Controllers"
+ ],
+ "The follow-up is recorded. The student shows again if their risk rises.": [
   "Controllers"
  ],
  "The follow-up note could not be added.": [
@@ -10432,6 +12606,15 @@
  "The grading workspace could not be loaded.": [
   "Views/Portal/GradingWorkspace.cshtml"
  ],
+ "The handed-in document": [
+  "wwwroot/js/grading-workspace.js"
+ ],
+ "The house could not be saved.": [
+  "Controllers"
+ ],
+ "The house is saved.": [
+  "Controllers"
+ ],
  "The image could not be loaded.": [
   "wwwroot/js/submission-viewer.js"
  ],
@@ -10444,11 +12627,32 @@
  "The item could not be updated.": [
   "Controllers"
  ],
+ "The join code could not be changed.": [
+  "Controllers"
+ ],
+ "The join code is off.": [
+  "Controllers"
+ ],
  "The key could not be rotated.": [
   "Controllers"
  ],
  "The late and missing work policy.": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "The latest risk check of each student in each course.": [
+  "Views (inline expressions)"
+ ],
+ "The lesson could not be loaded.": [
+  "Controllers"
+ ],
+ "The lesson could not go on.": [
+  "Controllers"
+ ],
+ "The lesson could not start again.": [
+  "Controllers"
+ ],
+ "The link \"{0}\" does not say where it goes. Use words that describe the page.": [
+  "wwwroot/js/rich-editor.js"
  ],
  "The link could not be changed.": [
   "Controllers/PortalController.ParentLinks.cs"
@@ -10465,7 +12669,22 @@
  "The mapping could not be saved.": [
   "Controllers"
  ],
+ "The maths could not be read: {0}": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "The message and the messages around it": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
+ "The message could not be reported.": [
+  "Controllers"
+ ],
  "The message could not be sent.": [
+  "Controllers"
+ ],
+ "The message is hidden from the conversation.": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
+ "The message settings are saved.": [
   "Controllers"
  ],
  "The messages could not be loaded.": [
@@ -10474,8 +12693,14 @@
  "The microphone is not available. Attach a file instead.": [
   "wwwroot/js/comment-recorder.js"
  ],
+ "The new join code is on. Share it with your students.": [
+  "Controllers"
+ ],
  "The news could not be loaded.": [
   "Controllers"
+ ],
+ "The next page": [
+  "Views/Portal/Activity.cshtml"
  ],
  "The note could not be changed.": [
   "Controllers"
@@ -10498,6 +12723,9 @@
  "The note is saved. Some students were left out: you do not teach or look after them.": [
   "Controllers"
  ],
+ "The old text is back.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "The outcome could not be changed.": [
   "Controllers"
  ],
@@ -10519,6 +12747,21 @@
  "The package has {0} SCOs; students start with the first one.": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
  ],
+ "The page could not be made.": [
+  "Controllers"
+ ],
+ "The page could not be removed.": [
+  "Controllers"
+ ],
+ "The page could not be saved.": [
+  "Controllers"
+ ],
+ "The page is saved.": [
+  "Controllers"
+ ],
+ "The page was removed.": [
+  "Controllers"
+ ],
  "The parent account could not be found.": [
   "Controllers/PortalController.ParentLinks.cs"
  ],
@@ -10528,14 +12771,45 @@
  "The pastoral overview could not be loaded.": [
   "Controllers"
  ],
+ "The people in it see that the school removed a message. Its text stays here for the record.": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
+ "The picture could not be added.": [
+  "Controllers",
+  "wwwroot/js/rich-editor.js"
+ ],
  "The plan's owner is reminded on this day.": [
   "Views/Portal/PastoralPlan.cshtml"
  ],
  "The platform address is not set. Put the portal's public address in": [
   "Views/Portal/LtiTools.cshtml"
  ],
+ "The points could not be given.": [
+  "Controllers"
+ ],
+ "The points could not be taken back.": [
+  "Controllers"
+ ],
+ "The points were taken back.": [
+  "Controllers"
+ ],
  "The portal is available in English, Urdu and Arabic. Everyone can switch language from the top bar; their choice is remembered.": [
   "Views/Portal/LanguageSettings.cshtml"
+ ],
+ "The portfolio could not be deleted.": [
+  "Controllers"
+ ],
+ "The portfolio could not be made.": [
+  "Controllers"
+ ],
+ "The portfolio could not be saved.": [
+  "Controllers"
+ ],
+ "The portfolio is saved.": [
+  "Controllers"
+ ],
+ "The portfolio was deleted.": [
+  "Controllers"
  ],
  "The post could not be changed.": [
   "Controllers"
@@ -10555,6 +12829,18 @@
  "The preview could not be made (": [
   "wwwroot/js/grading-workspace.js"
  ],
+ "The question could not be added.": [
+  "Controllers"
+ ],
+ "The question could not be removed.": [
+  "Controllers"
+ ],
+ "The question was added.": [
+  "Controllers"
+ ],
+ "The question was removed.": [
+  "Controllers"
+ ],
  "The quiz could not be loaded.": [
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/QuizGrading.cshtml"
@@ -10562,13 +12848,44 @@
  "The reminder could not be sent.": [
   "Controllers"
  ],
+ "The report could not be copied.": [
+  "Controllers"
+ ],
+ "The report could not be deleted.": [
+  "Controllers"
+ ],
+ "The report could not be downloaded.": [
+  "Controllers"
+ ],
  "The report could not be loaded.": [
+  "Controllers",
   "Controllers/PortalController.Scorm.cs"
+ ],
+ "The report could not be run.": [
+  "Controllers"
+ ],
+ "The report could not be saved.": [
+  "Controllers"
+ ],
+ "The report is closed.": [
+  "Controllers"
+ ],
+ "The report is saved.": [
+  "Controllers"
+ ],
+ "The report was deleted.": [
+  "Controllers"
+ ],
+ "The reports could not be loaded.": [
+  "Controllers"
  ],
  "The request failed (": [
   "wwwroot/js/pwa.js"
  ],
  "The request was not valid JSON.": [
+  "Controllers"
+ ],
+ "The review could not be saved.": [
   "Controllers"
  ],
  "The rubric gives the score, scaled to the assignment's {0} points.": [
@@ -10579,6 +12896,12 @@
  ],
  "The same note is written for each student you choose.": [
   "Views/Portal/PastoralNote.cshtml"
+ ],
+ "The school has no houses yet.": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
+ "The school's badges": [
+  "Views/Portal/Badges.cshtml"
  ],
  "The score is the share of the work found elsewhere. Teachers see it in the grading workspace with a report of the matching passages.": [
   "Views/Portal/SimilaritySettings.cshtml"
@@ -10610,6 +12933,15 @@
  "The setup flow stays additive, and the legacy login screen continues to work as before.": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
+ "The starting document could not be saved.": [
+  "Controllers"
+ ],
+ "The starting document is saved.": [
+  "Controllers"
+ ],
+ "The starting document was removed.": [
+  "Controllers"
+ ],
  "The student could not be linked.": [
   "Controllers/PortalController.ParentLinks.cs"
  ],
@@ -10625,8 +12957,17 @@
  "The student's teachers, the wellbeing team and the school's admins read every note that is not confidential.": [
   "Views/Portal/PastoralNote.cshtml"
  ],
+ "The students could not be put in the house.": [
+  "Controllers"
+ ],
+ "The students could not be sorted.": [
+  "Controllers"
+ ],
  "The submission was not accepted.": [
   "Controllers"
+ ],
+ "The suggested watch words": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "The support plan could not be changed.": [
   "Controllers"
@@ -10658,11 +12999,35 @@
  "The template could not be saved.": [
   "Controllers"
  ],
+ "The template's changes arrive when its owner sends them, or when you bring them in here. What you changed in this course is kept.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "The template's changes were sent.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "The term could not be added.": [
+  "Controllers"
+ ],
+ "The term was added.": [
+  "Controllers"
+ ],
  "The test failed.": [
+  "Controllers"
+ ],
+ "The time could not be booked.": [
+  "Controllers"
+ ],
+ "The time could not be removed.": [
+  "Controllers"
+ ],
+ "The time was removed. Anyone who had booked it was told.": [
   "Controllers"
  ],
  "The timer starts when you press start and keeps running if you leave the page. Your answers are submitted automatically when time runs out.": [
   "Views/Portal/TakeQuiz.cshtml"
+ ],
+ "The times could not be added.": [
+  "Controllers"
  ],
  "The token could not be created.": [
   "Controllers/PortalController.ApiTokens.cs"
@@ -10694,11 +13059,17 @@
  "The tool's sign-in request was refused.": [
   "Controllers"
  ],
+ "The whole school": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "The words staff choose from when they write a note. Hide the ones your school does not use.": [
   "Views/Portal/PastoralSetup.cshtml"
  ],
  "The work": [
   "Views/Portal/PeerReview.cshtml"
+ ],
+ "The {0} was imported. Everything is hidden from students until you publish it.": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Theme Settings": [
   "Sidebar",
@@ -10708,11 +13079,17 @@
  "Theme updated.": [
   "Controllers"
  ],
+ "There are no draft questions to add.": [
+  "Controllers"
+ ],
  "There are no matching results for the current filter selection.": [
   "Views/Portal/Results.cshtml"
  ],
  "There are no program outcomes yet.": [
   "Views/Portal/Outcomes.cshtml"
+ ],
+ "There is an extra \"{0}\".": [
+  "wwwroot/js/rich-editor.js"
  ],
  "There is no group with room. Ask your teacher.": [
   "Views/Portal/MyGroups.cshtml"
@@ -10735,8 +13112,14 @@
  "They are told, and reminded when the date comes.": [
   "Views/Portal/PastoralNote.cshtml"
  ],
+ "They can send messages again.": [
+  "Controllers"
+ ],
  "They could not be added to the team.": [
   "Controllers"
+ ],
+ "They see only their own data in it.": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "This account is inactive, so the parent cannot sign in until it is activated again.": [
   "Views/Portal/ParentLinks.cshtml"
@@ -10748,6 +13131,9 @@
   "Controllers"
  ],
  "This account's email domain is not allowed for this institution.": [
+  "Controllers"
+ ],
+ "This activity is not available.": [
   "Controllers"
  ],
  "This announcement will be posted to all offerings in the selected department.": [
@@ -10771,6 +13157,12 @@
  ],
  "This attendance is not available.": [
   "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
+ "This badge is genuine.": [
+  "Views/Portal/../Credentials/Verify.cshtml"
+ ],
+ "This badge was taken back by the school.": [
+  "Views/Portal/../Credentials/Verify.cshtml"
  ],
  "This bank has no questions.": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -10797,7 +13189,8 @@
   "Views/Portal/Courses.cshtml"
  ],
  "This department has no course offerings yet. Create them on the Courses page.": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
  ],
  "This device does not receive notifications yet.": [
   "wwwroot/js/pwa.js"
@@ -10827,18 +13220,33 @@
  "This is a group assignment. Join a group before handing in work.": [
   "Views/Portal/AssignmentSubmission.cshtml"
  ],
+ "This is your own copy: change it as you like.": [
+  "Controllers"
+ ],
  "This item is locked.": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/ModuleItem.cshtml"
  ],
  "This item is not available.": [
   "Controllers",
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/ModuleItem.cshtml"
  ],
  "This item opens on its own page.": [
   "Views/Portal/ModuleItem.cshtml"
  ],
+ "This link does not match any badge.": [
+  "Views/Portal/../Credentials/Verify.cshtml"
+ ],
  "This link has expired. Open the package again from the course.": [
   "Views/ScormPlay/Expired.cshtml"
+ ],
+ "This message": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
+ "This message was removed by the school.": [
+  "Views/Portal/MessageThread.cshtml",
+  "Views/Portal/Messages.cshtml"
  ],
  "This mirrors the plug-in login hand-off endpoint used after the password step.": [
   "Views/Portal/TwoFactorSettings.cshtml"
@@ -10870,6 +13278,9 @@
   "Views/Portal/ScormPlay.cshtml",
   "wwwroot/js/scorm-page.js"
  ],
+ "This portfolio is not shared by link (any more).": [
+  "Views/Portal/../Credentials/Portfolio.cshtml"
+ ],
  "This program has no program outcomes yet. Add them on the": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
@@ -10894,7 +13305,8 @@
   "Controllers"
  ],
  "This submission was rejected.": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/AssignmentSubmission.cshtml"
  ],
  "This term's files and links. Stored files are shared, not duplicated.": [
   "Views/Portal/CourseCopy.cshtml"
@@ -10940,6 +13352,9 @@
  "Tick the courses to enroll the selected students in.": [
   "Views/Portal/Enrollments.cshtml"
  ],
+ "Tick the questions to add.": [
+  "Controllers"
+ ],
  "Ticket Detail": [
   "Views/Portal/HelpdeskDetail.cshtml"
  ],
@@ -10966,6 +13381,7 @@
   "Views/Portal/DiscussionThreadDetail.cshtml"
  ],
  "Time": [
+  "Views/Portal/BookingSchedule.cshtml",
   "Views/Portal/TimetableAdmin.cshtml",
   "Views/Portal/TimetableStudent.cshtml",
   "Views/Portal/TimetableTeacher.cshtml"
@@ -10988,6 +13404,12 @@
  "Time ×": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
+ "Timed out": [
+  "Views (inline expressions)"
+ ],
+ "Times you can book": [
+  "Views/Portal/Bookings.cshtml"
+ ],
  "Timetable": [
   "Views/Portal/TimetableStudent.cshtml",
   "Views/Shared/_Layout.cshtml"
@@ -11009,9 +13431,13 @@
  ],
  "Title": [
   "Views/Portal/AcademicDeadlines.cshtml",
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/Analytics.cshtml",
   "Views/Portal/Announcements.cshtml",
   "Views/Portal/Assignments.cshtml",
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/CourseMaterial.cshtml",
   "Views/Portal/Courses.cshtml",
   "Views/Portal/DegreeAudit.cshtml",
@@ -11024,6 +13450,8 @@
   "Views/Portal/News.cshtml",
   "Views/Portal/Outcomes.cshtml",
   "Views/Portal/PastoralPlan.cshtml",
+  "Views/Portal/Portfolio.cshtml",
+  "Views/Portal/Portfolios.cshtml",
   "Views/Portal/QuestionBanks.cshtml",
   "Views/Portal/Quizzes.cshtml",
   "Views/Portal/ReportAttendance.cshtml",
@@ -11032,16 +13460,23 @@
   "Views/Portal/ReportSemesterResults.cshtml",
   "Views/Portal/TimetableTeacher.cshtml",
   "Views/Portal/_ModuleItemsEditor.cshtml",
+  "Views/Portal/_PortfolioEntries.cshtml",
   "Views/Shared/Components/ExternalTools/Default.cshtml"
  ],
  "Title and body are required.": [
   "Controllers"
+ ],
+ "Title, summary and sharing": [
+  "Views/Portal/Portfolio.cshtml"
  ],
  "To": [
   "Views/Portal/GradingConfig.cshtml"
  ],
  "To (UTC)": [
   "Views/Portal/AuditLogs.cshtml"
+ ],
+ "To add a picture or document, put it in a reflection with the picture button of the text editor.": [
+  "Views/Portal/Portfolio.cshtml"
  ],
  "To change your password, open Settings in the app.": [
   "Views/Portal/Start.cshtml"
@@ -11050,7 +13485,8 @@
   "Views/Portal/_ModuleItemsEditor.cshtml"
  ],
  "To do": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/AssignmentSubmission.cshtml"
  ],
  "To do: {0}": [
   "Views/Portal/ModuleItem.cshtml"
@@ -11060,6 +13496,15 @@
  ],
  "To grade": [
   "wwwroot/js/grading-workspace.js"
+ ],
+ "To put it in a module, add a module item of the kind Wiki, glossary, database or lesson on the course content page.": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "To review": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "To students in a class": [
+  "Views/Portal/HousePoints.cshtml"
  ],
  "Token": [
   "Views/Portal/ApiTokens.cshtml"
@@ -11078,6 +13523,9 @@
  ],
  "Tomorrow": [
   "Views (inline expressions)"
+ ],
+ "Too many requests. Please wait a moment and try again.": [
+  "Controllers"
  ],
  "Tool": [
   "Views/Portal/LtiTools.cshtml",
@@ -11104,9 +13552,13 @@
  "Tool's public keyset (JWKS) URL": [
   "Views/Portal/LtiTools.cshtml"
  ],
+ "Topic": [
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
  "Total": [
   "Views/Portal/Attendance.cshtml",
   "Views/Portal/ReportAttendance.cshtml",
+  "Views/Portal/ReportBuilderEdit.cshtml",
   "Views/Portal/RubricView.cshtml",
   "Views/Portal/UserImport.cshtml"
  ],
@@ -11134,11 +13586,18 @@
  "Total Score:": [
   "Views/Portal/RubricView.cshtml"
  ],
+ "Total of {0}": [
+  "Views (inline expressions)",
+  "Views/Portal/_ReportResults.cshtml"
+ ],
  "Total {0} marks": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
  "Total:": [
   "Views/Portal/Gradebook.cshtml"
+ ],
+ "Totals of number columns": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
  ],
  "Track payment status, confirmations, and proof submissions.": [
   "Views/Portal/Payments.cshtml"
@@ -11164,6 +13623,15 @@
  "Transcript template imported successfully.": [
   "Controllers"
  ],
+ "Translate into Arabic": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Translate into English": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Translate into Urdu": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Translated": [
   "Views/Portal/LanguageSettings.cshtml"
  ],
@@ -11181,6 +13649,15 @@
  ],
  "Trebuchet MS": [
   "Views/Portal/DashboardSettings.cshtml"
+ ],
+ "Trophy": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "True / False": [
+  "Views (inline expressions)"
+ ],
+ "Try again": [
+  "Controllers"
  ],
  "Try selecting a different course filter.": [
   "Views/Portal/CourseMaterialStudent.cshtml"
@@ -11209,6 +13686,16 @@
  "Turn on 2FA": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
+ "Turn on a join code": [
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
+ ],
+ "Turn on a join code to let students join this course themselves, even while it is closed for enrolment.": [
+  "Views/Portal/Enrollments.cshtml"
+ ],
+ "Turn the code off": [
+  "Views/Portal/Enrollments.cshtml"
+ ],
  "Turn the link off": [
   "Views/Portal/AcademicCalendar.cshtml"
  ],
@@ -11232,6 +13719,12 @@
  ],
  "Type name, registration, department, or program": [
   "Views/Portal/GenerateCertificates.cshtml"
+ ],
+ "Type the maths first.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Type the maths in LaTeX, for example {0} or {1}:": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Type your full name to sign.": [
   "Views/Portal/FillForm.cshtml"
@@ -11278,6 +13771,12 @@
  "Unable to verify 2FA setup right now. Please try again.": [
   "Controllers"
  ],
+ "Underline": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Undo": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Unexpected response from API.": [
   "Controllers"
  ],
@@ -11310,6 +13809,9 @@
  "Unknown": [
   "Views (inline expressions)"
  ],
+ "Unknown command {0}.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Unknown navigation request.": [
   "wwwroot/js/scorm-page.js"
  ],
@@ -11317,7 +13819,8 @@
   "Views/Portal/Quizzes.cshtml"
  ],
  "Unlimited attempts": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "Unlink": [
   "Views/Portal/TwoFactorSettings.cshtml"
@@ -11373,8 +13876,16 @@
  "Updated": [
   "Views/Portal/CourseMaterial.cshtml"
  ],
+ "Updated from the template": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
  "Updated {0}": [
-  "Views/Portal/CourseMaterialStudent.cshtml"
+  "Views/Portal/../Credentials/Portfolio.cshtml",
+  "Views/Portal/CourseMaterialStudent.cshtml",
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Updated: {0}": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "Upload": [
   "Views/Portal/AccreditationTemplates.cshtml",
@@ -11435,6 +13946,9 @@
  ],
  "Use again": [
   "Views/Portal/PastoralSetup.cshtml"
+ ],
+ "Use an address that starts with https:// or mailto:.": [
+  "wwwroot/js/rich-editor.js"
  ],
  "Use an authenticator app such as Google Authenticator or Authy to add a second login check.": [
   "Views/Portal/TwoFactorSettings.cshtml"
@@ -11527,6 +14041,9 @@
  "Valid for (days)": [
   "Views/Portal/ApiTokens.cshtml"
  ],
+ "Value": [
+  "Views/Portal/ReportBuilderEdit.cshtml"
+ ],
  "Values to give each tool": [
   "Views/Portal/LtiTools.cshtml"
  ],
@@ -11551,6 +14068,12 @@
  "Verify the first TOTP code": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
+ "Version {0}": [
+  "Views/Portal/WikiPage.cshtml"
+ ],
+ "Version {0}, saved by {1} on {2}": [
+  "Views/Portal/WikiPage.cshtml"
+ ],
  "Very low": [
   "Views (inline expressions)"
  ],
@@ -11559,6 +14082,13 @@
  ],
  "Video deleted.": [
   "Controllers"
+ ],
+ "Video meeting": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
+ "Video meeting link": [
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml"
  ],
  "Video title": [
   "Views/Portal/LmsManage.cshtml"
@@ -11572,7 +14102,8 @@
   "Views/Portal/AcademicCalendar.cshtml",
   "Views/Portal/GraduationApplications.cshtml",
   "Views/Portal/GraduationApply.cshtml",
-  "Views/Portal/Helpdesk.cshtml"
+  "Views/Portal/Helpdesk.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "View / Edit": [
   "Views/Portal/StudyPlan.cshtml"
@@ -11611,6 +14142,15 @@
  "Visible to students": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
  ],
+ "Waiting for approval": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "Waiting list": [
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
+ "Waitlisted": [
+  "Views (inline expressions)"
+ ],
  "Waive the late deduction": [
   "wwwroot/js/grading-workspace.js"
  ],
@@ -11619,6 +14159,13 @@
  ],
  "Watch the video ↗": [
   "Views/Portal/ModuleItem.cshtml"
+ ],
+ "Watch words": [
+  "Views/Portal/MessageReport.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "Watch words: {0}": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "Web address": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
@@ -11668,14 +14215,29 @@
  "Wellbeing team and settings": [
   "Views/Portal/Pastoral.cshtml"
  ],
+ "What did you find?": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
  "What each service needs": [
   "Views/Portal/LiveClassSettings.cshtml"
  ],
  "What happened, in a few words": [
   "Views/Portal/PastoralNote.cshtml"
  ],
+ "What is in the portfolio": [
+  "Views/Portal/_PortfolioEntries.cshtml"
+ ],
+ "What it means": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "What it opens no longer exists.": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "What should the AI do with all of the text?": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "What should the AI do with the chosen text?": [
+  "wwwroot/js/rich-editor.js"
  ],
  "What staff should do": [
   "Views/Portal/PastoralPlan.cshtml",
@@ -11697,16 +14259,25 @@
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/PastoralStudent.cshtml"
  ],
+ "What was done (for the record)": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
  "What was done (optional)": [
+  "Views/Portal/AtRiskCourse.cshtml",
   "Views/Portal/Pastoral.cshtml",
   "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "What you want to say about it (optional)": [
+  "Views/Portal/Portfolio.cshtml"
  ],
  "What your graded work shows you have mastered in each course.": [
   "Views/Portal/MyOutcomes.cshtml"
  ],
  "When": [
+  "Views/Portal/Badges.cshtml",
   "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/EditNews.cshtml",
+  "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/XapiSettings.cshtml"
  ],
  "When (your time)": [
@@ -11718,6 +14289,21 @@
  "When the form opens, everyone it is for is asked to fill it in.": [
   "Views/Portal/EditForm.cshtml"
  ],
+ "When the student finishes a module": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "When the student finishes the course": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "When the student finishes {0}": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "When the template changes, its changes can be sent to this course. Anything you change here yourself is kept, and what you leave out now is not added later.": [
+  "Views/Portal/CourseCopy.cshtml"
+ ],
+ "When this is off, students can only reply to messages that staff start.": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
  "Where {0} can be used": [
   "Views/Portal/LtiTools.cshtml"
  ],
@@ -11728,8 +14314,17 @@
   "Views/Portal/LiveClassSettings.cshtml",
   "Views/Portal/SimilaritySettings.cshtml"
  ],
+ "Which students": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
  "Who": [
   "Views/Portal/PastoralSetup.cshtml"
+ ],
+ "Who books": [
+  "Views/Portal/Bookings.cshtml"
+ ],
+ "Who has it": [
+  "Views/Portal/Badges.cshtml"
  ],
  "Who it is for": [
   "Views/Portal/_AudiencePicker.cshtml"
@@ -11744,11 +14339,18 @@
  "Who may use it": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Who sees it": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
  "Who should follow it up?": [
   "Views/Portal/PastoralNote.cshtml"
  ],
  "Whole course": [
   "Views/Portal/Discussion.cshtml"
+ ],
+ "Whole house": [
+  "Views (inline expressions)",
+  "Views/Portal/HousePoints.cshtml"
  ],
  "Whole installation": [
   "Views/Portal/LtiTools.cshtml"
@@ -11757,8 +14359,36 @@
   "Views/Portal/_AudienceLabel.cshtml",
   "Views/Portal/_AudiencePicker.cshtml"
  ],
+ "Why": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "Why (shown after answering, optional)": [
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "Why are you reporting it?": [
+  "Views/Portal/MessageThread.cshtml"
+ ],
  "Why is it removed?": [
   "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "Why:": [
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Wiki": [
+  "Views (inline expressions)",
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/WikiPage.cshtml"
+ ],
+ "Wiki, glossary, database or lesson": [
+  "Views (inline expressions)"
+ ],
+ "Wikis, glossaries, databases and lessons": [
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/LmsManage.cshtml"
+ ],
+ "Wikis, glossaries, databases and lessons aren't copied yet. Make the activity again in the new course.": [
+  "Views/Portal/CourseCopy.cshtml"
  ],
  "With rubrics, submission and grading settings. Students' work and grades stay behind.": [
   "Views/Portal/CourseCopy.cshtml"
@@ -11775,8 +14405,17 @@
  "Word template (.docx)": [
   "Views/Portal/GenerateCertificates.cshtml"
  ],
+ "Work": [
+  "Views/Portal/Portfolio.cshtml"
+ ],
+ "Work handed in": [
+  "Views (inline expressions)"
+ ],
  "Work has been handed in, so the grouping cannot change.": [
   "Views/Portal/AssignmentOptions.cshtml"
+ ],
+ "Work you handed in": [
+  "Views/Portal/Portfolio.cshtml"
  ],
  "Workbook (.xlsx)": [
   "Views/Portal/Outcomes.cshtml"
@@ -11788,6 +14427,9 @@
   "Views/Portal/Pastoral.cshtml",
   "Views/Portal/PastoralStudent.cshtml"
  ],
+ "Write [[Page title]] to link to another page of the wiki.": [
+  "Views/Portal/WikiPage.cshtml"
+ ],
  "Write a comment": [
   "wwwroot/js/grading-workspace.js"
  ],
@@ -11797,17 +14439,39 @@
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/PastoralStudent.cshtml"
  ],
+ "Write a reply...": [
+  "Views/Portal/DiscussionThread.cshtml",
+  "Views/Portal/DiscussionThreadDetail.cshtml"
+ ],
  "Write news": [
   "Controllers",
   "Views/Portal/EditNews.cshtml",
   "Views/Portal/News.cshtml"
  ],
+ "Write or choose some text first.": [
+  "wwwroot/js/rich-editor.js"
+ ],
+ "Write something first.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Write something or record a message.": [
   "wwwroot/js/grading-workspace.js",
   "wwwroot/js/submission-page.js"
  ],
+ "Write the words in braces, for example {0}.": [
+  "wwwroot/js/rich-editor.js"
+ ],
  "Write variables in the question as [a], [b]. Each attempt gets its own random values.": [
   "wwwroot/js/quiz-editor.js"
+ ],
+ "Writing a draft…": [
+  "Views/Portal/RubricManage.cshtml"
+ ],
+ "Writing drafts…": [
+  "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Written by": [
+  "Views/Portal/MessageSafeguarding.cshtml"
  ],
  "Year": [
   "Views/Portal/ReportPayments.cshtml"
@@ -11827,17 +14491,29 @@
  ],
  "Yes": [
   "Views (inline expressions)",
+  "Views/Portal/Activity.cshtml",
   "Views/Portal/Buildings.cshtml",
+  "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/FillForm.cshtml",
   "Views/Portal/FormResponses.cshtml",
-  "Views/Portal/Rooms.cshtml"
+  "Views/Portal/Rooms.cshtml",
+  "Views/Portal/_ReportResults.cshtml"
  ],
  "Yes or no": [
   "Views/Portal/EditForm.cshtml"
  ],
  "You": [
+  "Views (inline expressions)",
   "Views/Portal/MessageThread.cshtml",
-  "Views/Portal/PastoralNote.cshtml"
+  "Views/Portal/Messages.cshtml",
+  "Views/Portal/PastoralNote.cshtml",
+  "Views/Portal/ReportBuilder.cshtml"
+ ],
+ "You are enrolled. If the course was full, you are on its waiting list.": [
+  "Controllers"
+ ],
+ "You are in {0}": [
+  "Views/Portal/HousePoints.cshtml"
  ],
  "You are not allowed to approve this application at its current stage.": [
   "Controllers"
@@ -11855,7 +14531,8 @@
   "Views/Portal/MyGroups.cshtml"
  ],
  "You are not teaching any course in this department.": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
  ],
  "You are offline — you are looking at a saved copy. Changes cannot be sent until you reconnect.": [
   "wwwroot/js/pwa.js"
@@ -11870,10 +14547,17 @@
   "Controllers/PortalController.ParentLinks.cs"
  ],
  "You can view enrollments but not change them.": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Enrollments.cshtml"
  ],
  "You copied this course here on {0}. Copying it again adds a second copy of everything you choose.": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "You finished the lesson.": [
+  "Views/Portal/Lesson.cshtml"
+ ],
+ "You got {0} of {1} questions right ({2}%).": [
+  "Views/Portal/Lesson.cshtml"
  ],
  "You have": [
   "wwwroot/js/take-quiz.js"
@@ -11881,6 +14565,9 @@
  "You have no course offerings.": [
   "Views (inline expressions)",
   "Views/Portal/OutcomeMastery.cshtml"
+ ],
+ "You have no times booked.": [
+  "Views/Portal/Bookings.cshtml"
  ],
  "You have not made any events yet.": [
   "Views/Portal/SchoolEvents.cshtml"
@@ -11906,6 +14593,9 @@
   "Views/Portal/TakeQuiz.cshtml"
  ],
  "You joined the group.": [
+  "Controllers"
+ ],
+ "You joined {0}.": [
   "Controllers"
  ],
  "You left the group.": [
@@ -11946,6 +14636,12 @@
  ],
  "Your authenticator registration is preserved so you can re-enable later.": [
   "Views/Portal/TwoFactorSettings.cshtml"
+ ],
+ "Your badges could not be loaded.": [
+  "Controllers"
+ ],
+ "Your bookings": [
+  "Views/Portal/Bookings.cshtml"
  ],
  "Your calendar link": [
   "Views/Portal/AcademicCalendar.cshtml"
@@ -12010,6 +14706,9 @@
  "Your place is saved.": [
   "wwwroot/js/scorm-page.js"
  ],
+ "Your points: {0} · your house: {1} (place {2})": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
  "Your profile details are unavailable right now.": [
   "Views/Portal/UserSettings.cshtml"
  ],
@@ -12030,6 +14729,8 @@
   "Views (inline expressions)"
  ],
  "Your reply": [
+  "Views/Portal/DiscussionThread.cshtml",
+  "Views/Portal/DiscussionThreadDetail.cshtml",
   "Views/Portal/SchoolEvents.cshtml"
  ],
  "Your reply could not be saved.": [
@@ -12040,6 +14741,9 @@
  ],
  "Your review": [
   "Views/Portal/PeerReview.cshtml"
+ ],
+ "Your school's teachers and admins": [
+  "Views/Portal/Portfolio.cshtml"
  ],
  "Your session is protected and access is logged.": [
   "Views/Login/Index.cshtml"
@@ -12059,11 +14763,29 @@
  "Your teacher assigns these groups.": [
   "Views (inline expressions)"
  ],
+ "Your teacher gave a document to start from. Make your own copy, work in it, then hand in its link below.": [
+  "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Your teacher gave a document to start from. Open it, choose File, then Save a copy, work in your copy, then hand in its link below.": [
+  "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Your teacher shares the code in class or in an announcement.": [
+  "Views/Portal/CourseCatalog.cshtml"
+ ],
+ "Your text is below: it was not saved.": [
+  "Views/Portal/WikiPage.cshtml"
+ ],
+ "Your time:": [
+  "Views/Portal/BookingSchedule.cshtml"
+ ],
  "Your wellbeing page could not be loaded.": [
   "Controllers"
  ],
  "Your work has been submitted.": [
   "Controllers"
+ ],
+ "Your {0} document": [
+  "Views/Portal/AssignmentSubmission.cshtml"
  ],
  "Zoom (Server-to-Server OAuth app)": [
   "Views/Portal/LiveClassSettings.cshtml"
@@ -12083,8 +14805,14 @@
  "a Server-to-Server OAuth app (account id, client id, client secret) with meeting, report and recording scopes. Attendance uses Zoom's participant report (minutes).": [
   "Views/Portal/LiveClassSettings.cshtml"
  ],
+ "a module": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "action/entity/ip": [
   "Views/Portal/AuditLogs.cshtml"
+ ],
+ "after": [
+  "Views (inline expressions)"
  ],
  "always retains full sidebar access regardless of these settings.": [
   "Views/Portal/SidebarSettings.cshtml"
@@ -12107,6 +14835,9 @@
  "are not allowed.": [
   "Views/Portal/SsoSettings.cshtml"
  ],
+ "before": [
+  "Views (inline expressions)"
+ ],
  "button on a rubric criterion, a quiz or bank question, or an assignment's settings to choose what it assesses.": [
   "Views/Portal/Outcomes.cshtml"
  ],
@@ -12128,6 +14859,9 @@
  ],
  "concerns within": [
   "Views/Portal/PastoralSetup.cshtml"
+ ],
+ "contains": [
+  "Views (inline expressions)"
  ],
  "day late": [
   "Views/Portal/AssignmentPolicies.cshtml"
@@ -12180,14 +14914,27 @@
  "e.g. Faculty Block A": [
   "Views/Portal/Buildings.cshtml"
  ],
+ "e.g. Fractions champion": [
+  "Views/Portal/Badges.cshtml"
+ ],
+ "e.g. Grade 7": [
+  "Views/Portal/QuizBuilder.cshtml",
+  "Views/Portal/RubricManage.cshtml"
+ ],
  "e.g. John Doe": [
   "Views/Portal/UserImport.cshtml"
+ ],
+ "e.g. My Year 9 science": [
+  "Views/Portal/Portfolios.cshtml"
  ],
  "e.g. NORTH": [
   "Views/Portal/TenantManagement.cshtml"
  ],
  "e.g. Nightly SIS sync": [
   "Views/Portal/ApiTokens.cshtml"
+ ],
+ "e.g. Photosynthesis": [
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "e.g. Project Evaluation Rubric": [
   "Views/Portal/RubricManage.cshtml"
@@ -12203,6 +14950,9 @@
  ],
  "e.g. Tabsan EduSphere": [
   "Views/Portal/DashboardSettings.cshtml"
+ ],
+ "e.g. What I learned this term": [
+  "Views/Portal/Portfolio.cshtml"
  ],
  "e.g. a * b + sqrt(c)": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
@@ -12225,6 +14975,9 @@
  "e.g. © 2026 Tabsan EduSphere": [
   "Views/Portal/DashboardSettings.cshtml"
  ],
+ "ends the lesson": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "environment by setting the": [
   "Views/Shared/Error.cshtml"
  ],
@@ -12246,6 +14999,12 @@
  "generated {0}": [
   "Views/Portal/ReportGpa.cshtml"
  ],
+ "goes on to the next page": [
+  "Views/Portal/Activity.cshtml"
+ ],
+ "goes to {0}": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "guid1|guid2": [
   "Views/Portal/UserImport.cshtml"
  ],
@@ -12255,11 +15014,32 @@
  "in an assignment's options. Every attempt handed in is then checked within a minute.": [
   "Views/Portal/SimilaritySettings.cshtml"
  ],
+ "in the last (days)": [
+  "Views (inline expressions)"
+ ],
  "in the portal configuration.": [
   "Views/Portal/SsoSettings.cshtml"
  ],
+ "is": [
+  "Views (inline expressions)"
+ ],
+ "is empty": [
+  "Views (inline expressions)"
+ ],
+ "is no": [
+  "Views (inline expressions)"
+ ],
+ "is not": [
+  "Views (inline expressions)"
+ ],
+ "is not empty": [
+  "Views (inline expressions)"
+ ],
  "is the share of marks students earned (1.00 = everyone right).": [
   "Views/Portal/QuizStatistics.cshtml"
+ ],
+ "is yes": [
+  "Views (inline expressions)"
  ],
  "license file issued by Tabsan.": [
   "Views/Portal/LicenseUpdate.cshtml"
@@ -12267,8 +15047,12 @@
  "mastery {0}/{1}": [
   "Views/Portal/OutcomeMastery.cshtml"
  ],
+ "next": [
+  "Views/Portal/Bookings.cshtml"
+ ],
  "no end": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "no requirement": [
   "Views (inline expressions)"
@@ -12278,6 +15062,9 @@
  ],
  "of your work matches other sources. Quote and reference what you use.": [
   "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "on": [
+  "Views (inline expressions)"
  ],
  "on a question.": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -12289,6 +15076,7 @@
   "Views/Portal/UserImport.cshtml"
  ],
  "optional": [
+  "Views/Portal/Bookings.cshtml",
   "Views/Portal/EditEvent.cshtml",
   "Views/Portal/EditForm.cshtml",
   "Views/Portal/EditNews.cshtml",
@@ -12316,8 +15104,17 @@
  "recommended courses": [
   "Views/Portal/StudyPlanRecommendations.cshtml"
  ],
+ "required": [
+  "Views/Portal/Activity.cshtml"
+ ],
  "roles only.": [
   "Views/Portal/SidebarSettings.cshtml"
+ ],
+ "shown first": [
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "starts with": [
+  "Views (inline expressions)"
  ],
  "strict": [
   "Views/Portal/Results.cshtml"
@@ -12359,7 +15156,14 @@
   "Views/Portal/SsoSettings.cshtml"
  ],
  "unlimited attempts": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "until {0}": [
+  "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "version {0}, {1}": [
+  "Views/Portal/Activity.cshtml"
  ],
  "whole attempt": [
   "Views/Portal/QuizGrading.cshtml"
@@ -12400,6 +15204,9 @@
  "{0} attempt(s) - generated {1}": [
   "Views/Portal/ReportQuizzes.cshtml"
  ],
+ "{0} awarded": [
+  "Views/Portal/Badges.cshtml"
+ ],
  "{0} contributes to these program outcomes": [
   "Views/Portal/Outcomes.cshtml"
  ],
@@ -12408,6 +15215,9 @@
  ],
  "{0} created, {1} updated, {2} mapped to program outcomes.": [
   "Views/Portal/Outcomes.cshtml"
+ ],
+ "{0} credit hours": [
+  "Views/Portal/CourseCatalog.cshtml"
  ],
  "{0} days": [
   "Views/Portal/CourseCopy.cshtml"
@@ -12421,20 +15231,45 @@
  "{0} files · {1} MB": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
  ],
+ "{0} free time(s)": [
+  "Views/Portal/Bookings.cshtml"
+ ],
  "{0} going · {1} maybe · {2} not going": [
   "Views/Portal/SchoolEvents.cshtml"
  ],
  "{0} graded · {1} posted": [
   "Views/Portal/GradingWorkspace.cshtml"
  ],
+ "{0} groups from {1} rows.": [
+  "Views/Portal/_ReportResults.cshtml"
+ ],
+ "{0} has had {1} other message(s) reported.": [
+  "Views/Portal/MessageReport.cshtml"
+ ],
  "{0} has no published modules yet.": [
   "Views/Portal/ModuleProgress.cshtml"
+ ],
+ "{0} high risk": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "{0} item(s)": [
+  "Views/Portal/Activities.cshtml",
+  "Views/Portal/Portfolios.cshtml"
+ ],
+ "{0} low risk": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "{0} mark(s)": [
+  "Views/Portal/QuizBuilder.cshtml"
  ],
  "{0} mark(s){1}": [
   "Views/Portal/TakeQuizAttempt.cshtml"
  ],
  "{0} matching words": [
   "Views/Portal/SimilarityReport.cshtml"
+ ],
+ "{0} medium risk": [
+  "Views/Portal/AtRiskCourse.cshtml"
  ],
  "{0} member(s)": [
   "Views/Portal/AssignmentPolicies.cshtml"
@@ -12456,12 +15291,28 @@
  "{0} of {1} answered": [
   "Views/Portal/FormResponses.cshtml"
  ],
+ "{0} of {1} answered right": [
+  "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "{0} of {1} assignments due have not been handed in": [
+  "Views (inline expressions)"
+ ],
+ "{0} of {1} assignments were handed in late": [
+  "Views (inline expressions)"
+ ],
+ "{0} of {1} booked": [
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Bookings.cshtml"
+ ],
  "{0} of {1} chosen": [
   "Views/Portal/CourseCopy.cshtml",
   "wwwroot/js/course-copy.js"
  ],
  "{0} of {1} done": [
   "Views/Portal/AssignmentOptions.cshtml"
+ ],
+ "{0} of {1} places left": [
+  "Views/Portal/CourseCatalog.cshtml"
  ],
  "{0} of {1} places taken": [
   "Views/Portal/SchoolEvents.cshtml"
@@ -12478,6 +15329,12 @@
  "{0} offerings": [
   "Views/Portal/Announcements.cshtml"
  ],
+ "{0} on {1}": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "{0} out of {1}": [
+  "Views/Portal/_PortfolioEntries.cshtml"
+ ],
  "{0} outcome links use another course's own outcomes. Align the work with this course's outcomes.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -12487,6 +15344,12 @@
  "{0} parts — the package sets their order (SCORM 2004 sequencing).": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
  ],
+ "{0} points": [
+  "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "{0} points · {1} students": [
+  "Views/Portal/HousePoints.cshtml"
+ ],
  "{0} prerequisite(s)": [
   "Views/Portal/Prerequisites.cshtml"
  ],
@@ -12495,6 +15358,9 @@
  ],
  "{0} question(s)": [
   "Views/Portal/QuestionBanks.cshtml"
+ ],
+ "{0} question(s) added.": [
+  "Controllers"
  ],
  "{0} question(s) · {1} marks": [
   "Views/Portal/TakeQuizAttempt.cshtml"
@@ -12518,6 +15384,15 @@
   "Views/Portal/ReportAttendance.cshtml",
   "Views/Portal/ReportSemesterResults.cshtml"
  ],
+ "{0} student(s) got the badge.": [
+  "Controllers"
+ ],
+ "{0} student(s) put in the house.": [
+  "Controllers"
+ ],
+ "{0} student(s) sorted into houses.": [
+  "Controllers"
+ ],
  "{0} students in {1} {2}{3}": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
@@ -12529,6 +15404,9 @@
  ],
  "{0} this program?": [
   "Views/Portal/Programs.cshtml"
+ ],
+ "{0} time(s) added.": [
+  "Controllers"
  ],
  "{0} to mark": [
   "wwwroot/js/calendar.js"
@@ -12568,6 +15446,9 @@
  ],
  "{0}% overall": [
   "Views/Portal/Analytics.cshtml"
+ ],
+ "{0}, {1}": [
+  "Views/Portal/MessageReport.cshtml"
  ],
  "{0}/{1} approvals": [
   "Views/Portal/Fyp.cshtml"

@@ -163,7 +163,7 @@ public class Quiz : BaseEntity
         CourseOfferingId  = courseOfferingId;
         Title             = title;
         CreatedByUserId   = createdByUserId;
-        Instructions      = instructions;
+        Instructions      = Common.RichText.Clean(instructions);
         TimeLimitMinutes  = timeLimitMinutes;
         MaxAttempts       = maxAttempts < 0 ? 0 : maxAttempts;
         AvailableFrom     = availableFrom;
@@ -228,7 +228,7 @@ public class Quiz : BaseEntity
         DateTime? availableUntil)
     {
         Title            = title;
-        Instructions     = instructions;
+        Instructions     = Common.RichText.Clean(instructions);
         TimeLimitMinutes = timeLimitMinutes;
         MaxAttempts      = maxAttempts < 0 ? 0 : maxAttempts;
         AvailableFrom    = availableFrom;

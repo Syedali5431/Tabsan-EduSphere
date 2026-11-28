@@ -86,7 +86,7 @@
                         <strong>@reply.AuthorName</strong>
                         <small class="text-muted">@reply.CreatedAt.ToString("MMM dd, yyyy HH:mm")</small>
                     </div>
-                    <p class="mb-1 mt-1">@reply.Body</p>
+                    <div class="mb-1 mt-1 rich-content">@RichContent.Show(reply.Body)</div>
                     @if (Model.CanModerate || (Model.CurrentUserId.HasValue && Model.CurrentUserId.Value == reply.AuthorId))
                     {
                         <form asp-action="DeleteDiscussionReply" method="post" class="d-inline"
@@ -109,7 +109,7 @@
                 <input type="hidden" name="threadId" value="@Model.Thread.Id" />
                 <input type="hidden" name="offeringId" value="@Model.OfferingId" />
                 <div class="input-group">
-                    <textarea name="body" class="form-control" rows="2" placeholder="Write a reply..." required></textarea>
+                    <textarea name="body" class="form-control" rows="3" placeholder="@T["Write a reply..."]" aria-label="@T["Your reply"]" required data-rich-editor></textarea>
                     <button type="submit" class="btn btn-primary">@T["Reply"]</button>
                 </div>
             </form>
@@ -124,3 +124,7 @@
 <a asp-action="Discussion" asp-route-offeringId="@Model.OfferingId" class="btn btn-outline-secondary">
     @T["&larr; Back to Discussion"]
 </a>
+
+@section Scripts {
+    <script src="~/js/rich-editor.js" asp-append-version="true" defer></script>
+}

@@ -1,0 +1,91 @@
+@model (Tabsan.EduSphere.Application.Lms.Activities.VideoExtrasDto Extras, Guid ItemId, bool Player)
+@using System.Text.Json
+@{
+    var x = Model.Extras;
+    string Time(int s) => s >= 3600 ? $"{s / 3600}:{s % 3600 / 60:00}:{s % 60:00}" : $"{s / 60}:{s % 60:00}";
+    var questionsJson = JsonSerializer.Serialize(x.Questions.Select(q => new
+    {
+        id = q.Id, at = q.AtSeconds, question = q.Question, choices = q.Choices.Select(c => new { index = c.Index, text = c.Text }), answered = q.MyChoice is not null
+    }), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+<section class="mt-3" id="video-extras" data-video-extras="@x.VideoId">
+    @if (x.Questions.Count > 0)
+    {
+        @Html.AntiForgeryToken()
+        <script type="application/json" id="video-questions">@Html.Raw(questionsJson.Replace("<", "\\u003c"))</script>
+        @* The question the player stopped at (filled in by video-questions.js), or, for an embedded video, every question. *@
+        <div class="border rounded p-3 mb-3" data-video-question-panel hidden role="region" aria-live="polite" aria-label="@T["Question about the video"]"></div>
+        @if (!Model.Player)
+        {
+            <h3 class="h6">@T["Questions about the video"]</h3>
+            <p class="small text-muted">@T["Answer them as you watch."]</p>
+            <ol class="mb-0" data-video-question-list>
+                @foreach (var q in x.Questions)
+                {
+                    <li class="mb-2" data-video-question="@q.Id"><span class="small text-muted">@Time(q.AtSeconds)</span> @q.Question
+                        <div data-video-question-answers="@q.Id"></div></li>
+                }
+            </ol>
+        }
+    }
+    @if (x.CanManage)
+    {
+        <div class="card border-0 bg-light mt-3" data-video-manage>
+            <div class="card-body">
+                <h3 class="h6">@T["Captions and questions"]</h3>
+                @if (x.Captions.Count > 0)
+                {
+                    <ul class="small mb-2" data-video-captions>
+                        @foreach (var c in x.Captions)
+                        {
+                            <li>@c.Label (@c.Language)@(c.IsDefault ? " · " + T.Text("shown first") : "")
+                                <form method="post" asp-action="RemoveVideoCaption" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="captionId" value="@c.Id" /><input type="hidden" name="itemId" value="@Model.ItemId" /><button class="btn btn-sm btn-link p-0 text-danger">@T["Remove"]</button></form></li>
+                        }
+                    </ul>
+                }
+                @if (Model.Player)
+                {
+                    <form method="post" asp-action="AddVideoCaption" enctype="multipart/form-data" class="row g-2 align-items-end mb-3" data-add-caption>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="videoId" value="@x.VideoId" /><input type="hidden" name="itemId" value="@Model.ItemId" />
+                        <div class="col-md-4"><label class="form-label small" for="caption-file">@T["Caption file (.vtt or .srt)"]</label><input class="form-control form-control-sm" type="file" id="caption-file" name="file" accept=".vtt,.srt,text/vtt" required /></div>
+                        <div class="col-4 col-md-2"><label class="form-label small" for="caption-lang">@T["Language code"]</label><input class="form-control form-control-sm" id="caption-lang" name="language" value="en" maxlength="12" required /></div>
+                        <div class="col-8 col-md-3"><label class="form-label small" for="caption-label">@T["Name"]</label><input class="form-control form-control-sm" id="caption-label" name="label" value="English" maxlength="60" required /></div>
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="caption-default" name="isDefault" value="true" /><label class="form-check-label small" for="caption-default">@T["Show first"]</label></div>
+                            <button class="btn btn-sm btn-outline-primary mt-1">@T["Add captions"]</button></div>
+                    </form>
+                }
+                else
+                {
+                    <p class="small text-muted">@T["Embedded videos (YouTube, Vimeo) show their own captions. Questions are listed under the video."]</p>
+                }
+                @if (x.Questions.Count > 0)
+                {
+                    <ul class="small mb-2" data-video-question-results>
+                        @foreach (var q in x.Questions)
+                        {
+                            <li>@Time(q.AtSeconds) · @q.Question · @T.Format("{0} of {1} answered right", q.AnsweredCorrectly, q.Answered)
+                                <form method="post" asp-action="RemoveVideoQuestion" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="questionId" value="@q.Id" /><input type="hidden" name="itemId" value="@Model.ItemId" /><button class="btn btn-sm btn-link p-0 text-danger">@T["Remove"]</button></form></li>
+                        }
+                    </ul>
+                }
+                <form method="post" asp-action="AddVideoQuestion" class="row g-2" data-add-video-question>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="videoId" value="@x.VideoId" /><input type="hidden" name="itemId" value="@Model.ItemId" />
+                    <div class="col-4 col-md-2"><label class="form-label small" for="vq-at">@T["At (m:ss)"]</label><input class="form-control form-control-sm" id="vq-at" name="at" placeholder="1:30" required /></div>
+                    <div class="col-8 col-md-10"><label class="form-label small" for="vq-question">@T["Question"]</label><input class="form-control form-control-sm" id="vq-question" name="question" maxlength="1000" required /></div>
+                    @for (var i = 0; i < 4; i++)
+                    {
+                        <div class="col-md-6 d-flex gap-2 align-items-center">
+                            <label class="visually-hidden" for="vq-c@(i)">@T.Format("Answer {0}", i + 1)</label>
+                            <input class="form-control form-control-sm" id="vq-c@(i)" name="choices[@i].Text" maxlength="300" placeholder="@T.Format("Answer {0}", i + 1)" />
+                            <div class="form-check text-nowrap"><input class="form-check-input" type="checkbox" id="vq-r@(i)" name="choices[@i].Correct" value="true" /><label class="form-check-label small" for="vq-r@(i)">@T["Right"]</label></div>
+                        </div>
+                    }
+                    <div class="col-12"><label class="form-label small" for="vq-explanation">@T["Why (shown after answering, optional)"]</label><input class="form-control form-control-sm" id="vq-explanation" name="explanation" maxlength="2000" /></div>
+                    <div class="col-12"><button class="btn btn-sm btn-outline-primary">@T["Add the question"]</button></div>
+                </form>
+            </div>
+        </div>
+    }
+</section>

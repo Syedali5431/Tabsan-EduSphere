@@ -15,7 +15,15 @@ public sealed class CourseCopyPageModel
     public List<CourseCopyRunDto> History { get; set; } = [];
     /// <summary>The copy just made (shown once after it).</summary>
     public CourseCopyResultDto? Result { get; set; }
+    /// <summary>The import just made (shown once after it).</summary>
+    public Tabsan.EduSphere.Application.Lms.CourseExchange.CourseImportResultDto? Imported { get; set; }
     /// <summary>Admins and SuperAdmins share courses as templates.</summary>
     public bool CanShareTemplate { get; set; }
     public CourseTemplateDto? Template { get; set; }
+    /// <summary>When this course is a template: the courses that follow it.</summary>
+    public List<TemplateFollowerDto> Followers { get; set; } = [];
+    /// <summary>The templates this course follows.</summary>
+    public List<FollowedTemplateDto> Following { get; set; } = [];
+    /// <summary>The sync just made (shown once after it), one row per course.</summary>
+    public List<TemplateSyncResultDto>? SyncResults { get; set; }
 }

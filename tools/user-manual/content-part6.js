@@ -1,0 +1,211 @@
+// Chapters 17-20: course building and activities, school life and pastoral care, insights, and the mobile app
+// (Plan M15-M18). Screenshots: school-flows.mjs (school demo accounts) and phone-strips.mjs (the Android app).
+module.exports = [
+  {
+    chapter: 'Course Building, Activities and Achievements',
+    intro: [
+      'This chapter covers the tools for building courses quickly and making them richer: the content editor and its AI help, copying and templates, course files, activities such as wikis and branching lessons, videos with captions and questions, documents from Google and Microsoft, badges, certificates and portfolios, and the course catalogue.',
+      'The screenshots use the Class 9 Mathematics course of Tabsan Model School (Gulberg campus) in the school demonstration data, taught by tmsgul.maths.',
+    ],
+    sections: [
+      {
+        title: 'The content editor', roles: 'SuperAdmin, Admin, Faculty (students for essays and portfolio entries)', index: ['Content editor', 'Rich text'],
+        intro: [
+          'Pages, announcements, assignment instructions, news posts, wiki pages, lesson pages and essay answers use the same editor: headings, bold and italic, lists, links, tables, quotes, code and pictures. Pictures are uploaded to the school (PNG, JPEG, GIF or WebP) and only people signed in can see them. Anything pasted is cleaned, so scripts and hidden content never reach students.',
+          'Where the school has set up an AI provider, the editor has an **AI** button for teachers. Select text (or none for all of it) and choose **Simplify** (simpler words for younger readers), **Summarise**, **Translate** into English, Urdu or Arabic, or **Add questions** that check understanding. The result is shown first; nothing changes until you click **Use it**.',
+        ],
+        tips: ['The AI help is off until a SuperAdmin sets the provider and key (see *AI settings* in the Installation Guide). Without it the button is not shown.', 'Check every AI draft before students see it: it can be wrong.'],
+      },
+      {
+        title: 'AI tools for teachers', roles: 'Faculty, Admin', index: ['AI tools', 'Draft questions', 'Draft rubric'],
+        intro: [
+          'In the quiz builder, **Draft questions with AI** writes multiple-choice, true/false and short-answer questions from a topic or from text you paste. Tick the drafts you want and click **Add to the quiz**; they are added as normal questions you can change.',
+          'On an assignment\'s rubric, **Draft a rubric with AI** writes criteria and levels from the assignment\'s title and instructions. Change it as you like before you save it.',
+        ],
+      },
+      {
+        title: 'Copying courses, templates and course files', roles: 'Faculty, Admin', index: ['Course copy', 'Templates', 'Common Cartridge', 'Import course'],
+        intro: [
+          '**Course Copy** (from the course\'s content pages) copies content from another course you teach, or from a template, into this one: modules with their pages, videos and links, assignments with rubrics and settings, quizzes with their questions and question banks, files and links, external tools and course settings. Tick what to copy. Students\' work and grades are never copied.',
+          '**Share as a template** lets other teachers of the school start from your course. When a teacher copies from a template, they can tick **Keep this course up to date with the template**. When the template changes, its owner clicks **Send the template\'s changes to these courses**: each following course gets the new and changed items, keeps what its own teachers changed, and quizzes students have started keep their questions. A course can **Stop following** at any time.',
+          'Under **Import or export a course file**, **Download .imscc file** saves the course\'s modules, pages, links, assignments, quizzes and pictures as a Common Cartridge file, which Canvas, Moodle and most other systems import. **Import a course file** reads a Common Cartridge (.imscc or .zip), a Moodle backup (.mbz) or a QTI quiz (.xml or .zip) into this course.',
+        ],
+        figs: [['flow:school-teacher/1', 'Course Copy: copy from another course, save as a template, and export or import a course file']],
+      },
+      {
+        title: 'Course activities: wiki, glossary, database and branching lessons', roles: 'Faculty (students take part)', index: ['Activities', 'Wiki', 'Glossary', 'Database activity', 'Branching lesson'],
+        intro: [
+          'Open **Activities** for a course, choose the **Kind** under **New activity**, type a **Title** and click **Make it**. A new activity is hidden from students until you publish it. On its page, set the description, whether students may contribute and whether their contributions need approval. Add an activity to a module like any other item so students find it.',
+        ],
+        table: {
+          head: ['Kind', 'What it is'], widths: [2200, 7100], rows: [
+            ['Wiki', 'Pages the class writes together. Every version is kept; anyone who can edit sees the history and can go back to a version.'],
+            ['Glossary', 'Terms and their meanings, with other spellings that find them. Entries from students can wait for the teacher\'s approval.'],
+            ['Database', 'A shared table: the teacher sets the fields (short or long text, number, date, link, or a choice from a list) and the class adds records, for example a book list or an experiment log.'],
+            ['Lesson', 'Pages with a question at the end; each answer leads to the page the teacher chose (the next page, another page or the end), so students who get it wrong see an explanation first.'],
+          ],
+        },
+        figs: [['flow:school-teacher/2', 'Activities of a course'], ['flow:school-teacher/3', 'A class wiki'], ['flow:school-teacher/4', 'A branching lesson page with its answers'], ['flow:school-student/6', 'A glossary as a student sees it']],
+      },
+      {
+        title: 'Videos: captions and questions', roles: 'Faculty; students watch', index: ['Captions', 'Video questions'],
+        intro: [
+          'On a video item of a module, teachers add **captions** (WebVTT .vtt or SubRip .srt files, one per language, one shown first) and **questions at chosen times**. The video stops at each question; the student answers, sees whether it was right, and carries on. The teacher sees each student\'s answers on the item.',
+        ],
+      },
+      {
+        title: 'Google and Microsoft documents in assignments', roles: 'Faculty, Student', index: ['Google Docs', 'OneDrive', 'Cloud documents'],
+        intro: [
+          'When handing in, students can add **a Google or Microsoft document**: the link to their Google Doc, Sheet or Slides, or their Word, Excel or PowerPoint file in OneDrive (in the portal or the app). Other links are refused. The teacher opens the document from the grading workspace.',
+          'In the grading workspace a teacher can also set a **Starting document (Google or Microsoft)**: students make their own copy with one click and hand that copy in.',
+          'Students must share the document so their teacher can open it (for example, anyone at school with the link can view); the link alone does not give access.',
+        ],
+      },
+      {
+        title: 'Badges, certificates and portfolios', roles: 'Faculty, Admin (badges); Student (My Badges, Portfolios)', index: ['Badges', 'Certificates', 'Portfolios', 'Open Badges'],
+        intro: [
+          '**Badges** for a course or the whole school have a name, a description, what earns them, an emblem and a colour. A badge is given by a teacher, or by the course when the student finishes it or one of its modules. A badge can also issue a **certificate** (a PDF the student downloads).',
+          'Each badge and certificate has a public link that checks it is genuine, and the badge follows the Open Badges format, so students can show it elsewhere. Teachers can take a badge back with a reason.',
+          'In **Portfolios**, students collect work they handed in, reflections, badges, files and links. A portfolio is private, shared with the school\'s staff, or shared with anyone who has its link.',
+        ],
+        figs: [['flow:school-teacher/5', 'Badges of a course: who has each badge'], ['flow:school-student/3', 'My Badges'], ['flow:school-student/4', 'Portfolios']],
+      },
+      {
+        title: 'Course Catalogue and join codes', roles: 'Student; Faculty and Admin set join codes', index: ['Course Catalogue', 'Join code', 'Self-enrolment'],
+        intro: [
+          'The **Course Catalogue** lists the courses open for enrolment with the teacher, the term, the places left and the prerequisites. Students search it and click **Join**; seats and prerequisites still apply.',
+          'A teacher (or admin) can turn on a **join code** for a course on **Enrollments**. Students type the code in the catalogue to join, even when the course is not listed. **Make a new code** replaces it; **Turn the code off** stops it.',
+        ],
+        figs: [['flow:school-student/1', 'The Course Catalogue'], ['flow:school-teacher/10', 'A course\'s join code on Enrollments']],
+      },
+    ],
+  },
+  {
+    chapter: 'School Life and Pastoral Care',
+    intro: [
+      'This chapter covers communication with families and the care of students: school news, events, forms, bookings for interviews and office hours, house points, pastoral notes and wellbeing check-ins, and keeping messaging safe.',
+    ],
+    sections: [
+      {
+        title: 'School News', roles: 'SuperAdmin, Admin, Faculty (write); everyone reads', index: ['School News', 'News'],
+        intro: [
+          'News reaches the whole school, a campus, a year level or one class, and chosen roles (students, parents, staff). A post has a title, a summary, the text (in the content editor), an optional picture, and can be scheduled, pinned and taken down when no longer needed. Tick **Let readers comment** to allow comments; the writer and the school\'s managers can remove a comment.',
+          'People are told about new posts by notification (and on their phones when the app is installed).',
+        ],
+        figs: [['flow:school-admin/1', 'School News'], ['flow:school-admin/2', 'Writing a news post'], ['flow:school-student/5', 'A news post with its picture and comments']],
+      },
+      {
+        title: 'Events and Forms', roles: 'SuperAdmin, Admin, Faculty (create); everyone replies', index: ['Events', 'Forms', 'Consent forms'],
+        intro: [
+          '**Events** (sports days, excursions, parents\' evenings, holidays, exams) have a time, a place and a kind. Turn on replies to ask who is going, with a date replies close, a number of places and guests per person, and an optional consent form. Everyone invited is reminded the day before.',
+          '**Forms** are consent forms, permission slips and surveys filled in online. Parents answer once for each child; the school sees who has answered and who has not, and downloads the answers.',
+        ],
+        figs: [['flow:school-admin/3', 'Events']],
+      },
+      {
+        title: 'Bookings: parent–teacher interviews and office hours', roles: 'Faculty, Admin (offer times); Parent, Student (book)', index: ['Bookings', 'Parent-teacher interviews', 'Office hours'],
+        intro: [
+          'A teacher offers sets of times for a course: **parent–teacher interviews** (parents book, in the app) or **office hours** (students book, in the portal or the app), with a place or a video meeting link and an optional closing time for booking.',
+        ],
+        steps: [
+          'Open **Bookings**, choose the course, and fill in **Offer new times**: the title, who books, the place or video link and the details. Click **Make it, then add times**.',
+          'Under **Add times**, choose the first start, the last end, the minutes each and the minutes between, and click **Add the times**.',
+          'The list shows who booked each time and their note. **Cancel booking** frees a time (the family is told); **×** removes a free time.',
+        ],
+        figs: [['flow:school-teacher/6', 'Bookings of a course'], ['flow:school-teacher/7', 'Interview times with who booked them'], ['flow:school-student/2', 'A student\'s bookings']],
+        tips: ['Choosing another time moves a booking. Everyone is reminded the day before.', 'Only the person who booked, a parent of the student or the teacher can cancel; a student cannot cancel an interview their family booked.'],
+      },
+      {
+        title: 'House points', roles: 'Admin (houses); Faculty (points); Student, Parent (see)', index: ['House points', 'Houses'],
+        intro: [
+          'Admins add the school\'s houses (name, colour, motto) with **Add the house** and put students in them, by registration number or with **Sort the students without a house evenly**. Staff give or take points with a reason, to students of a class or to a whole house. The page shows the leaderboard and the latest points; a teacher can remove points they gave.',
+          'Students see their house, its place and their own points; parents see each child\'s (in the portal and the app).',
+        ],
+        figs: [['flow:school-teacher/8', 'House points: leaderboard, giving points and the latest points'], ['flow:school-student/7', 'A student\'s house']],
+      },
+      {
+        title: 'Pastoral care and wellbeing', roles: 'Faculty, Admin, wellbeing team; Student (Wellbeing)', index: ['Pastoral care', 'Wellbeing', 'Support plans', 'Check-ins'],
+        intro: [
+          '**Pastoral Care** keeps notes about students: praise, behaviour and wellbeing concerns, learning support and contact with the family, each with a tone and (for concerns) a severity. A note can be confidential (the wellbeing team only), shared with the student and the family, and have a follow-up for someone by a date. Teachers also write notes from the mobile app.',
+          '**Support plans** record what the school does for a student and when it is reviewed. Students check in on **Wellbeing** with how they feel and can ask to talk; check-ins that need someone wait on the Pastoral Care page until a member of the wellbeing team sees them. The class page shows each class\'s mood over the past weeks.',
+        ],
+        figs: [['flow:school-admin/9', 'Pastoral Care'], ['flow:school-teacher/11', 'A student\'s pastoral page'], ['flow:school-student/8', 'Wellbeing for a student']],
+      },
+      {
+        title: 'Message safeguarding', roles: 'Admin, SuperAdmin; everyone can report', index: ['Message safeguarding', 'Reported messages', 'Watch words'],
+        intro: [
+          'Anyone can report someone else\'s message (in the portal, or by tapping it in the app): someone may not be safe, bullying, inappropriate, spam or something else. Messages containing the school\'s **watch words** are flagged automatically.',
+          '**Message Safeguarding** lists reported and flagged messages with the messages around them. Close each one as no concern or a concern with what was done; hide the message; or pause the sender\'s messaging for some days. Here the school also sets the watch words and whether students may start conversations.',
+        ],
+        figs: [['flow:school-admin/8', 'Message Safeguarding']],
+      },
+    ],
+  },
+  {
+    chapter: 'Insights: Students at Risk and the Report Builder',
+    intro: ['Two tools turn the data the portal already has into action: a daily list of students who may fail or drop out, and reports you design yourself.'],
+    sections: [
+      {
+        title: 'Students at Risk', roles: 'Faculty (own courses), Admin (the school), SuperAdmin (every school)', index: ['Students at risk', 'Early warning'],
+        intro: [
+          'Every few hours each course is checked and each student gets a score out of 100 from attendance, missing work, low or falling marks, inactivity and late work. **50 or more is high risk, 25 or more is medium risk.** Teachers are told when a student becomes high risk.',
+          '**Students at Risk** lists courses with their high and medium-risk students (super admins see every school, with a School column). Open a course to see each student\'s score, the reasons with their points, and buttons to **Message** the student or write a **Pastoral note**. **Followed up** with a note keeps the student on the list but stops reminders until the risk rises. **How the risk score works** explains every rule.',
+        ],
+        table: {
+          head: ['Signal', 'Points'], widths: [3000, 6300], rows: [
+            ['Attendance (from 3 classes)', 'under 60%: 30 · under 75%: 20 · under 85%: 8'],
+            ['Missing work', 'half or more of what is due: 30 · a quarter or more: 20 · any: 10'],
+            ['Marks (from 2 marked pieces)', 'average under 40%: 25 · under 50%: 18 · under 60%: 8'],
+            ['Falling marks (from 4 marked pieces)', 'latest two 15 points or more below the earlier ones: 10'],
+            ['Inactivity (after the first week)', '21 days or never active: 20 · 14 days: 12 · 7 days: 5'],
+            ['Late work (from 2 handed in)', 'half or more late: 5'],
+          ],
+        },
+        figs: [['flow:school-admin/4', 'Students at Risk for a school admin'], ['flow:school-teacher/9', 'Students at risk in one course']],
+        tips: ['The thresholds and how often courses are checked are settings (AtRisk:HighScore, AtRisk:MediumScore, AtRisk:CheckEveryHours) in the API\'s configuration.'],
+      },
+      {
+        title: 'Report Builder', roles: 'Admin, Faculty, SuperAdmin', index: ['Report Builder', 'Custom reports', 'Scheduled reports'],
+        intro: [
+          'Build your own reports about **students, enrolments, attendance, assignment work, quiz attempts, results, courses or students at risk**. Teachers see their own courses, admins their school, super admins every school.',
+        ],
+        steps: [
+          'Open **Report Builder** and click **New report**. Choose what the report is about.',
+          'Give it a **Name**, tick the **Columns**, add **Filters** (only rows that match every filter are shown, for example *Attendance % is less than 75*) and choose **Sort by**. Optionally choose **Group by**: one row per group with how many rows it has, and the average, total, lowest or highest of each number column.',
+          'Click **Preview** to see the result, then **Save the report**. **Share with** lets other roles run it; they see only their own data in it (teachers can share with teachers). **Send it to me** every day, week or month, by notification and email.',
+          '**Download** any result as CSV, Excel or PDF.',
+        ],
+        figs: [['flow:school-admin/5', 'Report Builder: saved and shared reports'], ['flow:school-admin/6', 'Building a report'], ['flow:school-admin/7', 'A report\'s results']],
+      },
+    ],
+  },
+  {
+    chapter: 'The Mobile App',
+    intro: [
+      'The Tabsan EduSphere app (Android; iPhone builds need a Mac) is for students, parents and teachers. Install it, type the server address the school gives you, and sign in with the same username and password as the portal. The *Mobile App Connection Guide* explains the first start in detail.',
+      'The tabs are Home, Timetable, Courses, Homework and More (Calendar, Attendance, Results, School, Messages, Notifications and Settings). The app follows the phone\'s language (English, Urdu or Arabic) and its light or dark theme.',
+    ],
+    sections: [
+      {
+        title: 'School, bookings and house points', roles: 'Student, Parent', index: ['Mobile app: School'],
+        intro: ['**More > School** shows news (with pictures and comments), events to reply to, forms waiting to be filled in and, for students and parents, Wellbeing. **Book an interview or appointment** opens the times to book and the bookings already made (with **Join online** for a video meeting). Below it, each child\'s house and points.'],
+        figs: [['flow:school-app/1', 'The School page, bookings and booking a time in the app']],
+      },
+      {
+        title: 'Quizzes in the app', roles: 'Student', index: ['Mobile app: quizzes'],
+        intro: ['Quizzes with multiple-choice, true/false, multiple-answer, short-answer, number and essay questions are taken in the app; others open in the browser. The time left counts down, answers are saved every minute and when you leave, and **Submit** shows the score straight away when the quiz is marked automatically.'],
+        figs: [['flow:school-app/2', 'A quiz in the app: answering and the score']],
+      },
+      {
+        title: 'For teachers', roles: 'Faculty', index: ['Mobile app: teachers'],
+        intro: ['A course in the app has **Take attendance**, **New announcement**, **Pastoral note** and **Discussions**, and its assignments with how many are waiting to be graded. A pastoral note is praise, a concern or a note about one student, optionally shared with the student and the family.'],
+        figs: [['flow:school-app/3', 'A course for a teacher, a pastoral note, and a news post with its picture']],
+      },
+      {
+        title: 'Handing in work and messages', roles: 'Student, Parent, Faculty', index: ['Mobile app: homework', 'Mobile app: messages'],
+        intro: ['Students hand in homework with an answer, photos, files or (when the teacher allows it) a link to a Google or Microsoft document. In **Messages**, tap someone else\'s message to report it to the school.'],
+        figs: [['flow:school-app/4', 'Handing in with a document link, and a conversation']],
+      },
+    ],
+  },
+];

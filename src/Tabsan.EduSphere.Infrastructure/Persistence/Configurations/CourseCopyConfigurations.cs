@@ -35,3 +35,32 @@ internal sealed class CourseCopyRunConfiguration : IEntityTypeConfiguration<Cour
         b.HasOne<CourseOffering>().WithMany().HasForeignKey(x => x.TargetOfferingId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+internal sealed class CourseTemplateFollowerConfiguration : IEntityTypeConfiguration<CourseTemplateFollower>
+{
+    public void Configure(EntityTypeBuilder<CourseTemplateFollower> b)
+    {
+        b.ToTable("course_template_followers");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.HasIndex(x => new { x.TemplateOfferingId, x.OfferingId }).IsUnique().HasDatabaseName("IX_course_template_followers_template_offering");
+        b.HasIndex(x => x.OfferingId).HasDatabaseName("IX_course_template_followers_offering");
+        // The following course owns the row; the template offering may be deleted later (its followers simply stop).
+        b.HasOne<CourseOffering>().WithMany().HasForeignKey(x => x.OfferingId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class CourseCopyLinkConfiguration : IEntityTypeConfiguration<CourseCopyLink>
+{
+    public void Configure(EntityTypeBuilder<CourseCopyLink> b)
+    {
+        b.ToTable("course_copy_links");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.Property(x => x.Kind).IsRequired().HasMaxLength(CourseCopyLink.MaxKindLength);
+        b.Property(x => x.SourceHash).IsRequired().HasMaxLength(CourseCopyLink.HashLength);
+        b.Property(x => x.TargetHash).IsRequired().HasMaxLength(CourseCopyLink.HashLength);
+        b.HasIndex(x => new { x.FollowerId, x.Kind, x.SourceId }).HasDatabaseName("IX_course_copy_links_follower_kind_source");
+        b.HasOne<CourseTemplateFollower>().WithMany().HasForeignKey(x => x.FollowerId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

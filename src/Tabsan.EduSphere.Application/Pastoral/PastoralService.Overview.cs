@@ -60,7 +60,18 @@ public sealed partial class PastoralService
         var byId = students.ToDictionary(x => x.Key, x => x.Value.Student);
         var myFollowUps = await RecordDtosAsync(open.Where(r => r.FollowUpUserId == v.UserId).OrderBy(r => r.FollowUpBy ?? DateTime.MaxValue).ToList(), byId, v, ct);
         return PastoralResult<OverviewDto>.Success(new OverviewDto(q.From, q.To, totals, categories, rows, await CheckInDtosAsync(attention, byId, ct),
-            myFollowUps, await FiltersAsync(v, ct), me));
+            myFollowUps, await FiltersAsync(v, ct), me, MoodTrend(moods.Select(c => (c.CheckedInAt, c.Mood)), q.From, q.To)));
+    }
+
+    /// <summary>Check-ins week by week (weeks start on Monday) within the period; weeks without check-ins are left out.</summary>
+    public static IReadOnlyList<MoodWeekDto> MoodTrend(IEnumerable<(DateTime At, int Mood)> checkIns, DateTime from, DateTime to)
+    {
+        static DateTime Monday(DateTime d) => d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7));
+        return checkIns.Where(c => c.At >= from && c.At < to && c.Mood is >= 1 and <= 5)
+            .GroupBy(c => Monday(c.At))
+            .OrderBy(g => g.Key)
+            .Select(g => new MoodWeekDto(DateTime.SpecifyKind(g.Key, DateTimeKind.Utc), Math.Round((decimal)g.Average(c => c.Mood), 1), g.Count(), g.Count(c => c.Mood <= 2)))
+            .ToList();
     }
 
     /// <summary>A student's own page: the notes and plans shared with them, and their check-ins.</summary>

@@ -189,7 +189,7 @@ else
                     @T["Calendar apps check the link every few hours; Google Calendar can take up to a day to show changes."]
                     @if (Model.FeedLastUsedAt is { } used)
                     {
-                        <span>@T.Format("Last read by a calendar app: {0}.", $"{used.ToUniversalTime():dd MMM yyyy HH:mm} UTC")</span>
+                        <span>@T.Format("Last read by a calendar app: {0}.", $"{LiveFormat.Utc(used):dd MMM yyyy HH:mm} UTC")</span>
                     }
                 </p>
                 <div class="d-flex flex-wrap gap-2">

@@ -138,16 +138,23 @@ public sealed partial class CommunityService
         var replies = await _store.RepliesAsync(events.Select(e => e.Id).ToList(), ct);
         var names = await _store.AudienceNamesAsync(events, ct);
         var authors = await _store.NamesAsync(events.Select(e => e.AuthorUserId).Distinct().ToList(), ct);
+        // An event's form is offered only to those who answer it (a parents' consent form is not for the students, who were
+        // sent to "Form not found") and to those who manage the event.
+        var forms = new Dictionary<Guid, SchoolForm>();
+        foreach (var formId in events.Where(e => e.FormId is not null).Select(e => e.FormId!.Value).Distinct())
+            if (await _store.FormAsync(formId, ct) is { } linked) forms[formId] = linked;
         return events.Select(e =>
         {
             var own = replies.Where(x => x.EventId == e.Id).ToList();
             var mine = own.FirstOrDefault(x => x.UserId == m.UserId);
             var manage = CanManage(e, m);
+            var formFor = e.FormId is { } fid && (manage || forms.TryGetValue(fid, out var form) && form.Status == FormStatus.Open && Respondents(form, m).Count > 0)
+                ? e.FormId : null;
             EventReplyCounts? counts = e.RepliesOpen
                 ? new(own.Count(x => x.Answer == RsvpAnswer.Going), own.Count(x => x.Answer == RsvpAnswer.NotGoing), own.Count(x => x.Answer == RsvpAnswer.Maybe), own.Sum(x => x.Places))
                 : null;
             return new EventDto(e.Id, e.Title, e.Description, e.Location, e.StartsAt, e.EndsAt, e.AllDay, e.Category.ToString(), e.Status.ToString(),
-                e.CancelReason, e.RepliesOpen, e.RepliesOpen ? e.RepliesCloseAt : null, e.Capacity, e.MaxGuests, e.FormId, mine?.Answer.ToString(),
+                e.CancelReason, e.RepliesOpen, e.RepliesOpen ? e.RepliesCloseAt : null, e.Capacity, e.MaxGuests, formFor, mine?.Answer.ToString(),
                 mine?.Guests ?? 0, mine?.Note, counts, e.TakesReplies(now) && InAudience(e, m), manage, Describe(e, names), authors.GetValueOrDefault(e.AuthorUserId) ?? "");
         }).ToList();
     }

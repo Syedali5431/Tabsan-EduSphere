@@ -24,13 +24,14 @@ module.exports = [
       },
       {
         title: 'How this manual is organised',
-        intro: ['Chapters follow the order in which an institution normally works: first the concepts and sign-in, then academic setup, then teaching and assessment, then progression and graduation, and finally reports, finance, accounts and SuperAdmin administration.'],
+        intro: ['Chapters follow the order in which an institution normally works: first the concepts and sign-in, then academic setup, then teaching and assessment, then progression and graduation, then reports, finance, accounts and SuperAdmin administration, and finally course building, school life, insights and the mobile app.'],
         bullets: [
           'Chapter 2 explains the terms used throughout the portal. Read it once if you are new.',
           'Chapter 3 covers signing in (including single sign-on), choosing your language, finding your way around, using the portal on a phone and signing out.',
           'Chapter 4 is a quick start for each role: the handful of pages you will use most.',
           'Chapters 5 to 16 describe each screen in detail: what it is for, what you need before you start, the steps, the fields, what happens afterwards and useful tips. Chapter 7 covers teaching and online course content, Chapter 8 quizzes and assignment marking, Chapter 9 learning outcomes, and Chapter 16 the integrations a SuperAdmin sets up.',
-          'Chapter 17 answers common questions. Appendix A shows which menus each role can see, and Appendix B is a glossary.',
+          'Chapter 17 covers building courses quickly (the content editor and its AI help, copying, templates and course files), activities, videos, badges and the course catalogue; Chapter 18 school news, events, bookings, house points, pastoral care and message safeguarding; Chapter 19 Students at Risk and the Report Builder; and Chapter 20 the mobile app.',
+          'Chapter 21 answers common questions. Appendix A shows which menus each role can see, and Appendix B is a glossary.',
         ],
       },
       {

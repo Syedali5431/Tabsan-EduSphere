@@ -39,7 +39,13 @@ public enum NotificationType
     SchoolNews = 10,
 
     /// <summary>Pastoral care: a note or support plan shared with a student or family, a follow-up, or an alert for the wellbeing team.</summary>
-    Pastoral = 11
+    Pastoral = 11,
+
+    /// <summary>Students in a teacher's course who have become high risk (attendance, missing work, marks or inactivity).</summary>
+    StudentsAtRisk = 12,
+
+    /// <summary>Bookings: a parent–teacher interview or office-hours time booked, moved, cancelled or coming up.</summary>
+    Bookings = 13
 }
 
 /// <summary>

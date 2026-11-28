@@ -14,9 +14,10 @@ public sealed record ConversationPersonDto(Guid UserId, string Name, string Role
 
 /// <summary>An inbox line: the other people, the last message, how many messages the person has not read.</summary>
 public sealed record ConversationSummaryDto(Guid Id, string Subject, IReadOnlyList<ConversationPersonDto> With, DateTime LastMessageAt,
-    string? LastMessage, Guid? LastSenderId, string? LastSenderName, int Unread, bool Archived, bool LastFromMe = false);
+    string? LastMessage, Guid? LastSenderId, string? LastSenderName, int Unread, bool Archived, bool LastFromMe = false, bool LastRemoved = false);
 
-public sealed record ConversationMessageDto(Guid Id, Guid SenderUserId, string SenderName, string Body, DateTime SentAt, bool Mine);
+/// <param name="Removed">The school removed it after a safeguarding review (<see cref="Body"/> is then empty).</param>
+public sealed record ConversationMessageDto(Guid Id, Guid SenderUserId, string SenderName, string Body, DateTime SentAt, bool Mine, bool Removed = false);
 
 public sealed record ConversationDto(Guid Id, string Subject, Guid? CourseOfferingId, IReadOnlyList<ConversationPersonDto> People,
     IReadOnlyList<ConversationMessageDto> Messages, bool Archived);

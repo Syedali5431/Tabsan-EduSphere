@@ -199,9 +199,8 @@ public sealed class ScormController : ControllerBase
         if (scope is null) return NotFound(new { message = "Course offering not found." });
         if (_scope.IsSuperAdmin()) return null;
         var tenant = _scope.GetTenantId();
-        var campus = _scope.GetCampusId();
         if (tenant.HasValue && scope.Value.TenantId != tenant) return Forbid();
-        if (campus.HasValue && scope.Value.CampusId != campus) return Forbid();
+        if (!await _scope.CoversOfferingAsync(offeringId, scope.Value.CampusId, ct)) return Forbid();
         return null;
     }
 

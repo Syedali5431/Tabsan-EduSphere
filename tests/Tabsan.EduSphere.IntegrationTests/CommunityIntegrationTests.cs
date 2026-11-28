@@ -182,6 +182,13 @@ public class CommunityIntegrationTests
         }), HttpStatusCode.Created);
         var tripId = trip.GetProperty("id").GetGuid();
 
+        // The parents' consent form is offered with the event to the parents (and the school), not to the students.
+        Guid? FormOf(JsonElement events) => events.EnumerateArray().Single(e => e.GetProperty("id").GetGuid() == tripId)
+            is var e && e.TryGetProperty("formId", out var f) && f.ValueKind == JsonValueKind.String ? f.GetGuid() : null;
+        Assert.Equal(formId, FormOf(await Json(await mum.GetAsync("api/v1/community/events"))));
+        Assert.Equal(formId, FormOf(await Json(await admin.GetAsync("api/v1/community/events/manage"))));
+        Assert.Null(FormOf(await Json(await Client("Student", seed.AliId).GetAsync("api/v1/community/events"))));
+
         var calendar = await Json(await Client("Student", seed.AliId).GetAsync($"api/v1/calendar/events?from={DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}&to={DateTime.UtcNow.AddDays(14):yyyy-MM-ddTHH:mm:ssZ}"));
         var entry = calendar.GetProperty("events").EnumerateArray().Single(e => e.GetProperty("kind").GetString() == "Event");
         Assert.Equal(("Zoo trip", "Lahore Zoo"), (entry.GetProperty("title").GetString(), entry.GetProperty("note").GetString()));
@@ -230,5 +237,72 @@ public class CommunityIntegrationTests
         });
         Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Client("Student", seed.AliId).GetAsync($"api/v1/community/forms/{formId}/tracking")).StatusCode);
+    }
+
+    [Fact]
+    public async Task NewsComments_UploadedPictures_AndEventReminders()
+    {
+        var seed = await SeedAsync();
+        var admin = Client("Admin", seed.AdminId);
+        var ali = Client("Student", seed.AliId);
+        var mum = Client("Parent", seed.MumId);
+
+        // A picture uploaded to the school is accepted as the post's picture; other links must be https.
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync("api/v1/community/news", new
+        {
+            title = "Bad", body = "x", imageUrl = "javascript:alert(1)", audience = new { campusId = seed.CampusA }, publish = true
+        })).StatusCode);
+        var picture = $"/Portal/EditorImage/{Guid.NewGuid()}";
+        var post = await Json(await admin.PostAsJsonAsync("api/v1/community/news", new
+        {
+            title = "Science fair winners", body = "Well done everyone.", imageUrl = picture, audience = new { campusId = seed.CampusA }, publish = true, allowComments = true
+        }), HttpStatusCode.Created);
+        var postId = post.GetProperty("id").GetGuid();
+        Assert.Equal(picture, post.GetProperty("imageUrl").GetString());
+        var quiet = await Json(await admin.PostAsJsonAsync("api/v1/community/news", new
+        {
+            title = "No comments here", body = "Read only.", audience = new { campusId = seed.CampusA }, publish = true
+        }), HttpStatusCode.Created);
+
+        // Readers comment; people outside the audience cannot; comments can be off.
+        var mine = await Json(await ali.PostAsJsonAsync($"api/v1/community/news/{postId}/comments", new { body = " Congratulations! " }), HttpStatusCode.Created);
+        Assert.Equal("Congratulations!", mine.GetProperty("body").GetString());
+        var mums = await Json(await mum.PostAsJsonAsync($"api/v1/community/news/{postId}/comments", new { body = "So proud." }), HttpStatusCode.Created);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client("Student", seed.ZoyaId).PostAsJsonAsync($"api/v1/community/news/{postId}/comments", new { body = "Hi" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await ali.PostAsJsonAsync($"api/v1/community/news/{quiet.GetProperty("id").GetGuid()}/comments", new { body = "Hi" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await ali.PostAsJsonAsync($"api/v1/community/news/{postId}/comments", new { body = "  " })).StatusCode);
+
+        var asAli = await Json(await ali.GetAsync($"api/v1/community/news/{postId}"));
+        Assert.True(asAli.GetProperty("canComment").GetBoolean());
+        var comments = asAli.GetProperty("comments").EnumerateArray().ToList();
+        Assert.Equal(2, comments.Count);
+        Assert.True(comments.Single(c => c.GetProperty("id").GetGuid() == mine.GetProperty("id").GetGuid()).GetProperty("canRemove").GetBoolean());
+        Assert.False(comments.Single(c => c.GetProperty("id").GetGuid() == mums.GetProperty("id").GetGuid()).GetProperty("canRemove").GetBoolean());
+
+        // Only the writer or the post's managers take a comment down.
+        Assert.Equal(HttpStatusCode.Forbidden, (await ali.DeleteAsync($"api/v1/community/news/comments/{mums.GetProperty("id").GetGuid()}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.DeleteAsync($"api/v1/community/news/comments/{mine.GetProperty("id").GetGuid()}")).StatusCode);
+        var after = await Json(await mum.GetAsync($"api/v1/community/news/{postId}"));
+        Assert.Equal(["So proud."], after.GetProperty("comments").EnumerateArray().Select(c => c.GetProperty("body").GetString()));
+        Assert.Contains(seed.AdminId, await NotifiedAsync("New comment: Science fair winners"));
+
+        // An event tomorrow: those who said they are coming are reminded, once.
+        var start = DateTime.UtcNow.AddHours(10);
+        var concert = await Json(await admin.PostAsJsonAsync("api/v1/community/events", new
+        {
+            title = $"Concert {Guid.NewGuid():N}", category = "Performance", startsAt = start, endsAt = start.AddHours(2), allDay = false,
+            repliesOpen = true, maxGuests = 2, audience = new { campusId = seed.CampusA }, publish = true
+        }), HttpStatusCode.Created);
+        var title = concert.GetProperty("title").GetString()!;
+        await Json(await mum.PostAsJsonAsync($"api/v1/community/events/{concert.GetProperty("id").GetGuid()}/reply", new { answer = "Going", guests = 1 }));
+        await Json(await ali.PostAsJsonAsync($"api/v1/community/events/{concert.GetProperty("id").GetGuid()}/reply", new { answer = "NotGoing", guests = 0 }));
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var service = scope.ServiceProvider.GetRequiredService<Tabsan.EduSphere.Application.Community.CommunityService>();
+            await service.NotifyDueAsync(DateTime.UtcNow);
+            await service.NotifyDueAsync(DateTime.UtcNow);
+        }
+        var reminded = await NotifiedAsync($"Reminder: {title}");
+        Assert.Equal([seed.MumId], reminded);
     }
 }

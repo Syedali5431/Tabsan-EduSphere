@@ -74,6 +74,18 @@ public sealed partial class SubmissionWorkspaceService : ISubmissionWorkspaceSer
             : WorkspaceResult<AssignmentSettingsResponse>.Success(await ToSettingsAsync(assignment, ct));
     }
 
+    /// <summary>Sets (or clears, with an empty link) the Google or Microsoft document students start from.</summary>
+    public async Task<WorkspaceResult<AssignmentSettingsResponse>> SetStarterDocumentAsync(WorkspaceActor actor, Guid assignmentId, string? url, CancellationToken ct = default)
+    {
+        if (!actor.IsStaff) return WorkspaceResult<AssignmentSettingsResponse>.Fail(WorkspaceError.Forbidden);
+        var assignment = await _repo.GetAssignmentAsync(assignmentId, ct);
+        if (assignment is null) return WorkspaceResult<AssignmentSettingsResponse>.Fail(WorkspaceError.NotFound);
+        try { assignment.SetStarterDocument(url); }
+        catch (ArgumentException ex) { return WorkspaceResult<AssignmentSettingsResponse>.Fail(WorkspaceError.Invalid, ex.Plain()); }
+        await _repo.SaveChangesAsync(ct);
+        return WorkspaceResult<AssignmentSettingsResponse>.Success(await ToSettingsAsync(assignment, ct));
+    }
+
     public async Task<WorkspaceResult<AssignmentSettingsResponse>> SaveSettingsAsync(WorkspaceActor actor, Guid assignmentId, AssignmentSettingsRequest request, CancellationToken ct = default)
     {
         if (!actor.IsStaff) return WorkspaceResult<AssignmentSettingsResponse>.Fail(WorkspaceError.Forbidden);
@@ -155,7 +167,8 @@ public sealed partial class SubmissionWorkspaceService : ISubmissionWorkspaceSer
         if (a.ModeratorUserId.HasValue)
             (await _repo.GetUserNamesAsync([a.ModeratorUserId.Value], ct)).TryGetValue(a.ModeratorUserId.Value, out moderatorName);
         return new AssignmentSettingsResponse(a.Id, a.AllowedAttempts, a.EffectiveFileTypes, a.AllowedFileTypes is not null,
-            a.MaxFileSizeMb, a.AnonymousGrading, a.NamesHidden, a.PostingPolicy.ToString(), a.ModeratedGrading, a.ModeratorUserId, moderatorName);
+            a.MaxFileSizeMb, a.AnonymousGrading, a.NamesHidden, a.PostingPolicy.ToString(), a.ModeratedGrading, a.ModeratorUserId, moderatorName,
+            Tabsan.EduSphere.Domain.Assignments.CloudDocument.Recognise(a.StarterDocumentUrl));
     }
 
     private static SubmissionFileResponse ToFileResponse(SubmissionFile f, int annotationCount)
@@ -197,7 +210,8 @@ public sealed partial class SubmissionWorkspaceService : ISubmissionWorkspaceSer
         var counts = annotations.GroupBy(a => a.SubmissionFileId).ToDictionary(g => g.Key, g => g.Count());
         var attempts = submission.Attempts.OrderByDescending(a => a.AttemptNumber)
             .Select(a => new SubmissionAttemptResponse(a.AttemptNumber, a.SubmittedAt, a.IsLate, a.TextContent,
-                a.Files.OrderBy(f => f.CreatedAt).Select(f => ToFileResponse(f, counts.GetValueOrDefault(f.Id))).ToList()))
+                a.Files.OrderBy(f => f.CreatedAt).Select(f => ToFileResponse(f, counts.GetValueOrDefault(f.Id))).ToList(),
+                Tabsan.EduSphere.Domain.Assignments.CloudDocument.Recognise(a.DocumentUrl)))
             .ToList();
 
         // Comments.

@@ -19,6 +19,7 @@
         CourseCopyParts.ExternalTools => T.Text("External tools"),
         CourseCopyParts.Settings => T.Text("Course settings"),
         "outcomes" => T.Text("Outcome links"),
+        "updated" => T.Text("Updated from the template"),
         _ => part
     };
 
@@ -40,9 +41,23 @@
         CourseCopyNotes.Scorm => T.Text("SCORM packages aren't copied, because their files stay with the course. Upload the package again in the new course."),
         CourseCopyNotes.Discussion => T.Text("Discussions aren't copied, because they belong to the class that held them. Start a new discussion in the new course."),
         CourseCopyNotes.Missing => T.Text("What it opens no longer exists."),
+        CourseCopyNotes.Activity => T.Text("Wikis, glossaries, databases and lessons aren't copied yet. Make the activity again in the new course."),
         CourseCopyNotes.OtherCourseOutcomes => T.Format("{0} outcome links use another course's own outcomes. Align the work with this course's outcomes.", note.Count),
         _ => T.Text("It could not be copied.")
     };
+
+    object SyncReason(CourseCopyNoteDto note) => note.Reason switch
+    {
+        TemplateSyncNotes.Kept => T.Text("Changed in this course, so the course's own version was kept."),
+        TemplateSyncNotes.Removed => T.Text("No longer in the template. It is still in this course."),
+        TemplateSyncNotes.Attempted => T.Text("Students have started this quiz, so its questions were not changed. Its settings were."),
+        TemplateSyncNotes.Submitted => T.Text("Students have handed in work, so the marks were not changed."),
+        TemplateSyncNotes.NotAdded => T.Text("New in the template, but it opens a file, video or tool. Add it by hand."),
+        CourseCopyNotes.Invalid => T.Text("It could not be updated."),
+        _ => Reason(note)
+    };
+
+    string When(DateTime? at) => at is { } d ? d.ToString("dd MMM yyyy HH:mm") + " UTC" : T.Text("Not yet");
 
     string ScopeLabel(string? scope) => string.Equals(scope, "Institution", StringComparison.OrdinalIgnoreCase)
         ? T.Text("Every teacher in the school")
@@ -116,6 +131,70 @@
             </ul>
         }
         <a asp-action="LmsManage" asp-route-offeringId="@Model.OfferingId" class="btn btn-sm btn-success">@T["Open course content"]</a>
+        </div>
+    </section>
+}
+
+@if (Model.SyncResults is { Count: > 0 } synced)
+{
+    <section class="card border-success mb-4" role="status" data-sync-result>
+        <div class="card-body">
+            <h3 class="h6 mb-2 text-success">@T["The template's changes were sent."]</h3>
+            @foreach (var r in synced)
+            {
+                <div class="border rounded p-2 mb-2" data-sync-course="@r.OfferingId">
+                    <strong>@r.Course</strong>
+                    @if (r.Error is not null)
+                    {
+                        <div class="text-danger small">@T.Text(r.Error)</div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap gap-2 small my-1">
+                            <span class="badge text-bg-light border">@T.Format("Updated: {0}", r.Updated)</span>
+                            <span class="badge text-bg-light border">@T.Format("Added: {0}", r.Added)</span>
+                            <span class="badge text-bg-light border">@T.Format("Kept as changed in the course: {0}", r.Kept)</span>
+                            @if (r.RemovedInTemplate > 0) { <span class="badge text-bg-light border">@T.Format("No longer in the template: {0}", r.RemovedInTemplate)</span> }
+                        </div>
+                        @if (r.Updated == 0 && r.Added == 0 && r.Kept == 0 && r.RemovedInTemplate == 0)
+                        {
+                            <div class="small text-muted">@T["Already up to date."]</div>
+                        }
+                        @if (r.Notes.Count > 0)
+                        {
+                            <ul class="small mb-0">
+                                @foreach (var note in r.Notes)
+                                {
+                                    <li data-sync-note="@note.Reason">@if (note.Title is not null) { <strong>@note.Title</strong><span>: </span> }@SyncReason(note)</li>
+                                }
+                            </ul>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Imported is { } imported)
+{
+    <section class="card border-success mb-4" role="status" data-import-result>
+        <div class="card-body">
+            <h3 class="h6 mb-2 text-success">@T.Format("The {0} was imported. Everything is hidden from students until you publish it.", T.Text(imported.Format))</h3>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge text-bg-light border" data-imported="modules">@T["Modules"]: @imported.Modules</span>
+                <span class="badge text-bg-light border" data-imported="pages">@T["Pages"]: @imported.Pages</span>
+                <span class="badge text-bg-light border" data-imported="links">@T["Links"]: @imported.Links</span>
+                <span class="badge text-bg-light border" data-imported="assignments">@T["Assignments"]: @imported.Assignments</span>
+                <span class="badge text-bg-light border" data-imported="quizzes">@T["Quizzes"]: @imported.Quizzes (@T.Format("{0} questions", imported.Questions))</span>
+                <span class="badge text-bg-light border" data-imported="files">@T["Files"]: @imported.Files</span>
+            </div>
+            @if (imported.Skipped.Count > 0)
+            {
+                <p class="small fw-semibold mb-1">@T["Not imported"]</p>
+                <ul class="small mb-2">@foreach (var note in imported.Skipped) { <li>@note</li> }</ul>
+            }
+            <a asp-action="LmsManage" asp-route-offeringId="@Model.OfferingId" class="btn btn-sm btn-success">@T["Open course content"]</a>
         </div>
     </section>
 }
@@ -270,6 +349,16 @@
                             </div>
                             <p class="small text-muted mb-0" id="copy-keep-hint">@T["Otherwise everything arrives hidden from students, so you can check it first."]</p>
                         </div>
+                        @if (source.IsTemplate)
+                        {
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="copy-follow" name="followTemplate" value="true" checked aria-describedby="copy-follow-hint" data-copy-follow />
+                                    <label class="form-check-label" for="copy-follow">@T["Keep this course up to date with the template"]</label>
+                                </div>
+                                <p class="small text-muted mb-0" id="copy-follow-hint">@T["When the template changes, its changes can be sent to this course. Anything you change here yourself is kept, and what you leave out now is not added later."]</p>
+                            </div>
+                        }
                     </div>
                     <button type="submit" class="btn btn-primary mt-3" data-copy-submit>@T["Copy into this course"]</button>
                     <p class="text-danger small mt-2 mb-0 d-none" role="alert" data-copy-empty>@T["Choose something to copy."]</p>
@@ -277,6 +366,45 @@
             </section>
         }
     </form>
+}
+
+@if (Model.Following.Count > 0)
+{
+    <section class="card border-0 shadow-sm mb-4" aria-labelledby="template-following-title" id="template-following" data-template-following>
+        <div class="card-body">
+            <h3 class="h5 mb-1" id="template-following-title">@T["Templates this course follows"]</h3>
+            <p class="text-muted small">@T["The template's changes arrive when its owner sends them, or when you bring them in here. What you changed in this course is kept."]</p>
+            <ul class="list-unstyled mb-0">
+                @foreach (var f in Model.Following)
+                {
+                    <li class="border rounded p-2 mb-2 d-flex flex-wrap align-items-center gap-2" data-followed="@f.TemplateOfferingId">
+                        <div class="me-auto">
+                            <strong>@f.TemplateName</strong> <span class="text-muted small">(@f.CourseCode · @f.SemesterName)</span>
+                            @if (!f.Following) { <span class="badge bg-secondary ms-1">@T["Not following"]</span> }
+                            else if (!f.StillTemplate) { <span class="badge bg-warning text-dark ms-1">@T["No longer shared as a template"]</span> }
+                            <div class="small text-muted">@T.Format("Last brought up to date: {0}", When(f.LastSyncedAt))</div>
+                        </div>
+                        @if (f.Following && f.StillTemplate)
+                        {
+                            <form method="post" asp-action="SyncFromTemplate" data-busy-text="@T["Bringing in the changes…"]">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                                <input type="hidden" name="templateId" value="@f.TemplateOfferingId" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">@T["Bring in the latest changes"]</button>
+                            </form>
+                        }
+                        <form method="post" asp-action="SetTemplateFollowing">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                            <input type="hidden" name="templateId" value="@f.TemplateOfferingId" />
+                            <input type="hidden" name="following" value="@(f.Following ? "false" : "true")" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">@(f.Following ? T.Text("Stop following") : T.Text("Follow again"))</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
 }
 
 <section class="card border-0 shadow-sm mb-4" aria-labelledby="copy-history-title" data-copy-history>
@@ -319,6 +447,79 @@
         }
     </div>
 </section>
+
+<section class="card border-0 shadow-sm mb-4" aria-labelledby="exchange-title" data-course-exchange>
+    <div class="card-body">
+        <h3 class="h5 mb-1" id="exchange-title">@T["Import or export a course file"]</h3>
+        <p class="text-muted small">@T["Move courses to and from Canvas, Moodle, Blackboard and other systems."]</p>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h4 class="h6">@T["Export this course"]</h4>
+                <p class="small">@T["Download its modules, pages, links, assignments, quizzes and pictures as a Common Cartridge file (.imscc), which Canvas, Moodle and most other systems import."]</p>
+                <a class="btn btn-sm btn-outline-primary" asp-action="ExportCourse" asp-route-offeringId="@Model.OfferingId" data-export-course>@T["Download .imscc file"]</a>
+            </div>
+            <div class="col-md-6">
+                <h4 class="h6">@T["Import a course file"]</h4>
+                <form method="post" asp-action="ImportCourse" enctype="multipart/form-data" data-import-course>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                    <label class="form-label small" for="import-file">@T["A Common Cartridge (.imscc or .zip), a Moodle backup (.mbz) or a QTI quiz (.xml or .zip)"]</label>
+                    <input class="form-control form-control-sm mb-2" type="file" id="import-file" name="file" accept=".imscc,.zip,.mbz,.xml" required aria-describedby="import-hint" />
+                    <p class="form-text" id="import-hint">@T["It arrives as new modules after this course's own, hidden from students. Pictures and files come too (up to 300 MB)."]</p>
+                    <button type="submit" class="btn btn-sm btn-primary">@T["Import"]</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.Target?.IsTemplate == true)
+{
+    <section class="card border-0 shadow-sm mb-4" aria-labelledby="template-followers-title" id="template-followers" data-template-followers>
+        <div class="card-body">
+            <h3 class="h5 mb-1" id="template-followers-title">@T["Courses that follow this template"]</h3>
+            <p class="text-muted small">@T["Send the template's changes to these courses. In each course, what its teachers changed themselves is kept, and quizzes that students have started keep their questions."]</p>
+            @if (Model.Followers.Count == 0)
+            {
+                <p class="text-muted mb-0">@T["No course follows this template yet. Teachers choose to follow it when they copy from it."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">@T["Course"]</th>
+                                <th scope="col">@T["Teacher"]</th>
+                                <th scope="col">@T["Last sent"]</th>
+                                <th scope="col">@T["Following"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var f in Model.Followers)
+                            {
+                                <tr data-follower="@f.OfferingId">
+                                    <td>@f.CourseCode — @f.CourseTitle<div class="small text-muted">@f.SemesterName</div></td>
+                                    <td>@f.TeacherName</td>
+                                    <td class="text-nowrap">@When(f.LastSyncedAt)</td>
+                                    <td>@(f.Following ? T.Text("Yes") : T.Text("Stopped"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.Followers.Any(f => f.Following))
+                {
+                    <form method="post" asp-action="SyncTemplateFollowers" data-busy-text="@T["Sending the changes…"]">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                        <button type="submit" class="btn btn-primary" data-sync-followers>@T["Send the template's changes to these courses"]</button>
+                    </form>
+                }
+            }
+        </div>
+    </section>
+}
 
 @if (Model.CanShareTemplate)
 {

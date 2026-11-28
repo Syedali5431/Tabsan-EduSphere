@@ -63,6 +63,12 @@ public class CommunityTests
         public Task<IReadOnlyDictionary<Guid, int>> SeenCountsAsync(IReadOnlyCollection<Guid> postIds, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyDictionary<Guid, int>>(Reads.GroupBy(r => r.PostId).ToDictionary(g => g.Key, g => g.Count()));
         public void Add(NewsRead read) => Reads.Add(read);
+        public readonly List<NewsComment> Comments = [];
+        public Task<IReadOnlyList<NewsComment>> CommentsAsync(Guid postId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<NewsComment>>(Comments.Where(c => c.PostId == postId).ToList());
+        public Task<NewsComment?> CommentAsync(Guid id, CancellationToken ct = default) => Task.FromResult(Comments.FirstOrDefault(c => c.Id == id));
+        public void Add(NewsComment comment) => Comments.Add(comment);
+        public Task<IReadOnlyList<SchoolEvent>> EventsToRemindAsync(DateTime after, DateTime until, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<SchoolEvent>>(Events.Where(e => e.Status == EventStatus.Published && e.RemindedAt == null && e.StartsAt > after && e.StartsAt <= until).ToList());
         public Task<IReadOnlyList<NewsPost>> NewsToAnnounceAsync(DateTime now, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<NewsPost>>(News.Where(p => p.IsLive(now) && p.NotifiedAt is null).ToList());
         public Task<IReadOnlyList<SchoolEvent>> EventsAsync(Guid? tenantId, DateTime from, DateTime to, CancellationToken ct = default)

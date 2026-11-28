@@ -35,15 +35,23 @@ public sealed class SchoolPage : ContentPage
 		{
 			Padding = new Thickness(16, 10, 16, 4),
 			ColumnSpacing = 8,
-			ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) }
+			RowSpacing = 8,
+			ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) }
 		};
-		segments.Add(newsButton, 0);
-		segments.Add(eventsButton, 1);
-		segments.Add(formsButton, 2);
 		if (vm.ShowsWellbeing)
 		{
+			// Four buttons do not fit one row of a phone ("News (2)", "Wellbeing", and longer in Urdu): two rows of two.
+			segments.Add(newsButton, 0, 0);
+			segments.Add(eventsButton, 1, 0);
+			segments.Add(formsButton, 0, 1);
+			segments.Add(wellbeingButton, 1, 1);
+		}
+		else
+		{
 			segments.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-			segments.Add(wellbeingButton, 3);
+			segments.Add(newsButton, 0);
+			segments.Add(eventsButton, 1);
+			segments.Add(formsButton, 2);
 		}
 
 		var news = List(vm.News, Ui.T("NoNews"), NewsTemplate);
@@ -62,6 +70,19 @@ public sealed class SchoolPage : ContentPage
 			forms.SelectedItem = null;
 			await Navigation.PushAsync(new FormPage(new FormViewModel(client), f.FormId, f.StudentProfileId));
 		};
+
+		// Students and parents: interviews and appointments to book.
+		var bookingsButton = Ui.Secondary(vm.BookingsButtonText);
+		bookingsButton.AutomationId = "school-bookings";
+		bookingsButton.Margin = new Thickness(16, 4, 16, 0);
+		bookingsButton.IsVisible = vm.ShowsBookings;
+		bookingsButton.Clicked += async (_, _) => await Navigation.PushAsync(new BookingsPage(new BookingsViewModel(client), client));
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SchoolViewModel.BookingsButtonText)) bookingsButton.Text = vm.BookingsButtonText; };
+		// The house and its points (a parent: each child's).
+		var houses = Ui.Small();
+		houses.Margin = new Thickness(16, 6, 16, 0);
+		houses.SetBinding(Label.TextProperty, nameof(SchoolViewModel.Houses));
+		houses.SetBinding(IsVisibleProperty, nameof(SchoolViewModel.Houses), converter: new HasText());
 
 		var wellbeing = List(vm.WellbeingNotes, Ui.T("NothingSharedYet"), WellbeingNoteTemplate);
 		wellbeing.SelectionMode = SelectionMode.None;
@@ -88,7 +109,7 @@ public sealed class SchoolPage : ContentPage
 		var lists = new Grid { Children = { news, events, forms, wellbeing } };
 		var refresh = new RefreshView { Content = lists, Command = vm.LoadCommand };
 		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));
-		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
+		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, bookingsButton, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
 		Ui.ApplyDirection(this);
 	}
 
@@ -96,6 +117,12 @@ public sealed class SchoolPage : ContentPage
 	{
 		base.OnAppearing();
 		await _vm.LoadAsync();
+	}
+
+	private sealed class HasText : IValueConverter
+	{
+		public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => !string.IsNullOrWhiteSpace(value as string);
+		public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
 	}
 
 	private static CollectionView List(System.Collections.IEnumerable items, string empty, Func<View> template) => new()
@@ -329,7 +356,7 @@ public sealed class NewsPostPage : ContentPage
 		Title = Ui.T("News");
 		var page = Ui.Page(Ui.T("News"), vm, _body);
 		Content = page.Content;
-		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(NewsPostViewModel.Post)) Render(); };
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(NewsPostViewModel.Post) or nameof(NewsPostViewModel.Picture)) Render(); };
 		Ui.ApplyDirection(this);
 	}
 
@@ -339,10 +366,36 @@ public sealed class NewsPostPage : ContentPage
 		if (_vm.Post is not { } p) return;
 		_body.Add(Ui.Title(p.Title, size: 20));
 		_body.Add(Ui.Small($"{p.AuthorName} · {Ui.Date(p.PublishAt)}"));
-		if (Uri.TryCreate(p.ImageUrl, UriKind.Absolute, out var image) && image.Scheme == Uri.UriSchemeHttps)
+		if (_vm.Picture is { } bytes)
+			_body.Add(new Image { Source = ImageSource.FromStream(() => new MemoryStream(bytes)), Aspect = Aspect.AspectFill, HeightRequest = 200 });
+		else if (Uri.TryCreate(p.ImageUrl, UriKind.Absolute, out var image) && image.Scheme == Uri.UriSchemeHttps)
 			_body.Add(new Image { Source = ImageSource.FromUri(image), Aspect = Aspect.AspectFill, HeightRequest = 200 });
 		if (!string.IsNullOrWhiteSpace(p.Summary)) _body.Add(Ui.Body(p.Summary));
 		foreach (var paragraph in _vm.Paragraphs) _body.Add(Ui.Body(paragraph));
+		if (!p.AllowComments) return;
+
+		// Comments: each with its writer and time (the writer or the post's managers can take one down), and a box to add one.
+		_body.Add(Ui.Title($"{Ui.T("Comments")} ({p.Comments.Count})", 17));
+		if (p.Comments.Count == 0) _body.Add(Ui.Small(Ui.T("NoComments")));
+		foreach (var c in p.Comments)
+		{
+			var lines = Ui.Lines(Ui.Small($"{c.AuthorName} · {HomeViewModel.ShortDate(c.CreatedAt, DateTime.UtcNow)}"), Ui.Body(c.Body));
+			if (c.CanRemove)
+			{
+				var remove = Ui.Secondary(Ui.T("TakeDown"));
+				remove.Clicked += async (_, _) => await _vm.RemoveCommentAsync(c);
+				lines.Add(remove);
+			}
+			_body.Add(Ui.Card(lines, padding: 10));
+		}
+		if (!p.CanComment) return;
+		var box = new Editor { Placeholder = Ui.T("AddComment"), AutoSize = EditorAutoSizeOption.TextChanges, MaxLength = 1000, MinimumHeightRequest = 70 };
+		box.SetBinding(Editor.TextProperty, nameof(NewsPostViewModel.Comment), BindingMode.TwoWay);
+		var send = Ui.Primary(Ui.T("PostComment"));
+		send.AutomationId = "news-comment-send";
+		send.Clicked += async (_, _) => await _vm.SendCommentAsync();
+		_body.Add(Ui.Field(box));
+		_body.Add(send);
 	}
 
 	protected override async void OnAppearing()
@@ -448,5 +501,131 @@ public sealed class FormPage : ContentPage
 		if (DateTime.TryParseExact(q.Value, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var d)) picker.Date = d;
 		picker.DateSelected += (_, e) => q.Value = e.NewDate.ToString("yyyy-MM-dd");
 		return picker;
+	}
+}
+
+/// <summary>Interviews and appointments: the times to book (one card per teacher's set) and the person's bookings.</summary>
+public sealed class BookingsPage : ContentPage
+{
+	private readonly BookingsViewModel _vm;
+
+	public BookingsPage(BookingsViewModel vm, EduSphereClient client)
+	{
+		_vm = vm;
+		BindingContext = vm;
+		Title = Ui.T("Bookings");
+
+		var mine = new VerticalStackLayout { Spacing = 8 };
+		BindableLayout.SetItemsSource(mine, vm.MyBookings);
+		BindableLayout.SetEmptyView(mine, Ui.Small(Ui.T("NoBookings")));
+		BindableLayout.SetItemTemplate(mine, new DataTemplate(() =>
+		{
+			var title = Ui.Title();
+			title.SetBinding(Label.TextProperty, nameof(BookingItem.Title));
+			var when = Ui.Body();
+			when.SetBinding(Label.TextProperty, nameof(BookingItem.When));
+			var where = Ui.Small();
+			where.SetBinding(Label.TextProperty, nameof(BookingItem.Where));
+			var who = Ui.Small();
+			who.SetBinding(Label.TextProperty, nameof(BookingItem.ForWhom));
+			var online = Ui.Secondary(Ui.T("JoinOnline"));
+			online.SetBinding(IsVisibleProperty, nameof(BookingItem.MeetingLink), converter: new NotEmpty());
+			online.Clicked += async (s, _) => { if ((s as BindableObject)?.BindingContext is BookingItem { MeetingLink: { } link }) await Launcher.OpenAsync(link); };
+			var cancel = Ui.Secondary(Ui.T("CancelBooking"));
+			cancel.SetBinding(IsVisibleProperty, nameof(BookingItem.CanCancel));
+			cancel.Command = vm.CancelCommand;
+			cancel.SetBinding(Button.CommandParameterProperty, ".");
+			return Ui.Card(Ui.Lines(title, when, where, who, Ui.Stats(online, cancel)), padding: 12);
+		}));
+
+		var open = new VerticalStackLayout { Spacing = 8 };
+		BindableLayout.SetItemsSource(open, vm.Schedules);
+		BindableLayout.SetEmptyView(open, Ui.Small(Ui.T("NothingToBook")));
+		BindableLayout.SetItemTemplate(open, new DataTemplate(() =>
+		{
+			var title = Ui.Title();
+			title.SetBinding(Label.TextProperty, nameof(OpenSchedule.Title));
+			var subtitle = Ui.Small();
+			subtitle.SetBinding(Label.TextProperty, nameof(OpenSchedule.Subtitle));
+			var state = Ui.Body();
+			state.SetBinding(Label.TextProperty, nameof(OpenSchedule.State));
+			var card = Ui.Card(Ui.Lines(title, subtitle, state), padding: 12);
+			var tap = new TapGestureRecognizer();
+			tap.Tapped += async (s, _) =>
+			{
+				if ((s as BindableObject)?.BindingContext is OpenSchedule sch)
+					await Navigation.PushAsync(new BookingSchedulePage(new BookingScheduleViewModel(client), sch.Id, sch.Title));
+			};
+			card.GestureRecognizers.Add(tap);
+			return card;
+		}));
+
+		var page = Ui.Page(Ui.T("Bookings"), vm, Ui.Title(Ui.T("YourBookings"), 17), mine, Ui.Title(Ui.T("TimesToBook"), 17), open);
+		Content = page.Content;
+		Ui.ApplyDirection(this);
+	}
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		await _vm.LoadAsync();
+	}
+
+	private sealed class NotEmpty : IValueConverter
+	{
+		public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => !string.IsNullOrWhiteSpace(value as string);
+		public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
+	}
+}
+
+/// <summary>One teacher's times: a parent chooses the child, then taps a free time.</summary>
+public sealed class BookingSchedulePage : ContentPage
+{
+	private readonly BookingScheduleViewModel _vm;
+	private readonly Guid _id;
+
+	public BookingSchedulePage(BookingScheduleViewModel vm, Guid id, string title)
+	{
+		_vm = vm;
+		_id = id;
+		BindingContext = vm;
+		Title = title;
+
+		var header = Ui.Small();
+		header.SetBinding(Label.TextProperty, nameof(BookingScheduleViewModel.Header));
+		var details = Ui.Body();
+		details.SetBinding(Label.TextProperty, "Schedule.Details");
+		var child = new Picker { Title = Ui.T("ForWhichChild"), ItemDisplayBinding = new Binding(nameof(BookableStudent.Name)) };
+		child.ItemsSource = vm.Children;
+		child.SetBinding(Picker.SelectedItemProperty, nameof(BookingScheduleViewModel.Child), BindingMode.TwoWay);
+		var childField = Ui.Field(child);
+		childField.SetBinding(IsVisibleProperty, nameof(BookingScheduleViewModel.ChoosesChild));
+		var current = Ui.Title();
+		current.SetBinding(Label.TextProperty, nameof(BookingScheduleViewModel.CurrentBooking));
+		var note = new Entry { Placeholder = Ui.T("NoteForTeacher"), MaxLength = 300 };
+		note.SetBinding(Entry.TextProperty, nameof(BookingScheduleViewModel.Note));
+
+		var times = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+		BindableLayout.SetItemsSource(times, vm.FreeSlots);
+		BindableLayout.SetEmptyView(times, Ui.Small(Ui.T("NoFreeTimes")));
+		BindableLayout.SetItemTemplate(times, new DataTemplate(() =>
+		{
+			var button = Ui.Secondary("");
+			button.Margin = new Thickness(0, 0, 8, 8);
+			button.SetBinding(Button.TextProperty, nameof(BookingSlotItem.When));
+			button.Command = vm.BookCommand;
+			button.SetBinding(Button.CommandParameterProperty, ".");
+			return button;
+		}));
+
+		var page = Ui.Page(title, vm, header, details, childField, current, Ui.Small(Ui.T("ChoosingMoves")), Ui.Field(note), times);
+		Content = page.Content;
+		Ui.ApplyDirection(this);
+	}
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		if (_vm.Schedule is null) await _vm.LoadAsync(_id);
 	}
 }

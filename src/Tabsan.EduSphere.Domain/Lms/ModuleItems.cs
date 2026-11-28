@@ -21,7 +21,9 @@ public enum ModuleItemType
     ExternalTool = 7,
     ExternalUrl = 8,
     /// <summary>A SCORM package (Plan M13).</summary>
-    ScormPackage = 9
+    ScormPackage = 9,
+    /// <summary>A wiki, glossary, database or lesson (<see cref="CourseActivity"/>).</summary>
+    Activity = 10
 }
 
 /// <summary>What a student must do to complete an item (one requirement per item).</summary>
@@ -87,7 +89,7 @@ public class ModuleItem : BaseEntity
     public static IReadOnlyList<ModuleRequirementType> AllowedRequirements(ModuleItemType type) => type switch
     {
         ModuleItemType.Header => [ModuleRequirementType.None],
-        ModuleItemType.Assignment or ModuleItemType.Quiz or ModuleItemType.ExternalTool or ModuleItemType.ScormPackage =>
+        ModuleItemType.Assignment or ModuleItemType.Quiz or ModuleItemType.ExternalTool or ModuleItemType.ScormPackage or ModuleItemType.Activity =>
             [ModuleRequirementType.None, ModuleRequirementType.MustView, ModuleRequirementType.MustMarkDone, ModuleRequirementType.MustSubmit, ModuleRequirementType.MustScoreAtLeast],
         ModuleItemType.Discussion => [ModuleRequirementType.None, ModuleRequirementType.MustView, ModuleRequirementType.MustMarkDone, ModuleRequirementType.MustContribute],
         _ => [ModuleRequirementType.None, ModuleRequirementType.MustView, ModuleRequirementType.MustMarkDone]
@@ -105,7 +107,7 @@ public class ModuleItem : BaseEntity
         }
         else Url = null;
         if (body is { Length: > 50_000 }) throw new ArgumentException("A page is limited to 50,000 characters.", nameof(body));
-        Body = ItemType == ModuleItemType.Page ? (string.IsNullOrWhiteSpace(body) ? null : body.Trim()) : null;
+        Body = ItemType == ModuleItemType.Page ? Common.RichText.Clean(body) : null;
         Title = title.Trim();
         IndentLevel = Math.Clamp(indentLevel, 0, 3);
         Touch();

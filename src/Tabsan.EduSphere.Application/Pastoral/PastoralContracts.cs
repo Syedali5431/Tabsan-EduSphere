@@ -119,6 +119,7 @@ public sealed record PastoralResult<T>(bool Ok, int Status, T? Value, string? Er
     public static PastoralResult<T> Invalid(string error) => new(false, 400, default, error);
     public static PastoralResult<T> NotFound(string error) => new(false, 404, default, error);
     public static PastoralResult<T> Forbidden(string error) => new(false, 403, default, error);
+    public static PastoralResult<T> Conflict(string error) => new(false, 409, default, error);
 }
 
 // ── Shared ───────────────────────────────────────────────────────────────────
@@ -264,7 +265,11 @@ public sealed record OverviewDto(
     IReadOnlyList<CheckInDto> NeedsAttention,
     IReadOnlyList<PastoralRecordDto> MyFollowUps,
     FilterOptionsDto Filters,
-    PastoralMeDto Me);
+    PastoralMeDto Me,
+    IReadOnlyList<MoodWeekDto>? MoodTrend = null);
+
+/// <summary>A week of check-ins: the average mood (1 very low … 5 great), how many there were and how many were low (1 or 2).</summary>
+public sealed record MoodWeekDto(DateTime WeekStart, decimal AverageMood, int CheckIns, int Low);
 
 // ── Set-up ───────────────────────────────────────────────────────────────────
 

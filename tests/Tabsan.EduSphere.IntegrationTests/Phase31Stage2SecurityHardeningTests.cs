@@ -83,7 +83,14 @@ public class Phase31Stage2SecurityHardeningTests
             "XapiController.Put",
             // The calendar feed: Google Calendar, Outlook and phones subscribe without signing in. The private link (32 random
             // bytes, stored hashed) is the key; it can be replaced or turned off, and it only reads the owner's calendar.
-            "CalendarController.Feed"
+            "CalendarController.Feed",
+            // Badges and portfolios: anyone (an employer, another school) checks a badge or certificate, or opens a portfolio
+            // its owner shared by link. The link's code (16 random letters and digits) is the key; read-only; a revoked badge
+            // or an unshared portfolio stops answering.
+            "AchievementsController.OpenBadge",
+            "AchievementsController.SharedPortfolio",
+            "AchievementsController.VerifiedCertificate",
+            "AchievementsController.Verify"
         };
 
         Assert.Equal(expected.OrderBy(x => x), allowAnonymousEndpoints);

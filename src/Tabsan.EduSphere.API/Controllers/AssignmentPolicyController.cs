@@ -320,9 +320,8 @@ public sealed class AssignmentPolicyController : ControllerBase
         if (offering is null) return NotFound();
         if (_scope.IsSuperAdmin()) return null;
         var tenant = _scope.GetTenantId();
-        var campus = _scope.GetCampusId();
         if (tenant.HasValue && offering.TenantId != tenant) return Forbid();
-        if (campus.HasValue && offering.CampusId != campus) return Forbid();
+        if (!await _scope.CoversOfferingAsync(offeringId, offering.CampusId, ct)) return Forbid();
         return null;
     }
 

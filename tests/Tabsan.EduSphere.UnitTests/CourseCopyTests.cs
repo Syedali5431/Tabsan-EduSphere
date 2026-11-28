@@ -296,10 +296,50 @@ public class CourseCopyTests
         public void AddTemplate(CourseTemplate template) => Templates.Add(template);
         public void RemoveTemplate(CourseTemplate template) => Templates.Remove(template);
         public Task<CourseContent> ReadAsync(CourseCopyOffering offering, CancellationToken ct = default) => Task.FromResult(Content.GetValueOrDefault(offering.OfferingId) ?? new CourseContent());
-        public Task SaveCopyAsync(CourseContent copy, CourseCopyRun run, CancellationToken ct = default) { Saved.Add((copy, run)); return Task.CompletedTask; }
+        public Task SaveCopyAsync(CourseContent copy, CourseCopyRun run, CancellationToken ct = default)
+        {
+            Saved.Add((copy, run));
+            if (!Content.TryGetValue(run.TargetOfferingId, out var into)) Content[run.TargetOfferingId] = into = new CourseContent();
+            into.Modules.AddRange(copy.Modules);
+            into.Items.AddRange(copy.Items);
+            into.Assignments.AddRange(copy.Assignments);
+            into.Quizzes.AddRange(copy.Quizzes);
+            into.Questions.AddRange(copy.Questions);
+            into.Options.AddRange(copy.Options);
+            into.Banks.AddRange(copy.Banks);
+            into.QuestionGroups.AddRange(copy.QuestionGroups);
+            return Task.CompletedTask;
+        }
         public Task<IReadOnlyList<(CourseCopyRun Run, string CopiedBy)>> RunsAsync(Guid targetOfferingId, int limit, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<(CourseCopyRun, string)>>(Saved.Where(s => s.Run.TargetOfferingId == targetOfferingId).Select(s => (s.Run, "Ms Khan")).Reverse().ToList());
         public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
+        public Task<IReadOnlyDictionary<Guid, EditorImage>> EditorFilesAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyDictionary<Guid, EditorImage>>(new Dictionary<Guid, EditorImage>());
+        public Task<int> LastWeekAsync(Guid offeringId, CancellationToken ct = default) => Task.FromResult(0);
+        public Task SaveImportAsync(CourseContent content, IReadOnlyList<EditorImage> files, CancellationToken ct = default) => Task.CompletedTask;
+
+        public readonly List<CourseTemplateFollower> Followers = [];
+        public readonly List<CourseCopyLink> Links = [];
+        public readonly HashSet<Guid> Attempted = [];
+        public readonly HashSet<Guid> Submitted = [];
+        public Task<CourseTemplateFollower?> FollowerAsync(Guid templateOfferingId, Guid offeringId, CancellationToken ct = default)
+            => Task.FromResult(Followers.FirstOrDefault(f => f.TemplateOfferingId == templateOfferingId && f.OfferingId == offeringId));
+        public Task<IReadOnlyList<CourseTemplateFollower>> FollowersAsync(Guid templateOfferingId, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<CourseTemplateFollower>>(Followers.Where(f => f.TemplateOfferingId == templateOfferingId).ToList());
+        public Task<IReadOnlyList<CourseTemplateFollower>> FollowedAsync(Guid offeringId, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<CourseTemplateFollower>>(Followers.Where(f => f.OfferingId == offeringId).ToList());
+        public void AddFollower(CourseTemplateFollower follower) => Followers.Add(follower);
+        public Task<List<CourseCopyLink>> LinksAsync(Guid followerId, CancellationToken ct = default) => Task.FromResult(Links.Where(l => l.FollowerId == followerId).ToList());
+        public void AddLinks(IEnumerable<CourseCopyLink> links) => Links.AddRange(links);
+        public void RemoveLinks(IEnumerable<CourseCopyLink> links) { foreach (var l in links.ToList()) Links.Remove(l); }
+        public Task<CourseContent> ReadForUpdateAsync(CourseCopyOffering offering, CancellationToken ct = default)
+            => Task.FromResult(Content.GetValueOrDefault(offering.OfferingId) ?? new CourseContent());
+        public Task<IReadOnlySet<Guid>> QuizzesWithAttemptsAsync(IReadOnlyCollection<Guid> quizIds, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlySet<Guid>>(quizIds.Where(Attempted.Contains).ToHashSet());
+        public Task<IReadOnlySet<Guid>> AssignmentsWithSubmissionsAsync(IReadOnlyCollection<Guid> assignmentIds, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlySet<Guid>>(assignmentIds.Where(Submitted.Contains).ToHashSet());
+        public Task SaveSyncAsync(CourseContent added, CourseCopyRun run, CancellationToken ct = default) => SaveCopyAsync(added, run, ct);
+        public void DiscardChanges() { }
     }
 
     private static readonly Guid OtherTeacher = Guid.NewGuid(), Admin = Guid.NewGuid();
@@ -396,5 +436,128 @@ public class CourseCopyTests
         Assert.Throws<ArgumentException>(() => new CourseTemplate(Guid.NewGuid(), "Starter", null, (CourseTemplateScope)9, Teacher));
         var same = Guid.NewGuid();
         Assert.Throws<ArgumentException>(() => new CourseCopyRun(same, same, Teacher, 0, false, "{}", NewStart));
+    }
+
+    // ── Courses that follow a template ──
+
+    [Fact]
+    public async Task FollowingCourse_TakesTheTemplatesChanges_AndKeepsItsOwn()
+    {
+        var (store, service, template, course, _, _) = World();
+        store.Content[template.OfferingId] = new Course7().C;
+        var src = store.Content[template.OfferingId];
+        var week1 = src.Modules.Single(m => m.WeekNumber == 1);
+        var welcome = src.Items.Single(i => i.Title == "Welcome");
+        var atlas = src.Items.Single(i => i.Title == "Atlas");
+        var essay = src.Assignments.Single(a => a.Title == "Essay on rivers");
+        var poem = src.Assignments.Single(a => a.Title == "Poem");
+        var quiz = src.Quizzes.Single(q => q.Title == "Rivers quiz");
+        store.Templates.Add(new CourseTemplate(template.OfferingId, "English starter", null, CourseTemplateScope.Department, Admin));
+
+        // Only week 1 is copied (what it opens comes along); the poem and week 2 are left out.
+        Assert.Equal(404, (await service.CopyAsync(As(Teacher), course.OfferingId, new(Guid.NewGuid(), null, null, 0, false, true), NewStart)).Status);
+        var copied = await service.CopyAsync(As(Teacher), course.OfferingId, new(template.OfferingId, [P.Modules], [week1.Id], 182, true, FollowTemplate: true), NewStart);
+        Assert.True(copied.Value!.Following);
+        var follower = Assert.Single(store.Followers);
+        Assert.Equal((182, true, true), (follower.DateShiftDays, follower.KeepPublished, follower.IsFollowing));
+        Assert.Contains(store.Links, l => l.Kind == CourseCopyLinkKinds.Assignment && l.SourceId == poem.Id && l.TargetId == Guid.Empty); // left out on purpose
+        var dst = store.Content[course.OfferingId];
+
+        // Nothing changed yet: nothing to do.
+        var nothing = await service.SyncFollowersAsync(As(Admin, "Admin"), template.OfferingId, NewStart.AddDays(1));
+        var quiet = Assert.Single(nothing.Value!);
+        Assert.Equal((0, 0, 0, 0, null), (quiet.Updated, quiet.Added, quiet.Kept, quiet.RemovedInTemplate, quiet.Error));
+
+        // The template changes; the course changed its own copy of the Atlas link.
+        week1.Update("Week 1 — Rivers of Asia", 1, "Read chapter 1 and 2.");
+        welcome.Update("Welcome", null, "<p>Hello class, welcome back.</p>", 0);
+        atlas.Update("Atlas", "https://atlas.example/asia", null, 0);
+        dst.Items.Single(i => i.Title == "Atlas").Update("Atlas", "https://our-school.example/atlas", null, 0);
+        essay.ApplyTemplateChanges("Essay on rivers", "Three pages.", OldStart.AddDays(15), 25, keepMarks: false);
+        src.Questions.Single(q => q.QuizId == quiz.Id).Update("Name a river in Asia.", 2, 1);
+        var week3 = new CourseContentModule(template.OfferingId, "Week 3 — Deserts", 3);
+        src.Modules.Add(week3);
+        src.Items.Add(new ModuleItem(week3.Id, template.OfferingId, ModuleItemType.Page, null, "Deserts", null, "Sand", 1, Teacher));
+        src.Items.Add(new ModuleItem(week1.Id, template.OfferingId, ModuleItemType.Page, null, "Extra reading", null, "Chapter 2", 20, Teacher));
+
+        var sent = await service.SyncFollowersAsync(As(Admin, "Admin"), template.OfferingId, NewStart.AddDays(2));
+        var r = Assert.Single(sent.Value!);
+        Assert.Null(r.Error);
+        Assert.Equal(1, r.Kept);
+        Assert.Contains(r.Notes, n => n.Reason == TemplateSyncNotes.Kept && n.Title == "Atlas");
+        Assert.Equal(4, r.Updated);  // week 1, the welcome page, the essay and the quiz
+        Assert.Equal(3, r.Added);    // week 3 (with its page) and the new page in week 1
+        Assert.Equal("Week 1 — Rivers of Asia", dst.Modules.Single(m => m.WeekNumber == 1).Title);
+        Assert.Equal("<p>Hello class, welcome back.</p>", dst.Items.Single(i => i.Title == "Welcome").Body);
+        Assert.Equal("https://our-school.example/atlas", dst.Items.Single(i => i.Title == "Atlas").Url); // the course's own change
+        var essayCopy = dst.Assignments.Single(a => a.Title == "Essay on rivers");
+        Assert.Equal(("Three pages.", OldStart.AddDays(15 + 182), 25m), (essayCopy.Description, essayCopy.DueDate, essayCopy.MaxMarks));
+        var quizCopy = dst.Quizzes.Single(q => q.Title == "Rivers quiz");
+        Assert.Equal("Name a river in Asia.", dst.Questions.Single(q => q.QuizId == quizCopy.Id && !q.IsArchived).Text);
+        Assert.Contains(dst.Modules, m => m.Title == "Week 3 — Deserts" && m.IsPublished == false);
+        Assert.Contains(dst.Items, i => i.Title == "Extra reading" && i.ModuleId == dst.Modules.Single(m => m.WeekNumber == 1).Id);
+        Assert.DoesNotContain(dst.Assignments, a => a.Title == "Poem");                            // still left out
+        Assert.DoesNotContain(dst.Modules, m => m.Title.StartsWith("Week 2", StringComparison.Ordinal));
+        Assert.NotNull(follower.LastSyncedAt);
+        Assert.Equal(2, dst.Modules.Count(m => m.WeekNumber is 1 or 3));
+
+        // Again: already up to date, nothing doubled.
+        var again = Assert.Single((await service.SyncFollowersAsync(As(Admin, "Admin"), template.OfferingId, NewStart.AddDays(3))).Value!);
+        Assert.Equal((0, 0, 0), (again.Updated, again.Added, again.Kept));
+        Assert.Single(dst.Modules, m => m.Title == "Week 3 — Deserts");
+
+        // Students start the quiz and hand in the essay; the template changes both, and removes the extra reading.
+        store.Attempted.Add(quizCopy.Id);
+        store.Submitted.Add(essayCopy.Id);
+        src.Questions.Single(q => q.QuizId == quiz.Id && !q.IsArchived).Update("Name two rivers in Asia.", 2, 1);
+        quiz.Update("Rivers quiz", "Answer every question.", 25, 2, quiz.AvailableFrom, quiz.AvailableUntil);
+        essay.ApplyTemplateChanges("Essay on rivers", "Three pages.", OldStart.AddDays(15), 30, keepMarks: false);
+        src.Items.RemoveAll(i => i.Title == "Extra reading");
+        var pulled = await service.SyncFromTemplateAsync(As(Teacher), course.OfferingId, template.OfferingId, NewStart.AddDays(4));
+        Assert.True(pulled.Ok);
+        Assert.Contains(pulled.Value!.Notes, n => n.Reason == TemplateSyncNotes.Attempted && n.Title == "Rivers quiz");
+        Assert.Contains(pulled.Value.Notes, n => n.Reason == TemplateSyncNotes.Submitted && n.Title == "Essay on rivers");
+        Assert.Contains(pulled.Value.Notes, n => n.Reason == TemplateSyncNotes.Removed && n.Title == "Extra reading");
+        Assert.Equal(1, pulled.Value.RemovedInTemplate);
+        Assert.Equal(("Answer every question.", 25), (quizCopy.Instructions, quizCopy.TimeLimitMinutes)); // settings updated...
+        Assert.Equal("Name a river in Asia.", dst.Questions.Single(q => q.QuizId == quizCopy.Id && !q.IsArchived).Text); // ...questions not
+        Assert.Equal(25m, essayCopy.MaxMarks);  // marks kept once work is handed in
+        Assert.Contains(dst.Items, i => i.Title == "Extra reading"); // stays in the course
+
+        // Stopping: nothing more arrives.
+        Assert.Equal(403, (await service.SetFollowingAsync(As(OtherTeacher), course.OfferingId, template.OfferingId, false)).Status);
+        Assert.True((await service.SetFollowingAsync(As(Teacher), course.OfferingId, template.OfferingId, false)).Ok);
+        Assert.Equal(400, (await service.SyncFollowersAsync(As(Admin, "Admin"), template.OfferingId, NewStart.AddDays(5))).Status); // no course follows
+        Assert.Equal(400, (await service.SyncFromTemplateAsync(As(Teacher), course.OfferingId, template.OfferingId, NewStart.AddDays(5))).Status);
+        var followed = Assert.Single((await service.FollowedAsync(As(Teacher), course.OfferingId)).Value!);
+        Assert.Equal(("English starter", false, true), (followed.TemplateName, followed.Following, followed.StillTemplate));
+        var listed = Assert.Single((await service.FollowersAsync(As(Admin, "Admin"), template.OfferingId)).Value!);
+        Assert.Equal((course.OfferingId, false), (listed.OfferingId, listed.Following));
+    }
+
+    [Fact]
+    public async Task OnlyTemplates_AreFollowed_AndTheirOwnersSendChanges()
+    {
+        var (store, service, old, current, science, _) = World();
+        // Not a template: copying works, following does not.
+        Assert.Equal(400, (await service.CopyAsync(As(Teacher), current.OfferingId, new(old.OfferingId, null, null, 0, false, FollowTemplate: true), NewStart)).Status);
+        store.Templates.Add(new CourseTemplate(old.OfferingId, "English starter", null, CourseTemplateScope.Institution, Admin));
+        Assert.Equal(201, (await service.CopyAsync(As(OtherTeacher), science.OfferingId, new(old.OfferingId, null, null, 0, false, FollowTemplate: true), NewStart)).Status);
+        Assert.Equal(403, (await service.SyncFollowersAsync(As(OtherTeacher), old.OfferingId, NewStart)).Status); // the follower's teacher cannot send for the template
+        Assert.Equal(403, (await service.FollowersAsync(As(OtherTeacher), old.OfferingId)).Status);
+        Assert.True((await service.SyncFromTemplateAsync(As(OtherTeacher), science.OfferingId, old.OfferingId, NewStart)).Ok); // but can bring changes in
+        store.Templates.Clear();
+        Assert.Equal(400, (await service.SyncFollowersAsync(As(Teacher), old.OfferingId, NewStart)).Status); // no longer a template
+    }
+
+    [Fact]
+    public void Fingerprints_IgnoreHowValuesWereLoaded()
+    {
+        var a = new Assignment(Guid.NewGuid(), "Essay", "Two pages.", new DateTime(2026, 3, 1, 9, 0, 0, DateTimeKind.Utc), 20m);
+        var b = new Assignment(Guid.NewGuid(), "Essay", "Two pages.", new DateTime(2026, 3, 1, 9, 0, 0, DateTimeKind.Unspecified), 20.00m);
+        Assert.Equal(CourseFingerprint.Of(a), CourseFingerprint.Of(b));
+        b.ApplyTemplateChanges("Essay", "Three pages.", b.DueDate, 20, keepMarks: true);
+        Assert.NotEqual(CourseFingerprint.Of(a), CourseFingerprint.Of(b));
+        Assert.Equal(32, CourseFingerprint.Of(a).Length);
     }
 }

@@ -39,7 +39,10 @@ public partial interface IEduApiClient
     Task<AssignmentSettingsResponse?> GetAssignmentSettingsAsync(Guid assignmentId, CancellationToken ct);
     Task<ApiRaw> SaveAssignmentSettingsAsync(Guid assignmentId, AssignmentSettingsRequest request, CancellationToken ct);
     Task<StudentAssignmentView?> GetStudentAssignmentViewAsync(Guid assignmentId, CancellationToken ct);
-    Task<ApiRaw> SubmitAssignmentWithFilesAsync(Guid assignmentId, string? textContent, IReadOnlyList<UploadPart> files, CancellationToken ct);
+    Task<ApiRaw> SubmitAssignmentWithFilesAsync(Guid assignmentId, string? textContent, IReadOnlyList<UploadPart> files, CancellationToken ct, string? documentUrl = null);
+
+    /// <summary>Sets (or clears) the Google or Microsoft document students start from.</summary>
+    Task<ApiRaw> SetStarterDocumentAsync(Guid assignmentId, string? url, CancellationToken ct);
     Task<SubmissionDetailResponse?> GetSubmissionDetailAsync(Guid submissionId, CancellationToken ct);
     Task<GradingWorkspaceResponse?> GetGradingWorkspaceAsync(Guid assignmentId, string? filter, CancellationToken ct);
     Task<ApiRaw> AddSubmissionCommentAsync(Guid submissionId, string? body, int? attemptNumber, bool isPrivate, UploadPart? media, CancellationToken ct);
@@ -76,13 +79,26 @@ public partial class EduApiClient
     public Task<GradingWorkspaceResponse?> GetGradingWorkspaceAsync(Guid assignmentId, string? filter, CancellationToken ct)
         => TryGetAsync<GradingWorkspaceResponse>($"{WorkspaceBase}{assignmentId}/workspace" + (string.IsNullOrWhiteSpace(filter) ? string.Empty : $"?filter={Uri.EscapeDataString(filter)}"), ct);
 
-    public async Task<ApiRaw> SubmitAssignmentWithFilesAsync(Guid assignmentId, string? textContent, IReadOnlyList<UploadPart> files, CancellationToken ct)
+    public async Task<ApiRaw> SetStarterDocumentAsync(Guid assignmentId, string? url, CancellationToken ct)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new { url });
+        using var response = await SendWithAutoRefreshAsync(() =>
+        {
+            var request = CreateRequest(HttpMethod.Put, $"{WorkspaceBase}{assignmentId}/starter-document");
+            request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+            return request;
+        }, ct);
+        return new ApiRaw((int)response.StatusCode, await response.Content.ReadAsStringAsync(ct));
+    }
+
+    public async Task<ApiRaw> SubmitAssignmentWithFilesAsync(Guid assignmentId, string? textContent, IReadOnlyList<UploadPart> files, CancellationToken ct, string? documentUrl = null)
     {
         using var response = await SendWithAutoRefreshAsync(() =>
         {
             var request = CreateRequest(HttpMethod.Post, $"{WorkspaceBase}{assignmentId}/submissions");
             var form = new MultipartFormDataContent();
             if (!string.IsNullOrWhiteSpace(textContent)) form.Add(new StringContent(textContent, Encoding.UTF8), "textContent");
+            if (!string.IsNullOrWhiteSpace(documentUrl)) form.Add(new StringContent(documentUrl.Trim(), Encoding.UTF8), "documentUrl");
             foreach (var f in files)
             {
                 var part = new ByteArrayContent(f.Content);

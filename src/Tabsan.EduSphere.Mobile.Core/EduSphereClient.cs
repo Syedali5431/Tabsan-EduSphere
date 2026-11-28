@@ -382,6 +382,10 @@ public sealed class EduSphereClient
     public Task SendMessageAsync(Guid conversationId, string body, CancellationToken ct = default)
         => SendAsync<object>(HttpMethod.Post, $"api/v1/messages/conversations/{conversationId}/messages", new { body }, false, ct);
 
+    /// <param name="reason">Bullying, Inappropriate, SafetyConcern, Spam or Other.</param>
+    public Task ReportMessageAsync(Guid conversationId, Guid messageId, string reason, string? note = null, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, $"api/v1/messages/conversations/{conversationId}/messages/{messageId}/report", new { reason, note }, false, ct);
+
     public Task ArchiveConversationAsync(Guid conversationId, bool archive = true, CancellationToken ct = default)
         => SendAsync<object>(HttpMethod.Post, $"api/v1/messages/conversations/{conversationId}/{(archive ? "archive" : "unarchive")}", null, false, ct);
 
@@ -396,6 +400,20 @@ public sealed class EduSphereClient
         => await GetAsync<List<NewsItem>>("api/v1/community/news", ct) ?? [];
 
     /// <summary>A news post (the server marks it read).</summary>
+    /// <summary>Comments on a news post that allows comments.</summary>
+    public Task<NewsCommentItem?> CommentOnNewsAsync(Guid postId, string body, CancellationToken ct = default)
+        => SendAsync<NewsCommentItem>(HttpMethod.Post, $"api/v1/community/news/{postId}/comments", new { body }, false, ct);
+
+    public Task RemoveNewsCommentAsync(Guid commentId, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Delete, $"api/v1/community/news/comments/{commentId}", null, false, ct);
+
+    /// <summary>A picture uploaded to the school (news pictures), or null.</summary>
+    public async Task<byte[]?> GetSchoolPictureAsync(Guid id, CancellationToken ct = default)
+    {
+        using var response = await SendRawAsync(() => Task.FromResult(Request(HttpMethod.Get, $"api/v1/editor/images/{id}", null, anonymous: false)), ct);
+        return response.IsSuccessStatusCode ? await response.Content.ReadAsByteArrayAsync(ct) : null;
+    }
+
     public Task<NewsPostDetail?> GetNewsPostAsync(Guid id, CancellationToken ct = default)
         => GetAsync<NewsPostDetail>($"api/v1/community/news/{id}", ct);
 
@@ -406,6 +424,42 @@ public sealed class EduSphereClient
     /// <summary>"Going", "NotGoing" or "Maybe", with guests; the event as it now stands.</summary>
     public Task<SchoolEventItem?> ReplyToEventAsync(Guid id, string answer, int guests, string? note = null, CancellationToken ct = default)
         => SendAsync<SchoolEventItem>(HttpMethod.Post, $"api/v1/community/events/{id}/reply", new { answer, guests, note }, false, ct);
+
+    /// <summary>Starts (or resumes) a quiz attempt; the access code when the quiz has one.</summary>
+    public Task<QuizAttemptStart?> StartQuizAsync(Guid quizId, string? accessCode, CancellationToken ct = default)
+        => SendAsync<QuizAttemptStart>(HttpMethod.Post, $"api/v1/quiz/{quizId}/start", new { accessCode }, false, ct);
+
+    public Task<QuizPaper?> GetQuizPaperAsync(Guid attemptId, CancellationToken ct = default) => GetAsync<QuizPaper>($"api/v1/quiz/attempt/{attemptId}/paper", ct);
+
+    /// <summary>Saves answers without submitting.</summary>
+    public Task SaveQuizAnswersAsync(Guid attemptId, IReadOnlyList<object> answers, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, $"api/v1/quiz/attempt/{attemptId}/answers", new { answers }, false, ct);
+
+    /// <summary>Submits the attempt with its answers; the result as far as the quiz shows it.</summary>
+    public Task<QuizResult?> SubmitQuizAsync(Guid attemptId, IReadOnlyList<object> answers, CancellationToken ct = default)
+        => SendAsync<QuizResult>(HttpMethod.Post, "api/v1/quiz/attempt/submit", new { attemptId, answers }, false, ct);
+
+    /// <summary>The student's (or each child's) house and house points.</summary>
+    public async Task<List<MyHouseItem>> GetMyHousesAsync(CancellationToken ct = default) => await GetAsync<List<MyHouseItem>>("api/v1/house-points/mine", ct) ?? [];
+
+    /// <summary>Teachers: writes a pastoral note about a student in their class (praise, a concern or a note).</summary>
+    public Task WritePastoralNoteAsync(Guid offeringId, Guid studentProfileId, string tone, string kind, string summary, string? details, bool shareWithFamily, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, "api/v1/pastoral/records", new
+        {
+            studentProfileIds = new[] { studentProfileId }, courseOfferingId = offeringId, kind, tone, severity = "Low", summary, details,
+            confidential = false, shareWithStudent = shareWithFamily, shareWithParents = shareWithFamily
+        }, false, ct);
+
+    /// <summary>Interviews and appointments the student or parent can book, and their upcoming bookings.</summary>
+    public Task<OpenBookings?> GetOpenBookingsAsync(CancellationToken ct = default) => GetAsync<OpenBookings>("api/v1/bookings/open", ct);
+
+    public Task<BookingScheduleDetail?> GetBookingScheduleAsync(Guid id, CancellationToken ct = default) => GetAsync<BookingScheduleDetail>($"api/v1/bookings/schedules/{id}", ct);
+
+    /// <summary>Books a time (a parent says which child); an earlier booking in the same set moves.</summary>
+    public Task<BookingItem?> BookSlotAsync(Guid slotId, Guid? studentProfileId, string? note, CancellationToken ct = default)
+        => SendAsync<BookingItem>(HttpMethod.Post, $"api/v1/bookings/slots/{slotId}/book", new { studentProfileId, note }, false, ct);
+
+    public Task CancelBookingAsync(Guid bookingId, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, $"api/v1/bookings/{bookingId}/cancel", null, false, ct);
 
     /// <summary>Open forms for the person (a parent: one per child each form is for).</summary>
     public async Task<List<FormToFillItem>> GetFormsToFillAsync(CancellationToken ct = default)
@@ -471,13 +525,14 @@ public sealed class EduSphereClient
     public Task MarkNotificationReadAsync(Guid id, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, $"api/v1/notification/{id}/read", null, false, ct);
     public Task MarkAllNotificationsReadAsync(CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, "api/v1/notification/read-all", null, false, ct);
 
-    /// <summary>Hands in an assignment: text and/or files (photos from the camera, documents).</summary>
-    public async Task SubmitAssignmentAsync(Guid assignmentId, string? text, IReadOnlyList<UploadFile> files, CancellationToken ct = default)
+    /// <summary>Hands in an assignment: text and/or files (photos from the camera, documents) and/or a Google or Microsoft document link.</summary>
+    public async Task SubmitAssignmentAsync(Guid assignmentId, string? text, IReadOnlyList<UploadFile> files, CancellationToken ct = default, string? documentUrl = null)
     {
         async Task<HttpRequestMessage> Build()
         {
             var form = new MultipartFormDataContent();
             if (!string.IsNullOrWhiteSpace(text)) form.Add(new StringContent(text), "textContent");
+            if (!string.IsNullOrWhiteSpace(documentUrl)) form.Add(new StringContent(documentUrl.Trim()), "documentUrl");
             foreach (var file in files)
             {
                 var content = new StreamContent(await file.Open());

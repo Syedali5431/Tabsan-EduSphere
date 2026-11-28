@@ -1,0 +1,116 @@
+@model Tabsan.EduSphere.Web.Models.Portal.AtRiskPageModel
+@{
+    ViewData["Title"] = T.Text("Students at risk");
+    ViewData["ActivePage"] = "at_risk";
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@T["Students at risk"]</h2>
+        <p class="text-muted mb-0">@T["Students who may fail or drop out of a course, from their attendance, missing work, marks and activity. Every score comes with the reasons, so you know what to talk about."]</p>
+    </div>
+    @if (Model.IsConnected)
+    {
+        <form asp-action="RefreshAtRisk" method="post" data-busy-text="@T["Checking…"]">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-sm btn-outline-primary">@T["Check every course now"]</button>
+        </form>
+    }
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@{
+    var overview = Model.Overview;
+}
+@if (overview is null || overview.Courses.Count == 0)
+{
+    <p class="text-muted">@T["No courses are running now."]</p>
+}
+else
+{
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <h3 class="h6">@T["Courses running now"]</h3>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" data-risk-courses>
+                    <thead>
+                        <tr>
+                            @if (Model.IsSuperAdmin) { <th scope="col">@T["School"]</th> }
+                            <th scope="col">@T["Course"]</th>
+                            <th scope="col">@T["Teacher"]</th>
+                            <th scope="col" class="text-end">@T["Students"]</th>
+                            <th scope="col" class="text-end">@T["High risk"]</th>
+                            <th scope="col" class="text-end">@T["Medium risk"]</th>
+                            <th scope="col">@T["Last checked"]</th>
+                            <th scope="col"><span class="visually-hidden">@T["Open"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in overview.Courses)
+                        {
+                            <tr data-risk-course="@c.OfferingId">
+                                @if (Model.IsSuperAdmin) { <td data-risk-school>@(c.School ?? "—")</td> }
+                                <td>@c.Course</td>
+                                <td>@(c.Teacher ?? "—")</td>
+                                <td class="text-end">@c.Enrolled</td>
+                                <td class="text-end">@if (c.High > 0) { <span class="badge text-bg-danger" data-high>@c.High</span> } else { <span class="text-muted">0</span> }</td>
+                                <td class="text-end">@if (c.Medium > 0) { <span class="badge text-bg-warning" data-medium>@c.Medium</span> } else { <span class="text-muted">0</span> }</td>
+                                <td class="small text-muted">@(c.EvaluatedAt is { } at ? at.ToLocalTime().ToString("g") : T.Text("Not checked yet"))</td>
+                                <td><a asp-action="AtRiskCourse" asp-route-offeringId="@c.OfferingId" class="btn btn-sm btn-outline-secondary">@T["See students"]</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (overview.Students.Count > 0)
+    {
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h3 class="h6">@T["At risk in more than one course"]</h3>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" data-risk-students>
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["Student"]</th>
+                                <th scope="col">@T["Registration number"]</th>
+                                <th scope="col" class="text-end">@T["High risk"]</th>
+                                <th scope="col" class="text-end">@T["Medium risk"]</th>
+                                <th scope="col">@T["Courses"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in overview.Students)
+                            {
+                                <tr data-risk-student="@s.StudentProfileId">
+                                    <td>@s.Name</td>
+                                    <td>@s.RegistrationNumber</td>
+                                    <td class="text-end">@s.HighCourses</td>
+                                    <td class="text-end">@s.MediumCourses</td>
+                                    <td class="small">@string.Join(", ", s.Courses)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<partial name="_RiskModelExplained" />

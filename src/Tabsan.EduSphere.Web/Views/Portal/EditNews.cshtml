@@ -19,7 +19,7 @@
     return;
 }
 
-<form method="post" asp-action="SaveNews" class="card border-0 shadow-sm" data-community-form>
+<form method="post" asp-action="SaveNews" class="card border-0 shadow-sm" data-community-form enctype="multipart/form-data">
     @Html.AntiForgeryToken()
     @if (Model.Id is { } id) { <input type="hidden" name="id" value="@id" /> }
     <div class="card-body">
@@ -41,6 +41,9 @@
             <label class="form-label" for="news-image">@T["Picture link"] <span class="text-muted small">(@T["optional"])</span></label>
             <input class="form-control" id="news-image" name="ImageUrl" type="url" value="@i.ImageUrl" placeholder="https://" aria-describedby="news-image-hint" />
             <p class="form-text" id="news-image-hint">@T["A picture already online, starting with https://."]</p>
+            <label class="form-label mt-2" for="news-picture">@T["Or add a picture from your computer or phone"] <span class="text-muted small">(@T["optional"])</span></label>
+            <input class="form-control" id="news-picture" name="picture" type="file" accept="image/png,image/jpeg,image/gif,image/webp" aria-describedby="news-picture-hint" />
+            <p class="form-text" id="news-picture-hint">@T["PNG, JPEG, GIF or WebP, up to 5 MB. It replaces the picture link."]</p>
         </div>
 
         <partial name="_AudiencePicker" model="new AudiencePickerModel(Model.Options, i.Audience, Model.Id is null)" />
@@ -64,6 +67,10 @@
             <div class="form-check mt-2">
                 <input class="form-check-input" type="checkbox" name="Pinned" value="true" id="news-pinned" checked="@i.Pinned" />
                 <label class="form-check-label" for="news-pinned">@T["Pin to the top of the news"]</label>
+            </div>
+            <div class="form-check mt-1">
+                <input class="form-check-input" type="checkbox" name="AllowComments" value="true" id="news-comments" checked="@i.AllowComments" />
+                <label class="form-check-label" for="news-comments">@T["Let readers comment"]</label>
             </div>
         </fieldset>
 

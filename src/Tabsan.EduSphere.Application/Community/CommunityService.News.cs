@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Tabsan.EduSphere.Domain.Community;
 
 namespace Tabsan.EduSphere.Application.Community;
@@ -66,6 +67,7 @@ public sealed partial class CommunityService
             if (post is null) post = new NewsPost(m.UserId, r.Title ?? "", r.Summary, r.Body, r.ImageUrl, now);
             else post.Edit(r.Title ?? "", r.Summary, r.Body, r.ImageUrl);
             post.Schedule(r.PublishAt ?? (id is null || post.Status != NewsStatus.Published ? now : post.PublishAt), r.ExpiresAt, r.Pinned);
+            post.SetComments(r.AllowComments);
             if (await ApplyAudienceAsync(post, m, r.Audience, ct) is { } error) return CommunityResult<NewsPostDto>.Invalid(error);
         }
         catch (ArgumentException ex) { return CommunityResult<NewsPostDto>.Invalid(ex.Plain()); }
@@ -106,8 +108,45 @@ public sealed partial class CommunityService
             seen = (await _store.SeenCountsAsync([p.Id], ct)).GetValueOrDefault(p.Id);
             size = (await _store.PeopleAsync(p, ct)).UserIds(p.Roles).Count;
         }
+        var comments = (await _store.CommentsAsync(p.Id, ct)).Where(c => c.IsVisible).OrderBy(c => c.CreatedAt).ToList();
+        var commenters = await _store.NamesAsync(comments.Select(c => c.AuthorUserId).Distinct().ToList(), ct);
+        var list = comments.Select(c => new NewsCommentDto(c.Id, commenters.GetValueOrDefault(c.AuthorUserId) ?? "", c.Body, c.CreatedAt,
+            manage || c.AuthorUserId == m.UserId)).ToList();
         return new NewsPostDto(p.Id, p.Title, p.Summary, p.Body, p.ImageUrl, p.PublishAt, p.ExpiresAt, p.IsPinned, p.Status.ToString(), author,
-            Describe(p, names), manage, seen, size);
+            Describe(p, names), manage, seen, size, p.AllowComments, p.AllowComments && p.IsLive(DateTime.UtcNow) && (manage || Sees(p, m)), list);
+    }
+
+    /// <summary>Comments on a live post the person sees (when the post allows comments). The post's writer is told.</summary>
+    public async Task<CommunityResult<NewsCommentDto>> CommentAsync(CommunityMember m, Guid postId, string? body, DateTime now, CancellationToken ct = default)
+    {
+        var post = await _store.NewsPostAsync(postId, ct);
+        var manage = post is not null && CanManage(post, m);
+        if (post is null || !post.IsLive(now) || (!manage && !Sees(post, m))) return CommunityResult<NewsCommentDto>.NotFound("News post not found.");
+        if (!post.AllowComments) return CommunityResult<NewsCommentDto>.Forbidden("Comments are off for this post.");
+        NewsComment comment;
+        try { comment = new NewsComment(postId, m.UserId, body, now); }
+        catch (ArgumentException ex) { return CommunityResult<NewsCommentDto>.Invalid(ex.Plain()); }
+        _store.Add(comment);
+        await _store.SaveChangesAsync(ct);
+        if (post.AuthorUserId != m.UserId && _notifications is not null)
+        {
+            try { await _notifications.SendSystemAsync($"New comment: {post.Title}", $"{m.Name}: {Short(comment.Body, 160)}", Tabsan.EduSphere.Domain.Notifications.NotificationType.SchoolNews, [post.AuthorUserId], ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogWarning(ex, "Comment notification failed."); }
+        }
+        return CommunityResult<NewsCommentDto>.Success(new NewsCommentDto(comment.Id, m.Name, comment.Body, comment.CreatedAt, true), 201);
+    }
+
+    /// <summary>Takes a comment down: its writer, or someone who manages the post.</summary>
+    public async Task<CommunityResult<bool>> RemoveCommentAsync(CommunityMember m, Guid commentId, DateTime now, CancellationToken ct = default)
+    {
+        var comment = await _store.CommentAsync(commentId, ct);
+        var post = comment is null ? null : await _store.NewsPostAsync(comment.PostId, ct);
+        if (comment is null || post is null || !comment.IsVisible) return CommunityResult<bool>.NotFound("Comment not found.");
+        if (comment.AuthorUserId != m.UserId && !CanManage(post, m)) return CommunityResult<bool>.Forbidden("You cannot remove this comment.");
+        comment.Hide(m.UserId, now);
+        await _store.SaveChangesAsync(ct);
+        await AuditAsync("NewsCommentRemoved", "NewsComment", commentId, m, ct);
+        return CommunityResult<bool>.Success(true);
     }
 
     /// <summary>"Draft", "Scheduled", "Live", "Ended" or "Withdrawn".</summary>

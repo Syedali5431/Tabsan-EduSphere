@@ -1,0 +1,16 @@
+@* How the students-at-risk score is worked out (see RiskModel in the Application layer). *@
+<details class="card border-0 shadow-sm mb-3" data-risk-explained>
+    <summary class="card-body py-2 fw-semibold">@T["How the risk score works"]</summary>
+    <div class="card-body pt-0 small">
+        <p class="mb-2">@T["Each student gets points out of 100 in each course. 50 points or more is high risk, 25 or more is medium risk. Courses are checked every few hours, and teachers are told when a student becomes high risk."]</p>
+        <ul class="mb-2">
+            <li>@T["Attendance (from 3 classes): under 60% gives 30 points, under 75% gives 20, under 85% gives 8."]</li>
+            <li>@T["Missing work: half or more of what is due gives 30 points, a quarter or more gives 20, any gives 10. A student's own extension counts."]</li>
+            <li>@T["Marks (from 2 marked pieces of work, assignments and quizzes): an average under 40% gives 25 points, under 50% gives 18, under 60% gives 8."]</li>
+            <li>@T["Falling marks (from 4 marked pieces): the latest two 15 points or more below the earlier ones gives 10 points."]</li>
+            <li>@T["Inactivity (once the course has run a week): never active or 21 days without a sign-in or course activity gives 20 points, 14 days gives 12, 7 days gives 5."]</li>
+            <li>@T["Late work (from 2 handed in): half or more late gives 5 points."]</li>
+        </ul>
+        <p class="mb-0 text-muted">@T["Marking a student as followed up keeps them on the list but stops reminders, until their risk rises."]</p>
+    </div>
+</details>

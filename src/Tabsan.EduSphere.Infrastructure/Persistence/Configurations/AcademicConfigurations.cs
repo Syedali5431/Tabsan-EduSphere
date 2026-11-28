@@ -131,6 +131,13 @@ public class CourseOfferingConfiguration : IEntityTypeConfiguration<CourseOfferi
         builder.HasIndex(o => new { o.TenantId, o.CampusId, o.InstitutionType, o.IsOpen })
                .HasDatabaseName("IX_course_offerings_scope_open");
 
+        // Join codes students type to join a course; each is unique while it is on.
+        builder.Property(o => o.JoinCode).HasMaxLength(12);
+        builder.HasIndex(o => o.JoinCode)
+               .IsUnique()
+               .HasFilter("[JoinCode] IS NOT NULL")
+               .HasDatabaseName("IX_course_offerings_join_code");
+
         builder.HasOne(o => o.Course)
                .WithMany()
                .HasForeignKey(o => o.CourseId)

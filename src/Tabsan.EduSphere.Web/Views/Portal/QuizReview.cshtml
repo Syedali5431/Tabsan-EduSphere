@@ -136,7 +136,7 @@ else
                             else { <p class="mb-2">@T["(no file)"]</p> }
                             break;
                         default:
-                            <div class="p-2 bg-light rounded mb-2" style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(saved?.TextResponse) ? T.Text("(no answer)") : saved!.TextResponse)</div>
+                            <div class="p-2 bg-light rounded mb-2 rich-content" data-essay-answer>@(string.IsNullOrWhiteSpace(saved?.TextResponse) ? (object)T.Text("(no answer)") : Tabsan.EduSphere.Web.Helpers.RichContent.Show(saved!.TextResponse))</div>
                             break;
                     }
 

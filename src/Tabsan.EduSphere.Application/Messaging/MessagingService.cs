@@ -25,12 +25,15 @@ public sealed class MessagingService
     private readonly IMessagingQueries _queries;
     private readonly INotificationService? _notifications;
     private readonly ILogger<MessagingService> _logger;
+    private readonly MessageSafeguardingService? _safeguarding;
 
-    public MessagingService(IMessagingQueries queries, INotificationService? notifications = null, ILogger<MessagingService>? logger = null)
+    public MessagingService(IMessagingQueries queries, INotificationService? notifications = null, ILogger<MessagingService>? logger = null,
+        MessageSafeguardingService? safeguarding = null)
     {
         _queries = queries;
         _notifications = notifications;
         _logger = logger ?? NullLogger<MessagingService>.Instance;
+        _safeguarding = safeguarding;
     }
 
     /// <summary>Teachers, admins, SuperAdmins and finance officers; students, parents and anyone else are not.</summary>
@@ -62,6 +65,8 @@ public sealed class MessagingService
         if (body.Length == 0) return MessagingResult<StartConversationResult>.Invalid("Write a message.");
         if (body.Length > ConversationMessage.MaxBodyLength) return MessagingResult<StartConversationResult>.Invalid($"A message has at most {ConversationMessage.MaxBodyLength} characters.");
 
+        if (_safeguarding is not null && await _safeguarding.CheckSendAsync(userId, role, starting: true, now, ct) is { } paused)
+            return MessagingResult<StartConversationResult>.Forbidden(paused);
         var allowed = (await _queries.ContactsAsync(userId, role, null, int.MaxValue, ct)).Select(c => c.UserId).ToHashSet();
         var refused = recipients.Count(r => !allowed.Contains(r));
         if (refused > 0)
@@ -75,6 +80,7 @@ public sealed class MessagingService
 
         var ids = new List<Guid>();
         var told = new List<Guid>();
+        var sent = new List<ConversationMessage>();
         foreach (var group in groups)
         {
             var conversation = new Conversation(subject, userId, request.CourseOfferingId, now);
@@ -89,10 +95,13 @@ public sealed class MessagingService
                 told.Add(other);
             }
             _queries.Add(conversation);
-            _queries.Add(new ConversationMessage(conversation.Id, userId, body, now));
+            var first = new ConversationMessage(conversation.Id, userId, body, now);
+            _queries.Add(first);
+            sent.Add(first);
             ids.Add(conversation.Id);
         }
         await _queries.SaveChangesAsync(ct);
+        if (_safeguarding is not null) await _safeguarding.ScanAsync(sent, userId, now, ct);
         await NotifyAsync(people.GetValueOrDefault(userId)?.Name, subject, body, told.Distinct().ToList(), ct);
         return MessagingResult<StartConversationResult>.Success(new StartConversationResult(ids));
     }
@@ -105,6 +114,8 @@ public sealed class MessagingService
         var conversation = await _queries.ConversationAsync(conversationId, ct);
         var me = conversation?.Participants.FirstOrDefault(p => p.UserId == userId);
         if (conversation is null || me is null) return MessagingResult<ConversationMessageDto>.NotFound();
+        if (_safeguarding is not null && await _safeguarding.CheckSendAsync(userId, null, starting: false, now, ct) is { } paused)
+            return MessagingResult<ConversationMessageDto>.Forbidden(paused);
 
         var message = new ConversationMessage(conversation.Id, userId, body, now);
         _queries.Add(message);
@@ -118,6 +129,7 @@ public sealed class MessagingService
             if (other.ShouldNotify(now)) tell.Add(other.UserId);
         }
         await _queries.SaveChangesAsync(ct);
+        if (_safeguarding is not null) await _safeguarding.ScanAsync([message], userId, now, ct);
         var sender = (await _queries.PeopleAsync([userId], ct)).GetValueOrDefault(userId)?.Name ?? "";
         await NotifyAsync(sender, conversation.Subject, body, tell, ct);
         return MessagingResult<ConversationMessageDto>.Success(new ConversationMessageDto(message.Id, userId, sender, message.Body, now, true));
@@ -140,7 +152,9 @@ public sealed class MessagingService
         return MessagingResult<ConversationDto>.Success(new ConversationDto(conversation.Id, conversation.Subject, conversation.CourseOfferingId,
             conversation.Participants.Select(p => people.GetValueOrDefault(p.UserId) ?? new ConversationPersonDto(p.UserId, "", ""))
                 .OrderBy(p => p.UserId == userId ? 1 : 0).ThenBy(p => p.Name, StringComparer.CurrentCulture).ToList(),
-            messages.Select(m => new ConversationMessageDto(m.Id, m.SenderUserId, people.GetValueOrDefault(m.SenderUserId)?.Name ?? "", m.Body, m.CreatedAt, m.SenderUserId == userId)).ToList(),
+            // A message the school removed shows that it was removed; its text stays for the school's record only.
+            messages.Select(m => new ConversationMessageDto(m.Id, m.SenderUserId, people.GetValueOrDefault(m.SenderUserId)?.Name ?? "",
+                m.HiddenAt is null ? m.Body : "", m.CreatedAt, m.SenderUserId == userId, m.HiddenAt is not null)).ToList(),
             me.ArchivedAt is not null));
     }
 

@@ -71,7 +71,7 @@
                 }
                 @if (!string.IsNullOrEmpty(module.Body) && !module.Locked)
                 {
-                    <div class="mb-3 small">@Html.Raw(module.Body)</div>
+                    <div class="mb-3 small rich-content">@RichContent.Show(module.Body)</div>
                 }
                 <ul class="list-unstyled mb-0">
                     @foreach (var item in module.Items)
@@ -126,7 +126,7 @@ else
                     <div class="accordion-body">
                         @if (!string.IsNullOrEmpty(module.Body))
                         {
-                            <div class="mb-3">@Html.Raw(module.Body)</div>
+                            <div class="mb-3 rich-content">@RichContent.Show(module.Body)</div>
                         }
                         @if (module.Videos.Any())
                         {

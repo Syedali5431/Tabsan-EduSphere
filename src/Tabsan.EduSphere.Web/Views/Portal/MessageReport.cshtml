@@ -1,0 +1,133 @@
+@model Tabsan.EduSphere.Web.Models.Portal.MessageReportPageModel
+@using Tabsan.EduSphere.Application.Messaging
+@using Tabsan.EduSphere.Domain.Messaging
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("Message safeguarding");
+    ViewData["ActivePage"] = "message_safeguarding";
+    var detail = Model.Report;
+
+    string ReasonLabel(string reason) => reason switch
+    {
+        "SafetyConcern" => T.Text("Someone may not be safe"),
+        "Bullying" => T.Text("Bullying or unkind"),
+        "Inappropriate" => T.Text("Inappropriate"),
+        "Spam" => T.Text("Spam"),
+        "WatchWords" => T.Text("Watch words"),
+        _ => T.Text("Something else")
+    };
+}
+
+<p class="mb-3"><a asp-action="MessageSafeguarding">&larr; @T["All reports"]</a></p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+}
+else if (detail is not null)
+{
+    var r = detail.Report;
+    <section class="card border-0 shadow-sm mb-3" data-report-detail="@r.Id">
+        <div class="card-body">
+            <h2 class="h5 mb-1">@r.Subject</h2>
+            <p class="mb-2">
+                <span class="badge @(r.Reason == "SafetyConcern" ? "bg-danger" : "text-bg-light border")">@ReasonLabel(r.Reason)</span>
+                @if (r.MatchedWords is { Length: > 0 } words) { <span class="small ms-1">@T.Format("Watch words: {0}", words)</span> }
+                <span class="small text-muted ms-1">@(r.ReportedBy is null ? T.Text("Flagged by the watch words") : T.Format("Reported by {0}", r.ReportedBy))</span>
+            </p>
+            @if (!string.IsNullOrWhiteSpace(detail.Note)) { <p class="small border-start ps-2 mb-2">@detail.Note</p> }
+            <p class="small mb-1">
+                @T["In this conversation:"]
+                @foreach (var p in detail.People) { <span class="me-2">@p.Name <span class="text-muted">(@T.Text(MessageFormat.RoleLabel(p.Role)))</span></span> }
+            </p>
+            <p class="small text-muted mb-0">
+                @T.Format("{0} has had {1} other message(s) reported.", r.SenderName, detail.EarlierReportsAboutSender)
+                @if (detail.SenderPausedUntil is { } until) { <span class="badge bg-warning text-dark ms-1">@T.Format("Messaging paused until {0}", until.ToString("dd MMM yyyy"))</span> }
+            </p>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-3" aria-labelledby="context-title">
+        <div class="card-body">
+            <h3 class="h6" id="context-title">@T["The message and the messages around it"]</h3>
+            <p class="small text-muted">@T["Opening a report is recorded in the audit log."]</p>
+            <ol class="list-unstyled message-list mb-0">
+                @foreach (var m in detail.Messages)
+                {
+                    <li class="message message-theirs @(m.IsReported ? "border border-danger" : "")" data-context-message="@m.Id" aria-current="@(m.IsReported ? "true" : null)">
+                        <div class="message-meta small">
+                            <strong>@m.SenderName</strong>
+                            <time class="text-muted ms-1" datetime="@DateTime.SpecifyKind(m.SentAt, DateTimeKind.Utc).ToString("o")" data-local-time="long">@m.SentAt.ToString("dd MMM yyyy HH:mm") UTC</time>
+                            @if (m.IsReported) { <span class="badge bg-danger ms-1">@T["This message"]</span> }
+                            else if (m.HasReports) { <span class="badge text-bg-light border ms-1">@T["Also reported"]</span> }
+                            @if (m.Hidden) { <span class="badge bg-secondary ms-1">@T["Hidden"]</span> }
+                        </div>
+                        <div class="message-body">@m.Body</div>
+                    </li>
+                }
+            </ol>
+        </div>
+    </section>
+
+    @if (r.Status == "Open")
+    {
+        <section class="card border-0 shadow-sm mb-3" aria-labelledby="review-title">
+            <div class="card-body">
+                <h3 class="h6" id="review-title">@T["Review"]</h3>
+                <form method="post" asp-action="ReviewMessageReport" class="row g-3" data-review-form>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@r.Id" />
+                    <fieldset class="col-12">
+                        <legend class="form-label fs-6 mb-1">@T["What did you find?"]</legend>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="outcome" id="outcome-none" value="no-concern" checked />
+                            <label class="form-check-label" for="outcome-none">@T["No concern: nothing to act on"]</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="outcome" id="outcome-concern" value="concern" />
+                            <label class="form-check-label" for="outcome-concern">@T["A concern: say below what was done"]</label>
+                        </div>
+                    </fieldset>
+                    <div class="col-12">
+                        <label class="form-label" for="review-note">@T["What was done (for the record)"]</label>
+                        <textarea class="form-control" id="review-note" name="note" rows="3" maxlength="1000"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hide-message" name="hideMessage" value="true" />
+                            <label class="form-check-label" for="hide-message">@T["Hide the message from the conversation"]</label>
+                        </div>
+                        <p class="small text-muted mb-0">@T["The people in it see that the school removed a message. Its text stays here for the record."]</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="pause-days">@T.Format("Pause {0}'s messaging for (days)", r.SenderName)</label>
+                        <input class="form-control" type="number" id="pause-days" name="pauseDays" min="0" max="@MessagingPause.MaxDays" value="0" aria-describedby="pause-hint" />
+                        <p class="small text-muted mb-0" id="pause-hint">@T["0 leaves their messaging as it is. While paused they can read messages but not send any."]</p>
+                    </div>
+                    <div class="col-12"><button class="btn btn-primary">@T["Close the report"]</button></div>
+                </form>
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="card border-0 shadow-sm mb-3" data-review-done>
+            <div class="card-body">
+                <h3 class="h6">@T["Review"]</h3>
+                <p class="mb-1">@(r.Outcome == "Concern" ? T.Text("Concern: acted on") : T.Text("No concern"))
+                    @if (detail.ReviewedBy is not null && detail.ReviewedAt is { } at) { <span class="small text-muted">· @T.Format("{0}, {1}", detail.ReviewedBy, at.ToString("dd MMM yyyy HH:mm") + " UTC")</span> }</p>
+                @if (!string.IsNullOrWhiteSpace(detail.ReviewNote)) { <p class="small mb-1">@detail.ReviewNote</p> }
+                @if (r.MessageHidden) { <p class="small mb-1">@T["The message is hidden from the conversation."]</p> }
+                @if (detail.PausedDays is { } days) { <p class="small mb-0">@T.Format("Messaging paused for {0} days.", days)</p> }
+            </div>
+        </section>
+    }
+}

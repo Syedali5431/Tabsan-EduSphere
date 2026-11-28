@@ -1,13 +1,15 @@
-# Fills the demo schools with data: 01-School-Records.sql with sqlcmd, then 02-Learning-Activity.mjs through the API.
+# Fills the demo schools with data: 01-School-Records.sql with sqlcmd, then 02-Learning-Activity.mjs and 05-School-Life-Demo.mjs
+# through the API (05 also needs the demo parent from 04-Demo-Login-Accounts.sql; it is skipped with a note when that is missing).
 # Usage:  .\Run-School-Demo-Data.ps1 [-Server "localhost\SQLEXPRESS"] [-Database "Tabsan-EduSphere"] [-Api "http://localhost:5181/api/v1"]
-#                                    [-RecordsOnly | -ActivityOnly]
-# The API must be running for 02 (it is skipped with -RecordsOnly).
+#                                    [-RecordsOnly | -ActivityOnly] [-SkipSchoolLife]
+# The API must be running for 02 and 05 (they are skipped with -RecordsOnly).
 param(
     [string]$Server = "localhost\SQLEXPRESS",
     [string]$Database = "Tabsan-EduSphere",
     [string]$Api = "http://localhost:5181/api/v1",
     [switch]$RecordsOnly,
-    [switch]$ActivityOnly
+    [switch]$ActivityOnly,
+    [switch]$SkipSchoolLife
 )
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -25,4 +27,14 @@ if (-not $RecordsOnly) {
     catch { throw "The API is not answering at $Api. Start it, then run: .\Run-School-Demo-Data.ps1 -ActivityOnly" }
     & node (Join-Path $here "02-Learning-Activity.mjs") $Api
     if ($LASTEXITCODE -ne 0) { throw "02-Learning-Activity.mjs reported problems (exit code $LASTEXITCODE); it is safe to run again." }
+
+    if (-not $SkipSchoolLife) {
+        Write-Host "== 05-School-Life-Demo.mjs ($Api)" -ForegroundColor Cyan
+        $parent = & sqlcmd -S $Server -d $Database -C -h -1 -W -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM users WHERE Username = 'demo.parent'"
+        if ("$parent".Trim() -ne "1") { Write-Host "Skipped: run 04-Demo-Login-Accounts.sql first (05 signs in as demo.parent)." -ForegroundColor Yellow }
+        else {
+            & node (Join-Path $here "05-School-Life-Demo.mjs") $Api
+            if ($LASTEXITCODE -ne 0) { throw "05-School-Life-Demo.mjs reported problems (exit code $LASTEXITCODE); it is safe to run again." }
+        }
+    }
 }

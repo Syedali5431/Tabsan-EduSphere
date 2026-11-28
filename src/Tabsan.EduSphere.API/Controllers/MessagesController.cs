@@ -15,8 +15,13 @@ namespace Tabsan.EduSphere.API.Controllers;
 public sealed class MessagesController : ControllerBase
 {
     private readonly MessagingService _messages;
+    private readonly MessageSafeguardingService _safeguarding;
 
-    public MessagesController(MessagingService messages) => _messages = messages;
+    public MessagesController(MessagingService messages, MessageSafeguardingService safeguarding)
+    {
+        _messages = messages;
+        _safeguarding = safeguarding;
+    }
 
     /// <summary>The people the user may write to (?search= narrows by name, username, course or child).</summary>
     [HttpGet("contacts")]
@@ -50,6 +55,11 @@ public sealed class MessagesController : ControllerBase
 
     [HttpPost("conversations/{id:guid}/unarchive")]
     public async Task<IActionResult> Unarchive(Guid id, CancellationToken ct) => Answer(await _messages.ArchiveAsync(UserId(), id, false, DateTime.UtcNow, ct));
+
+    /// <summary>Reports a message to the school (anyone in the conversation, about someone else's message).</summary>
+    [HttpPost("conversations/{id:guid}/messages/{messageId:guid}/report")]
+    public async Task<IActionResult> Report(Guid id, Guid messageId, [FromBody] ReportMessageRequest request, CancellationToken ct)
+        => Answer(await _safeguarding.ReportAsync(UserId(), id, messageId, request, DateTime.UtcNow, ct));
 
     private IActionResult Answer<T>(MessagingResult<T> result)
         => result.Ok ? Ok(result.Value) : StatusCode(result.Status, new { message = result.Error });

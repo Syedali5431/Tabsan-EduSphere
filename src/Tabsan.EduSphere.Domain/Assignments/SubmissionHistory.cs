@@ -29,6 +29,8 @@ public class SubmissionAttempt : BaseEntity
     public Guid SubmissionId { get; private set; }
     public int AttemptNumber { get; private set; }
     public string? TextContent { get; private set; }
+    /// <summary>A Google or Microsoft document handed in by its link (see <see cref="CloudDocument"/>).</summary>
+    public string? DocumentUrl { get; private set; }
     public DateTime SubmittedAt { get; private set; }
 
     /// <summary>True when the attempt arrived after the due date (only possible where late work is accepted).</summary>
@@ -46,6 +48,13 @@ public class SubmissionAttempt : BaseEntity
         TextContent = string.IsNullOrWhiteSpace(textContent) ? null : textContent.Trim();
         SubmittedAt = submittedAt;
         IsLate = isLate;
+    }
+
+    public void SetDocument(string? url)
+    {
+        var u = string.IsNullOrWhiteSpace(url) ? null : url.Trim();
+        if (u is not null && CloudDocument.Recognise(u) is null) throw new ArgumentException("That is not a link to a Google or Microsoft document.", nameof(url));
+        DocumentUrl = u;
     }
 
     /// <summary>Adds a file stored in media storage.</summary>

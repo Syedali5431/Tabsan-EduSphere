@@ -232,6 +232,47 @@ public class CourseCopyIntegrationTests
     }
 
     [Fact]
+    public async Task ExportAndImport_ACourseTravelsAsACommonCartridge_IntoAnotherTerm()
+    {
+        var seed = await SeedAsync();
+        var teacher = Client("Faculty", seed.TeacherId, seed.Tenant);
+
+        var exported = await teacher.GetAsync($"api/v1/course-copy/offerings/{seed.SourceId}/export");
+        Assert.Equal(HttpStatusCode.OK, exported.StatusCode);
+        Assert.EndsWith(".imscc", exported.Content.Headers.ContentDisposition!.FileNameStar ?? exported.Content.Headers.ContentDisposition.FileName!.Trim('"'));
+        var package = await exported.Content.ReadAsByteArrayAsync();
+        using (var zip = new System.IO.Compression.ZipArchive(new MemoryStream(package)))
+        {
+            var manifest = new StreamReader(zip.GetEntry("imsmanifest.xml")!.Open()).ReadToEnd();
+            Assert.Contains("Week 1 — Rivers", manifest);
+            Assert.Contains("imsqti_xmlv1p2/imscc_xmlv1p3/assessment", manifest);
+        }
+
+        var form = new MultipartFormDataContent { { new ByteArrayContent(package), "file", "rivers.imscc" } };
+        var imported = await teacher.PostAsync($"api/v1/course-copy/offerings/{seed.TargetId}/import", form);
+        var text = await imported.Content.ReadAsStringAsync();
+        Assert.True(imported.StatusCode == HttpStatusCode.Created, text);
+        using var result = JsonDocument.Parse(text);
+        Assert.Equal("Common Cartridge", result.RootElement.GetProperty("format").GetString());
+        Assert.True(result.RootElement.GetProperty("quizzes").GetInt32() >= 1);
+        Assert.True(result.RootElement.GetProperty("assignments").GetInt32() >= 2);
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var modules = await db.CourseContentModules.Where(m => m.OfferingId == seed.TargetId).Select(m => m.Title).ToListAsync();
+        Assert.Contains("Week 1 — Rivers", modules);
+        Assert.Contains(await db.Assignments.Where(a => a.CourseOfferingId == seed.TargetId).Select(a => a.Title).ToListAsync(), t => t == "Essay on rivers");
+        var quiz = await db.Quizzes.SingleAsync(q => q.CourseOfferingId == seed.TargetId && q.Title == "Rivers quiz");
+        Assert.False(quiz.IsPublished); // (its one question has no choices, so the export leaves it out)
+
+        // A course the teacher does not teach: neither export nor import.
+        Assert.Equal(HttpStatusCode.Forbidden, (await teacher.GetAsync($"api/v1/course-copy/offerings/{seed.ScienceId}/export")).StatusCode);
+        var junk = new MultipartFormDataContent { { new ByteArrayContent("hello"u8.ToArray()), "file", "notes.txt" } };
+        var refused = await teacher.PostAsync($"api/v1/course-copy/offerings/{seed.TargetId}/import", junk);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+    }
+
+    [Fact]
     public async Task OtherDepartments_CopyOnlyWhatAnAdminSharesWithTheWholeSchool()
     {
         var seed = await SeedAsync();
@@ -265,5 +306,69 @@ public class CourseCopyIntegrationTests
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"api/v1/course-copy/offerings/{seed.SourceId}/template")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await admin.GetAsync($"api/v1/course-copy/offerings/{seed.SourceId}/template")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await scienceTeacher.GetAsync($"api/v1/course-copy/offerings/{seed.ScienceId}/preview?sourceId={seed.SourceId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task FollowingCourse_GetsTheTemplatesChanges_AndKeepsItsOwn()
+    {
+        var seed = await SeedAsync();
+        var teacher = Client("Faculty", seed.TeacherId, seed.Tenant);
+        var admin = Client("Admin", seed.AdminId, seed.Tenant);
+        await OkJson(await admin.PutAsJsonAsync($"api/v1/course-copy/offerings/{seed.SourceId}/template", new { name = "English starter", scope = "Department" }), HttpStatusCode.Created);
+
+        var copied = await OkJson(await teacher.PostAsJsonAsync($"api/v1/course-copy/offerings/{seed.TargetId}/copy",
+            new { sourceOfferingId = seed.SourceId, shiftDays = 182, keepPublished = true, followTemplate = true }), HttpStatusCode.Created);
+        Assert.True(copied.GetProperty("following").GetBoolean());
+        var followers = await OkJson(await admin.GetAsync($"api/v1/course-copy/offerings/{seed.SourceId}/followers"));
+        Assert.Equal(seed.TargetId, followers.EnumerateArray().Single().GetProperty("offeringId").GetGuid());
+        var following = await OkJson(await teacher.GetAsync($"api/v1/course-copy/offerings/{seed.TargetId}/following"));
+        Assert.Equal(("English starter", true), (following[0].GetProperty("templateName").GetString(), following[0].GetProperty("following").GetBoolean()));
+
+        // Straight after the copy, saved and loaded again, nothing has changed on either side.
+        var quiet = (await OkJson(await admin.PostAsync($"api/v1/course-copy/offerings/{seed.SourceId}/followers/sync", null)))[0];
+        Assert.Equal((0, 0, 0), (quiet.GetProperty("updated").GetInt32(), quiet.GetProperty("added").GetInt32(), quiet.GetProperty("kept").GetInt32()));
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var week1 = await db.CourseContentModules.SingleAsync(m => m.OfferingId == seed.SourceId && m.WeekNumber == 1);
+            week1.Update("Week 1 — Rivers of Asia", 1, "Read chapters 1 and 2.");
+            var essay = await db.Assignments.SingleAsync(a => a.CourseOfferingId == seed.SourceId && a.Title == "Essay on rivers");
+            essay.ApplyTemplateChanges(essay.Title, "Three pages.", essay.DueDate.AddDays(1), essay.MaxMarks, keepMarks: false);
+            var quiz = await db.Quizzes.SingleAsync(q => q.CourseOfferingId == seed.SourceId);
+            (await db.QuizQuestions.SingleAsync(q => q.QuizId == quiz.Id)).Update("Name a river in Asia.", 2, 1);
+            (await db.ModuleItems.SingleAsync(i => i.OfferingId == seed.SourceId && i.Title == "Welcome")).Update("Welcome", null, "Hello again", 0);
+            (await db.ModuleItems.SingleAsync(i => i.OfferingId == seed.TargetId && i.Title == "Welcome")).Update("Welcome", null, "Hello, Class 7B", 0);
+            var week3 = new CourseContentModule(seed.SourceId, "Week 3 — Deserts", 3);
+            db.AddRange(week3, new ModuleItem(week3.Id, seed.SourceId, ModuleItemType.Page, null, "Deserts", null, "Sand", 1, seed.TeacherId));
+            await db.SaveChangesAsync();
+        }
+
+        var sent = (await OkJson(await admin.PostAsync($"api/v1/course-copy/offerings/{seed.SourceId}/followers/sync", null)))[0];
+        Assert.False(sent.TryGetProperty("error", out var problem) && problem.ValueKind != JsonValueKind.Null, problem.ToString());
+        Assert.Equal((3, 2, 1), (sent.GetProperty("updated").GetInt32(), sent.GetProperty("added").GetInt32(), sent.GetProperty("kept").GetInt32()));
+        Assert.Contains(sent.GetProperty("notes").EnumerateArray(), n => n.GetProperty("reason").GetString() == "kept" && n.GetProperty("title").GetString() == "Welcome");
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.Equal("Week 1 — Rivers of Asia", (await db.CourseContentModules.SingleAsync(m => m.OfferingId == seed.TargetId && m.WeekNumber == 1)).Title);
+            var essay = await db.Assignments.SingleAsync(a => a.CourseOfferingId == seed.TargetId && a.Title == "Essay on rivers");
+            Assert.Equal(("Three pages.", seed.EssayDue.AddDays(183)), (essay.Description, essay.DueDate));
+            var quiz = await db.Quizzes.SingleAsync(q => q.CourseOfferingId == seed.TargetId);
+            Assert.Equal(["Name a river in Asia."], await db.QuizQuestions.Where(q => q.QuizId == quiz.Id && !q.IsArchived).Select(q => q.Text).ToListAsync());
+            Assert.Equal("Hello, Class 7B", (await db.ModuleItems.SingleAsync(i => i.OfferingId == seed.TargetId && i.Title == "Welcome")).Body);
+            var week3 = await db.CourseContentModules.SingleAsync(m => m.OfferingId == seed.TargetId && m.WeekNumber == 3);
+            Assert.True(await db.ModuleItems.AnyAsync(i => i.ModuleId == week3.Id && i.Title == "Deserts"));
+        }
+
+        // Sent again: already up to date, nothing doubled.
+        var again = (await OkJson(await teacher.PostAsync($"api/v1/course-copy/offerings/{seed.TargetId}/following/{seed.SourceId}/sync", null)));
+        Assert.Equal((0, 0, 0), (again.GetProperty("updated").GetInt32(), again.GetProperty("added").GetInt32(), again.GetProperty("kept").GetInt32()));
+        var history = await OkJson(await teacher.GetAsync($"api/v1/course-copy/offerings/{seed.TargetId}/history"));
+        Assert.True(history.GetArrayLength() >= 3);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await teacher.PutAsJsonAsync($"api/v1/course-copy/offerings/{seed.TargetId}/following/{seed.SourceId}", new { following = false })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsync($"api/v1/course-copy/offerings/{seed.SourceId}/followers/sync", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client("Faculty", seed.OtherTeacherId, seed.Tenant).PostAsync($"api/v1/course-copy/offerings/{seed.SourceId}/followers/sync", null)).StatusCode);
     }
 }

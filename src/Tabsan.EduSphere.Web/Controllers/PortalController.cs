@@ -57,6 +57,10 @@ public partial class PortalController : Controller
         [nameof(ViewQuizzes)] = "quizzes",
         // Plan M2 quiz engine pages
         [nameof(QuizBuilder)] = "quizzes",
+        // AI drafts for the builder (the API checks the AI licence and the role).
+        [nameof(DraftQuizQuestions)] = "quizzes",
+        [nameof(AddDraftQuestions)] = "quizzes",
+        [nameof(DiscardDraftQuestions)] = "quizzes",
         [nameof(QuestionBanks)] = "quizzes",
         [nameof(QuizGrading)] = "quizzes",
         [nameof(QuizStatistics)] = "quizzes",
@@ -65,6 +69,7 @@ public partial class PortalController : Controller
         [nameof(QuizReview)] = "quizzes",
         // Plan M3 grading workspace pages
         [nameof(GradingWorkspace)] = "assignments",
+        [nameof(SaveStarterDocument)] = "assignments",
         [nameof(AssignmentSubmission)] = "assignments",
         // Plan M8: late policy & groups, assignment options, the student's groups and peer reviews.
         [nameof(AssignmentPolicies)] = "assignments",
@@ -76,11 +81,13 @@ public partial class PortalController : Controller
         [nameof(Prerequisites)] = "prerequisites",
         [nameof(Gradebook)] = "gradebook",
         [nameof(RubricManage)] = "rubric_manage",
+        [nameof(DraftRubric)] = "rubric_manage",
         [nameof(Analytics)] = "analytics",
         [nameof(AiChat)] = "ai_chat",
         [nameof(StudentLifecycle)] = "student_lifecycle",
         [nameof(Payments)] = "payments",
         [nameof(Enrollments)] = "enrollments",
+        [nameof(SetJoinCode)] = "enrollments",
         [nameof(ReportCenter)] = "report_center",
         [nameof(ReportPayments)] = "report_center",
         [nameof(ReportDegreeCertificate)] = "report_center",
@@ -134,12 +141,67 @@ public partial class PortalController : Controller
         [nameof(ArchiveConversation)] = "messages",
         [nameof(NewMessage)] = "messages",
         [nameof(SendMessage)] = "messages",
+        [nameof(ReportMessage)] = "messages",
+        // Message safeguarding (the API allows only the school's admins).
+        [nameof(MessageSafeguarding)] = "message_safeguarding",
+        [nameof(MessageReport)] = "message_safeguarding",
+        [nameof(ReviewMessageReport)] = "message_safeguarding",
+        [nameof(LiftMessagingPause)] = "message_safeguarding",
+        [nameof(SaveMessagingSettings)] = "message_safeguarding",
+        // Students at risk and the report builder (staff; the API limits each person to their courses or departments).
+        [nameof(AtRisk)] = "at_risk",
+        [nameof(AtRiskCourse)] = "at_risk",
+        [nameof(AcknowledgeRisk)] = "at_risk",
+        [nameof(RefreshAtRisk)] = "at_risk",
+        [nameof(ReportBuilder)] = "report_builder",
+        [nameof(ReportBuilderEdit)] = "report_builder",
+        [nameof(SaveCustomReport)] = "report_builder",
+        [nameof(ReportBuilderRun)] = "report_builder",
+        [nameof(ExportCustomReport)] = "report_builder",
+        [nameof(CopyCustomReport)] = "report_builder",
+        [nameof(DeleteCustomReport)] = "report_builder",
+        // Badges, certificates and portfolios.
+        [nameof(Badges)] = "badges",
+        [nameof(CourseCatalog)] = "course_catalog",
+        [nameof(Bookings)] = "bookings",
+        [nameof(HousePoints)] = "house_points",
+        [nameof(AwardHousePoints)] = "house_points",
+        [nameof(RemoveHousePoints)] = "house_points",
+        [nameof(SaveHouse)] = "house_points",
+        [nameof(AssignHouse)] = "house_points",
+        [nameof(SortHouses)] = "house_points",
+        [nameof(BookingSchedule)] = "bookings",
+        [nameof(SaveBookingSchedule)] = "bookings",
+        [nameof(AddBookingSlots)] = "bookings",
+        [nameof(RemoveBookingSlot)] = "bookings",
+        [nameof(DeleteBookingSchedule)] = "bookings",
+        [nameof(BookSlot)] = "bookings",
+        [nameof(CancelBooking)] = "bookings",
+        [nameof(CatalogEnroll)] = "course_catalog",
+        [nameof(JoinCourse)] = "course_catalog",
+        [nameof(SaveBadge)] = "badges",
+        [nameof(RetireBadge)] = "badges",
+        [nameof(AwardBadge)] = "badges",
+        [nameof(RevokeBadge)] = "badges",
+        [nameof(MyBadges)] = "my_badges",
+        [nameof(BadgeCertificate)] = "my_badges",
+        [nameof(Portfolios)] = "portfolio",
+        [nameof(CreatePortfolio)] = "portfolio",
+        [nameof(Portfolio)] = "portfolio",
+        [nameof(SavePortfolio)] = "portfolio",
+        [nameof(DeletePortfolio)] = "portfolio",
+        [nameof(AddPortfolioEntry)] = "portfolio",
+        [nameof(UpdatePortfolioEntry)] = "portfolio",
+        [nameof(RemovePortfolioEntry)] = "portfolio",
+        [nameof(MovePortfolioEntry)] = "portfolio",
         // Plan M13: SCORM packages are course content; the xAPI store is a system setting.
         // School news, events and forms.
         [nameof(News)] = "news",
         [nameof(NewsPost)] = "news",
         [nameof(EditNews)] = "news",
         [nameof(SaveNews)] = "news",
+        [nameof(CommentOnNews)] = "news",
+        [nameof(RemoveNewsComment)] = "news",
         [nameof(WithdrawNews)] = "news",
         [nameof(SchoolEvents)] = "events",
         [nameof(EditEvent)] = "events",
@@ -178,8 +240,13 @@ public partial class PortalController : Controller
         // Course copy and templates are course content work.
         [nameof(CourseCopy)] = "lms_manage",
         [nameof(CopyCourseContent)] = "lms_manage",
+        [nameof(ExportCourse)] = "lms_manage",
+        [nameof(ImportCourse)] = "lms_manage",
         [nameof(SaveCourseTemplate)] = "lms_manage",
         [nameof(RemoveCourseTemplate)] = "lms_manage",
+        [nameof(SyncTemplateFollowers)] = "lms_manage",
+        [nameof(SyncFromTemplate)] = "lms_manage",
+        [nameof(SetTemplateFollowing)] = "lms_manage",
         [nameof(UploadScormPackage)] = "lms_manage",
         [nameof(UpdateScormPackage)] = "lms_manage",
         [nameof(RemoveScormPackage)] = "lms_manage",
@@ -8795,6 +8862,12 @@ public partial class PortalController : Controller
             }
 
             model.CanManage = model.IsEnrollmentActive && (model.IsAdminUser || User.IsInRole("Faculty"));
+            if (model.SelectedOfferingId is { } joinOffering)
+            {
+                var join = await _api.SendV1Async(HttpMethod.Get, $"courses/{joinOffering}/join-code", null, ct);
+                model.CanManageJoinCode = join.Ok;
+                if (join.Ok) model.JoinCode = System.Text.Json.JsonDocument.Parse(join.Body).RootElement.TryGetProperty("joinCode", out var jc) && jc.ValueKind == System.Text.Json.JsonValueKind.String ? jc.GetString() : null;
+            }
         }
         catch (Exception ex) when (IsApiConnectivityException(ex))
         {
@@ -10868,6 +10941,11 @@ public partial class PortalController : Controller
                 {
                     try { model.Rubric = await _api.GetRubricByAssignmentAsync(assignmentId.Value, ct); }
                     catch { /* no rubric yet — model.Rubric stays null */ }
+                    if (model.Rubric is null)
+                    {
+                        model.AiAvailable = await AiAvailableAsync(ct);
+                        model.AiDraft = AiRubricDraft(assignmentId.Value);
+                    }
                 }
             }
         }
@@ -10883,6 +10961,7 @@ public partial class PortalController : Controller
         try
         {
             await _api.CreateRubricAsync(request, ct);
+            HttpContext.Session.Remove(AiRubricDraftKey + request.AssignmentId);
             TempData["Message"] = "Rubric created.";
         }
         catch (Exception ex) { TempData["Message"] = "Error: " + ex.Message; }

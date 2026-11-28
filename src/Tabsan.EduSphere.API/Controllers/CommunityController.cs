@@ -39,6 +39,14 @@ public sealed class CommunityController : ControllerBase
     [HttpPut("news/{id:guid}")]
     public Task<IActionResult> UpdateNews(Guid id, [FromBody] SaveNewsRequest request, CancellationToken ct) => As(m => _community.SaveNewsAsync(m, id, request, DateTime.UtcNow, ct));
 
+    /// <summary>Comments on a post that allows comments.</summary>
+    [HttpPost("news/{id:guid}/comments")]
+    public Task<IActionResult> Comment(Guid id, [FromBody] NewsCommentRequest request, CancellationToken ct) => As(m => _community.CommentAsync(m, id, request?.Body, DateTime.UtcNow, ct));
+
+    /// <summary>Takes a comment down (its writer, or someone who manages the post).</summary>
+    [HttpDelete("news/comments/{commentId:guid}")]
+    public Task<IActionResult> RemoveComment(Guid commentId, CancellationToken ct) => As(m => _community.RemoveCommentAsync(m, commentId, DateTime.UtcNow, ct));
+
     /// <summary>Takes a post down (a draft nobody has seen is deleted).</summary>
     [HttpPost("news/{id:guid}/withdraw")]
     public Task<IActionResult> WithdrawNews(Guid id, CancellationToken ct) => As(m => _community.WithdrawNewsAsync(m, id, ct));

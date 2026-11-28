@@ -520,7 +520,17 @@ builder.Services.AddSingleton<Tabsan.EduSphere.Application.Outcomes.IOutcomeDocu
 
 // ── Plan M7: module items, progress and release conditions ──
 builder.Services.AddScoped<Tabsan.EduSphere.Domain.Interfaces.IModuleItemRepository, Tabsan.EduSphere.Infrastructure.Repositories.ModuleItemRepository>();
+// Badges, course certificates and portfolios (completion badges follow course progress).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Achievements.IAchievementStore, Tabsan.EduSphere.Infrastructure.Achievements.AchievementStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Achievements.ICourseCertificatePdf, Tabsan.EduSphere.Infrastructure.Achievements.CourseCertificatePdf>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Achievements.AchievementService>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.ICourseProgressListener>(sp => sp.GetRequiredService<Tabsan.EduSphere.Application.Achievements.AchievementService>());
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.ModuleItemService>();
+// Course activities: wikis, glossaries, databases and branching lessons.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.Activities.IActivityStore, Tabsan.EduSphere.Infrastructure.Lms.ActivityStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.Activities.CourseActivityService>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.Activities.IVideoExtrasStore, Tabsan.EduSphere.Infrastructure.Lms.VideoExtrasStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.Activities.VideoExtrasService>();
 
 // ── Plan M13: SCORM 1.2 / 2004 packages (play links instead of sign-in for the player) and the xAPI statement store ──
 builder.Services.Configure<Tabsan.EduSphere.Application.Lms.Scorm.ScormOptions>(builder.Configuration.GetSection(Tabsan.EduSphere.Application.Lms.Scorm.ScormOptions.SectionName));
@@ -590,15 +600,33 @@ builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddSingleton<AnalyticsExportJobQueue>();
 builder.Services.AddSingleton<AnalyticsExportJobStore>();
 builder.Services.AddHostedService<AnalyticsExportJobWorker>();
-// LLM HTTP client — base URL and API key from AiChat:BaseUrl / AiChat:ApiKey in config.
-builder.Services.AddHttpClient<ILlmClient, OpenAiLlmClient>((sp, client) =>
+// LLM HTTP client — the provider is AiChat:Provider: "Anthropic" (Claude, Messages API) or "OpenAI" (default: OpenAI,
+// Azure OpenAI, Ollama and other OpenAI-compatible services at AiChat:BaseUrl). The key is AiChat:ApiKey.
+if (string.Equals(builder.Configuration["AiChat:Provider"], "Anthropic", StringComparison.OrdinalIgnoreCase))
 {
-    var cfg = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
-    client.BaseAddress = new Uri(cfg["AiChat:BaseUrl"] ?? "https://api.openai.com/");
-    var apiKey = cfg["AiChat:ApiKey"] ?? string.Empty;
-    if (!string.IsNullOrWhiteSpace(apiKey))
-        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
-});
+    builder.Services.AddHttpClient<ILlmClient, AnthropicLlmClient>((sp, client) =>
+    {
+        var cfg = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
+        client.BaseAddress = new Uri(string.IsNullOrWhiteSpace(cfg["AiChat:BaseUrl"]) ? "https://api.anthropic.com/" : cfg["AiChat:BaseUrl"]!);
+        client.Timeout = TimeSpan.FromMinutes(3);
+        client.DefaultRequestHeaders.Add("anthropic-version", AnthropicLlmClient.ApiVersion);
+        var apiKey = cfg["AiChat:ApiKey"] ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(apiKey)) client.DefaultRequestHeaders.Add("x-api-key", apiKey);
+    });
+}
+else
+{
+    builder.Services.AddHttpClient<ILlmClient, OpenAiLlmClient>((sp, client) =>
+    {
+        var cfg = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
+        client.BaseAddress = new Uri(cfg["AiChat:BaseUrl"] ?? "https://api.openai.com/");
+        var apiKey = cfg["AiChat:ApiKey"] ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(apiKey))
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+    });
+}
+// Teacher AI tools (Plan: question drafts, rubric drafts, rewriting lesson text) use the same client.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.AiTools.TeacherAiService>();
 
 // ── Phase 8: Student Lifecycle & Account Security ───────────────────────
 builder.Services.AddScoped<IStudentLifecycleRepository, StudentLifecycleRepository>();
@@ -658,6 +686,8 @@ builder.Services.AddScoped<Tabsan.EduSphere.Application.Calendar.CalendarService
 builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.DueReminderWorker>();
 // Messages between teachers, students, parents and the school office.
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.IMessagingQueries, Tabsan.EduSphere.Infrastructure.Messaging.MessagingQueries>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.ISafeguardingStore, Tabsan.EduSphere.Infrastructure.Messaging.SafeguardingStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.MessageSafeguardingService>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.MessagingService>();
 // Course copy (last term's course into this term's) and course templates.
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.ICourseCopyStore, Tabsan.EduSphere.Infrastructure.Lms.CourseCopyStore>();
@@ -670,6 +700,24 @@ builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.CommunityWorker>
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.IPastoralStore, Tabsan.EduSphere.Infrastructure.Pastoral.PastoralStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.PastoralService>();
 builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.PastoralWorker>();
+
+// Insights: students at risk (an explained score per student and course; teachers told about newly high-risk students)
+// and the custom report builder (saved, shared and scheduled reports).
+builder.Services.Configure<Tabsan.EduSphere.Application.Insights.RiskModelOptions>(builder.Configuration.GetSection(Tabsan.EduSphere.Application.Insights.RiskModelOptions.Section));
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Insights.IRiskStore, Tabsan.EduSphere.Infrastructure.Insights.RiskStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Insights.AtRiskService>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Insights.IReportBuilderStore, Tabsan.EduSphere.Infrastructure.Insights.ReportBuilderStore>();
+builder.Services.AddSingleton<Tabsan.EduSphere.Application.Insights.IReportFileWriter, Tabsan.EduSphere.Infrastructure.Insights.ReportFileWriter>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Insights.ReportBuilderService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.InsightsWorker>();
+
+// Bookings: parent–teacher interviews and office hours (reminders sent by the community worker).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IBookingStore, Tabsan.EduSphere.Infrastructure.Community.BookingStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.BookingService>();
+
+// House points: houses, members, points and the leaderboard.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.IHouseStore, Tabsan.EduSphere.Infrastructure.Pastoral.HouseStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.HousePointsService>();
 
 // ── Phase 13: Global Search ───────────────────────────────────────────────
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Interfaces.ISearchRepository, Tabsan.EduSphere.Infrastructure.Repositories.SearchRepository>();

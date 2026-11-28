@@ -1,0 +1,147 @@
+@model Tabsan.EduSphere.Web.Models.Portal.PortfolioPageModel
+@using Tabsan.EduSphere.Domain.Achievements
+@using Tabsan.EduSphere.Web.Helpers
+@{
+    ViewData["Title"] = T.Text("Portfolio");
+    ViewData["ActivePage"] = "portfolio";
+    var p = Model.Portfolio;
+}
+
+<p class="mb-3"><a asp-action="Portfolios">&larr; @T["All portfolios"]</a></p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+}
+else if (p is not null)
+{
+    <section class="card border-0 shadow-sm mb-3" data-portfolio-view="@p.Id">
+        <div class="card-body">
+            <h2 class="h4 mb-1">@p.Title</h2>
+            <p class="small text-muted">@p.Owner · @T.Format("Updated {0}", p.UpdatedAt.ToString("dd MMM yyyy"))</p>
+            @if (p.Summary is not null) { <div class="rich-content mb-2">@RichContent.Show(p.Summary)</div> }
+            <partial name="_PortfolioEntries" model="@((p, p.Mine))" />
+        </div>
+    </section>
+
+    @if (p.Mine)
+    {
+        <section class="card border-0 shadow-sm mb-3" id="add" aria-labelledby="add-title">
+            <div class="card-body">
+                <h3 class="h5" id="add-title">@T["Add to the portfolio"]</h3>
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <form method="post" asp-action="AddPortfolioEntry" class="d-grid gap-2" data-add-reflection>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="kind" value="Reflection" />
+                            <h4 class="h6 mb-0">@T["A reflection"]</h4>
+                            <label class="form-label mb-0" for="reflection-title">@T["Title"]</label>
+                            <input class="form-control" id="reflection-title" name="title" required maxlength="@PortfolioEntry.MaxTitleLength" placeholder="@T["e.g. What I learned this term"]" />
+                            <label class="form-label mb-0" for="reflection-body">@T["Text"]</label>
+                            <textarea class="form-control" id="reflection-body" name="body" rows="5" required data-rich-editor></textarea>
+                            <div><button class="btn btn-sm btn-primary">@T["Add the reflection"]</button></div>
+                        </form>
+                    </div>
+                    <div class="col-lg-6 d-grid gap-3 align-content-start">
+                        @if (Model.Work.Count > 0)
+                        {
+                            <form method="post" asp-action="AddPortfolioEntry" class="d-grid gap-2" data-add-work>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="kind" value="Work" />
+                                <h4 class="h6 mb-0">@T["Work you handed in"]</h4>
+                                <label class="visually-hidden" for="work-pick">@T["Work"]</label>
+                                <select class="form-select" id="work-pick" name="submissionId" required>
+                                    @foreach (var w in Model.Work) { <option value="@w.SubmissionId">@w.AssignmentTitle · @w.Course · @w.SubmittedAt.ToString("dd MMM yyyy")</option> }
+                                </select>
+                                <label class="form-label mb-0" for="work-title">@T["Title"]</label>
+                                <input class="form-control" id="work-title" name="title" required maxlength="@PortfolioEntry.MaxTitleLength" />
+                                <label class="form-label mb-0" for="work-body">@T["What you want to say about it (optional)"]</label>
+                                <textarea class="form-control" id="work-body" name="body" rows="2"></textarea>
+                                <div><button class="btn btn-sm btn-outline-primary">@T["Add the work"]</button></div>
+                            </form>
+                        }
+                        @if (Model.Badges.Count > 0)
+                        {
+                            <form method="post" asp-action="AddPortfolioEntry" class="d-grid gap-2" data-add-badge>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="kind" value="Badge" />
+                                <h4 class="h6 mb-0">@T["A badge"]</h4>
+                                <label class="visually-hidden" for="badge-pick">@T["Badge"]</label>
+                                <select class="form-select" id="badge-pick" name="badgeAwardId" required>
+                                    @foreach (var b in Model.Badges) { <option value="@b.AwardId">@b.Name</option> }
+                                </select>
+                                <input type="hidden" name="title" value="@T["Badge"]" />
+                                <div><button class="btn btn-sm btn-outline-primary">@T["Add the badge"]</button></div>
+                            </form>
+                        }
+                        <form method="post" asp-action="AddPortfolioEntry" class="d-grid gap-2" data-add-link>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="kind" value="Link" />
+                            <h4 class="h6 mb-0">@T["A link"]</h4>
+                            <label class="form-label mb-0" for="link-title">@T["Title"]</label>
+                            <input class="form-control" id="link-title" name="title" required maxlength="@PortfolioEntry.MaxTitleLength" />
+                            <label class="form-label mb-0" for="link-url">@T["Link"]</label>
+                            <input class="form-control" id="link-url" name="url" type="url" required placeholder="https://" />
+                            <div><button class="btn btn-sm btn-outline-primary">@T["Add the link"]</button></div>
+                        </form>
+                    </div>
+                </div>
+                <p class="small text-muted mt-3 mb-0">@T["To add a picture or document, put it in a reflection with the picture button of the text editor."]</p>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-3" aria-labelledby="settings-title">
+            <div class="card-body">
+                <h3 class="h5" id="settings-title">@T["Title, summary and sharing"]</h3>
+                <form method="post" asp-action="SavePortfolio" class="row g-3" data-portfolio-settings>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <div class="col-md-6">
+                        <label class="form-label" for="p-title">@T["Title"]</label>
+                        <input class="form-control" id="p-title" name="title" required maxlength="@Portfolio.MaxTitleLength" value="@p.Title" />
+                    </div>
+                    <fieldset class="col-md-6">
+                        <legend class="form-label fs-6 mb-1">@T["Who sees it"]</legend>
+                        @foreach (var (value, label) in new[] { ("Private", T.Text("Only you")), ("School", T.Text("Your school's teachers and admins")), ("Link", T.Text("Also anyone with its link")) })
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="visibility" id="vis-@value" value="@value" checked="@(p.Visibility == value)" />
+                                <label class="form-check-label" for="vis-@value">@label</label>
+                            </div>
+                        }
+                    </fieldset>
+                    <div class="col-12">
+                        <label class="form-label" for="p-summary">@T["Summary"]</label>
+                        <textarea class="form-control" id="p-summary" name="summary" rows="3" data-rich-editor>@p.Summary</textarea>
+                    </div>
+                    @if (p.ShareCode is { } code)
+                    {
+                        <div class="col-12">
+                            <label class="form-label" for="share-link">@T["Its link"]</label>
+                            <input class="form-control" id="share-link" readonly value="@Model.BaseUrl/shared-portfolio/@code" onfocus="this.select()" data-share-link />
+                            <p class="form-text">@T["Anyone with this link sees the portfolio. Choose another option to turn the link off; sharing by link again makes a new one."]</p>
+                        </div>
+                    }
+                    <div class="col-12"><button class="btn btn-primary">@T["Save"]</button></div>
+                </form>
+                <form method="post" asp-action="DeletePortfolio" class="mt-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('@T.Js("Delete this portfolio? Your work and badges stay where they are.")')">@T["Delete the portfolio"]</button>
+                </form>
+            </div>
+        </section>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/rich-editor.js" asp-append-version="true" defer></script>
+}

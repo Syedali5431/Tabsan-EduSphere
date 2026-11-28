@@ -47,8 +47,44 @@ else
     {
         if (Model.Rubric is null)
         {
+            var draft = Model.AiDraft;
+            var rows = draft is null
+                ? new List<(string Name, decimal? Max, List<(string Label, decimal? Points)> Levels)> { ("", null, new() { ("", null) }) }
+                : draft.Criteria.Select(c => (Name: c.Name, Max: (decimal?)c.MaxPoints, Levels: c.Levels.Select(l => (Label: l.Label, Points: (decimal?)l.Points)).ToList())).ToList();
+            string Num(decimal? n) => n?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+            if (Model.AiAvailable)
+            {
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <h6 class="mb-1">@T["Draft a rubric with AI"]</h6>
+                        <p class="text-muted small mb-2">@T["The AI reads the assignment's title and instructions and fills the form below. Nothing is saved until you check it and save it."]</p>
+                        <form method="post" asp-action="DraftRubric" class="row g-2 align-items-end" data-busy-text="@T["Writing a draft…"]">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="offeringId" value="@Model.SelectedOffering" />
+                            <input type="hidden" name="assignmentId" value="@Model.SelectedAssignment" />
+                            <div class="col-4 col-md-2">
+                                <label class="form-label small" for="ai-criteria">@T["Criteria"]</label>
+                                <input id="ai-criteria" name="criteria" type="number" min="2" max="8" value="4" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="col-8 col-md-3">
+                                <label class="form-label small" for="ai-level">@T["Class or level (optional)"]</label>
+                                <input id="ai-level" name="level" class="form-control form-control-sm" maxlength="60" placeholder="@T["e.g. Grade 7"]" />
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small" for="ai-language">@T["Language"]</label>
+                                <select id="ai-language" name="language" class="form-select form-select-sm">
+                                    <option value="en" selected="@(T.Language == "en")">English</option>
+                                    <option value="ur" selected="@(T.Language == "ur")">اردو</option>
+                                    <option value="ar" selected="@(T.Language == "ar")">العربية</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3"><button class="btn btn-sm btn-outline-primary">@T["Draft with AI"]</button></div>
+                        </form>
+                    </div>
+                </div>
+            }
             <div class="card border-0 shadow-sm mb-3">
-                <div class="card-header"><h6 class="mb-0">@T["Create Rubric"]</h6></div>
+                <div class="card-header"><h6 class="mb-0">@T["Create Rubric"]@if (draft is not null) { <span class="badge bg-info text-dark ms-2">@T["AI draft: check before saving"]</span> }</h6></div>
                 <div class="card-body">
                     <form method="post" asp-action="RubricCreate" id="rubricForm">
                         @Html.AntiForgeryToken()
@@ -56,30 +92,37 @@ else
                         <input type="hidden" name="OfferingId" value="@Model.SelectedOffering" />
                         <div class="mb-3">
                             <label class="form-label">@T["Rubric Title"]</label>
-                            <input aria-label="@T["Rubric Title"]" type="text" name="Title" class="form-control" required placeholder="@T["e.g. Project Evaluation Rubric"]" />
+                            <input aria-label="@T["Rubric Title"]" type="text" name="Title" class="form-control" required placeholder="@T["e.g. Project Evaluation Rubric"]" value="@draft?.Title" />
                         </div>
                         <div id="criteria-container">
-                            <div class="criterion-block border rounded p-3 mb-2" data-idx="0">
-                                <div class="row g-2 mb-2">
-                                    <div class="col-md-5">
-                                        <input type="text" name="Criteria[0].Name" class="form-control" placeholder="@T["Criterion name"]" required />
+                            @for (var ci = 0; ci < rows.Count; ci++)
+                            {
+                                var row = rows[ci];
+                                <div class="criterion-block border rounded p-3 mb-2" data-idx="@ci">
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-5">
+                                            <input type="text" name="Criteria[@ci].Name" class="form-control" placeholder="@T["Criterion name"]" aria-label="@T["Criterion name"]" required value="@row.Name" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input type="number" name="Criteria[@ci].MaxPoints" class="form-control" placeholder="@T["Max pts"]" aria-label="@T["Max pts"]" min="0.5" step="0.5" required value="@Num(row.Max)" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input type="hidden" name="Criteria[@ci].DisplayOrder" value="@ci" />
+                                        </div>
                                     </div>
-                                    <div class="col-md-2">
-                                        <input type="number" name="Criteria[0].MaxPoints" class="form-control" placeholder="@T["Max pts"]" min="1" required />
+                                    <div class="levels-container ps-3">
+                                        @for (var li = 0; li < row.Levels.Count; li++)
+                                        {
+                                            <div class="row g-1 mb-1">
+                                                <div class="col-md-8"><input type="text" name="Criteria[@ci].Levels[@li].Label" class="form-control form-control-sm" placeholder="@T["Level label"]" aria-label="@T["Level label"]" required value="@row.Levels[li].Label" /></div>
+                                                <div class="col-md-2"><input type="number" name="Criteria[@ci].Levels[@li].PointsAwarded" class="form-control form-control-sm" placeholder="@T["Points"]" aria-label="@T["Points"]" min="0" step="0.5" required value="@Num(row.Levels[li].Points)" /></div>
+                                                <input type="hidden" name="Criteria[@ci].Levels[@li].DisplayOrder" value="@li" />
+                                            </div>
+                                        }
                                     </div>
-                                    <div class="col-md-2">
-                                        <input type="hidden" name="Criteria[0].DisplayOrder" value="0" />
-                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary add-level-btn" data-crit="@ci">@T["+ Level"]</button>
                                 </div>
-                                <div class="levels-container ps-3">
-                                    <div class="row g-1 mb-1">
-                                        <div class="col-md-4"><input type="text" name="Criteria[0].Levels[0].Label" class="form-control form-control-sm" placeholder="@T["Level label"]" required /></div>
-                                        <div class="col-md-2"><input type="number" name="Criteria[0].Levels[0].PointsAwarded" class="form-control form-control-sm" placeholder="@T["Points"]" min="0" required /></div>
-                                        <input type="hidden" name="Criteria[0].Levels[0].DisplayOrder" value="0" />
-                                    </div>
-                                </div>
-                                <button type="button" class="btn btn-sm btn-outline-secondary add-level-btn" data-crit="0">@T["+ Level"]</button>
-                            </div>
+                            }
                         </div>
                         <button type="button" id="addCriterion" class="btn btn-sm btn-outline-primary mb-3">@T["+ Criterion"]</button>
                         <div>
@@ -127,7 +170,7 @@ else
     <script src="~/js/outcome-align.js" asp-append-version="true" defer></script>
     <script>
     // Final-Touches Phase 16 Stage 16.2 — dynamic criterion/level builder
-    let critCount = 1;
+    let critCount = document.querySelectorAll('.criterion-block').length || 1;
     document.getElementById('addCriterion')?.addEventListener('click', function () {
         const idx = critCount++;
         const container = document.getElementById('criteria-container');
@@ -136,18 +179,18 @@ else
         div.dataset.idx = idx;
         div.innerHTML = `
             <div class="row g-2 mb-2">
-                <div class="col-md-5"><input type="text" name="Criteria[${idx}].Name" class="form-control" placeholder="Criterion name" required /></div>
-                <div class="col-md-2"><input type="number" name="Criteria[${idx}].MaxPoints" class="form-control" placeholder="Max pts" min="1" required /></div>
+                <div class="col-md-5"><input type="text" name="Criteria[${idx}].Name" class="form-control" placeholder="${t('Criterion name')}" aria-label="${t('Criterion name')}" required /></div>
+                <div class="col-md-2"><input type="number" name="Criteria[${idx}].MaxPoints" class="form-control" placeholder="${t('Max pts')}" aria-label="${t('Max pts')}" min="0.5" step="0.5" required /></div>
                 <input type="hidden" name="Criteria[${idx}].DisplayOrder" value="${idx}" />
             </div>
             <div class="levels-container ps-3">
                 <div class="row g-1 mb-1">
-                    <div class="col-md-4"><input type="text" name="Criteria[${idx}].Levels[0].Label" class="form-control form-control-sm" placeholder="Level label" required /></div>
-                    <div class="col-md-2"><input type="number" name="Criteria[${idx}].Levels[0].PointsAwarded" class="form-control form-control-sm" placeholder="Points" min="0" required /></div>
+                    <div class="col-md-8"><input type="text" name="Criteria[${idx}].Levels[0].Label" class="form-control form-control-sm" placeholder="${t('Level label')}" aria-label="${t('Level label')}" required /></div>
+                    <div class="col-md-2"><input type="number" name="Criteria[${idx}].Levels[0].PointsAwarded" class="form-control form-control-sm" placeholder="${t('Points')}" aria-label="${t('Points')}" min="0" step="0.5" required /></div>
                     <input type="hidden" name="Criteria[${idx}].Levels[0].DisplayOrder" value="0" />
                 </div>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-secondary add-level-btn" data-crit="${idx}">+ Level</button>`;
+            <button type="button" class="btn btn-sm btn-outline-secondary add-level-btn" data-crit="${idx}">${t('+ Level')}</button>`;
         container.appendChild(div);
         div.querySelector('.add-level-btn').addEventListener('click', addLevel);
     });
@@ -159,8 +202,8 @@ else
         const row = document.createElement('div');
         row.className = 'row g-1 mb-1';
         row.innerHTML = `
-            <div class="col-md-4"><input type="text" name="Criteria[${critIdx}].Levels[${lvlIdx}].Label" class="form-control form-control-sm" placeholder="Level label" required /></div>
-            <div class="col-md-2"><input type="number" name="Criteria[${critIdx}].Levels[${lvlIdx}].PointsAwarded" class="form-control form-control-sm" placeholder="Points" min="0" required /></div>
+            <div class="col-md-8"><input type="text" name="Criteria[${critIdx}].Levels[${lvlIdx}].Label" class="form-control form-control-sm" placeholder="${t('Level label')}" aria-label="${t('Level label')}" required /></div>
+            <div class="col-md-2"><input type="number" name="Criteria[${critIdx}].Levels[${lvlIdx}].PointsAwarded" class="form-control form-control-sm" placeholder="${t('Points')}" aria-label="${t('Points')}" min="0" step="0.5" required /></div>
             <input type="hidden" name="Criteria[${critIdx}].Levels[${lvlIdx}].DisplayOrder" value="${lvlIdx}" />`;
         lvlContainer.appendChild(row);
     }

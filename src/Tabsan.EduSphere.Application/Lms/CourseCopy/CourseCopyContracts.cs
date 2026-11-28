@@ -77,7 +77,8 @@ public sealed record CourseCopyPlan(
     IReadOnlySet<Guid>? ItemIds,
     int ShiftDays,
     bool KeepPublished,
-    Guid UserId);
+    Guid UserId,
+    IReadOnlyDictionary<Guid, Guid>? Existing = null);
 
 public interface ICourseCopyStore
 {
@@ -108,6 +109,51 @@ public interface ICourseCopyStore
     Task<IReadOnlyList<(CourseCopyRun Run, string CopiedBy)>> RunsAsync(Guid targetOfferingId, int limit, CancellationToken ct = default);
 
     Task SaveChangesAsync(CancellationToken ct = default);
+
+    // ── Import and export ──
+
+    /// <summary>Pictures and files stored for the content editor (and imported courses), by id.</summary>
+    Task<IReadOnlyDictionary<Guid, EditorImage>> EditorFilesAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+
+    /// <summary>The highest week number among the offering's modules (0 when it has none).</summary>
+    Task<int> LastWeekAsync(Guid offeringId, CancellationToken ct = default);
+
+    /// <summary>Adds imported content and the files it uses in one save (all or nothing).</summary>
+    Task SaveImportAsync(CourseContent content, IReadOnlyList<EditorImage> files, CancellationToken ct = default);
+
+    // ── Courses that follow a template ──
+
+    /// <summary>The row for <paramref name="offeringId"/> following <paramref name="templateOfferingId"/> (tracked).</summary>
+    Task<CourseTemplateFollower?> FollowerAsync(Guid templateOfferingId, Guid offeringId, CancellationToken ct = default);
+
+    /// <summary>The courses that follow a template, including those that stopped (tracked).</summary>
+    Task<IReadOnlyList<CourseTemplateFollower>> FollowersAsync(Guid templateOfferingId, CancellationToken ct = default);
+
+    /// <summary>The templates a course follows or followed (tracked).</summary>
+    Task<IReadOnlyList<CourseTemplateFollower>> FollowedAsync(Guid offeringId, CancellationToken ct = default);
+
+    void AddFollower(CourseTemplateFollower follower);
+
+    /// <summary>What the course took from the template so far (tracked).</summary>
+    Task<List<CourseCopyLink>> LinksAsync(Guid followerId, CancellationToken ct = default);
+
+    void AddLinks(IEnumerable<CourseCopyLink> links);
+    void RemoveLinks(IEnumerable<CourseCopyLink> links);
+
+    /// <summary>The course's modules, items, assignments and quizzes (with questions and options), tracked so they can be changed.</summary>
+    Task<CourseContent> ReadForUpdateAsync(CourseCopyOffering offering, CancellationToken ct = default);
+
+    /// <summary>Of these quizzes, those someone has started.</summary>
+    Task<IReadOnlySet<Guid>> QuizzesWithAttemptsAsync(IReadOnlyCollection<Guid> quizIds, CancellationToken ct = default);
+
+    /// <summary>Of these assignments, those with work handed in.</summary>
+    Task<IReadOnlySet<Guid>> AssignmentsWithSubmissionsAsync(IReadOnlyCollection<Guid> assignmentIds, CancellationToken ct = default);
+
+    /// <summary>Adds new content (as a copy does) and saves every change made to tracked content, in one save.</summary>
+    Task SaveSyncAsync(CourseContent added, CourseCopyRun run, CancellationToken ct = default);
+
+    /// <summary>Forgets unsaved changes (after a failed sync, before the next course).</summary>
+    void DiscardChanges();
 }
 
 // ── API shapes ──────────────────────────────────────────────────────────────
@@ -145,6 +191,8 @@ public static class CourseCopyNotes
     public const string Scorm = "scorm";
     /// <summary>Module items that open a discussion: discussions belong to the class that held them.</summary>
     public const string Discussion = "discussion";
+    /// <summary>Wikis, glossaries, databases and lessons are not copied (what students wrote belongs to their class).</summary>
+    public const string Activity = "activity";
     /// <summary>Module items whose content no longer exists, or was not chosen and could not be brought along.</summary>
     public const string Missing = "missing";
     /// <summary>Outcome links to another course's own outcomes.</summary>
@@ -168,14 +216,17 @@ public sealed record CourseCopyPreviewDto(
 /// <param name="ItemIds">Only these modules, assignments, quizzes, banks, files and tools of the chosen parts; null = all of them.</param>
 /// <param name="ShiftDays">Days added to every date (due dates, availability, module unlock dates).</param>
 /// <param name="KeepPublished">Publish what was published in the source; otherwise everything arrives hidden from students.</param>
-public sealed record CourseCopyRequest(Guid SourceOfferingId, IReadOnlyList<string>? Parts, IReadOnlyList<Guid>? ItemIds, int ShiftDays, bool KeepPublished);
+/// <param name="FollowTemplate">When the source is a template: the course keeps receiving the template's later changes.</param>
+public sealed record CourseCopyRequest(Guid SourceOfferingId, IReadOnlyList<string>? Parts, IReadOnlyList<Guid>? ItemIds, int ShiftDays, bool KeepPublished,
+    bool FollowTemplate = false);
 
 public sealed record CourseCopyResultDto(
     Guid RunId,
     IReadOnlyDictionary<string, int> Copied,
     IReadOnlyList<CourseCopyNoteDto> NotCopied,
     int ShiftDays,
-    bool KeptPublished);
+    bool KeptPublished,
+    bool Following = false);
 
 public sealed record CourseCopyRunDto(
     Guid Id,
@@ -200,4 +251,36 @@ public sealed record CourseCopyResult<T>(bool Ok, int Status, T? Value, string? 
     public static CourseCopyResult<T> Invalid(string error) => new(false, 400, default, error);
     public static CourseCopyResult<T> NotFound(string error = "Course not found.") => new(false, 404, default, error);
     public static CourseCopyResult<T> Forbidden(string error) => new(false, 403, default, error);
+}
+
+// ── Courses that follow a template ───────────────────────────────────────────
+
+/// <summary>A course that follows the template.</summary>
+public sealed record TemplateFollowerDto(Guid OfferingId, string CourseCode, string CourseTitle, string SemesterName, string? TeacherName,
+    bool Following, DateTime FollowingSince, DateTime? LastSyncedAt, int DateShiftDays);
+
+/// <summary>A template the course follows (or stopped following).</summary>
+public sealed record FollowedTemplateDto(Guid TemplateOfferingId, string TemplateName, string CourseCode, string CourseTitle, string SemesterName,
+    bool Following, bool StillTemplate, DateTime FollowingSince, DateTime? LastSyncedAt);
+
+/// <summary>What a sync did to one course: pieces updated, new pieces added, pieces kept because the course changed them,
+/// pieces the template no longer has (left in the course), and notes about each.</summary>
+public sealed record TemplateSyncResultDto(Guid OfferingId, string Course, int Updated, int Added, int Kept, int RemovedInTemplate,
+    IReadOnlyList<CourseCopyNoteDto> Notes, string? Error = null);
+
+public sealed record SetFollowingRequest(bool Following);
+
+/// <summary>Why a piece was not changed by a sync.</summary>
+public static class TemplateSyncNotes
+{
+    /// <summary>The course changed it: its own version is kept.</summary>
+    public const string Kept = "kept";
+    /// <summary>The template no longer has it: it stays in the course.</summary>
+    public const string Removed = "removed";
+    /// <summary>Students have started the quiz: its questions stay as they are (settings are updated).</summary>
+    public const string Attempted = "attempted";
+    /// <summary>Students have handed in work: the marks stay as they are.</summary>
+    public const string Submitted = "submitted";
+    /// <summary>A new module item that opens something a sync does not add (a file, video or tool): add it by hand.</summary>
+    public const string NotAdded = "not-added";
 }

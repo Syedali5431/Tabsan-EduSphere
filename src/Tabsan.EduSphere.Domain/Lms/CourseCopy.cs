@@ -81,3 +81,101 @@ public class CourseCopyRun : BaseEntity
         CreatedAt = now;
     }
 }
+
+/// <summary>
+/// A course that follows a template: it was copied from the template and receives the template's later changes when they
+/// are sent (or when its teacher asks for them). What its teachers changed themselves is kept.
+/// </summary>
+public class CourseTemplateFollower : BaseEntity
+{
+    public Guid TemplateOfferingId { get; private set; }
+    public Guid OfferingId { get; private set; }
+    /// <summary>Days added to the template's dates, as in the first copy.</summary>
+    public int DateShiftDays { get; private set; }
+    /// <summary>New content arrives published when it is published in the template (as chosen at the first copy).</summary>
+    public bool KeepPublished { get; private set; }
+    public bool IsFollowing { get; private set; }
+    public DateTime? LastSyncedAt { get; private set; }
+    public Guid? LastSyncedByUserId { get; private set; }
+
+    private CourseTemplateFollower() { }
+
+    public CourseTemplateFollower(Guid templateOfferingId, Guid offeringId, int dateShiftDays, bool keepPublished, DateTime now)
+    {
+        if (templateOfferingId == offeringId) throw new ArgumentException("A course cannot follow itself.", nameof(offeringId));
+        TemplateOfferingId = templateOfferingId;
+        OfferingId = offeringId;
+        DateShiftDays = dateShiftDays;
+        KeepPublished = keepPublished;
+        IsFollowing = true;
+        CreatedAt = now;
+    }
+
+    /// <summary>Copied again from the template (with these dates): it follows again.</summary>
+    public void Follow(int dateShiftDays, bool keepPublished)
+    {
+        DateShiftDays = dateShiftDays;
+        KeepPublished = keepPublished;
+        IsFollowing = true;
+        Touch();
+    }
+
+    public void SetFollowing(bool following)
+    {
+        IsFollowing = following;
+        Touch();
+    }
+
+    public void Synced(Guid userId, DateTime now)
+    {
+        LastSyncedAt = now;
+        LastSyncedByUserId = userId;
+        Touch();
+    }
+}
+
+/// <summary>The kinds of content a following course keeps up to date with its template.</summary>
+public static class CourseCopyLinkKinds
+{
+    public const string Module = "module";
+    public const string Item = "item";
+    public const string Assignment = "assignment";
+    public const string Quiz = "quiz";
+    public const string Bank = "bank";
+}
+
+/// <summary>
+/// One piece of a following course's content and the template piece it came from, with fingerprints of both as they were
+/// at the last sync: when the template's has changed and the course's has not, the course takes the template's changes.
+/// </summary>
+public class CourseCopyLink : BaseEntity
+{
+    public const int MaxKindLength = 20;
+    public const int HashLength = 64;
+
+    public Guid FollowerId { get; private set; }
+    public string Kind { get; private set; } = default!;
+    public Guid SourceId { get; private set; }
+    public Guid TargetId { get; private set; }
+    public string SourceHash { get; private set; } = "";
+    public string TargetHash { get; private set; } = "";
+
+    private CourseCopyLink() { }
+
+    public CourseCopyLink(Guid followerId, string kind, Guid sourceId, Guid targetId, string sourceHash, string targetHash)
+    {
+        if (string.IsNullOrWhiteSpace(kind) || kind.Length > MaxKindLength) throw new ArgumentException("Unknown kind of content.", nameof(kind));
+        FollowerId = followerId;
+        Kind = kind;
+        SourceId = sourceId;
+        TargetId = targetId;
+        Synced(sourceHash, targetHash);
+    }
+
+    public void Synced(string sourceHash, string targetHash)
+    {
+        SourceHash = sourceHash.Length > HashLength ? sourceHash[..HashLength] : sourceHash;
+        TargetHash = targetHash.Length > HashLength ? targetHash[..HashLength] : targetHash;
+        Touch();
+    }
+}
