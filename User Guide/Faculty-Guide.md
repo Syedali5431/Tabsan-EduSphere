@@ -328,7 +328,7 @@ The portal speaks English, Urdu (اردو) and Arabic (العربية). Pick a l
 
 ## 10.9 Mobile app (Plan M12)
 
-In the EduSphere app open a course to **Take attendance** (tap each student to switch present → absent → late → excused, then Save), grade hand-ins (marks and feedback), post a **New announcement** or talk with the class in **Discussions**. Home shows today's classes and how many submissions wait for grading. Sign in as in the portal (password or single sign-on).
+In the EduSphere app open a course to **Take attendance** (tap each student to switch present → absent → late → excused, then Save), grade hand-ins (marks and feedback), post a **New announcement**, write a **Pastoral note** or talk with the class in **Discussions**. **More › Attendance** lists your courses with **Take attendance** for each. Home shows today's classes and how many submissions wait for grading. Sign in as in the portal (password or single sign-on).
 
 ## 10.10 SCORM Packages (Plan M13)
 

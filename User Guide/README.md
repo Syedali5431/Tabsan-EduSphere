@@ -2,7 +2,7 @@
 
 This folder contains role-based manuals for day-to-day use of the platform.
 
-Version: 2.0 — updated 29 November 2026  
+Version: 2.0 — updated 2 December 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-15 Certificate Enhancements
 
 ## Complete Illustrated User Manual (v1.6, 2026-10-25)
@@ -16,6 +16,8 @@ Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1
 - v1.4: all screenshots re-captured from the current app (Institute filter, readable themes, new School/College/University departments and data); new figures for the Institute filter and the dark theme; updated demo accounts and institution-types tables.
 - v1.5: everything added by Plan M, with new screenshots of the running app: single sign-on (sign-in and settings, linked accounts), languages and right-to-left layout, installing the app and phone notifications, the mobile app, accessibility; course modules with requirements and release rules, Course Content and Module Progress, live classes, external tools (LTI 1.3) and SCORM packages (including packages in parts); a new **Quizzes and Assessment** chapter (quiz builder and question types, question banks, taking and marking quizzes, statistics and regrading, late and missing work, groups, assignment options, the grading workspace, similarity checking, peer review); a new **Learning Outcomes** chapter (outcomes, alignment, mastery gradebook, program attainment, My Outcomes); API tokens; a new **Integrations and Platform Settings** chapter (Single Sign-On, External Tools, Similarity Checking, Live Class Settings, Language & Translations, Learning Record Store); an online-learning troubleshooting table and new glossary terms. Every screenshot was re-captured.
 - v1.6: SCORM packages that set their own order (SCORM 2004 sequencing: locked parts, Next decided by the package, end of package), SCORM 1.2 prerequisites, older packages read again automatically; new screenshot of a sequenced package and the updated SCORM card on Manage Course Content; two new troubleshooting rows.
+- v1.7: chapters 17–20 for Plans M15–M18 (course building, school life and pastoral care, insights, the mobile app).
+- v1.8 (2 December 2026): new screenshots for the content editor, video captions and questions (teacher and student), Google and Microsoft documents (starting document and handing in), and the app's sign-in and home pages; the mobile app sections now match the app (quizzes in the app, School page, admins' tabs, English only, what Settings holds).
 - To regenerate after UI changes, see `tools/user-manual/README.md`.
 
 ## Mobile App Connection Guide (v1.1, 2026-11-07)
@@ -76,7 +78,7 @@ Repository Sync Note (15 May 2026):
 - [LTI-Tool-Setup-Guide.md](LTI-Tool-Setup-Guide.md) — external tools such as H5P, Zoom, Turnitin (Plan M5)
 - [Training Manual.md](Training Manual.md)
 - [User Guide.md](User Guide.md)
-- **Tabsan-EduSphere-User-Manual.docx / .pdf** — the illustrated manual for every role (version 1.7: chapters 17–20 cover Plans M15–M18 and the mobile app)
+- **Tabsan-EduSphere-User-Manual.docx / .pdf** — the illustrated manual for every role (version 1.8, 193 pages: chapters 17–20 cover Plans M15–M18 and the mobile app)
 - **Tabsan-EduSphere-Mobile-App-Connection-Guide.docx / .pdf** — connecting the phone app to your server
 
 ## Who Should Read What
@@ -144,7 +146,7 @@ Repository Sync Note (15 May 2026):
 ## Plan M15–M18 Update (2026-11-29)
 
 - New features: course copy, templates and Common Cartridge/Moodle import and export; the content editor with AI help and AI drafts of quiz questions and rubrics; wikis, glossaries, databases and branching lessons; video captions and in-video questions; Google and Microsoft documents in assignments; badges, certificates and portfolios; the course catalogue and join codes; school news (pictures and comments), events and forms; bookings for parent–teacher interviews and office hours; house points; pastoral care and wellbeing; message safeguarding; Students at Risk; the Report Builder; and in the mobile app the School page, bookings, quizzes, pastoral notes, document links and reporting messages.
-- Where to read: **Tabsan-EduSphere-User-Manual** (.docx/.pdf, version 1.7) chapters 17–20; Faculty-Guide §10.11–10.14; Student-Guide §5.7–5.8; Admin-Guide *Course building, school life and insights*; SuperAdmin-Guide §9.16.
+- Where to read: **Tabsan-EduSphere-User-Manual** (.docx/.pdf, version 1.8) chapters 17–20; Faculty-Guide §10.11–10.14; Student-Guide §5.7–5.8; Admin-Guide *Course building, school life and insights*; SuperAdmin-Guide §9.16.
 - Demo data: `Scripts/School-Demo-Data/05-School-Life-Demo.mjs` (run by `Run-School-Demo-Data.ps1`).
 
 

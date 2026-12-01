@@ -250,7 +250,8 @@ public static class AppText
         // Messages
         ["Messages"] = ("Messages", "پیغامات", "الرسائل"),
         ["NewMessage"] = ("New message", "نیا پیغام", "رسالة جديدة"),
-        ["NoMessages"] = ("No messages yet. Write to your teachers or the school office with New message.", "ابھی کوئی پیغام نہیں۔ نیا پیغام سے اپنے اساتذہ یا اسکول آفس کو لکھیں۔", "لا توجد رسائل بعد. اكتب إلى معلميك أو مكتب المدرسة من خلال رسالة جديدة."),
+        // Shown to every role (students, parents, teachers and admins), so it names nobody in particular.
+        ["NoMessages"] = ("No messages yet. Start a conversation with New message.", "ابھی کوئی پیغام نہیں۔ نیا پیغام سے بات چیت شروع کریں۔", "لا توجد رسائل بعد. ابدأ محادثة من خلال رسالة جديدة."),
         ["Subject"] = ("Subject", "موضوع", "الموضوع"),
         ["Recipients"] = ("Recipients", "وصول کنندگان", "المستلمون"),
         ["SearchPeople"] = ("Find people", "لوگ تلاش کریں", "البحث عن أشخاص"),

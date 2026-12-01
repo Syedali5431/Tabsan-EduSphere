@@ -35,6 +35,12 @@ const ids = {};
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'tmsgul.c9s1', password: PASSWORD }) })).json()).accessToken)
     .split('.')[1], 'base64url').toString());
   ids.studentProfile = student.studentProfileId;
+  // A video item of the course with captions and questions (added on LMS Manage; the demo data scripts do not add one),
+  // and the second homework, for the document screenshots.
+  const structure = await get('tmsgul.maths', `lms/offerings/${ids.offering}/structure`) ?? [];
+  ids.videoItem = (structure.modules ?? structure).flatMap(m => m.items ?? []).find(i => i.itemType === 'Video')?.id;
+  const homework = await get('tmsgul.maths', `assignment/by-offering/${ids.offering}`) ?? [];
+  ids.homework2 = (homework.items ?? homework).find(a => a.title === 'Homework 2: Word problems')?.id;
   console.log('ids', ids);
 }
 
@@ -70,6 +76,8 @@ const flows = [
     { do: [go(i => `/Portal/AtRiskCourse?offeringId=${i.offering}`)], shot: 'at-risk-course', caption: 'Students at risk in one course: each student\'s score out of 100, the reasons and the follow-up.', full: true },
     { do: [go(i => `/Portal/Enrollments?offeringId=${i.offering}`)], shot: 'join-code', caption: "A course's enrolments with its join code: students type the code in the Course Catalogue to join.", full: true },
     { do: [go(i => `/Portal/PastoralStudent/${i.studentProfile}`)], shot: 'pastoral-student', caption: 'A student\'s pastoral page: notes, follow-ups, support plans and wellbeing check-ins.', full: true },
+    { do: [go(i => `/Portal/ModuleItem/${i.videoItem}`), top('#video-extras')], shot: 'video-extras', caption: 'A video item as its teacher sees it: caption files by language, and questions at chosen times.', full: true },
+    { do: [go(i => `/Portal/GradingWorkspace?assignmentId=${i.homework2}`), async p => { await p.click('[data-bs-target="#ws-settings"]'); await p.waitForTimeout(600); }, top('#starter-url')], shot: 'starting-document', caption: 'The grading workspace: a starting document (Google or Microsoft) that students copy and hand in.' },
   ]),
   flow('school-admin', 'demo.admin', [
     { do: [go('/Portal/News')], shot: 'news', caption: 'School News: posts for the whole school, a campus, a year level or one class.' },
@@ -91,6 +99,8 @@ const flows = [
     { do: [go(i => `/Portal/Activity/${i.glossary}`)], shot: 'glossary', caption: 'A glossary: students add terms, and the teacher approves them.' },
     { do: [go('/Portal/HousePoints')], shot: 'my-house', caption: 'A student\'s house, its place on the leaderboard and their own points.' },
     { do: [go('/Portal/Wellbeing')], shot: 'wellbeing', caption: 'Wellbeing: checking in, and the notes the school shared.' },
+    { do: [go(i => `/Portal/ModuleItem/${i.videoItem}`)], shot: 'video', caption: 'A video with captions; it stops at each question.', full: true },
+    { do: [go(i => `/Portal/AssignmentSubmission?assignmentId=${i.homework2}`)], shot: 'hand-in-document', caption: 'Handing in: an answer, files, and a link to a Google or Microsoft document.', full: true },
   ]),
 ];
 

@@ -124,7 +124,7 @@ Choose English, اردو (Urdu) or العربية (Arabic) from the language box
 
 ## 5.5 Mobile app (Plan M12)
 
-Install the EduSphere app from your institution's store link and sign in with your usual username and password (and authenticator code), or tap your institution's sign-in button — it opens your phone's browser and comes back to the app. The app shows today's classes, what is due, your courses and materials, results, attendance and report cards. Open an assignment and **Hand in** with a photo from the camera or a file. Quizzes open in the portal. Turn on notifications to hear about new work, results and announcements; choose the language under Settings.
+Install the EduSphere app from your institution's store link and sign in with your usual username and password (and authenticator code), or tap your institution's sign-in button — it opens your phone's browser and comes back to the app. The app shows today's classes, what is due, your courses and materials, results, attendance and report cards. Open an assignment and **Hand in** with an answer, a photo from the camera, a file or a link to your Google or Microsoft document. Take quizzes in the app (multiple-choice, true/false, multiple-answer, short-answer, number and essay questions; other quizzes open in the browser). **More › School** has news, events, forms, wellbeing, house points and bookings. **Notifications** lists new work, results and announcements. The app is in English; **Settings** has the theme, your password, the server and signing out.
 
 ## 5.6 SCORM Packages (Plan M13)
 

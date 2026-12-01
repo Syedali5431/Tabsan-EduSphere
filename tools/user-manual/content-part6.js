@@ -15,6 +15,7 @@ module.exports = [
           'Where the school has set up an AI provider, the editor has an **AI** button for teachers. Select text (or none for all of it) and choose **Simplify** (simpler words for younger readers), **Summarise**, **Translate** into English, Urdu or Arabic, or **Add questions** that check understanding. The result is shown first; nothing changes until you click **Use it**.',
         ],
         tips: ['The AI help is off until a SuperAdmin sets the provider and key (see *AI settings* in the Installation Guide). Without it the button is not shown.', 'Check every AI draft before students see it: it can be wrong.'],
+        figs: [['flow:school-admin/2', 'The content editor, here writing a school news post']],
       },
       {
         title: 'AI tools for teachers', roles: 'Faculty, Admin', index: ['AI tools', 'Draft questions', 'Draft rubric'],
@@ -51,7 +52,9 @@ module.exports = [
         title: 'Videos: captions and questions', roles: 'Faculty; students watch', index: ['Captions', 'Video questions'],
         intro: [
           'On a video item of a module, teachers add **captions** (WebVTT .vtt or SubRip .srt files, one per language, one shown first) and **questions at chosen times**. The video stops at each question; the student answers, sees whether it was right, and carries on. The teacher sees each student\'s answers on the item.',
+          'Under **Captions and questions** on the item, choose a caption file, its language and whether it is shown first, and add a question: the time (m:ss), the question, up to four answers with the right ones ticked, and an optional explanation shown after answering. For embedded videos (YouTube, Vimeo), which show their own captions, the questions are listed under the video and students answer them as they watch.',
         ],
+        figs: [['flow:school-teacher/12', 'A video item as its teacher sees it: caption files and questions at chosen times'], ['flow:school-student/9', 'The same video as a student sees it, with its questions']],
       },
       {
         title: 'Google and Microsoft documents in assignments', roles: 'Faculty, Student', index: ['Google Docs', 'OneDrive', 'Cloud documents'],
@@ -60,6 +63,7 @@ module.exports = [
           'In the grading workspace a teacher can also set a **Starting document (Google or Microsoft)**: students make their own copy with one click and hand that copy in.',
           'Students must share the document so their teacher can open it (for example, anyone at school with the link can view); the link alone does not give access.',
         ],
+        figs: [['flow:school-teacher/13', 'Setting a starting document under Settings in the grading workspace'], ['flow:school-student/10', 'A hand-in with an answer and a Google document']],
       },
       {
         title: 'Badges, certificates and portfolios', roles: 'Faculty, Admin (badges); Student (My Badges, Portfolios)', index: ['Badges', 'Certificates', 'Portfolios', 'Open Badges'],
@@ -182,8 +186,9 @@ module.exports = [
   {
     chapter: 'The Mobile App',
     intro: [
-      'The Tabsan EduSphere app (Android; iPhone builds need a Mac) is for students, parents and teachers. Install it, type the server address the school gives you, and sign in with the same username and password as the portal. The *Mobile App Connection Guide* explains the first start in detail.',
-      'The tabs are Home, Timetable, Courses, Homework and More (Calendar, Attendance, Results, School, Messages, Notifications and Settings). The app follows the phone\'s language (English, Urdu or Arabic) and its light or dark theme.',
+      'The Tabsan EduSphere app (Android; iPhone builds need a Mac) is for students, parents, teachers and the school\'s admins. Install it, type the server address the school gives you, and sign in with the same username and password as the portal. The *Mobile App Connection Guide* explains the first start in detail.',
+      'For students, parents and teachers the tabs are Home, Timetable, Courses, Homework and More (Calendar, Attendance, Results, School, Messages, Notifications and Settings; teachers have no Results, and their Attendance is for taking attendance). Admins and SuperAdmins have Home (students, teachers, courses and today\'s attendance, for all campuses or one), School, Messages, Notifications and Settings.',
+      'The app is in English. It follows the phone\'s light or dark theme unless you choose one under **Settings**.',
     ],
     sections: [
       {

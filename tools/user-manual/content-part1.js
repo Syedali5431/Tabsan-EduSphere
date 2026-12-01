@@ -300,11 +300,13 @@ module.exports = [
           'Your institution may also offer the EduSphere mobile app for Android and iPhone, from the store link it provides. Sign in with your usual username and password (and authenticator code), or with your institution\'s sign-in button, which opens the phone\'s browser and returns to the app.',
         ],
         bullets: [
-          '**Students** see today\'s classes, what is due, courses and materials, results, attendance and report cards, and hand in assignments with a photo or a file. Quizzes open in the portal.',
-          '**Teachers** take attendance (tap a student to switch present, absent, late or excused), grade hand-ins, post announcements and talk with the class in discussions. Home shows today\'s classes and how much work waits for grading.',
-          '**Parents** see only the children linked to them: timetable, attendance, results and announcements.',
-          'Choose the language and turn notifications on under **Settings** in the app. If the app asks you to update, install the newer version from the store.',
+          '**Students** see today\'s classes, what is due, courses and materials, results, attendance and report cards, hand in assignments (an answer, a photo, a file or a Google or Microsoft document) and take quizzes (multiple-choice, true/false, multiple-answer, short-answer, number and essay questions; other quizzes continue in the browser). **More → School** has news, events, forms, wellbeing check-ins, house points and bookings.',
+          '**Teachers** take attendance (tap a student to switch present, absent, late or excused), grade hand-ins, post announcements, add pastoral notes and talk with the class in discussions. Home shows today\'s classes and how much work waits for grading.',
+          '**Parents** see only the children linked to them: timetable, homework, attendance, results, school news and events, forms to sign, and interview bookings. Choose a child at the top of each page.',
+          '**Admins and SuperAdmins** see students, teachers, courses and today\'s attendance for each campus, school news and events, messages and notifications.',
+          'Everyone has **Messages**, **Notifications** and the **Calendar** (which can be added to the phone\'s own calendar). **Settings** has the theme (light, dark or the same as the phone), changing your password, the server address and signing out. The app is in English. If the app asks you to update, install the newer version from the store.',
         ],
+        figs: [['flow:school-app/5', 'The app: signing in, and the home page of a student and of a parent']],
       },
       {
         title: 'Accessibility',

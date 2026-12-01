@@ -14,12 +14,15 @@
     var token = (document.querySelector('input[name="__RequestVerificationToken"]') || {}).value || '';
     var asked = {};
 
-    function render(q, into, onDone) {
+    // withQuestion: the pop-up panel shows the question; the list under an embedded video already prints it.
+    function render(q, into, onDone, withQuestion) {
         into.innerHTML = '';
-        var legend = document.createElement('p');
-        legend.className = 'fw-semibold mb-2';
-        legend.textContent = q.question;
-        into.appendChild(legend);
+        if (withQuestion) {
+            var legend = document.createElement('p');
+            legend.className = 'fw-semibold mb-2';
+            legend.textContent = q.question;
+            into.appendChild(legend);
+        }
         var row = document.createElement('div');
         row.className = 'd-flex flex-wrap gap-2';
         q.choices.forEach(function (c) {
@@ -74,7 +77,7 @@
                 asked[q.id] = true;
                 player.pause();
                 panel.hidden = false;
-                render(q, panel, function () { panel.hidden = true; player.play(); });
+                render(q, panel, function () { panel.hidden = true; player.play(); }, true);
                 var first = panel.querySelector('button');
                 if (first) first.focus();
                 break;
@@ -84,7 +87,7 @@
         // Embedded video: answer each question under the video.
         questions.forEach(function (q) {
             var into = extras.querySelector('[data-video-question-answers="' + q.id + '"]');
-            if (into) render(q, into, null);
+            if (into) render(q, into, null, false);
         });
     }
 })();
