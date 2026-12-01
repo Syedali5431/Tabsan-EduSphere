@@ -85,6 +85,10 @@ public class ConversationMessage : BaseEntity
     public Guid ConversationId { get; private set; }
     public Guid SenderUserId { get; private set; }
     public string Body { get; private set; } = default!;
+    /// <summary>When the school hid it after a safeguarding review: the people in the conversation see that it was removed;
+    /// the text is kept for the school's record.</summary>
+    public DateTime? HiddenAt { get; private set; }
+    public Guid? HiddenByUserId { get; private set; }
 
     private ConversationMessage() { }
 
@@ -97,5 +101,12 @@ public class ConversationMessage : BaseEntity
         SenderUserId = senderUserId;
         Body = text;
         CreatedAt = at;
+    }
+
+    public void Hide(Guid byUserId, DateTime at)
+    {
+        if (HiddenAt is not null) return;
+        HiddenAt = at;
+        HiddenByUserId = byUserId;
     }
 }

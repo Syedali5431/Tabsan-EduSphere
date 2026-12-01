@@ -515,3 +515,15 @@ function tabsanInstitutionChanged(select) {
 	});
 	form.submit();
 }
+
+// Forms that take a while (AI drafts): the button says what is happening and cannot be pressed twice.
+document.addEventListener('submit', function (event) {
+	var form = event.target;
+	if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-busy-text') || event.defaultPrevented) return;
+	var button = event.submitter || form.querySelector('button:not([type=button]), input[type=submit]');
+	if (!button) return;
+	if (form.getAttribute('aria-busy') === 'true') { event.preventDefault(); return; }
+	form.setAttribute('aria-busy', 'true');
+	button.disabled = true;
+	button.textContent = form.getAttribute('data-busy-text');
+});

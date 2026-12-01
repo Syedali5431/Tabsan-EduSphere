@@ -1,7 +1,7 @@
 # Faculty User Guide
 
-Version: 1.9  
-Date: 15 June 2026  
+Version: 2.0  
+Date: 29 November 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-15 Certificate Enhancements
 
 ## 1.1 What's New (June 2026)
@@ -335,6 +335,34 @@ In the EduSphere app open a course to **Take attendance** (tap each student to s
 On a course's **Manage Course Content** page, open **SCORM packages › Upload a SCORM package** and choose the zip exported from your authoring tool (Articulate, iSpring, Captivate, …; SCORM 1.2 or 2004). Set the allowed attempts (0 = unlimited), whether it is **Graded** (the best score goes to the gradebook, scaled to the marks you set) and whether students can see it. Use **Preview** to try it (nothing is recorded), **Report** to see each student's attempts, status, best and last score and time, and add the package to a module with a requirement such as "Score at least 80%". A package in parts (several SCOs or pages, such as one lesson per topic and a quiz) shows students a contents list with each part's status and **Previous** / **Next**; each part keeps its own progress, the package is complete when every part is, and its score is the average of the parts' scores.
 
 SCORM 2004 packages with **sequencing** rules set their own order: the package decides which part opens next (for example later lessons stay locked until earlier ones are passed, a failed quiz sends the learner back to its lesson, a post test picks a random question and allows two tries). The card on Manage Course Content then says "the package sets their order", students see "This package sets the order" in the player, and the package's own rules decide completion, pass/fail and the score. SCORM 1.2 packages can make a part depend on others (prerequisites); it stays locked until they are done. **Preview** and **Review** open every part freely. Packages uploaded earlier are read again automatically when the portal starts, so their parts and order rules apply without uploading them again (progress already made is kept).
+
+## 10.11 Building courses faster (Plan M15, M18)
+
+- **Content editor:** pages, announcements, assignment instructions, wiki and lesson pages use one editor with headings, lists, links, tables and pictures. With an AI provider set up, the **AI** button can simplify, summarise, translate (English, Urdu, Arabic) or add check-your-understanding questions; nothing changes until you click **Use it**.
+- **AI drafts:** **Draft questions with AI** in the quiz builder and **Draft a rubric with AI** on Rubric Management. Check every draft before students see it.
+- **Course Copy:** bring modules, pages, assignments (with rubrics), quizzes (with their banks), files, tools and settings from another course or a template — never students' work. **Share as a template**; courses that tick **Keep this course up to date with the template** receive its changes when you click **Send the template's changes to these courses** (their own edits are kept).
+- **Course files:** **Download .imscc file** (Common Cartridge, for Canvas, Moodle and others) and **Import a course file** (Common Cartridge, Moodle backup .mbz, QTI quiz).
+
+## 10.12 Activities, videos and documents (Plan M18)
+
+- **Activities** (course content): a **Wiki** the class writes together (every version kept), a **Glossary** (student entries can wait for your approval), a **Database** with your fields, and a branching **Lesson** whose answers lead to the page you choose. A new activity is hidden until you publish it; add it to a module.
+- **Videos:** add caption files (.vtt or .srt) and questions at chosen times; the video stops for each question and you see the answers.
+- **Documents:** students can hand in a link to a Google or Microsoft document; in the grading workspace you can set a **Starting document** that students copy with one click.
+
+## 10.13 Badges, join codes and bookings (Plan M18)
+
+- **Badges** for your course: given by you, or automatically when a student finishes the course or a module; a badge can issue a PDF certificate. Each has a public link that checks it.
+- **Join code:** on **Enrollments**, **Turn on a join code** for a course; students type it in the **Course Catalogue**. **Make a new code** or **Turn the code off** at any time.
+- **Bookings:** offer **parent–teacher interviews** (parents book in the app) or **office hours** (students book) with a place or video link. **Add times** in slots (minutes each, minutes between); see who booked and their note; cancel a booking (the family is told). Everyone is reminded the day before.
+
+## 10.14 Students at risk, reports and pastoral care (Plan M17, M18)
+
+- **Students at Risk** lists your courses with students at high (50+) and medium (25+) risk from attendance, missing work, marks, falling marks, inactivity and late work. Open a course to see the reasons, **Message** the student or write a **Pastoral note**, and mark them **Followed up** with a note (reminders stop until the risk rises). You are told when a student becomes high risk.
+- **Report Builder:** choose a source, columns, filters, sort and grouping, **Preview**, **Save the report**, share it with other teachers, have it sent to you every day, week or month, and download CSV, Excel or PDF.
+- **Pastoral Care:** write praise, concerns and notes (also from the app's course page), share them with the student and family or keep them confidential, and set follow-ups.
+- **House Points:** give or take points with a reason to students of a class or a whole house; you can remove points you gave.
+- **School News, Events and Forms:** post news (with a picture, optionally **Let readers comment**), events with replies, and forms for families.
+
 
 ## 11. Theme and Accessibility
 

@@ -1,6 +1,6 @@
 # School Demo Data
 
-Fills the schools added by `../Schools-And-Campuses` with a term's worth of demo data, so that every page of the portal has something to show for every role: SuperAdmin, campus admin, finance officer, teacher and student.
+Fills the schools added by `../Schools-And-Campuses` with a term's worth of demo data, so that every page of the portal and the mobile app has something to show for every role: SuperAdmin, campus admin, finance officer, teacher, student and parent.
 
 ## Run order
 
@@ -8,15 +8,19 @@ Fills the schools added by `../Schools-And-Campuses` with a term's worth of demo
 |---|--------|-------------|--------------|
 | 1 | `01-School-Records.sql` | sqlcmd | **People:** an admin and a finance officer per campus, five teachers per campus, six students per class (Class 1 to 10) and four new admissions waiting for a class. **Teaching:** five subjects per class, each taught by its teacher, with enrolments and prerequisites (Mathematics and English follow on class by class). **Records:** 25 school days of attendance, published Quiz and Midterm results, three months of tuition fee receipts (paid, proof submitted, pending) and admission fee receipts. **Campus:** a building with ten classrooms and two labs, and a weekly timetable per class. **Messages:** a welcome announcement and a study link per subject, school notifications. |
 | 2 | `02-Learning-Activity.mjs` | Node.js, through the API | **Every subject:** a published class test taken by five of the six students (scores vary), two homework assignments (the first handed in by five students, four of them marked with feedback; the second due in about twelve days), a *Term 1* module (page, study link, homework, class test) with students' progress, a discussion thread with teacher and student replies, and an upcoming online revision class. **English and Mathematics:** programme and course learning outcomes, aligned to the class test questions with mastery calculated, and a marking rubric on the first homework. **Mathematics:** an interactive *Mathematics practice* (a small SCORM 1.2 package in `scorm/maths-practice`, zipped by the script) that saves its score to the course. **Class 9 and 10:** the *Science* stream for every student (the portal shows Class 9 to 12 students only the subjects of their stream), and a *Practice lab (LTI)* link in Computer Science if the installation has an LTI tool registered. **Every campus:** helpdesk tickets from students, every teacher and the finance officer (open, in progress, resolved) and an API token for the campus admin. **School settings:** result components (Quiz 20%, Midterm 30%, Final 50%) and grade points for School, online classes by meeting link, a learning record store (xAPI) credential, the Science, Commerce and Arts streams, and a sample privacy notice for the Privacy page if none is set (replace it with your own on Dashboard Settings). |
+| 3 | `03-English-Text.sql` | sqlcmd | Only for databases filled before 31 October 2026: puts English text in place of the Urdu demo text of those days. |
+| 4 | `04-Demo-Login-Accounts.sql` | sqlcmd | The accounts for the single `demo` sign-in and the demo parent (see *Demo sign-in* below). |
+| 5 | `05-School-Life-Demo.mjs` | Node.js, through the API | School life and the Plan M18 features in Tabsan Model School, Gulberg (Class 9 Mathematics: teacher `tmsgul.maths`, student `tmsgul.c9s1`, parent `demo.parent`). **House points:** four houses (Iqbal, Jinnah, Fatima, Sir Syed) with every student of the school sorted into one, points from the teacher (one deduction) and a house prize from the admin. **Bookings:** parent–teacher interviews (parents book; the demo parent has booked for the child) and online office hours (the student has booked). **School news and events:** a news post with a picture and comments from the student and the parent; *Sports day* with replies open and the parent's reply. **Badges:** *Maths star*, given to three students, and a course-completion badge that issues a certificate. **Course activities:** a class wiki, a glossary (new entries need approval) and a branching lesson. **Practice quiz:** three questions and three attempts (to try quizzes in the app). **Students at risk:** a fresh check of every course and the teacher's follow-up of one student. **Pastoral care:** a praise note shared with the family. A **join code** for the class, and three **saved reports** (two by the admin, one of them shared with teachers and emailed weekly; one by the teacher). |
 
-Run them after the `Schools-And-Campuses` scripts. Script 2 signs in as the teachers, students and admins that script 1 creates, so the API must be running and script 1 must have run first.
+Run them after the `Schools-And-Campuses` scripts. Scripts 2 and 5 sign in as the teachers, students and admins that script 1 creates (script 5 also as `demo.parent` from script 4), so the API must be running and scripts 1 and 4 must have run first.
 
 ```powershell
 cd Scripts\School-Demo-Data
 .\Run-School-Demo-Data.ps1                                  # localhost\SQLEXPRESS, database Tabsan-EduSphere, API on http://localhost:5181
 .\Run-School-Demo-Data.ps1 -Server "myserver" -Database "Tabsan-EduSphere" -Api "https://myserver/api/v1"
 .\Run-School-Demo-Data.ps1 -RecordsOnly                     # only 01 (no API needed)
-.\Run-School-Demo-Data.ps1 -ActivityOnly                    # only 02
+.\Run-School-Demo-Data.ps1 -ActivityOnly                    # only the API scripts, 02 and 05
+.\Run-School-Demo-Data.ps1 -SkipSchoolLife                  # without 05
 ```
 
 or one at a time:
@@ -25,9 +29,10 @@ or one at a time:
 sqlcmd -S "localhost\SQLEXPRESS" -d "Tabsan-EduSphere" -C -b -f 65001 -i "Scripts\School-Demo-Data\01-School-Records.sql"
 node Scripts\School-Demo-Data\02-Learning-Activity.mjs http://localhost:5181/api/v1
 node Scripts\School-Demo-Data\02-Learning-Activity.mjs http://localhost:5181/api/v1 TMS-GUL    # one campus only
+node Scripts\School-Demo-Data\05-School-Life-Demo.mjs http://localhost:5181/api/v1
 ```
 
-Both are safe to re-run. Script 1 skips rows that exist (keyed on usernames, codes, registration and receipt numbers); script 2 skips anything it finds by title, so a run that stopped part-way can simply be started again. Script 2 needs Node.js 18 or later and takes a few minutes; campuses run in parallel.
+All are safe to re-run. Script 1 skips rows that exist (keyed on usernames, codes, registration and receipt numbers); scripts 2 and 5 skip anything they find by title or name, so a run that stopped part-way can simply be started again. Script 2 needs Node.js 18 or later and takes a few minutes; campuses run in parallel.
 
 Restart the API and the portal afterwards (or wait a few minutes) so cached menus, dashboards and settings pick up the new data.
 
@@ -81,7 +86,8 @@ Subjects per class: Class 1 to 5 English, Urdu, Mathematics, General Science, Is
 - **Other schools:** script 1 works on every campus that has a School section from `../Schools-And-Campuses`; add your schools there first.
 - **Fees, subjects, names:** the tables declared in the first part of `01-School-Records.sql` (`@Class` holds the monthly fee per class, `@Subject` the subjects and study links, the name lists the students' and teachers' names).
 - **Class tests, homework, outcomes, tickets:** the subject content near the top of `02-Learning-Activity.mjs`.
-- **Another password:** set `DEMO_PASSWORD` before running script 2 if you changed the accounts' password.
+- **Another password:** set `DEMO_PASSWORD` before running scripts 2 and 5 if you changed the accounts' password.
+- **Houses, bookings, badges, news:** the names and texts in `05-School-Life-Demo.mjs` (the houses are near the top of its *House points* part).
 
 ## Not included
 

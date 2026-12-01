@@ -38,6 +38,8 @@ public class PastoralWebIntegrationTests : IClassFixture<WebApplicationFactory<W
         using var client = await SignedInClientAsync(api);
 
         var overview = WebUtility.HtmlDecode(await client.GetStringAsync("/Portal/Pastoral"));
+        Assert.Contains("data-mood-week=\"2026-11-16\"", overview);
+        Assert.Contains("↓3", overview); // low check-ins that week
         Assert.Contains("data-needs-attention", overview);
         Assert.Contains("Would like to talk", overview);
         Assert.Contains("“Worried about the exams”", overview);
@@ -260,7 +262,7 @@ public class PastoralWebIntegrationTests : IClassFixture<WebApplicationFactory<W
 
             const string p = "/api/v1/pastoral/";
             if (path == p + "overview")
-                return Json($$"""{"from":"2026-10-29T00:00:00","to":"2026-11-28T09:00:00","totals":{"positive":4,"concerns":2,"wellbeing":1,"other":0,"openFollowUps":1,"activePlans":1},"categories":[{"kind":"Behaviour","tone":"Positive","category":"Excellent effort","count":4}],"students":[{"student":{{Ali}},"positive":4,"concerns":2,"wellbeing":1,"other":0,"openFollowUps":1,"activePlans":1,"lastMood":2,"needsAttention":true}],"needsAttention":[{{CheckIn}}],"myFollowUps":[{{Record}}],"filters":{{Places}},"me":{{Me}}}""");
+                return Json($$"""{"from":"2026-10-29T00:00:00","to":"2026-11-28T09:00:00","totals":{"positive":4,"concerns":2,"wellbeing":1,"other":0,"openFollowUps":1,"activePlans":1},"categories":[{"kind":"Behaviour","tone":"Positive","category":"Excellent effort","count":4}],"students":[{"student":{{Ali}},"positive":4,"concerns":2,"wellbeing":1,"other":0,"openFollowUps":1,"activePlans":1,"lastMood":2,"needsAttention":true}],"needsAttention":[{{CheckIn}}],"myFollowUps":[{{Record}}],"filters":{{Places}},"me":{{Me}},"moodTrend":[{"weekStart":"2026-11-16T00:00:00Z","averageMood":2.4,"checkIns":5,"low":3},{"weekStart":"2026-11-23T00:00:00Z","averageMood":4.1,"checkIns":6,"low":0}]}""");
             if (path == p + $"students/{AliId}")
                 return Json($$"""{"student":{{Ali}},"campusName":"Gulberg","counts":{"positive":4,"concerns":2,"wellbeing":1,"other":0,"openFollowUps":1,"activePlans":1},"records":[{{Record}}],"plans":[{{Plan}}],"checkIns":[{{CheckIn}}],"canWrite":true,"canPlan":true,"seesConfidential":true,"followUpOptions":[{"userId":"{{CounsellorId}}","name":"Mrs Counsellor","role":"School counsellor","seesConfidential":true}],"categories":{{Categories}}}""");
             if (path == p + "filters") return Json(Places);

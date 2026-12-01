@@ -66,7 +66,7 @@ public partial class PortalController
     [HttpPost, ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxSubmissionUploadBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxSubmissionUploadBytes)]
-    public async Task<IActionResult> SubmitAssignmentFiles(Guid assignmentId, string? textContent, List<IFormFile>? files, CancellationToken ct)
+    public async Task<IActionResult> SubmitAssignmentFiles(Guid assignmentId, string? textContent, string? documentUrl, List<IFormFile>? files, CancellationToken ct)
     {
         if (RequireStudent() is { } denied) return denied;
         try
@@ -79,11 +79,21 @@ public partial class PortalController
                 await f.CopyToAsync(buffer, ct);
                 parts.Add(new UploadPart(Path.GetFileName(f.FileName), f.ContentType, buffer.ToArray()));
             }
-            var result = await _api.SubmitAssignmentWithFilesAsync(assignmentId, textContent, parts, ct);
+            var result = await _api.SubmitAssignmentWithFilesAsync(assignmentId, textContent, parts, ct, documentUrl);
             TempData["PortalMessage"] = result.Ok ? "Your work has been submitted." : result.Message ?? "The submission was not accepted.";
         }
         catch (Exception ex) { TempData["PortalMessage"] = ex.Message; }
         return RedirectToAction(nameof(AssignmentSubmission), new { assignmentId });
+    }
+
+    /// <summary>The Google or Microsoft document students start from (an empty link removes it).</summary>
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveStarterDocument(Guid assignmentId, string? url, string? returnUrl, CancellationToken ct)
+    {
+        if (RequireQuizStaff() is { } denied) return denied;
+        var raw = await _api.SetStarterDocumentAsync(assignmentId, url, ct);
+        TempData["PortalMessage"] = raw.Ok ? (string.IsNullOrWhiteSpace(url) ? "The starting document was removed." : "The starting document is saved.") : raw.Message ?? "The starting document could not be saved.";
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction(nameof(GradingWorkspace), new { assignmentId });
     }
 
     // ═════════════════════════════════════════════════════════════════════════

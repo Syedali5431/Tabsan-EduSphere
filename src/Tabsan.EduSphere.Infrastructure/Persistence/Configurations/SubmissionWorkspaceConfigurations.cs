@@ -14,6 +14,7 @@ internal sealed class SubmissionAttemptConfiguration : IEntityTypeConfiguration<
         builder.HasKey(a => a.Id);
         builder.Property(a => a.Id).ValueGeneratedNever();
         builder.Property(a => a.TextContent).HasMaxLength(8000);
+        builder.Property(a => a.DocumentUrl).HasMaxLength(Tabsan.EduSphere.Domain.Assignments.CloudDocument.MaxUrlLength);
         builder.HasIndex(a => new { a.SubmissionId, a.AttemptNumber }).IsUnique().HasDatabaseName("IX_submission_attempts_submission_number");
 
         builder.HasMany(a => a.Files)

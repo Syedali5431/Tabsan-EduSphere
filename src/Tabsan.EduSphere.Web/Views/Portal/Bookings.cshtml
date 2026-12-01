@@ -1,0 +1,175 @@
+@model Tabsan.EduSphere.Web.Models.Portal.BookingsPageModel
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("Bookings");
+    ViewData["ActivePage"] = "bookings";
+    string AudienceLabel(string a) => a == "Families" ? T.Text("Parent–teacher interviews (parents book)") : T.Text("Office hours (students book)");
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@T["Bookings"]</h2>
+        <p class="text-muted mb-0">@(Model.IsStaff
+            ? T.Text("Offer times for parent–teacher interviews or office hours. Parents book in the app, students here; you see who is coming and everyone gets a reminder the day before.")
+            : T.Text("Book a time with your teacher, and see the times you have booked."))</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-booking-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (Model.IsStaff)
+{
+    <form asp-action="Bookings" method="get" class="row g-2 align-items-end mb-3">
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold" for="bk-course">@T["Course"]</label>
+            <select id="bk-course" name="offeringId" class="form-select" onchange="this.form.submit()">
+                <option value="">@T["Choose a course…"]</option>
+                @foreach (var o in Model.Offerings) { <option value="@o.Id" selected="@(o.Id == Model.OfferingId)">@o.Name</option> }
+            </select>
+        </div>
+    </form>
+
+    @if (Model.OfferingId is { } offeringId)
+    {
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h3 class="h6">@T["Sets of times"]</h3>
+                @if (Model.Schedules.Count == 0)
+                {
+                    <p class="text-muted small mb-0" data-no-schedules>@T["No times offered yet for this course."]</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush" data-schedules>
+                        @foreach (var s in Model.Schedules)
+                        {
+                            <li class="list-group-item d-flex flex-wrap align-items-center gap-2 px-0" data-schedule="@s.Id">
+                                <a asp-action="BookingSchedule" asp-route-id="@s.Id" class="fw-semibold me-auto">@s.Title</a>
+                                <span class="small text-muted">@AudienceLabel(s.Audience)</span>
+                                @if (s.FirstStart is { } first) { <time class="small" datetime="@CommunityFormat.Iso(first)" data-local-time="short">@first.ToString("u")</time> }
+                                <span class="badge text-bg-light border" data-booked>@T.Format("{0} of {1} booked", s.Booked, s.Slots)</span>
+                                @if (!s.IsOpen) { <span class="badge text-bg-secondary">@T["Closed"]</span> }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <form asp-action="SaveBookingSchedule" method="post" class="card border-0 shadow-sm" data-community-form data-new-schedule>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="offeringId" value="@offeringId" />
+            <input type="hidden" name="isOpen" value="true" />
+            <div class="card-body row g-3">
+                <h3 class="h6 col-12 mb-0">@T["Offer new times"]</h3>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="bk-title">@T["Title"]</label>
+                    <input id="bk-title" name="title" class="form-control" required maxlength="120" placeholder="@T["Term 3 parent–teacher interviews"]" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="bk-audience">@T["Who books"]</label>
+                    <select id="bk-audience" name="audience" class="form-select">
+                        <option value="Families">@AudienceLabel("Families")</option>
+                        <option value="Students">@AudienceLabel("Students")</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="bk-place">@T["Place"] <span class="text-muted">(@T["optional"])</span></label>
+                    <input id="bk-place" name="location" class="form-control" maxlength="200" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="bk-link">@T["Video meeting link"] <span class="text-muted">(@T["optional"])</span></label>
+                    <input id="bk-link" name="meetingLink" type="url" class="form-control" maxlength="500" placeholder="https://" />
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label small fw-semibold" for="bk-details">@T["Details"] <span class="text-muted">(@T["optional"])</span></label>
+                    <textarea id="bk-details" name="details" class="form-control" rows="2" maxlength="1000"></textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold" for="bk-closes">@T["Booking closes (your time, optional)"]</label>
+                    <input id="bk-closes" type="datetime-local" class="form-control" data-utc-for="closesAt" />
+                    <input type="hidden" name="closesAt" />
+                </div>
+                <div class="col-12"><button class="btn btn-primary">@T["Make it, then add times"]</button></div>
+            </div>
+        </form>
+    }
+}
+else
+{
+    var open = Model.Open;
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <h3 class="h6">@T["Your bookings"]</h3>
+            @if (open is null || open.MyBookings.Count == 0)
+            {
+                <p class="text-muted small mb-0" data-no-bookings>@T["You have no times booked."]</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush" data-my-bookings>
+                    @foreach (var b in open.MyBookings)
+                    {
+                        <li class="list-group-item d-flex flex-wrap align-items-center gap-2 px-0" data-my-booking="@b.Id">
+                            <time class="fw-semibold" datetime="@CommunityFormat.Iso(b.StartsAt)" data-local-time="short">@b.StartsAt.ToString("u")</time>
+                            <span>@b.Title · @b.Course · @b.Organiser</span>
+                            @if (b.Location is not null) { <span class="small text-muted">@b.Location</span> }
+                            @if (b.MeetingLink is not null) { <a href="@b.MeetingLink" target="_blank" rel="noopener noreferrer" class="small">@T["Join online"] ↗</a> }
+                            @if (b.CanCancel)
+                            {
+                                <form asp-action="CancelBooking" method="post" class="ms-auto" onsubmit="return confirm('@T.Js("Cancel this booking?")')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookingId" value="@b.Id" />
+                                    <button class="btn btn-sm btn-outline-danger">@T["Cancel"]</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <h3 class="h6">@T["Times you can book"]</h3>
+    @if (open is null || open.Schedules.Count == 0)
+    {
+        <p class="text-muted" data-nothing-open>@T["No teacher is offering times right now."]</p>
+    }
+    else
+    {
+        <div class="row g-3" data-open-schedules>
+            @foreach (var s in open.Schedules)
+            {
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100" data-open-schedule="@s.Id">
+                        <div class="card-body">
+                            <div class="fw-semibold">@s.Title</div>
+                            <div class="small text-muted mb-2">@s.Course · @s.Organiser</div>
+                            @if (!string.IsNullOrWhiteSpace(s.Details)) { <p class="small mb-2">@s.Details</p> }
+                            <p class="small mb-2">
+                                @T.Format("{0} free time(s)", s.FreeSlots)
+                                @if (s.NextFree is { } next) { <span>· @T["next"] <time datetime="@CommunityFormat.Iso(next)" data-local-time="short">@next.ToString("u")</time></span> }
+                            </p>
+                            <a asp-action="BookingSchedule" asp-route-id="@s.Id" class="btn btn-sm btn-primary">@(s.For.Any(f => f.Booking is not null) ? T.Text("Change your time") : T.Text("Choose a time"))</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

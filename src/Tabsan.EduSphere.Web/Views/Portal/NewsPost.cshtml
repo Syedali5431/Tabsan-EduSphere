@@ -41,6 +41,50 @@
         </div>
     </article>
 
+    @if (p.AllowComments)
+    {
+        var comments = p.Comments ?? [];
+        <section class="card border-0 shadow-sm mt-3" id="comments" aria-labelledby="news-comments-title" data-news-comments>
+            <div class="card-body">
+                <h3 class="h6" id="news-comments-title">@T.Format("Comments ({0})", comments.Count)</h3>
+                @if (comments.Count == 0)
+                {
+                    <p class="small text-muted" data-no-comments>@T["No comments yet."]</p>
+                }
+                <ul class="list-unstyled mb-3">
+                    @foreach (var c in comments)
+                    {
+                        <li class="border-bottom py-2 d-flex gap-2" data-comment="@c.Id">
+                            <div class="me-auto">
+                                <div class="small"><strong>@c.AuthorName</strong> · <time datetime="@CommunityFormat.Iso(c.CreatedAt)" data-local-time="short">@c.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC</time></div>
+                                <div style="white-space: pre-wrap;">@c.Body</div>
+                            </div>
+                            @if (c.CanRemove)
+                            {
+                                <form method="post" asp-action="RemoveNewsComment" onsubmit="return confirm('@T.Js("Take this comment down?")')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <input type="hidden" name="commentId" value="@c.Id" />
+                                    <button class="btn btn-sm btn-link text-danger p-0" aria-label="@T["Take this comment down"]">×</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+                @if (p.CanComment)
+                {
+                    <form method="post" asp-action="CommentOnNews" data-comment-form>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <label class="form-label small fw-semibold" for="comment-body">@T["Add a comment"]</label>
+                        <textarea id="comment-body" name="body" class="form-control" rows="2" maxlength="1000" required></textarea>
+                        <button class="btn btn-sm btn-primary mt-2">@T["Post the comment"]</button>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+
     @if (p.CanManage)
     {
         <section class="card border-0 shadow-sm mt-3" aria-labelledby="news-manage-title" data-news-manage-card>

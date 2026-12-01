@@ -28,13 +28,13 @@ public class DiscussionReply : AuditableEntity
     {
         ThreadId = threadId;
         AuthorId = authorId;
-        Body     = body.Trim();
+        Body     = Common.RichText.Clean(body) ?? body.Trim();
     }
 
     /// <summary>Updates the reply body (author can edit their own post).</summary>
     public void UpdateBody(string body)
     {
-        Body = body.Trim();
+        Body = Common.RichText.Clean(body) ?? body.Trim();
         Touch();
     }
 }

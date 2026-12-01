@@ -155,6 +155,15 @@ public sealed partial class CommunityService
             await AnnounceAsync(post, now, ct);
             handled++;
         }
+        // Events start tomorrow: remind the people who said they are coming (or maybe), once.
+        foreach (var e in await _store.EventsToRemindAsync(now, now.AddDays(1), ct))
+        {
+            e.MarkReminded(now);
+            await _store.SaveChangesAsync(ct);
+            var coming = (await _store.RepliesAsync([e.Id], ct)).Where(r => r.Answer is RsvpAnswer.Going or RsvpAnswer.Maybe).Select(r => r.UserId).Distinct().ToList();
+            if (coming.Count > 0) await NotifyAsync(e, $"Reminder: {e.Title}", EventLine(e), coming, ct);
+            handled++;
+        }
         foreach (var form in (await _store.FormsAsync(null, ct)).Where(f => f.Status == FormStatus.Open && f.DueAt is { } due && due > now
                      && due - now <= TimeSpan.FromDays(1) && (f.RemindedAt is null || now - f.RemindedAt > TimeSpan.FromDays(1))))
         {

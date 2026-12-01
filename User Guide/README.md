@@ -2,7 +2,7 @@
 
 This folder contains role-based manuals for day-to-day use of the platform.
 
-Version: 1.9 — updated 15 June 2026  
+Version: 2.0 — updated 29 November 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-15 Certificate Enhancements
 
 ## Complete Illustrated User Manual (v1.6, 2026-10-25)
@@ -76,6 +76,8 @@ Repository Sync Note (15 May 2026):
 - [LTI-Tool-Setup-Guide.md](LTI-Tool-Setup-Guide.md) — external tools such as H5P, Zoom, Turnitin (Plan M5)
 - [Training Manual.md](Training Manual.md)
 - [User Guide.md](User Guide.md)
+- **Tabsan-EduSphere-User-Manual.docx / .pdf** — the illustrated manual for every role (version 1.7: chapters 17–20 cover Plans M15–M18 and the mobile app)
+- **Tabsan-EduSphere-Mobile-App-Connection-Guide.docx / .pdf** — connecting the phone app to your server
 
 ## Who Should Read What
 
@@ -138,6 +140,13 @@ Repository Sync Note (15 May 2026):
 - User guides now align with stricter Enter Results governance (write scope checks, publish role controls, correction reason requirement).
 - Demo validation baseline for training/UAT now includes mixed result states (`Midterm`, published `Final`, draft `FinalReview`) and expanded attendance timeline rows.
 - Script marker for full dataset path is now `DemoDatasetVersion = FullDummyData-v9`.
+
+## Plan M15–M18 Update (2026-11-29)
+
+- New features: course copy, templates and Common Cartridge/Moodle import and export; the content editor with AI help and AI drafts of quiz questions and rubrics; wikis, glossaries, databases and branching lessons; video captions and in-video questions; Google and Microsoft documents in assignments; badges, certificates and portfolios; the course catalogue and join codes; school news (pictures and comments), events and forms; bookings for parent–teacher interviews and office hours; house points; pastoral care and wellbeing; message safeguarding; Students at Risk; the Report Builder; and in the mobile app the School page, bookings, quizzes, pastoral notes, document links and reporting messages.
+- Where to read: **Tabsan-EduSphere-User-Manual** (.docx/.pdf, version 1.7) chapters 17–20; Faculty-Guide §10.11–10.14; Student-Guide §5.7–5.8; Admin-Guide *Course building, school life and insights*; SuperAdmin-Guide §9.16.
+- Demo data: `Scripts/School-Demo-Data/05-School-Life-Demo.mjs` (run by `Run-School-Demo-Data.ps1`).
+
 
 ## Comprehensive Guide Index (Detailed)
 

@@ -163,12 +163,22 @@
         var out = ta.parentNode.querySelector('[data-word-count]');
         if (!out) return;
         var limit = parseInt(ta.dataset.wordLimit, 10);
+        var scratch = document.createElement('div');
+        function plain(value) {
+            // Essays from the editor are HTML: count the words people read, not the tags.
+            if (!/^\s*</.test(value)) return value;
+            scratch.innerHTML = value.replace(/<(br|\/p|\/li|\/h[1-6]|\/div)\b[^>]*>/gi, ' $&');
+            return scratch.textContent || '';
+        }
         function update() {
-            var words = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+            var text = plain(ta.value).trim();
+            var words = text ? text.split(/\s+/).length : 0;
             out.textContent = words + ' word' + (words === 1 ? '' : 's') + (limit ? ' of ' + limit : '');
             out.classList.toggle('text-danger', !!limit && words > limit);
         }
         ta.addEventListener('input', update);
+        var section = ta.closest('[data-question]');
+        if (section) section.addEventListener('input', function () { setTimeout(update, 0); });
         update();
     });
 

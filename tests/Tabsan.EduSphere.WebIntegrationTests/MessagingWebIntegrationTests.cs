@@ -20,6 +20,9 @@ public class MessagingWebIntegrationTests : IClassFixture<WebApplicationFactory<
     private const string ConversationId = "c0000000-0000-0000-0000-000000000001";
     private const string TeacherId = "70000000-0000-0000-0000-000000000001";
     private const string ParentId = "70000000-0000-0000-0000-000000000002";
+    private const string StudentId = "70000000-0000-0000-0000-000000000009";
+    private const string ReportId = "e0000000-0000-0000-0000-000000000001";
+    private const string PauseId = "e0000000-0000-0000-0000-000000000002";
     private readonly WebApplicationFactory<WebEntryPointMarker> _baseFactory;
 
     public MessagingWebIntegrationTests(WebApplicationFactory<WebEntryPointMarker> factory) => _baseFactory = factory;
@@ -108,6 +111,71 @@ public class MessagingWebIntegrationTests : IClassFixture<WebApplicationFactory<
         Assert.Contains("2 نئے", urdu);        // 2 new
     }
 
+    [Fact]
+    public async Task Thread_OffersToReportOthersMessages_AndShowsRemovedOnes()
+    {
+        var api = new FakeApi("Student");
+        using var client = await SignedInClientAsync(api);
+        var thread = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/MessageThread?id={ConversationId}"));
+        Assert.Contains("data-report-message=\"a0000000-0000-0000-0000-000000000001\"", thread);
+        Assert.DoesNotContain("data-report-message=\"a0000000-0000-0000-0000-000000000002\"", thread); // not one's own
+        Assert.Contains("Report this message", thread);
+
+        var reported = await client.PostAsync("/Portal/ReportMessage", Form(TokenOf(thread), ("id", ConversationId),
+            ("messageId", "a0000000-0000-0000-0000-000000000001"), ("reason", "Bullying"), ("note", "Unkind")));
+        Assert.Equal("""{"reason":"Bullying","note":"Unkind"}""", api.Body("POST", $"/api/v1/messages/conversations/{ConversationId}/messages/a0000000-0000-0000-0000-000000000001/report"));
+        Assert.Contains("Thank you. The school will look at the message.", WebUtility.HtmlDecode(await client.GetStringAsync(reported.Headers.Location!.ToString())));
+
+        api.FirstRemoved = true;
+        var removed = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/MessageThread?id={ConversationId}"));
+        Assert.Contains("data-removed", removed);
+        Assert.Contains("This message was removed by the school.", removed);
+        Assert.DoesNotContain("data-report-message", removed);
+    }
+
+    [Fact]
+    public async Task Safeguarding_ListsReports_ReviewsThem_AndSavesSettings()
+    {
+        var api = new FakeApi("Admin") { MenuHasSafeguarding = true };
+        using var client = await SignedInClientAsync(api);
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/Portal/MessageSafeguarding"));
+        Assert.Contains("data-open-count>1<", page);
+        Assert.Contains($"data-report=\"{ReportId}\"", page);
+        Assert.Contains("want to die", page);
+        Assert.Contains("Watch words", page);
+        Assert.Contains($"data-pause=\"{PauseId}\"", page);
+        Assert.Contains("until 01 Dec 2026", page);
+        Assert.Contains("data-message-settings", page);
+        Assert.Contains("href=\"/Portal/MessageSafeguarding\"", page); // in the sidebar
+
+        var report = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/MessageReport?id={ReportId}"));
+        Assert.Contains("Flagged by the watch words", report);
+        Assert.Contains("Ali Raza has had 2 other message(s) reported.", report);
+        Assert.Contains("data-context-message=\"a0000000-0000-0000-0000-000000000012\" aria-current=\"true\"", report);
+        Assert.Contains("data-review-form", report);
+
+        var reviewed = await client.PostAsync("/Portal/ReviewMessageReport", Form(TokenOf(report), ("id", ReportId), ("outcome", "concern"),
+            ("note", "Called home"), ("hideMessage", "true"), ("pauseDays", "2")));
+        Assert.Equal("/Portal/MessageSafeguarding", reviewed.Headers.Location!.ToString());
+        Assert.Equal("""{"outcome":"concern","note":"Called home","hideMessage":true,"pauseDays":2}""", api.Body("POST", $"/api/v1/messages/safeguarding/reports/{ReportId}/review"));
+        Assert.Contains("The report is closed.", WebUtility.HtmlDecode(await client.GetStringAsync("/Portal/MessageSafeguarding")));
+
+        await client.PostAsync("/Portal/SaveMessagingSettings", Form(TokenOf(page), ("watchWords", "fight after school"), ("studentsMayStart", "false")));
+        Assert.Equal("""{"watchWords":"fight after school","studentsMayStart":false}""", api.Body("PUT", "/api/v1/messages/safeguarding/settings"));
+        await client.PostAsync("/Portal/LiftMessagingPause", Form(TokenOf(page), ("id", PauseId)));
+        Assert.Contains($"POST /api/v1/messages/safeguarding/pauses/{PauseId}/lift", api.Writes);
+    }
+
+    [Fact]
+    public async Task Safeguarding_IsClosedWithoutItsMenu()
+    {
+        var api = new FakeApi("Faculty");
+        using var client = await SignedInClientAsync(api);
+        var response = await client.GetAsync("/Portal/MessageSafeguarding");
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.DoesNotContain(api.Writes, w => w.Contains("safeguarding", StringComparison.Ordinal));
+    }
+
     // ── helpers ──
 
     private static string TokenOf(string html)
@@ -146,6 +214,8 @@ public class MessagingWebIntegrationTests : IClassFixture<WebApplicationFactory<
         public bool MenuHasMessages { get; set; } = true;
         public bool ConversationMissing { get; set; }
         public bool Refuse { get; set; }
+        public bool MenuHasSafeguarding { get; set; }
+        public bool FirstRemoved { get; set; }
         public IEnumerable<string> Writes => _writes.Select(w => $"{w.Method} {w.Path}");
         public string Body(string method, string path) => _writes.Last(w => w.Method == method && w.Path == path).Body;
 
@@ -173,19 +243,38 @@ public class MessagingWebIntegrationTests : IClassFixture<WebApplicationFactory<
                 }));
             if (path == "/api/v1/sidebar-menu/my-visible")
                 return Json("[" + (MenuHasMessages ? """{"id":"00000000-0000-0000-0000-0000000000e1","key":"messages","name":"Messages","purpose":"","parentId":null,"displayOrder":46,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},""" : "")
+                    + (MenuHasSafeguarding ? """{"id":"00000000-0000-0000-0000-0000000000e2","key":"message_safeguarding","name":"Message Safeguarding","purpose":"","parentId":null,"displayOrder":52,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},""" : "")
                     + """{"id":"00000000-0000-0000-0000-0000000000e3","key":"dashboard","name":"Dashboard","purpose":"","parentId":null,"displayOrder":1,"isActive":true,"isSystemMenu":true,"roleAccesses":[],"subMenus":[]}]""");
             if (path == "/api/v1/messages/conversations" && request.Method == HttpMethod.Get)
                 return Json($$"""[{"id":"{{ConversationId}}","subject":"Science fair","with":[{"userId":"{{TeacherId}}","name":"Ms Khan","role":"Faculty"}],"lastMessageAt":"2026-11-27T09:05:00","lastMessage":"Bring your models on Friday.","lastSenderId":"{{TeacherId}}","lastSenderName":"Ms Khan","unread":2,"archived":false}]""");
             if (path == $"/api/v1/messages/conversations/{ConversationId}" && request.Method == HttpMethod.Get)
                 return ConversationMissing
                     ? Json("""{"message":"Conversation not found."}""", HttpStatusCode.NotFound)
-                    : Json($$"""{"id":"{{ConversationId}}","subject":"Science fair","people":[{"userId":"{{TeacherId}}","name":"Ms Khan","role":"Faculty"},{"userId":"70000000-0000-0000-0000-000000000009","name":"Ali Raza","role":"Student"}],"messages":[{"id":"m0000000-0000-0000-0000-000000000001","senderUserId":"{{TeacherId}}","senderName":"Ms Khan","body":"Bring your models on Friday.","sentAt":"2026-11-27T09:00:00","mine":false},{"id":"m0000000-0000-0000-0000-000000000002","senderUserId":"70000000-0000-0000-0000-000000000009","senderName":"Ali Raza","body":"Can I bring a friend?","sentAt":"2026-11-27T09:05:00","mine":true}],"archived":false}""".Replace("m0000000", "a0000000"));
+                    : Json($$"""{"id":"{{ConversationId}}","subject":"Science fair","people":[{"userId":"{{TeacherId}}","name":"Ms Khan","role":"Faculty"},{"userId":"70000000-0000-0000-0000-000000000009","name":"Ali Raza","role":"Student"}],"messages":[{"id":"m0000000-0000-0000-0000-000000000001","senderUserId":"{{TeacherId}}","senderName":"Ms Khan","body":"{{(FirstRemoved ? "" : "Bring your models on Friday.")}}","sentAt":"2026-11-27T09:00:00","mine":false,"removed":{{(FirstRemoved ? "true" : "false")}}},{"id":"m0000000-0000-0000-0000-000000000002","senderUserId":"70000000-0000-0000-0000-000000000009","senderName":"Ali Raza","body":"Can I bring a friend?","sentAt":"2026-11-27T09:05:00","mine":true}],"archived":false}""".Replace("m0000000", "a0000000"));
             if (path == "/api/v1/messages/contacts")
                 return Json($$"""[{"userId":"{{ParentId}}","name":"Nadia Raza","role":"Parent","detail":"Ali Raza","group":"Science (Class 9)"},{"userId":"{{TeacherId}}","name":"Mr Shah","role":"Admin","group":"Staff"}]""");
             if (path == "/api/v1/messages/conversations" && request.Method == HttpMethod.Post)
                 return Refuse
                     ? Json("""{"message":"You cannot write to one of these people."}""", HttpStatusCode.Forbidden)
                     : Json("""{"conversationIds":["c0000000-0000-0000-0000-000000000002","c0000000-0000-0000-0000-000000000003"]}""");
+            const string sg = "/api/v1/messages/safeguarding/";
+            if (path == sg + "reports" && request.Method == HttpMethod.Get)
+                return Json($$"""
+                    {"open":1,"reports":[{"id":"{{ReportId}}","reason":"WatchWords","status":"Open","outcome":null,"reportedAt":"2026-11-27T09:10:00","reportedBy":null,
+                      "senderUserId":"{{StudentId}}","senderName":"Ali Raza","senderRole":"Student","excerpt":"I want to die","subject":"Help","matchedWords":"want to die","messageHidden":false}],
+                     "pauses":[{"id":"{{PauseId}}","userId":"{{StudentId}}","name":"Omar Khan","role":"Student","until":"2026-12-01T09:00:00","pausedAt":"2026-11-27T09:00:00"}]}
+                    """);
+            if (path == sg + $"reports/{ReportId}")
+                return Json($$"""
+                    {"report":{"id":"{{ReportId}}","reason":"WatchWords","status":"Open","outcome":null,"reportedAt":"2026-11-27T09:10:00","reportedBy":null,
+                      "senderUserId":"{{StudentId}}","senderName":"Ali Raza","senderRole":"Student","excerpt":"I want to die","subject":"Help","matchedWords":"want to die","messageHidden":false},
+                     "note":null,"people":[{"userId":"{{TeacherId}}","name":"Ms Khan","role":"Faculty"},{"userId":"{{StudentId}}","name":"Ali Raza","role":"Student"}],
+                     "messages":[{"id":"a0000000-0000-0000-0000-000000000011","senderUserId":"{{TeacherId}}","senderName":"Ms Khan","body":"How are you today?","sentAt":"2026-11-27T09:00:00","isReported":false,"hasReports":false,"hidden":false},
+                                 {"id":"a0000000-0000-0000-0000-000000000012","senderUserId":"{{StudentId}}","senderName":"Ali Raza","body":"I want to die","sentAt":"2026-11-27T09:05:00","isReported":true,"hasReports":true,"hidden":false}],
+                     "earlierReportsAboutSender":2,"senderPausedUntil":null,"reviewNote":null,"reviewedBy":null,"reviewedAt":null,"pausedDays":null}
+                    """);
+            if (path == sg + "settings")
+                return Json("""{"watchWords":"kill myself\nwant to die","studentsMayStart":true,"defaultWatchWords":["kill myself","want to die"]}""");
             if (path.StartsWith("/api/v1/messages/", StringComparison.Ordinal) && request.Method == HttpMethod.Post) return Json("{}");
             if (path == "/api/v1/live/upcoming") return Json("[]");
 

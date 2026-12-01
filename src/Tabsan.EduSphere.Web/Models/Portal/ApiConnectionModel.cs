@@ -251,6 +251,8 @@ public class RoomsPageModel
 
 public class SessionIdentity
 {
+    /// <summary>The signed-in user's id (the token's sub). Pages compare it with owners ("your ticket", "your reply").</summary>
+    public Guid? UserId { get; set; }
     public string? UserName { get; set; }
     public string? Email { get; set; }
     public List<string> Roles { get; set; } = new();
@@ -1452,6 +1454,9 @@ public class MyEnrollmentItem
 // Final-Touches Phase 8 Stage 8.2 — expanded with student list and student own-courses view
 public class EnrollmentsPageModel
 {
+    /// <summary>The selected course's join code (null = off), when the user may manage it.</summary>
+    public string? JoinCode          { get; set; }
+    public bool   CanManageJoinCode  { get; set; }
     public bool   IsConnected        { get; set; }
     public string? Message           { get; set; }
     public bool   IsStudent          { get; set; }
@@ -2387,6 +2392,9 @@ public class RubricManagePageModel
     public RubricWebModel?  Rubric       { get; set; }
     public List<AssignmentItem> Assignments { get; set; } = new();
     public Guid?            SelectedAssignment { get; set; }
+    public bool             AiAvailable  { get; set; }
+    /// <summary>A rubric the AI drafted for the chosen assignment: it fills the create form.</summary>
+    public Tabsan.EduSphere.Application.AiTools.DraftRubricDto? AiDraft { get; set; }
 }
 
 public class RubricViewPageModel

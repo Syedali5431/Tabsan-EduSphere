@@ -29,6 +29,7 @@ public sealed class CommunityWorker : BackgroundService
             {
                 using var scope = _scopes.CreateScope();
                 var handled = await scope.ServiceProvider.GetRequiredService<CommunityService>().NotifyDueAsync(DateTime.UtcNow, stoppingToken);
+                handled += await scope.ServiceProvider.GetRequiredService<Tabsan.EduSphere.Application.Community.BookingService>().RemindDueAsync(DateTime.UtcNow, stoppingToken);
                 if (handled > 0) _logger.LogInformation("School news and forms: {Count} item(s) announced or reminded.", handled);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }

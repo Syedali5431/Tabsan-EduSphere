@@ -29,12 +29,17 @@ public sealed partial class SubmissionWorkspaceService
         IReadOnlyList<IncomingFile> files, CancellationToken ct = default)
         => SubmitCoreAsync(actor, assignmentId, textContent, files, legacyFileUrl: null, ct);
 
+    /// <summary>Submits with files, text and/or a link to a Google or Microsoft document the student works on.</summary>
+    public Task<WorkspaceResult<SubmissionDetailResponse>> SubmitAsync(WorkspaceActor actor, Guid assignmentId, string? textContent,
+        IReadOnlyList<IncomingFile> files, string? documentUrl, CancellationToken ct = default)
+        => SubmitCoreAsync(actor, assignmentId, textContent, files, legacyFileUrl: null, ct, documentUrl);
+
     public Task<WorkspaceResult<SubmissionDetailResponse>> SubmitLegacyAsync(WorkspaceActor actor, Guid assignmentId, string? fileUrl,
         string? textContent, CancellationToken ct = default)
         => SubmitCoreAsync(actor, assignmentId, textContent, [], string.IsNullOrWhiteSpace(fileUrl) ? null : fileUrl.Trim(), ct);
 
     private async Task<WorkspaceResult<SubmissionDetailResponse>> SubmitCoreAsync(WorkspaceActor actor, Guid assignmentId, string? textContent,
-        IReadOnlyList<IncomingFile> files, string? legacyFileUrl, CancellationToken ct)
+        IReadOnlyList<IncomingFile> files, string? legacyFileUrl, CancellationToken ct, string? documentUrl = null)
     {
         static WorkspaceResult<SubmissionDetailResponse> Fail(WorkspaceError e, string m) => WorkspaceResult<SubmissionDetailResponse>.Fail(e, m);
 
@@ -65,7 +70,10 @@ public sealed partial class SubmissionWorkspaceService
 
         var text = string.IsNullOrWhiteSpace(textContent) ? null : textContent.Trim();
         if (text is { Length: > 8000 }) return Fail(WorkspaceError.Invalid, "Text submissions are limited to 8000 characters.");
-        if (text is null && files.Count == 0 && legacyFileUrl is null) return Fail(WorkspaceError.Invalid, "Attach a file or add text before submitting.");
+        var document = string.IsNullOrWhiteSpace(documentUrl) ? null : documentUrl.Trim();
+        if (document is not null && Tabsan.EduSphere.Domain.Assignments.CloudDocument.Recognise(document) is null)
+            return Fail(WorkspaceError.Invalid, "That is not a link to a Google or Microsoft document.");
+        if (text is null && files.Count == 0 && legacyFileUrl is null && document is null) return Fail(WorkspaceError.Invalid, "Attach a file or add text before submitting.");
         if (files.Count > Assignment.MaxFilesPerAttempt) return Fail(WorkspaceError.Invalid, $"Attach at most {Assignment.MaxFilesPerAttempt} files.");
         if (files.Sum(f => f.Length) > Assignment.MaxAttemptTotalMb * 1024L * 1024L)
             return Fail(WorkspaceError.Invalid, $"All files together must be under {Assignment.MaxAttemptTotalMb} MB.");
@@ -107,6 +115,7 @@ public sealed partial class SubmissionWorkspaceService
                 _repo.Add(submission);
             }
             var attempt = submission.AddAttempt(text, legacyFileUrl, now, isLate);
+            attempt.SetDocument(document);
             _repo.Add(attempt);
             foreach (var legacy in attempt.Files) _repo.Add(legacy);
             foreach (var (file, saved) in stored)
@@ -130,6 +139,7 @@ public sealed partial class SubmissionWorkspaceService
                     }
                     mate.SetGroup(g.GroupId);
                     var mateAttempt = mate.AddAttempt(text, legacyFileUrl, now, isLate);
+                    mateAttempt.SetDocument(document);
                     _repo.Add(mateAttempt);
                     foreach (var legacy in mateAttempt.Files) _repo.Add(legacy);
                     foreach (var (file, saved) in stored)

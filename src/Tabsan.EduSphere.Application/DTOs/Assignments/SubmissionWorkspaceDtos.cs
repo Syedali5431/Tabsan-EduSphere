@@ -22,7 +22,8 @@ public sealed record AssignmentSettingsResponse(
     string PostingPolicy,
     bool ModeratedGrading,
     Guid? ModeratorUserId,
-    string? ModeratorName);
+    string? ModeratorName,
+    Tabsan.EduSphere.Domain.Assignments.CloudDocumentInfo? StarterDocument = null);
 
 /// <summary>A file arriving with a submission or comment (the stream belongs to the caller).</summary>
 public sealed record IncomingFile(string FileName, string? ContentType, long Length, Stream Content);
@@ -44,7 +45,8 @@ public sealed record SubmissionAttemptResponse(
     DateTime SubmittedAt,
     bool IsLate,
     string? TextContent,
-    IReadOnlyList<SubmissionFileResponse> Files);
+    IReadOnlyList<SubmissionFileResponse> Files,
+    Tabsan.EduSphere.Domain.Assignments.CloudDocumentInfo? Document = null);
 
 public sealed record SubmissionCommentResponse(
     Guid CommentId,

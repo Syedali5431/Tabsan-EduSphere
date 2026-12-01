@@ -43,6 +43,8 @@ public sealed class NewsInput
     public string? PublishAt { get; set; }
     public string? ExpiresAt { get; set; }
     public bool Pinned { get; set; }
+    /// <summary>People who can read the post may comment on it.</summary>
+    public bool AllowComments { get; set; }
 }
 
 /// <summary>Who an item is for, as the form posts it.</summary>

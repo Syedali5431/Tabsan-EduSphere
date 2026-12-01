@@ -1,0 +1,8 @@
+@model (string Emblem, string Color, string Name)
+@{
+    var symbol = Model.Emblem switch
+    {
+        "trophy" => "🏆", "medal" => "🏅", "book" => "📘", "rocket" => "🚀", "heart" => "❤", "lightbulb" => "💡", "globe" => "🌍", _ => "⭐"
+    };
+}
+<span class="badge-emblem" style="--badge-color: @Model.Color" aria-hidden="true" title="@Model.Name">@symbol</span>

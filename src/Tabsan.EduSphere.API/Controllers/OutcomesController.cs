@@ -201,7 +201,8 @@ public sealed class OutcomesController : ControllerBase
     {
         var offering = await _repo.GetOfferingAsync(offeringId, ct);
         if (offering is null) return NotFound();
-        return Outside(offering.TenantId, offering.CampusId, checkCampus: true) ? Forbid() : null;
+        if (Outside(offering.TenantId, null, checkCampus: false)) return Forbid();
+        return await _scope.CoversOfferingAsync(offeringId, offering.CampusId, ct) ? null : Forbid();
     }
 
     private async Task<IActionResult?> TargetDeniedAsync(string? targetType, Guid targetId, CancellationToken ct)

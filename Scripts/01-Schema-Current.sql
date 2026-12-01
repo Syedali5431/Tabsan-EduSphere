@@ -10696,3 +10696,1388 @@ GO
 COMMIT;
 GO
 
+
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128070815_ContentEditorPictures'
+)
+BEGIN
+    DECLARE @var0 sysname;
+    SELECT @var0 = [d].[name]
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[quizzes]') AND [c].[name] = N'Instructions');
+    IF @var0 IS NOT NULL EXEC(N'ALTER TABLE [quizzes] DROP CONSTRAINT [' + @var0 + '];');
+    ALTER TABLE [quizzes] ALTER COLUMN [Instructions] nvarchar(max) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128070815_ContentEditorPictures'
+)
+BEGIN
+    DECLARE @var1 sysname;
+    SELECT @var1 = [d].[name]
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[assignments]') AND [c].[name] = N'Description');
+    IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [assignments] DROP CONSTRAINT [' + @var1 + '];');
+    ALTER TABLE [assignments] ALTER COLUMN [Description] nvarchar(max) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128070815_ContentEditorPictures'
+)
+BEGIN
+    CREATE TABLE [editor_images] (
+        [Id] uniqueidentifier NOT NULL,
+        [StorageKey] nvarchar(500) NOT NULL,
+        [ContentType] nvarchar(50) NOT NULL,
+        [Length] bigint NOT NULL,
+        [UploadedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_editor_images] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128070815_ContentEditorPictures'
+)
+BEGIN
+    CREATE INDEX [IX_editor_images_user] ON [editor_images] ([UploadedByUserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128070815_ContentEditorPictures'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128070815_ContentEditorPictures', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- Courses that follow a template (template changes sent to every copy).
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128105731_TemplateFollowers'
+)
+BEGIN
+    CREATE TABLE [course_template_followers] (
+        [Id] uniqueidentifier NOT NULL,
+        [TemplateOfferingId] uniqueidentifier NOT NULL,
+        [OfferingId] uniqueidentifier NOT NULL,
+        [DateShiftDays] int NOT NULL,
+        [KeepPublished] bit NOT NULL,
+        [IsFollowing] bit NOT NULL,
+        [LastSyncedAt] datetime2 NULL,
+        [LastSyncedByUserId] uniqueidentifier NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_course_template_followers] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_course_template_followers_course_offerings_OfferingId] FOREIGN KEY ([OfferingId]) REFERENCES [course_offerings] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128105731_TemplateFollowers'
+)
+BEGIN
+    CREATE TABLE [course_copy_links] (
+        [Id] uniqueidentifier NOT NULL,
+        [FollowerId] uniqueidentifier NOT NULL,
+        [Kind] nvarchar(20) NOT NULL,
+        [SourceId] uniqueidentifier NOT NULL,
+        [TargetId] uniqueidentifier NOT NULL,
+        [SourceHash] nvarchar(64) NOT NULL,
+        [TargetHash] nvarchar(64) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_course_copy_links] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_course_copy_links_course_template_followers_FollowerId] FOREIGN KEY ([FollowerId]) REFERENCES [course_template_followers] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128105731_TemplateFollowers'
+)
+BEGIN
+    CREATE INDEX [IX_course_copy_links_follower_kind_source] ON [course_copy_links] ([FollowerId], [Kind], [SourceId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128105731_TemplateFollowers'
+)
+BEGIN
+    CREATE INDEX [IX_course_template_followers_offering] ON [course_template_followers] ([OfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128105731_TemplateFollowers'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_course_template_followers_template_offering] ON [course_template_followers] ([TemplateOfferingId], [OfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128105731_TemplateFollowers'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128105731_TemplateFollowers', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- Message safeguarding: reports, watch words, hidden messages and paused messaging.
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    ALTER TABLE [conversation_messages] ADD [HiddenAt] datetime2 NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    ALTER TABLE [conversation_messages] ADD [HiddenByUserId] uniqueidentifier NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    CREATE TABLE [message_reports] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [ConversationId] uniqueidentifier NOT NULL,
+        [MessageId] uniqueidentifier NOT NULL,
+        [SenderUserId] uniqueidentifier NOT NULL,
+        [ReportedByUserId] uniqueidentifier NULL,
+        [Reason] tinyint NOT NULL,
+        [Note] nvarchar(1000) NULL,
+        [MatchedWords] nvarchar(500) NULL,
+        [Status] tinyint NOT NULL,
+        [Outcome] tinyint NOT NULL,
+        [ReviewedByUserId] uniqueidentifier NULL,
+        [ReviewedAt] datetime2 NULL,
+        [ReviewNote] nvarchar(1000) NULL,
+        [HidMessage] bit NOT NULL,
+        [PausedDays] int NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_message_reports] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_message_reports_conversation_messages_MessageId] FOREIGN KEY ([MessageId]) REFERENCES [conversation_messages] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    CREATE TABLE [messaging_pauses] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [Until] datetime2 NOT NULL,
+        [PausedByUserId] uniqueidentifier NOT NULL,
+        [ReportId] uniqueidentifier NULL,
+        [LiftedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_messaging_pauses] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_messaging_pauses_users_UserId] FOREIGN KEY ([UserId]) REFERENCES [users] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    CREATE TABLE [messaging_settings] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [WatchWords] nvarchar(4000) NOT NULL,
+        [StudentsMayStart] bit NOT NULL,
+        [UpdatedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_messaging_settings] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    CREATE INDEX [IX_message_reports_message] ON [message_reports] ([MessageId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    CREATE INDEX [IX_message_reports_sender] ON [message_reports] ([SenderUserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    CREATE INDEX [IX_message_reports_tenant_status_created] ON [message_reports] ([TenantId], [Status], [CreatedAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    CREATE INDEX [IX_messaging_pauses_user_until] ON [messaging_pauses] ([UserId], [Until]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_messaging_settings_tenant] ON [messaging_settings] ([TenantId]) WHERE [TenantId] IS NOT NULL');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128111432_MessageSafeguarding'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128111432_MessageSafeguarding', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- Badges, course certificates and portfolios.
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE TABLE [badges] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [OfferingId] uniqueidentifier NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Description] nvarchar(500) NULL,
+        [Criteria] nvarchar(1000) NULL,
+        [Emblem] nvarchar(20) NOT NULL,
+        [Color] nvarchar(7) NOT NULL,
+        [Rule] tinyint NOT NULL,
+        [ModuleId] uniqueidentifier NULL,
+        [IssuesCertificate] bit NOT NULL,
+        [IsActive] bit NOT NULL,
+        [CreatedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_badges] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_badges_course_offerings_OfferingId] FOREIGN KEY ([OfferingId]) REFERENCES [course_offerings] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE TABLE [portfolios] (
+        [Id] uniqueidentifier NOT NULL,
+        [OwnerUserId] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [Title] nvarchar(150) NOT NULL,
+        [Summary] nvarchar(4000) NULL,
+        [Visibility] tinyint NOT NULL,
+        [ShareCode] nvarchar(16) NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_portfolios] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_portfolios_users_OwnerUserId] FOREIGN KEY ([OwnerUserId]) REFERENCES [users] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE TABLE [badge_awards] (
+        [Id] uniqueidentifier NOT NULL,
+        [BadgeId] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [AwardedByUserId] uniqueidentifier NULL,
+        [Note] nvarchar(500) NULL,
+        [VerificationCode] nvarchar(16) NOT NULL,
+        [RevokedAt] datetime2 NULL,
+        [RevokedByUserId] uniqueidentifier NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_badge_awards] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_badge_awards_badges_BadgeId] FOREIGN KEY ([BadgeId]) REFERENCES [badges] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_badge_awards_users_UserId] FOREIGN KEY ([UserId]) REFERENCES [users] ([Id]) ON DELETE NO ACTION
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE TABLE [portfolio_entries] (
+        [Id] uniqueidentifier NOT NULL,
+        [PortfolioId] uniqueidentifier NOT NULL,
+        [Kind] tinyint NOT NULL,
+        [Title] nvarchar(200) NOT NULL,
+        [Body] nvarchar(max) NULL,
+        [SubmissionId] uniqueidentifier NULL,
+        [BadgeAwardId] uniqueidentifier NULL,
+        [FileId] uniqueidentifier NULL,
+        [Url] nvarchar(1000) NULL,
+        [Position] int NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_portfolio_entries] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_portfolio_entries_portfolios_PortfolioId] FOREIGN KEY ([PortfolioId]) REFERENCES [portfolios] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE INDEX [IX_badge_awards_badge_user] ON [badge_awards] ([BadgeId], [UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_badge_awards_code] ON [badge_awards] ([VerificationCode]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE INDEX [IX_badge_awards_user] ON [badge_awards] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE INDEX [IX_badges_OfferingId] ON [badges] ([OfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE INDEX [IX_badges_tenant_offering] ON [badges] ([TenantId], [OfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE INDEX [IX_portfolio_entries_portfolio_position] ON [portfolio_entries] ([PortfolioId], [Position]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    CREATE INDEX [IX_portfolios_owner] ON [portfolios] ([OwnerUserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_portfolios_share_code] ON [portfolios] ([ShareCode]) WHERE [ShareCode] IS NOT NULL');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128113512_BadgesAndPortfolios'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128113512_BadgesAndPortfolios', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- Course activities: wikis, glossaries, databases and branching lessons.
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE TABLE [course_activities] (
+        [Id] uniqueidentifier NOT NULL,
+        [OfferingId] uniqueidentifier NOT NULL,
+        [Kind] tinyint NOT NULL,
+        [Title] nvarchar(200) NOT NULL,
+        [Description] nvarchar(max) NULL,
+        [IsPublished] bit NOT NULL,
+        [StudentsContribute] bit NOT NULL,
+        [NeedsApproval] bit NOT NULL,
+        [CreatedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_course_activities] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_course_activities_course_offerings_OfferingId] FOREIGN KEY ([OfferingId]) REFERENCES [course_offerings] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE TABLE [database_fields] (
+        [Id] uniqueidentifier NOT NULL,
+        [ActivityId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [FieldType] tinyint NOT NULL,
+        [Options] nvarchar(2000) NULL,
+        [Required] bit NOT NULL,
+        [Position] int NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_database_fields] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_database_fields_course_activities_ActivityId] FOREIGN KEY ([ActivityId]) REFERENCES [course_activities] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE TABLE [database_records] (
+        [Id] uniqueidentifier NOT NULL,
+        [ActivityId] uniqueidentifier NOT NULL,
+        [AuthorUserId] uniqueidentifier NOT NULL,
+        [ValuesJson] nvarchar(max) NOT NULL,
+        [Approved] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_database_records] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_database_records_course_activities_ActivityId] FOREIGN KEY ([ActivityId]) REFERENCES [course_activities] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE TABLE [glossary_entries] (
+        [Id] uniqueidentifier NOT NULL,
+        [ActivityId] uniqueidentifier NOT NULL,
+        [Term] nvarchar(150) NOT NULL,
+        [Definition] nvarchar(max) NOT NULL,
+        [Aliases] nvarchar(500) NULL,
+        [AuthorUserId] uniqueidentifier NOT NULL,
+        [Approved] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_glossary_entries] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_glossary_entries_course_activities_ActivityId] FOREIGN KEY ([ActivityId]) REFERENCES [course_activities] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE TABLE [lesson_attempts] (
+        [Id] uniqueidentifier NOT NULL,
+        [ActivityId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [CurrentPageId] uniqueidentifier NULL,
+        [Answered] int NOT NULL,
+        [Correct] int NOT NULL,
+        [FinishedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_lesson_attempts] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_lesson_attempts_course_activities_ActivityId] FOREIGN KEY ([ActivityId]) REFERENCES [course_activities] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE TABLE [lesson_pages] (
+        [Id] uniqueidentifier NOT NULL,
+        [ActivityId] uniqueidentifier NOT NULL,
+        [Title] nvarchar(200) NOT NULL,
+        [Body] nvarchar(max) NOT NULL,
+        [Question] nvarchar(1000) NULL,
+        [ChoicesJson] nvarchar(max) NOT NULL,
+        [Position] int NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_lesson_pages] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_lesson_pages_course_activities_ActivityId] FOREIGN KEY ([ActivityId]) REFERENCES [course_activities] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE TABLE [wiki_pages] (
+        [Id] uniqueidentifier NOT NULL,
+        [ActivityId] uniqueidentifier NOT NULL,
+        [Title] nvarchar(150) NOT NULL,
+        [Body] nvarchar(max) NOT NULL,
+        [Version] int NOT NULL,
+        [LastEditedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_wiki_pages] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_wiki_pages_course_activities_ActivityId] FOREIGN KEY ([ActivityId]) REFERENCES [course_activities] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE TABLE [wiki_revisions] (
+        [Id] uniqueidentifier NOT NULL,
+        [PageId] uniqueidentifier NOT NULL,
+        [Version] int NOT NULL,
+        [Body] nvarchar(max) NOT NULL,
+        [EditedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_wiki_revisions] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_wiki_revisions_wiki_pages_PageId] FOREIGN KEY ([PageId]) REFERENCES [wiki_pages] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE INDEX [IX_course_activities_offering] ON [course_activities] ([OfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE INDEX [IX_database_fields_activity_position] ON [database_fields] ([ActivityId], [Position]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE INDEX [IX_database_records_activity_created] ON [database_records] ([ActivityId], [CreatedAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE INDEX [IX_glossary_entries_activity_term] ON [glossary_entries] ([ActivityId], [Term]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE INDEX [IX_lesson_attempts_activity_student] ON [lesson_attempts] ([ActivityId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE INDEX [IX_lesson_pages_activity_position] ON [lesson_pages] ([ActivityId], [Position]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_wiki_pages_activity_title] ON [wiki_pages] ([ActivityId], [Title]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    CREATE INDEX [IX_wiki_revisions_page_version] ON [wiki_revisions] ([PageId], [Version]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128153819_CourseActivities'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128153819_CourseActivities', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- Video captions and in-video questions.
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128155416_VideoCaptionsAndQuestions'
+)
+BEGIN
+    CREATE TABLE [video_captions] (
+        [Id] uniqueidentifier NOT NULL,
+        [VideoId] uniqueidentifier NOT NULL,
+        [Language] nvarchar(12) NOT NULL,
+        [Label] nvarchar(60) NOT NULL,
+        [Vtt] nvarchar(max) NOT NULL,
+        [IsDefault] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_video_captions] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_video_captions_content_videos_VideoId] FOREIGN KEY ([VideoId]) REFERENCES [content_videos] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128155416_VideoCaptionsAndQuestions'
+)
+BEGIN
+    CREATE TABLE [video_questions] (
+        [Id] uniqueidentifier NOT NULL,
+        [VideoId] uniqueidentifier NOT NULL,
+        [AtSeconds] int NOT NULL,
+        [Question] nvarchar(1000) NOT NULL,
+        [ChoicesJson] nvarchar(max) NOT NULL,
+        [Explanation] nvarchar(2000) NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_video_questions] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_video_questions_content_videos_VideoId] FOREIGN KEY ([VideoId]) REFERENCES [content_videos] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128155416_VideoCaptionsAndQuestions'
+)
+BEGIN
+    CREATE TABLE [video_question_answers] (
+        [Id] uniqueidentifier NOT NULL,
+        [QuestionId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Choice] int NOT NULL,
+        [Correct] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_video_question_answers] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_video_question_answers_video_questions_QuestionId] FOREIGN KEY ([QuestionId]) REFERENCES [video_questions] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128155416_VideoCaptionsAndQuestions'
+)
+BEGIN
+    CREATE INDEX [IX_video_captions_video] ON [video_captions] ([VideoId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128155416_VideoCaptionsAndQuestions'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_video_question_answers_question_student] ON [video_question_answers] ([QuestionId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128155416_VideoCaptionsAndQuestions'
+)
+BEGIN
+    CREATE INDEX [IX_video_questions_video_time] ON [video_questions] ([VideoId], [AtSeconds]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128155416_VideoCaptionsAndQuestions'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128155416_VideoCaptionsAndQuestions', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- Google and Microsoft documents in assignments (starting documents and document links).
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128160410_CloudDocuments'
+)
+BEGIN
+    ALTER TABLE [submission_attempts] ADD [DocumentUrl] nvarchar(1000) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128160410_CloudDocuments'
+)
+BEGIN
+    ALTER TABLE [assignments] ADD [StarterDocumentUrl] nvarchar(1000) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128160410_CloudDocuments'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128160410_CloudDocuments', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+
+-- Insights: students at risk (kept risk checks and follow-ups) and saved custom reports (report builder).
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128163019_Insights'
+)
+BEGIN
+    CREATE TABLE [custom_reports] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [OwnerUserId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(120) NOT NULL,
+        [Description] nvarchar(500) NULL,
+        [Source] nvarchar(40) NOT NULL,
+        [ColumnsJson] nvarchar(2000) NOT NULL,
+        [FiltersJson] nvarchar(4000) NOT NULL,
+        [SortColumn] nvarchar(60) NULL,
+        [SortDescending] bit NOT NULL,
+        [GroupByColumn] nvarchar(60) NULL,
+        [Aggregate] nvarchar(10) NOT NULL,
+        [SharedWithRoles] nvarchar(100) NOT NULL,
+        [Schedule] int NOT NULL,
+        [NextSendAt] datetime2 NULL,
+        [LastSentAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_custom_reports] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128163019_Insights'
+)
+BEGIN
+    CREATE TABLE [student_risk_flags] (
+        [Id] uniqueidentifier NOT NULL,
+        [OfferingId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Level] int NOT NULL,
+        [Score] int NOT NULL,
+        [ReasonsJson] nvarchar(4000) NOT NULL,
+        [EvaluatedAt] datetime2 NOT NULL,
+        [FlaggedAt] datetime2 NULL,
+        [NotifiedLevel] int NOT NULL,
+        [AcknowledgedAt] datetime2 NULL,
+        [AcknowledgedByUserId] uniqueidentifier NULL,
+        [AcknowledgedLevel] int NULL,
+        [AcknowledgedNote] nvarchar(500) NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_student_risk_flags] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_student_risk_flags_course_offerings_OfferingId] FOREIGN KEY ([OfferingId]) REFERENCES [course_offerings] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_student_risk_flags_student_profiles_StudentProfileId] FOREIGN KEY ([StudentProfileId]) REFERENCES [student_profiles] ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128163019_Insights'
+)
+BEGIN
+    CREATE INDEX [IX_custom_reports_next_send] ON [custom_reports] ([NextSendAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128163019_Insights'
+)
+BEGIN
+    CREATE INDEX [IX_custom_reports_owner] ON [custom_reports] ([OwnerUserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128163019_Insights'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_student_risk_flags_offering_student] ON [student_risk_flags] ([OfferingId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128163019_Insights'
+)
+BEGIN
+    CREATE INDEX [IX_student_risk_flags_student_level] ON [student_risk_flags] ([StudentProfileId], [Level]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128163019_Insights'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128163019_Insights', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- Course join codes: students join a course with the code their teacher shares.
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128203333_CourseJoinCodes'
+)
+BEGIN
+    ALTER TABLE [course_offerings] ADD [JoinCode] nvarchar(12) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128203333_CourseJoinCodes'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_course_offerings_join_code] ON [course_offerings] ([JoinCode]) WHERE [JoinCode] IS NOT NULL');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128203333_CourseJoinCodes'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128203333_CourseJoinCodes', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- Bookings: parent-teacher interviews and office hours (sets of times, times and bookings).
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    CREATE TABLE [booking_schedules] (
+        [Id] uniqueidentifier NOT NULL,
+        [OfferingId] uniqueidentifier NOT NULL,
+        [OrganiserUserId] uniqueidentifier NOT NULL,
+        [Title] nvarchar(120) NOT NULL,
+        [Details] nvarchar(1000) NULL,
+        [Audience] int NOT NULL,
+        [Location] nvarchar(200) NULL,
+        [MeetingLink] nvarchar(500) NULL,
+        [ClosesAt] datetime2 NULL,
+        [IsOpen] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_booking_schedules] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_booking_schedules_course_offerings_OfferingId] FOREIGN KEY ([OfferingId]) REFERENCES [course_offerings] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    CREATE TABLE [booking_slots] (
+        [Id] uniqueidentifier NOT NULL,
+        [ScheduleId] uniqueidentifier NOT NULL,
+        [StartsAt] datetime2 NOT NULL,
+        [EndsAt] datetime2 NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_booking_slots] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_booking_slots_booking_schedules_ScheduleId] FOREIGN KEY ([ScheduleId]) REFERENCES [booking_schedules] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    CREATE TABLE [slot_bookings] (
+        [Id] uniqueidentifier NOT NULL,
+        [SlotId] uniqueidentifier NOT NULL,
+        [ScheduleId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [BookedByUserId] uniqueidentifier NOT NULL,
+        [Note] nvarchar(300) NULL,
+        [BookedAt] datetime2 NOT NULL,
+        [CancelledAt] datetime2 NULL,
+        [CancelledByUserId] uniqueidentifier NULL,
+        [RemindedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_slot_bookings] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_slot_bookings_booking_slots_SlotId] FOREIGN KEY ([SlotId]) REFERENCES [booking_slots] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_slot_bookings_student_profiles_StudentProfileId] FOREIGN KEY ([StudentProfileId]) REFERENCES [student_profiles] ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    CREATE INDEX [IX_booking_schedules_offering] ON [booking_schedules] ([OfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    CREATE INDEX [IX_booking_slots_schedule_start] ON [booking_slots] ([ScheduleId], [StartsAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    CREATE INDEX [IX_booking_slots_start] ON [booking_slots] ([StartsAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_slot_bookings_slot_active] ON [slot_bookings] ([SlotId]) WHERE [CancelledAt] IS NULL');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    CREATE INDEX [IX_slot_bookings_student] ON [slot_bookings] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_slot_bookings_student_active] ON [slot_bookings] ([ScheduleId], [StudentProfileId]) WHERE [CancelledAt] IS NULL');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128204530_Bookings'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128204530_Bookings', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- School news comments (and comments switch), and event reminders (when repliers were reminded).
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128210116_NewsCommentsAndEventReminders'
+)
+BEGIN
+    ALTER TABLE [school_events] ADD [RemindedAt] datetime2 NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128210116_NewsCommentsAndEventReminders'
+)
+BEGIN
+    ALTER TABLE [news_posts] ADD [AllowComments] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128210116_NewsCommentsAndEventReminders'
+)
+BEGIN
+    CREATE TABLE [news_comments] (
+        [Id] uniqueidentifier NOT NULL,
+        [PostId] uniqueidentifier NOT NULL,
+        [AuthorUserId] uniqueidentifier NOT NULL,
+        [Body] nvarchar(1000) NOT NULL,
+        [HiddenAt] datetime2 NULL,
+        [HiddenByUserId] uniqueidentifier NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_news_comments] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_news_comments_news_posts_PostId] FOREIGN KEY ([PostId]) REFERENCES [news_posts] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128210116_NewsCommentsAndEventReminders'
+)
+BEGIN
+    CREATE INDEX [IX_news_comments_post] ON [news_comments] ([PostId], [CreatedAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128210116_NewsCommentsAndEventReminders'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128210116_NewsCommentsAndEventReminders', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
+-- House points: houses, which house each student is in, and points given.
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    CREATE TABLE [houses] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [Name] nvarchar(60) NOT NULL,
+        [Colour] nvarchar(7) NOT NULL,
+        [Motto] nvarchar(120) NULL,
+        [IsActive] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_houses] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    CREATE TABLE [house_members] (
+        [Id] uniqueidentifier NOT NULL,
+        [HouseId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_house_members] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_house_members_houses_HouseId] FOREIGN KEY ([HouseId]) REFERENCES [houses] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_house_members_student_profiles_StudentProfileId] FOREIGN KEY ([StudentProfileId]) REFERENCES [student_profiles] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    CREATE TABLE [house_point_awards] (
+        [Id] uniqueidentifier NOT NULL,
+        [HouseId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NULL,
+        [Points] int NOT NULL,
+        [Reason] nvarchar(200) NOT NULL,
+        [AwardedByUserId] uniqueidentifier NOT NULL,
+        [AwardedAt] datetime2 NOT NULL,
+        [OfferingId] uniqueidentifier NULL,
+        [RemovedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_house_point_awards] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_house_point_awards_houses_HouseId] FOREIGN KEY ([HouseId]) REFERENCES [houses] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_house_point_awards_student_profiles_StudentProfileId] FOREIGN KEY ([StudentProfileId]) REFERENCES [student_profiles] ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    CREATE INDEX [IX_house_members_house] ON [house_members] ([HouseId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_house_members_student] ON [house_members] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    CREATE INDEX [IX_house_point_awards_house] ON [house_point_awards] ([HouseId], [AwardedAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    CREATE INDEX [IX_house_point_awards_student] ON [house_point_awards] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    CREATE INDEX [IX_houses_tenant_name] ON [houses] ([TenantId], [Name]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261128211710_HousePoints'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261128211710_HousePoints', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO

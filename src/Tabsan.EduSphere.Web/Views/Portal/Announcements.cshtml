@@ -134,7 +134,7 @@
                 <input name="title" class="form-control" placeholder="@T["Announcement title..."]" required />
             </div>
             <div class="mb-2">
-                <textarea name="body" class="form-control" rows="3" placeholder="Message..." required></textarea>
+                <textarea name="body" class="form-control" rows="5" placeholder="@T["Message..."]" aria-label="@T["Message"]" required data-rich-editor data-rich-ai></textarea>
             </div>
             <div class="form-text mb-2">
                 @if (Model.OfferingId != System.Guid.Empty)
@@ -179,7 +179,7 @@ else
                 {
                     <tr>
                         <td class="fw-semibold">@a.Title@if (a.Ids.Count > 1) { <span class="badge bg-info-subtle text-info-emphasis ms-1" title="@T["Department-wide announcement"]">@T.Format("{0} offerings", a.Ids.Count)</span> }</td>
-                        <td>@a.Body</td>
+                        <td><div class="rich-content small">@RichContent.Show(a.Body)</div></td>
                         <td>@a.AuthorName</td>
                         <td class="text-muted">@a.PostedAt.ToString("MMM dd, yyyy HH:mm")</td>
                         <td>
@@ -216,4 +216,8 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/rich-editor.js" asp-append-version="true" defer></script>
 }

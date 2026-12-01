@@ -170,9 +170,8 @@ public sealed class SimilarityController : ControllerBase
         if (await _repo.GetOfferingScopeAsync(offeringId, ct) is not { } scope) return NotFound();
         if (_scope.IsSuperAdmin()) return null;
         var tenant = _scope.GetTenantId();
-        var campus = _scope.GetCampusId();
         if (tenant.HasValue && scope.TenantId != tenant) return Forbid();
-        if (campus.HasValue && scope.CampusId != campus) return Forbid();
+        if (!await _scope.CoversOfferingAsync(offeringId, scope.CampusId, ct)) return Forbid();
         return null;
     }
 

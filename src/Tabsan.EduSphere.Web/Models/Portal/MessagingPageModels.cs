@@ -48,3 +48,65 @@ public static class MessageFormat
     /// <summary>The groups the API sends as words (others are course titles, shown as they are).</summary>
     public static bool IsKnownGroup(string? group) => group is "Teachers" or "Office" or "Students" or "Parents" or "Staff";
 }
+
+/// <summary>Message safeguarding: open (or reviewed) reports, paused messaging and the school's message settings.</summary>
+public sealed class MessageSafeguardingPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public bool Closed { get; set; }
+    public int Page { get; set; }
+    public SafeguardingQueueDto? Queue { get; set; }
+    public MessagingSettingsDto? Settings { get; set; }
+}
+
+/// <summary>One report with the messages around it, and its review.</summary>
+public sealed class MessageReportPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public MessageReportDto? Report { get; set; }
+}
+
+/// <summary>Badges of a course (or of the school), with the chosen badge's awards.</summary>
+public sealed class BadgesPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public List<Tabsan.EduSphere.Web.Models.Portal.LookupItem> Offerings { get; set; } = [];
+    public Guid? OfferingId { get; set; }
+    public Tabsan.EduSphere.Application.Achievements.CourseBadgesDto? Badges { get; set; }
+    public Guid? BadgeId { get; set; }
+    public string? Search { get; set; }
+    public Tabsan.EduSphere.Application.Achievements.BadgeAwardsDto? Awards { get; set; }
+    public bool IsAdmin { get; set; }
+}
+
+public sealed class MyBadgesPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public List<Tabsan.EduSphere.Application.Achievements.MyBadgeDto> Badges { get; set; } = [];
+}
+
+/// <summary>The student's portfolios, or (staff) the portfolios shared with the school.</summary>
+public sealed class PortfoliosPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public bool IsStaff { get; set; }
+    public string? Search { get; set; }
+    public List<Tabsan.EduSphere.Application.Achievements.PortfolioSummaryDto> Mine { get; set; } = [];
+    public List<Tabsan.EduSphere.Application.Achievements.PortfolioSummaryDto> Shared { get; set; } = [];
+}
+
+public sealed class PortfolioPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public Tabsan.EduSphere.Application.Achievements.PortfolioDto? Portfolio { get; set; }
+    public List<Tabsan.EduSphere.Application.Achievements.PortfolioWorkDto> Work { get; set; } = [];
+    public List<Tabsan.EduSphere.Application.Achievements.MyBadgeDto> Badges { get; set; } = [];
+    /// <summary>The portal's own address, for the portfolio's share link.</summary>
+    public string? BaseUrl { get; set; }
+}

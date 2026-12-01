@@ -134,6 +134,118 @@ public class CourseCopyWebIntegrationTests : IClassFixture<WebApplicationFactory
         Assert.Contains("1 میں سے 1 منتخب", urdu);       // 1 of 1 chosen
     }
 
+    [Fact]
+    public async Task ImportAndExport_DownloadThePackage_AndImportShowsWhatCameIn()
+    {
+        var api = new FakeApi("Faculty");
+        using var client = await SignedInClientAsync(api);
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/CourseCopy?offeringId={TargetId}"));
+        Assert.Contains("data-course-exchange", html);
+        Assert.Contains($"href=\"/Portal/ExportCourse?offeringId={TargetId}\"", html);
+
+        var exported = await client.GetAsync($"/Portal/ExportCourse?offeringId={TargetId}");
+        Assert.Equal(HttpStatusCode.OK, exported.StatusCode);
+        Assert.Equal("ENG7-Term-2.imscc", exported.Content.Headers.ContentDisposition!.FileNameStar ?? exported.Content.Headers.ContentDisposition.FileName!.Trim('"'));
+        Assert.Equal("PK"u8.ToArray(), (await exported.Content.ReadAsByteArrayAsync())[..2]);
+
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent(TokenOf(html)), "__RequestVerificationToken" },
+            { new StringContent(TargetId), "offeringId" },
+            { new ByteArrayContent("PK-moodle"u8.ToArray()), "file", "science.mbz" }
+        };
+        var imported = await client.PostAsync("/Portal/ImportCourse", form);
+        Assert.Equal(HttpStatusCode.Redirect, imported.StatusCode);
+        Assert.Contains($"POST /api/v1/course-copy/offerings/{TargetId}/import", api.Writes);
+        Assert.Contains("filename=science.mbz", api.Body("POST", $"/api/v1/course-copy/offerings/{TargetId}/import"));
+        var after = WebUtility.HtmlDecode(await client.GetStringAsync(imported.Headers.Location!.ToString()));
+        Assert.Contains("data-import-result", after);
+        Assert.Contains("The Moodle backup was imported. Everything is hidden from students until you publish it.", after);
+        Assert.Contains("Quizzes: 1 (3 questions)", after);
+        Assert.Contains("Not supported (wiki): Class wiki", after);
+
+        api.Refuse = true;
+        using var bad = new MultipartFormDataContent
+        {
+            { new StringContent(TokenOf(html)), "__RequestVerificationToken" },
+            { new StringContent(TargetId), "offeringId" },
+            { new ByteArrayContent("hello"u8.ToArray()), "file", "notes.txt" }
+        };
+        var refused = await client.PostAsync("/Portal/ImportCourse", bad);
+        Assert.Contains("The file is not a Common Cartridge, a Moodle backup or a QTI quiz.", WebUtility.HtmlDecode(await client.GetStringAsync(refused.Headers.Location!.ToString())));
+    }
+
+    [Fact]
+    public async Task FollowingCourse_BringsInTheTemplatesChanges_OrStopsFollowing()
+    {
+        var api = new FakeApi("Faculty")
+        {
+            FollowingJson = $$"""[{"templateOfferingId":"{{TemplateId}}","templateName":"English starter","courseCode":"ENG7","courseTitle":"English 7","semesterName":"Term 0","following":true,"stillTemplate":true,"followingSince":"2026-11-01T09:00:00","lastSyncedAt":null}]"""
+        };
+        using var client = await SignedInClientAsync(api);
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/CourseCopy?offeringId={TargetId}"));
+        Assert.Contains("data-template-following", page);
+        Assert.Contains($"data-followed=\"{TemplateId}\"", page);
+        Assert.Contains("Last brought up to date: Not yet", page);
+        Assert.Contains("Bring in the latest changes", page);
+        Assert.DoesNotContain("data-template-followers", page); // this course is not a template
+
+        var pulled = await client.PostAsync("/Portal/SyncFromTemplate", Form(TokenOf(page), ("offeringId", TargetId), ("templateId", TemplateId)));
+        Assert.EndsWith("#template-following", pulled.Headers.Location!.ToString());
+        Assert.Contains($"POST /api/v1/course-copy/offerings/{TargetId}/following/{TemplateId}/sync", api.Writes);
+        var after = WebUtility.HtmlDecode(await client.GetStringAsync(pulled.Headers.Location!.ToString()));
+        Assert.Contains("data-sync-result", after);
+        Assert.Contains("No longer in the template: 1", after);
+        Assert.Contains("data-sync-note=\"removed\"", after);
+        Assert.Contains("No longer in the template. It is still in this course.", after);
+
+        var stopped = await client.PostAsync("/Portal/SetTemplateFollowing", Form(TokenOf(page), ("offeringId", TargetId), ("templateId", TemplateId), ("following", "false")));
+        Assert.Equal("""{"following":false}""", api.Body("PUT", $"/api/v1/course-copy/offerings/{TargetId}/following/{TemplateId}"));
+        Assert.Contains("The course no longer follows the template. Nothing in it has changed.", WebUtility.HtmlDecode(await client.GetStringAsync(stopped.Headers.Location!.ToString())));
+    }
+
+    [Fact]
+    public async Task Template_ListsItsFollowers_AndSendsItsChanges()
+    {
+        var api = new FakeApi("Admin")
+        {
+            IsTemplate = true,
+            FollowersJson = $$"""[{"offeringId":"{{SourceId}}","courseCode":"ENG7","courseTitle":"English 7","semesterName":"Term 1","teacherName":"Ms Khan","following":true,"followingSince":"2026-11-01T09:00:00","lastSyncedAt":"2026-11-20T10:30:00","dateShiftDays":182}]"""
+        };
+        using var client = await SignedInClientAsync(api);
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/CourseCopy?offeringId={TargetId}"));
+        Assert.Contains("data-template-followers", page);
+        Assert.Contains($"data-follower=\"{SourceId}\"", page);
+        Assert.Contains("20 Nov 2026 10:30 UTC", page);
+        Assert.Contains("data-sync-followers", page);
+
+        var sent = await client.PostAsync("/Portal/SyncTemplateFollowers", Form(TokenOf(page), ("offeringId", TargetId)));
+        Assert.EndsWith("#template-followers", sent.Headers.Location!.ToString());
+        var after = WebUtility.HtmlDecode(await client.GetStringAsync(sent.Headers.Location!.ToString()));
+        Assert.Contains("The template's changes were sent.", after);
+        Assert.Contains("Updated: 2", after);
+        Assert.Contains("Kept as changed in the course: 1", after);
+        Assert.Contains("Changed in this course, so the course's own version was kept.", after);
+        Assert.Contains("The course was not found.", after);
+    }
+
+    [Fact]
+    public async Task CopyingFromATemplate_OffersToFollowIt()
+    {
+        var api = new FakeApi("Faculty") { PreviewOfTemplate = true };
+        using var client = await SignedInClientAsync(api);
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/CourseCopy?offeringId={TargetId}&sourceId={TemplateId}"));
+        Assert.Contains("data-copy-follow", page);
+        Assert.Contains("Keep this course up to date with the template", page);
+        await client.PostAsync("/Portal/CopyCourseContent", Form(TokenOf(page), ("offeringId", TargetId), ("sourceId", TemplateId),
+            ("items", $"modules:{ModuleId}"), ("shiftDays", "0"), ("followTemplate", "true")));
+        using var body = JsonDocument.Parse(api.Body("POST", $"/api/v1/course-copy/offerings/{TargetId}/copy"));
+        Assert.True(body.RootElement.GetProperty("followTemplate").GetBoolean());
+
+        var plain = WebUtility.HtmlDecode(await (await SignedInClientAsync(new FakeApi("Faculty"))).GetStringAsync($"/Portal/CourseCopy?offeringId={TargetId}&sourceId={SourceId}"));
+        Assert.DoesNotContain("data-copy-follow", plain); // not a template
+    }
+
     // ── helpers ──
 
     private static string TokenOf(string html)
@@ -173,6 +285,9 @@ public class CourseCopyWebIntegrationTests : IClassFixture<WebApplicationFactory
         public bool Copied { get; set; }
         public bool Refuse { get; set; }
         public bool IsTemplate { get; set; }
+        public bool PreviewOfTemplate { get; set; }
+        public string FollowersJson { get; set; } = "[]";
+        public string FollowingJson { get; set; } = "[]";
         public IEnumerable<string> Writes => _writes.Select(w => $"{w.Method} {w.Path}");
         public string Body(string method, string path) => _writes.Last(w => w.Method == method && w.Path == path).Body;
 
@@ -207,10 +322,21 @@ public class CourseCopyWebIntegrationTests : IClassFixture<WebApplicationFactory
 
             const string copy = "/api/v1/course-copy/offerings/" + TargetId;
             if (path == copy + "/sources")
-                return Json($$"""{"target":{{Offering(TargetId, "Term 2", "Ms Khan")}},"sources":[{{Offering(TemplateId, "Term 0", "Mr Shah", "English starter")}},{{Offering(SourceId, "Term 1", "Ms Khan", mine: true)}}]}""");
+                return Json($$"""{"target":{{Offering(TargetId, "Term 2", "Ms Khan", IsTemplate ? "English 7 course" : null)}},"sources":[{{Offering(TemplateId, "Term 0", "Mr Shah", "English starter")}},{{Offering(SourceId, "Term 1", "Ms Khan", mine: true)}}]}""");
+            if (path == copy + "/followers") return Json(FollowersJson);
+            if (path == copy + "/following") return Json(FollowingJson);
+            if (path == copy + "/followers/sync")
+                return Json($$"""
+                    [{"offeringId":"{{SourceId}}","course":"ENG7 — English 7 · Term 1","updated":2,"added":1,"kept":1,"removedInTemplate":0,
+                      "notes":[{"reason":"kept","title":"Atlas","count":1}]},
+                     {"offeringId":"{{PoemId}}","course":"ENG7 — English 7 · Term 3","updated":0,"added":0,"kept":0,"removedInTemplate":0,"notes":[],"error":"The course was not found."}]
+                    """);
+            if (path == copy + $"/following/{TemplateId}/sync")
+                return Json($$"""{"offeringId":"{{TargetId}}","course":"ENG7 — English 7 · Term 2","updated":0,"added":0,"kept":0,"removedInTemplate":1,"notes":[{"reason":"removed","title":"Old page","count":1}]}""");
+            if (path == copy + $"/following/{TemplateId}" && request.Method == HttpMethod.Put) return new HttpResponseMessage(HttpStatusCode.NoContent);
             if (path == copy + "/preview")
                 return Json($$"""
-                    {"source":{{Offering(SourceId, "Term 1", "Ms Khan")}},"target":{{Offering(TargetId, "Term 2", "Ms Khan")}},"suggestedShiftDays":182,
+                    {"source":{{(PreviewOfTemplate ? Offering(TemplateId, "Term 0", "Mr Shah", "English starter") : Offering(SourceId, "Term 1", "Ms Khan"))}},"target":{{Offering(TargetId, "Term 2", "Ms Khan")}},"suggestedShiftDays":182,
                      "parts":[
                        {"part":"modules","count":1,"items":[{"id":"{{ModuleId}}","title":"Week 1 — Rivers","week":1,"count":5,"published":true}]},
                        {"part":"assignments","count":2,"items":[{"id":"{{EssayId}}","title":"Essay on rivers","dueDate":"2026-02-16T00:00:00","published":true},{"id":"{{PoemId}}","title":"Poem","dueDate":"2026-03-04T00:00:00","published":false}]},
@@ -229,6 +355,18 @@ public class CourseCopyWebIntegrationTests : IClassFixture<WebApplicationFactory
                 return Json($$"""{"offeringId":"{{TargetId}}","name":"English starter","scope":"Institution","courseCode":"ENG7","courseTitle":"English 7","semesterName":"Term 2"}""", HttpStatusCode.Created);
             if (path == copy + "/template" && request.Method == HttpMethod.Delete)
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
+            if (path == copy + "/export")
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent("PK\u0003\u0004package"u8.ToArray())
+                    {
+                        Headers = { ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/zip"), ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment") { FileName = "ENG7-Term-2.imscc" } }
+                    }
+                };
+            if (path == copy + "/import")
+                return Refuse
+                    ? Json("""{"message":"The file is not a Common Cartridge, a Moodle backup or a QTI quiz."}""", HttpStatusCode.BadRequest)
+                    : Json("""{"format":"Moodle backup","modules":1,"pages":1,"links":1,"assignments":1,"quizzes":1,"questions":3,"files":0,"skipped":["Not supported (wiki): Class wiki"]}""", HttpStatusCode.Created);
             if (path == copy + "/copy")
                 return Refuse
                     ? Json("""{"message":"You cannot copy from that course."}""", HttpStatusCode.Forbidden)

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Tabsan.EduSphere.Application.Interfaces;
 using Tabsan.EduSphere.Domain.Auditing;
 using Tabsan.EduSphere.Domain.Interfaces;
 using Tabsan.EduSphere.Domain.Lms;
@@ -15,7 +16,7 @@ namespace Tabsan.EduSphere.Application.Lms;
 /// their departments; teachers the courses of their departments and those they teach. Templates are shared by admins with
 /// the course's department or with the whole school. Copies stay within one school.</para>
 /// </summary>
-public sealed class CourseCopyService
+public sealed partial class CourseCopyService
 {
     /// <summary>Dates move by at most ten years either way.</summary>
     public const int MaxShiftDays = 3660;
@@ -26,11 +27,13 @@ public sealed class CourseCopyService
 
     private readonly ICourseCopyStore _store;
     private readonly IAuditService? _audit;
+    private readonly IMediaStorageService? _media;
 
-    public CourseCopyService(ICourseCopyStore store, IAuditService? audit = null)
+    public CourseCopyService(ICourseCopyStore store, IAuditService? audit = null, IMediaStorageService? media = null)
     {
         _store = store;
         _audit = audit;
+        _media = media;
     }
 
     public static bool IsSuperAdmin(string? role) => string.Equals(role, "SuperAdmin", StringComparison.OrdinalIgnoreCase);
@@ -103,8 +106,9 @@ public sealed class CourseCopyService
         if (request.ShiftDays is < -MaxShiftDays or > MaxShiftDays)
             return CourseCopyResult<CourseCopyResultDto>.Invalid($"Dates can move by at most {MaxShiftDays} days.");
 
-        var (source, target, _, error) = await ResolveAsync<CourseCopyResultDto>(actor, targetId, request.SourceOfferingId, ct);
+        var (source, target, template, error) = await ResolveAsync<CourseCopyResultDto>(actor, targetId, request.SourceOfferingId, ct);
         if (error is not null) return error;
+        if (request.FollowTemplate && template is null) return CourseCopyResult<CourseCopyResultDto>.Invalid("Only a template can be followed.");
 
         var content = await _store.ReadAsync(source!, ct);
         var itemIds = request.ItemIds is { Count: > 0 } ids ? ids.ToHashSet() : null;
@@ -114,13 +118,14 @@ public sealed class CourseCopyService
 
         var summary = JsonSerializer.Serialize(new RunSummary(outcome.Copied, outcome.NotCopied), Json);
         var run = new CourseCopyRun(source!.OfferingId, targetId, actor.UserId, request.ShiftDays, request.KeepPublished, summary, now);
+        if (request.FollowTemplate) await FollowAsync(source, target!, content, outcome, request, now, ct);
         await _store.SaveCopyAsync(outcome.Copy, run, ct);
         if (_audit is not null)
             await _audit.LogAsync(new AuditLog("CourseContentCopied", "CourseOffering", targetId.ToString(), actorUserId: actor.UserId, actorRole: actor.Role,
-                newValuesJson: JsonSerializer.Serialize(new { source = source.OfferingId, run = run.Id, request.ShiftDays, request.KeepPublished, copied = outcome.Copied }, Json)), ct);
+                newValuesJson: JsonSerializer.Serialize(new { source = source.OfferingId, run = run.Id, request.ShiftDays, request.KeepPublished, request.FollowTemplate, copied = outcome.Copied }, Json)), ct);
 
         return CourseCopyResult<CourseCopyResultDto>.Success(
-            new CourseCopyResultDto(run.Id, outcome.Copied, outcome.NotCopied, request.ShiftDays, request.KeepPublished), 201);
+            new CourseCopyResultDto(run.Id, outcome.Copied, outcome.NotCopied, request.ShiftDays, request.KeepPublished, request.FollowTemplate), 201);
     }
 
     /// <summary>Copies made into the course, newest first.</summary>

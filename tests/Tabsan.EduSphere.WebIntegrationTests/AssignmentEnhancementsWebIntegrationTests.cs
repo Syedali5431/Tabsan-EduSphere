@@ -160,6 +160,43 @@ public class AssignmentEnhancementsWebIntegrationTests : IClassFixture<WebApplic
     }
 
     [Fact]
+    public async Task Student_HandsIn_AGoogleOrMicrosoftDocument()
+    {
+        var api = new FakeApi("Student") { CloudDocs = true };
+        using var client = await SignedInClientAsync(api);
+        var page = await client.GetStringAsync($"/Portal/AssignmentSubmission?assignmentId={AssignmentId}");
+        Assert.Contains("data-starter-document", page);
+        Assert.Contains("href=\"https://docs.google.com/document/d/1StarterDocumentId0/copy\"", page);
+        Assert.Contains("name=\"documentUrl\"", page);
+        Assert.Contains("data-attempt-document", page);
+        Assert.Contains("href=\"https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/edit\"", page);
+
+        var form = new MultipartFormDataContent
+        {
+            { new StringContent(Token(page)), "__RequestVerificationToken" },
+            { new StringContent(AssignmentId), "assignmentId" },
+            { new StringContent("https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/edit"), "documentUrl" }
+        };
+        var submitted = await client.PostAsync("/Portal/SubmitAssignmentFiles", form);
+        Assert.Equal(HttpStatusCode.Redirect, submitted.StatusCode);
+        Assert.Contains("https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/edit", api.Body("POST", $"/api/v1/assignment/{AssignmentId}/submissions"));
+    }
+
+    [Fact]
+    public async Task Teacher_SetsTheStartingDocument()
+    {
+        var api = new FakeApi("Faculty");
+        using var client = await SignedInClientAsync(api);
+        var page = await client.GetStringAsync($"/Portal/GradingWorkspace?assignmentId={AssignmentId}");
+        Assert.Contains("data-starter-document-form", page);
+        var saved = await client.PostAsync("/Portal/SaveStarterDocument", Form(Token(page), ("assignmentId", AssignmentId),
+            ("url", "https://docs.google.com/document/d/1StarterDocumentId0/edit"), ("returnUrl", $"/Portal/GradingWorkspace?assignmentId={AssignmentId}")));
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+        Assert.Equal($"/Portal/GradingWorkspace?assignmentId={AssignmentId}", saved.Headers.Location!.ToString());
+        Assert.Contains("1StarterDocumentId0", api.Body("PUT", $"/api/v1/assignment/{AssignmentId}/starter-document"));
+    }
+
+    [Fact]
     public async Task Discussion_OffersGroups_AndPostsGroupThreads()
     {
         var api = new FakeApi("Student");
@@ -227,6 +264,9 @@ public class AssignmentEnhancementsWebIntegrationTests : IClassFixture<WebApplic
         private readonly List<(string Method, string Path, string Body)> _writes = new();
 
         public IEnumerable<string> Writes => _writes.Select(w => $"{w.Method} {w.Path}");
+
+        /// <summary>The student view has a starting document, can be resubmitted, and its attempt handed in a document link.</summary>
+        public bool CloudDocs { get; init; }
         public IEnumerable<string> Bodies(string method, string path) => _writes.Where(w => w.Method == method && w.Path == path).Select(w => w.Body);
         public string Body(string method, string path) => Bodies(method, path).Single();
 
@@ -269,6 +309,11 @@ public class AssignmentEnhancementsWebIntegrationTests : IClassFixture<WebApplic
                "comments":[],"settings":{{Settings}},"canResubmit":false,"attemptsRemaining":0,"canModerate":false,
                "rawMarks":15,"latePenalty":4,"latePenaltyWaived":false,"isMissing":false,"groupId":"{{GroupA}}","groupName":"Team A"} }
             """;
+
+        private static readonly string CloudStudentView = StudentView
+            .Replace("\"moderatedGrading\":false}", "\"moderatedGrading\":false,\"starterDocument\":{\"provider\":\"Google\",\"kind\":\"Document\",\"url\":\"https://docs.google.com/document/d/1StarterDocumentId0/edit\",\"previewUrl\":\"https://docs.google.com/document/d/1StarterDocumentId0/preview\",\"copyUrl\":\"https://docs.google.com/document/d/1StarterDocumentId0/copy\"}}")
+            .Replace("\"canResubmit\":false,\"attemptsRemaining\":0", "\"canResubmit\":true,\"attemptsRemaining\":1")
+            .Replace("\"files\":[]}]", "\"files\":[],\"document\":{\"provider\":\"Google\",\"kind\":\"Document\",\"url\":\"https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/edit\",\"previewUrl\":\"https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/preview\"}}]");
 
         private static readonly string Extras = $$"""
             {"assignmentId":"{{AssignmentId}}","courseOfferingId":"{{OfferingId}}","dueDate":"2026-10-29T00:00:00Z","availableFrom":null,"closesAt":"2026-11-02T00:00:00Z",
@@ -320,7 +365,7 @@ public class AssignmentEnhancementsWebIntegrationTests : IClassFixture<WebApplic
                      "rubric":[{"criterionId":"{{CriterionId}}","name":"Argument","maxPoints":6,"levels":[{"levelId":"98000000-0000-0000-0000-0000000000a1","label":"Weak","points":2},{"levelId":"{{LevelStrong}}","label":"Strong","points":6}],"chosenLevelId":null}],
                      "score":null,"comment":null}
                     """);
-            if (path == $"/api/v1/assignment/{AssignmentId}/student-view") return Json(StudentView);
+            if (path == $"/api/v1/assignment/{AssignmentId}/student-view") return Json(CloudDocs ? CloudStudentView : StudentView);
             if (path == $"/api/v1/assignment/{AssignmentId}/my-extras") return Json(Extras);
             if (path == $"/api/v1/discussion/{OfferingId}/threads")
                 return Json($$"""[{"id":"{{Guid.NewGuid()}}","offeringId":"{{OfferingId}}","title":"Team plan","authorId":"{{Guid.NewGuid()}}","authorName":"ann","ticketNumber":"T-1","replyCount":0,"createdAt":"2026-10-19T00:00:00Z","groupId":"{{GroupA}}","replies":[]}]""");

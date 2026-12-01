@@ -54,7 +54,11 @@ else
                                         }
                                     </span>
                                     <span class="d-block small text-muted text-truncate">@with</span>
-                                    @if (c.LastMessage is not null)
+                                    @if (c.LastRemoved)
+                                    {
+                                        <span class="d-block small text-truncate fst-italic text-muted">@T["This message was removed by the school."]</span>
+                                    }
+                                    else if (c.LastMessage is not null)
                                     {
                                         <span class="d-block small text-truncate">@(c.LastFromMe ? T.Text("You") + ": " : c.LastSenderName is null ? "" : c.LastSenderName + ": ")@c.LastMessage</span>
                                     }

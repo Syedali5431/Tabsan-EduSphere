@@ -34,7 +34,8 @@
 
 @* Plan M7 — student progress through the modules *@
 <div class="d-flex flex-wrap justify-content-end gap-2 mb-2">
-    <a asp-action="CourseCopy" asp-route-offeringId="@Model.OfferingId" class="btn btn-sm btn-outline-primary" data-course-copy-link>@T["Copy content from another course"]</a>
+    <a asp-action="CourseCopy" asp-route-offeringId="@Model.OfferingId" class="btn btn-sm btn-outline-primary" data-course-copy-link>@T["Copy, import or export content"]</a>
+    <a asp-action="Activities" asp-route-offeringId="@Model.OfferingId" class="btn btn-sm btn-outline-primary" data-activities-link>@T["Wikis, glossaries, databases and lessons"]</a>
     <a asp-action="ModuleProgress" asp-route-offeringId="@Model.OfferingId" class="btn btn-sm btn-outline-primary" data-module-progress-link>@T["Student progress"]</a>
 </div>
 
@@ -59,8 +60,8 @@
                     <input aria-label="@T["Week #"]" name="weekNumber" type="number" min="1" class="form-control" required />
                 </div>
                 <div class="col-12">
-                    <label class="form-label">@T["Body (HTML allowed)"]</label>
-                    <textarea aria-label="@T["Body (HTML allowed)"]" name="body" class="form-control" rows="3"></textarea>
+                    <label class="form-label">@T["Body"]</label>
+                    <textarea aria-label="@T["Body"]" name="body" class="form-control" rows="6" data-rich-editor data-rich-ai></textarea>
                 </div>
                 <div class="col-12">
                     <button type="submit" class="btn btn-primary">@T["Add Module"]</button>
@@ -115,7 +116,7 @@
         <div class="card-body">
             @if (!string.IsNullOrEmpty(module.Body))
             {
-                <div class="mb-2 text-muted small">@Html.Raw(module.Body)</div>
+                <div class="mb-2 small rich-content">@RichContent.Show(module.Body)</div>
             }
 
             @* Plan M7: videos are listed as module items once the item structure is available. *@
@@ -172,5 +173,6 @@
 }
 
 @section Scripts {
+    <script src="~/js/rich-editor.js" asp-append-version="true" defer></script>
     <script src="~/js/module-editor.js" asp-append-version="true" defer></script>
 }

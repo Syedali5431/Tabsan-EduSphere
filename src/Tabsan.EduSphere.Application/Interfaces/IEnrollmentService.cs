@@ -45,4 +45,11 @@ public interface IEnrollmentService
         bool overrideClash = false,
         string? overrideReason = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// The same checks for a student who joins with the course's join code: the code lets them in while the course is
+    /// closed for browsing enrolment (seats, prerequisites and clashes still apply).
+    /// </summary>
+    Task<EnrollmentAttemptResult> TryJoinWithCodeAsync(Guid studentProfileId, Guid courseOfferingId, CancellationToken ct = default)
+        => TryEnrollAsync(studentProfileId, courseOfferingId, ct: ct);
 }

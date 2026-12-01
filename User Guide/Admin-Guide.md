@@ -2,8 +2,8 @@
 
 # Admin User Guide
 
-Version: 1.9  
-Date: 15 June 2026  
+Version: 2.0  
+Date: 29 November 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-15 Certificate Enhancements
 
 ## 1. Purpose
@@ -492,6 +492,22 @@ Path: Settings › **Language & Translations** (SuperAdmin).
 ## API Tokens (Plan M14)
 
 Integrations (student information systems, reporting tools, scripts) call the EduSphere REST API with a personal access token. Open **API Tokens** in the sidebar, enter a name (e.g. "Nightly SIS sync"), how many days it is valid (up to 365) and whether it is **Read only**, and press **Create token**. Copy the token at once — it is shown only once; EduSphere keeps only a fingerprint. The token acts as you (your role and access), so give each integration its own token and **Revoke** it when it is no longer used. Administrators see everyone's tokens under **All tokens** and can revoke any of them. Developers: the API's `/swagger` page and `Docs/Public-API.md`.
+
+## Course building, school life and insights (Plans M15–M18)
+
+- **Course Copy, templates and course files:** teachers copy content between courses, share templates that other courses follow, and export or import Common Cartridge, Moodle backups and QTI quizzes.
+- **AI help for teachers** (the editor's AI button, drafted quiz questions and rubrics) needs a provider: set `AiChat:Provider`, `AiChat:ApiKey` and `AiChat:Model` (optionally `AiChat:BaseUrl` and `AiChat:MaxTokens`) in the API's settings. Without them the AI buttons are hidden.
+- **School News, Events and Forms** for the school, a campus, a year level or one class; news can have pictures and comments.
+- **Bookings:** teachers offer parent–teacher interviews and office hours; admins can manage the times of every course in the school.
+- **House Points:** add the houses (**Add the house**: name, colour, motto), put students in them by registration number or **Sort the students without a house evenly**, and give points to whole houses.
+- **Pastoral Care:** set up the wellbeing team (who sees confidential notes and check-ins), follow up notes and support plans.
+- **Message Safeguarding:** review reported and flagged messages (with the messages around them), close each as no concern or a concern with what was done, hide a message, pause someone's messaging, set the **watch words** and whether students may start conversations.
+- **Badges and certificates** for the whole school or a course; **Portfolios** shared with staff.
+- **Students at Risk** for every course of the school; risk scores (0–100) from attendance, missing work, marks, falling marks, inactivity and late work; thresholds `AtRisk:HighScore` (50) and `AtRisk:MediumScore` (25), checked every `AtRisk:CheckEveryHours` (6) hours.
+- **Report Builder:** reports about students, enrolments, attendance, assignment work, quiz attempts, results, courses and students at risk, shared with roles and sent on a schedule.
+- **Course Catalogue:** students join open courses themselves (seats and prerequisites still apply), or with a course's join code.
+- The **User Manual** (chapters 17–20) explains each page with screenshots; demo data for all of it: `Scripts/School-Demo-Data/05-School-Life-Demo.mjs`.
+
 
 ## 17. Admin Handover Template
 

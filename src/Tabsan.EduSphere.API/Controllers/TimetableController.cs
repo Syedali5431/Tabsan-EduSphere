@@ -104,6 +104,12 @@ public class TimetableController : ControllerBase
         if (scope.Error is not null)
             return scope.Error;
 
+        // A term or programme that does not exist ended in a raw database error (found 2026-11-30); say what to choose.
+        if (!await _db.Semesters.AsNoTracking().AnyAsync(s => s.Id == cmd.SemesterId, ct))
+            return BadRequest(new { message = "Choose the term (semester) for the timetable." });
+        if (!await _db.AcademicPrograms.AsNoTracking().AnyAsync(p => p.Id == cmd.AcademicProgramId, ct))
+            return BadRequest(new { message = "Choose the programme for the timetable." });
+
         var dto = await _service.CreateAsync(cmd, ct);
         return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
     }

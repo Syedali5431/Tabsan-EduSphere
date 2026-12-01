@@ -920,6 +920,71 @@ Who sees what: a student's **teachers**, the **wellbeing team** (counsellors, he
 - Integration (2, `PastoralIntegrationTests`, real API + LocalDB): notes and confidentiality across teacher, counsellor, admin and parents, alerts, a follow-up, a removed note; check-ins with an alert and "seen to", a support plan for teachers and parents, the overview by campus, set-up.
 - Portal (4, `PastoralWebIntegrationTests`): the overview and a student's page, a note for a class or one student (what was typed kept when refused), a plan and the set-up page, a student's check-in, the menu guard and Urdu.
 
+## Phase M18 - Parity with Moodle, Schoolbox and Canvas (second round)
+Reason: a side-by-side comparison with Moodle, Schoolbox and Canvas (2026-11-28) found the gaps below. Each was built, tested (unit, API against the real database, portal against a fake API, app view models) and translated (Urdu and Arabic) before the next one was started.
+
+### Stage M18.1 - Content editor ✅ (2026-11-28)
+- [x] Every long text (lessons, pages, announcements, assignments, discussions, quiz instructions) can use the formatting editor: headings, lists, links, tables, pictures uploaded to the school (PNG, JPEG, GIF, WebP up to 5 MB) and maths; the HTML is cleaned on the way in and again on the way out.
+
+### Stage M18.2 - Course import and export ✅ (2026-11-28)
+- [x] Export a course as an IMS Common Cartridge 1.3 package; import Common Cartridge and Moodle backup (.mbz) packages, with QTI quizzes, pages, files and links; what could not be brought in is listed.
+
+### Stage M18.3 - AI tools for teachers ✅ (2026-11-28)
+- [x] Draft quiz questions from a topic or a passage (checked before they are added), draft a rubric for an assignment, and rewrite text in the editor (simpler, shorter, friendlier, a reading level). Uses the provider set in `AiChat:Provider`; the buttons are hidden when no provider is set.
+
+### Stage M18.4 - Templates that update their copies ✅ (2026-11-28)
+- [x] A course copied from a template can follow it: the teacher of the template sends changes to every following course (new and changed items, dates moved, nothing students did is touched); a course can stop following.
+
+### Stage M18.5 - Message safeguarding ✅ (2026-11-28)
+- [x] Anyone can report a message (portal and app); the school's watch words flag messages for review; the safeguarding page shows reports and flags, lets the admin review them with a note and pause someone's messaging.
+
+### Stage M18.6 - Badges, certificates and portfolios ✅ (2026-11-28)
+- [x] Badges for a course or the school, given by hand or when a student finishes a course or module; course certificates (PDF) with a public link that shows they are genuine; portfolios of work, reflections and badges, shared with staff or by link.
+
+### Stage M18.7 - Wiki, glossary, database and branching lessons ✅ (2026-11-28)
+- [x] Course activities added to modules like any item: a wiki the class writes together (with history), a glossary, a database with the teacher's fields, and lessons whose answers lead to different pages; they count for module completion.
+
+### Stage M18.8 - Video captions and in-video questions ✅ (2026-11-28)
+- [x] WebVTT or SubRip captions (one track per language) and questions that pause the video for students to answer, with the teacher's view of the answers. Built-in H5P is deferred (the H5P player must be downloaded with the user's permission, and needs a separate content origin as SCORM does); H5P works through LTI today.
+
+### Stage M18.9 - Google and Microsoft documents in assignments ✅ (2026-11-28)
+- [x] A starting document for an assignment (Google: "make your own copy" in one click), handing in a Google Docs/Sheets/Slides or Word/Excel/PowerPoint (OneDrive, SharePoint) link, and marking it in a preview beside the grading workspace; the app hands in a document link too.
+
+### Stage M18.10 - Students at risk and the report builder ✅ (2026-11-28)
+- [x] Students at risk: an explained score out of 100 per student and course from attendance, missing work (a student's own extension counts), low and falling marks (assignments and quizzes), inactivity and late work; medium from 25, high from 50 (`AtRisk:HighScore`, `AtRisk:MediumScore`). Every course running now is checked every 6 hours (`AtRisk:CheckEveryHours`); the teacher is told once when a student becomes high risk; "followed up" with a note stands until the risk rises. Overview of courses and of students at risk in several courses; super admins see every school, with each course's school.
+- [x] Report builder: eight sources (students, enrolments, attendance, assignment work, quiz attempts, results, courses, students at risk), columns, typed filters, sorting, grouping with counts and totals (average, total, lowest, highest), preview, CSV/Excel/PDF, saving, sharing with roles (teachers with teachers), daily/weekly/monthly sending by notification and email. Everyone who runs a report sees only their own scope (admins their departments, teachers their courses; super admins every school, and every source has a School column to filter or group by).
+
+### Stage M18.11 - Catalogue, bookings and the smaller gaps ✅ (2026-11-28)
+- [x] Course catalogue for students (open courses with teacher, term, places left and prerequisites; enrol or join the waiting list) and course join codes teachers turn on, renew or turn off (a code works while the course is closed for browsing; seats, prerequisites and clashes still apply).
+- [x] Bookings: parent–teacher interviews (parents book in the app for each child) and office hours (students book in the portal or app): times made in one go, a place or video link, booking deadline, one booking per student per set (booking again moves it), a time booked once even when two families try at once, cancelling by either side, everyone told and reminded the day before.
+- [x] School news: pictures uploaded from a computer or phone, comments readers can leave when the writer allows them (the writer and the post's managers take comments down; the writer is told of new comments); events remind people who replied "going" or "maybe" the day before.
+- [x] House points: houses with colours and mottos, students put in a house by registration number or sorted evenly, points (or points taken back) with a reason for students of a class or a whole house, the leaderboard and latest points; students and parents see their house and points (portal and app).
+- [x] Pastoral notes from the app (praise, a concern or a note about a student in the class, shared with the family or not) and wellbeing trends (the average check-in week by week with low ones, and each student's check-ins over time).
+- [x] Rich essay answers: quiz essays are written in the formatting editor (cleaned on the server; marking and review show them formatted; the word count ignores formatting).
+- [x] Quizzes in the app: start (with an access code), choice, multiple-answer, short-answer, essay and number questions, the time left from the server's clock, saving every minute and on leaving, submit and the score as far as the quiz shows it; quizzes with other kinds of questions, or one question at a time, continue in the browser.
+
+### ✅ Implementation Summary
+- Migrations (all in `Scripts/01-Schema-Current.sql`): `ContentEditorPictures`, `TemplateFollowers`, `MessageSafeguarding`, `BadgesAndPortfolios`, `CourseActivities`, `VideoCaptionsAndQuestions`, `CloudDocuments`, `Insights`, `CourseJoinCodes`, `Bookings`, `NewsCommentsAndEventReminders`, `HousePoints`.
+- New API areas: `/api/v1/editor`, `/api/v1/ai/teacher`, `/api/v1/messages/safeguarding`, `/api/v1/achievements`, `/api/v1/activities`, `/api/v1/videos`, `/api/v1/at-risk`, `/api/v1/report-builder`, `/api/v1/courses/{id}/join-code`, `/api/v1/enrollment/catalog` and `/join`, `/api/v1/bookings`, `/api/v1/house-points`; course import/export under `/api/v1/course-copy`; news comments under `/api/v1/community/news`. Workers: `InsightsWorker` (scheduled reports every minute, risk checks every 6 hours); booking and event reminders in `CommunityWorker`.
+- New notification types: `StudentsAtRisk` (12) and `Bookings` (13), with Web Push and app screens.
+- Portal menus (seeded, in `Docs/Sidebar-Menu-Purpose.csv`): Message Safeguarding, Badges, My Badges, Portfolios, Students at Risk, Report Builder, Course Catalogue, Bookings, House Points.
+- App: report a message, hand in a document link, bookings and the house card on the School tab, news pictures and comments, teachers' pastoral notes, quizzes.
+- Settings (API `appsettings.json` or environment variables):
+
+  | Setting | Meaning | Default |
+  |---|---|---|
+  | `AiChat:Provider` | `Anthropic` (Claude, Messages API) or `OpenAI` (also Azure OpenAI, Ollama and other OpenAI-compatible services) — used by the AI chat and the teachers' AI tools | `OpenAI` |
+  | `AiChat:ApiKey` | The provider's key (keep it in a secret store or an environment variable, not in the file) | none — AI buttons hidden |
+  | `AiChat:Model` | The model name | the provider client's default |
+  | `AiChat:BaseUrl` | Another address for OpenAI-compatible services | the provider's own |
+  | `AiChat:MaxTokens` | The longest answer (Anthropic) | 4096 |
+  | `AtRisk:HighScore` / `AtRisk:MediumScore` | Where high and medium risk start (out of 100) | 50 / 25 |
+  | `AtRisk:CheckEveryHours` | How often every running course is checked | 6 |
+  | `AtRisk:Enabled` | The scheduled checks (the pages work either way) | true |
+
+### ✅ Validation Summary
+- Full runs (2026-11-29): unit 881/881, integration 435/436 (1 long-standing skip), web-integration 176/176; Android build succeeded. New tests this round include `InsightsTests`, `CloudDocumentTests`, `BookingTests`, `CourseJoinCodeTests`, `WellbeingTrendTests`, app view-model tests in `MobileAppTests`, integration `InsightsIntegrationTests`, `BookingsIntegrationTests`, `CourseCatalogIntegrationTests`, `HousePointsIntegrationTests` (and additions to the grading, quiz and community ones), and portal `InsightsWebIntegrationTests`, `BookingsWebIntegrationTests`, `CourseCatalogWebIntegrationTests`, `HousePointsWebIntegrationTests`.
+
 ## Out of Scope (EduSphere already ahead — protect, don't rebuild)
 SIS & academic structure, results/GPA calculation, degree audit & graduation, transcripts/certificates, timetable/rooms, attendance, fees/payments, FYP, parent portal, AI chat & study planner, helpdesk, incidents, compliance/ISO modules, licensing & multi-tenancy, theming/sidebar customisation.
 
@@ -954,3 +1019,6 @@ SIS & academic structure, results/GPA calculation, degree audit & graduation, tr
 | 2026-11-28 | Phase M15 completed (M15.1): course copy (choose parts and single items, copies linked to each other, dates moved together, hidden until published, nothing of the students' copied, SCORM and discussions listed as not copied), course templates for a department or the whole school, copy history. Open: Common Cartridge / Moodle import and export, keeping courses in step with their template, copying SCORM packages | — |
 | 2026-11-28 | Phase M16 completed (M16.1–M16.3): school news (scheduled, pinned, read counts), events with replies, places and guests (also in the calendar), online forms with consent per child, tracking, reminders and CSV; audiences by campus, year level, class and role; portal pages and an app School tab. Open: picture uploads, comments on news, event reminders | — |
 | 2026-11-28 | Phase M17 completed (M17.1–M17.4): pastoral notes (praise, concerns, wellbeing, learning support, family contact) with confidentiality, sharing, follow-ups and reminders; alerts for serious concerns and runs of concerns; support plans for teachers and families; student check-ins with "seen to"; the wellbeing team, categories and settings; portal pages and the app's Wellbeing section. Open: house points, notes from the app for teachers, a wellbeing trends report | — |
+| 2026-11-29 | Phase M18 completed (M18.1–M18.11): content editor with pictures and maths; Common Cartridge / Moodle import and export; AI tools for teachers; templates that update their copies; message safeguarding; badges, certificates and portfolios; wiki, glossary, database and branching lessons; video captions and in-video questions; Google and Microsoft documents in assignments; students at risk and the report builder; course catalogue and join codes, bookings, news pictures and comments, event reminders, house points, pastoral notes from the app, wellbeing trends, rich essays and quizzes in the app. Tests: unit 881/881, integration 435/436 (1 long-standing skip), web-integration 176/176; Android build succeeded. Found and fixed in the full run: house sorting counted students of departments without a school (multi-school installs); badge and portfolio links added to the reviewed list of public endpoints; an editor test expected the page editor without its AI button; in the demo check, the house points page failed for a school without houses yet. Open: built-in H5P (download of the player), iOS build (Mac), store listings, live FCM, LTI certification, assistive-technology user testing | — |
+| 2026-11-29 | Full test of the portal and the app after M15–M18: 2,220 portal pages opened by ten demo accounts (every role), the new features clicked through, the Android app driven as teacher, student and parent, and the new `Scripts/School-Demo-Data/05-School-Life-Demo.mjs` run three times (re-runs add nothing). Fixed, each with a test: live-class times moved by the server's own time zone (11 hours early on a Sydney server); a student could cancel an interview their parent booked; the app's news picture never appeared; the app's quiz score was not shown after submitting; quiz answers ticked only by their small box (one-answer questions now radio buttons; "Time limit" and "Attempts used" before starting); the app's School buttons cut short ("Wellb"); `text-bg-*` badges white on white (Bootstrap 5.1); a user over the API's request limit got the error page (now 429 "Too many requests. Please wait a moment and try again."). Tests: unit 883/883, integration 435/436 (1 long-standing skip), web-integration 177/177. Docs: User Manual 1.7 (chapters 17–20), role guides, PRD §28. Open: admins assigned to departments on other campuses are refused by campus-checked APIs (decision needed, PRD §28.16) | — |
+| 2026-11-30 | Admins of departments on several campuses (decision of 2026-11-30): `IAccessScopeResolver.CoversOfferingAsync` / `CoversDepartmentAsync` accept a course or student of a department the admin is assigned to; used by module progress, live classes, quizzes, assignments and their policies, the submission workspace, similarity checking, results, enrolment, learning outcomes, SCORM and LTI (each checked only the admin's own campus). A campus asked for explicitly must still match. `MultiCampusAdminIntegrationTests` (10 course pages: the assigned admin opens them; another admin, a removed assignment and a teacher are refused) | — |

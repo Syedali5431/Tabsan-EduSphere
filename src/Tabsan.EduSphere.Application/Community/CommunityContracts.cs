@@ -94,6 +94,11 @@ public interface ICommunityStore
     Task<IReadOnlySet<Guid>> ReadPostsAsync(Guid userId, IReadOnlyCollection<Guid> postIds, CancellationToken ct = default);
     Task<IReadOnlyDictionary<Guid, int>> SeenCountsAsync(IReadOnlyCollection<Guid> postIds, CancellationToken ct = default);
     void Add(NewsRead read);
+    Task<IReadOnlyList<NewsComment>> CommentsAsync(Guid postId, CancellationToken ct = default);
+    /// <summary>Published events starting in the window whose repliers were not reminded yet (tracked).</summary>
+    Task<IReadOnlyList<SchoolEvent>> EventsToRemindAsync(DateTime after, DateTime until, CancellationToken ct = default);
+    Task<NewsComment?> CommentAsync(Guid id, CancellationToken ct = default);
+    void Add(NewsComment comment);
     /// <summary>Published posts whose time has come and whose audience has not been told yet.</summary>
     Task<IReadOnlyList<NewsPost>> NewsToAnnounceAsync(DateTime now, CancellationToken ct = default);
 
@@ -132,7 +137,12 @@ public sealed record NewsSummaryDto(Guid Id, string Title, string? Summary, stri
     string AuthorName, AudienceDto Audience);
 
 public sealed record NewsPostDto(Guid Id, string Title, string? Summary, string Body, string? ImageUrl, DateTime PublishAt, DateTime? ExpiresAt,
-    bool IsPinned, string Status, string AuthorName, AudienceDto Audience, bool CanManage, int? SeenBy, int? AudienceSize);
+    bool IsPinned, string Status, string AuthorName, AudienceDto Audience, bool CanManage, int? SeenBy, int? AudienceSize,
+    bool AllowComments = false, bool CanComment = false, IReadOnlyList<NewsCommentDto>? Comments = null);
+
+public sealed record NewsCommentDto(Guid Id, string AuthorName, string Body, DateTime CreatedAt, bool CanRemove);
+
+public sealed record NewsCommentRequest(string? Body);
 
 public sealed record NewsManageDto(Guid Id, string Title, string Status, DateTime PublishAt, DateTime? ExpiresAt, bool IsPinned, bool Live,
     string AuthorName, AudienceDto Audience, int SeenBy);
@@ -140,7 +150,7 @@ public sealed record NewsManageDto(Guid Id, string Title, string Status, DateTim
 /// <param name="PublishAt">When it appears (null = now).</param>
 /// <param name="Publish">False keeps it as a draft.</param>
 public sealed record SaveNewsRequest(string? Title, string? Summary, string? Body, string? ImageUrl, AudienceRequest? Audience, DateTime? PublishAt,
-    DateTime? ExpiresAt, bool Pinned, bool Publish);
+    DateTime? ExpiresAt, bool Pinned, bool Publish, bool AllowComments = false);
 
 // ── Events ───────────────────────────────────────────────────────────────────
 

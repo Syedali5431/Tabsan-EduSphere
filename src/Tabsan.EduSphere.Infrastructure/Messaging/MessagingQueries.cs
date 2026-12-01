@@ -201,7 +201,7 @@ public sealed class MessagingQueries : IMessagingQueries
                               c.Id, c.Subject, c.LastMessageAt, Archived = p.ArchivedAt != null,
                               Unread = _db.ConversationMessages.Count(m => m.ConversationId == c.Id && m.SenderUserId != userId && (p.LastReadAt == null || m.CreatedAt > p.LastReadAt)),
                               Last = _db.ConversationMessages.Where(m => m.ConversationId == c.Id).OrderByDescending(m => m.CreatedAt)
-                                  .Select(m => new { m.Body, m.SenderUserId }).FirstOrDefault()
+                                  .Select(m => new { m.Body, m.SenderUserId, Removed = m.HiddenAt != null }).FirstOrDefault()
                           }).Skip(skip).Take(take).ToListAsync(ct);
         if (rows.Count == 0) return [];
         var ids = rows.Select(r => r.Id).ToList();
@@ -211,8 +211,8 @@ public sealed class MessagingQueries : IMessagingQueries
         var senders = await PeopleAsync(rows.Where(r => r.Last is not null).Select(r => r.Last!.SenderUserId).Distinct().ToList(), ct);
         return rows.Select(r => new ConversationSummaryDto(r.Id, r.Subject,
                 others.Where(o => o.ConversationId == r.Id).Select(o => o.Person).OrderBy(p => p.Name, StringComparer.CurrentCulture).ToList(),
-                r.LastMessageAt, r.Last is null ? null : Preview(r.Last.Body), r.Last?.SenderUserId,
-                r.Last is null ? null : senders.GetValueOrDefault(r.Last.SenderUserId)?.Name, r.Unread, r.Archived, r.Last?.SenderUserId == userId))
+                r.LastMessageAt, r.Last is null || r.Last.Removed ? null : Preview(r.Last.Body), r.Last?.SenderUserId,
+                r.Last is null ? null : senders.GetValueOrDefault(r.Last.SenderUserId)?.Name, r.Unread, r.Archived, r.Last?.SenderUserId == userId, r.Last?.Removed == true))
             .ToList();
     }
 

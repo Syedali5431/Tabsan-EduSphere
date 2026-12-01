@@ -1,0 +1,194 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ReportBuilderEditModel
+@using Tabsan.EduSphere.Application.Insights
+@{
+    ViewData["Title"] = T.Text("Report builder");
+    ViewData["ActivePage"] = "report_builder";
+    var source = Model.Source;
+    var shareable = Model.Role switch
+    {
+        "SuperAdmin" => new[] { "SuperAdmin", "Admin", "Faculty" },
+        "Admin" => new[] { "SuperAdmin", "Admin", "Faculty" },
+        _ => new[] { "Faculty" }
+    };
+    string RoleLabel(string r) => r switch { "SuperAdmin" => T.Text("Super admins"), "Admin" => T.Text("Admins"), _ => T.Text("Teachers") };
+    var filters = Model.Filters.ToList();
+    while (filters.Count < Tabsan.EduSphere.Web.Models.Portal.ReportBuilderEditModel.FilterRows) filters.Add(new ReportFilter("", "", null));
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@(Model.Id is null ? T.Text("New report") : T.Text("Change the report")): @T.Text(source.Label)</h2>
+        <p class="text-muted mb-0">@T.Text(source.Description)</p>
+    </div>
+    <a asp-action="ReportBuilder" class="btn btn-sm btn-outline-secondary">@T["All reports"]</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert" data-builder-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<form asp-action="SaveCustomReport" method="post" data-report-builder>
+    @Html.AntiForgeryToken()
+    @if (Model.Id is { } id) { <input type="hidden" name="id" value="@id" /> }
+    <input type="hidden" name="source" value="@source.Key" />
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body row g-3">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold" for="report-name">@T["Name"]</label>
+                <input id="report-name" name="name" class="form-control" maxlength="120" required value="@Model.Name" />
+            </div>
+            <div class="col-md-7">
+                <label class="form-label small fw-semibold" for="report-description">@T["Description (optional)"]</label>
+                <input id="report-description" name="description" class="form-control" maxlength="500" value="@Model.Description" />
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <h3 class="h6">@T["Columns"]</h3>
+            <div class="d-flex flex-wrap gap-3" data-report-columns>
+                @foreach (var c in source.Columns)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="columns" value="@c.Key" id="col-@c.Key" checked="@Model.Columns.Contains(c.Key)" />
+                        <label class="form-check-label" for="col-@c.Key">@T.Text(c.Label)</label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <h3 class="h6">@T["Filters"]</h3>
+            <p class="small text-muted">@T["Only rows that match every filter are shown. Dates are written year-month-day, such as 2026-09-01."]</p>
+            @for (var i = 0; i < filters.Count; i++)
+            {
+                var f = filters[i];
+                var col = source.Column(f.Column);
+                <div class="row g-2 mb-2" data-filter-row>
+                    <div class="col-md-4">
+                        <label class="visually-hidden" for="filter-col-@i">@T["Column"]</label>
+                        <select id="filter-col-@i" name="filters[@i].Column" class="form-select form-select-sm" data-filter-column>
+                            <option value="">@T["(no filter)"]</option>
+                            @foreach (var c in source.Columns)
+                            {
+                                <option value="@c.Key" data-type="@c.Type" selected="@(col?.Key == c.Key)">@T.Text(c.Label)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="visually-hidden" for="filter-op-@i">@T["Condition"]</label>
+                        <select id="filter-op-@i" name="filters[@i].Op" class="form-select form-select-sm" data-filter-op>
+                            @foreach (var (type, ops) in ReportOperators.ByType)
+                            {
+                                foreach (var (op, label) in ops)
+                                {
+                                    <option value="@op" data-type="@type" data-needs-value="@(ReportOperators.NeedsValue(op) ? "true" : "false")"
+                                            selected="@(col is not null && col.Type == type && f.Op == op)">@T.Text(label)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="visually-hidden" for="filter-value-@i">@T["Value"]</label>
+                        <input id="filter-value-@i" name="filters[@i].Value" class="form-control form-control-sm" maxlength="200" value="@f.Value" data-filter-value />
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body row g-3">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold" for="report-sort">@T["Sort by"]</label>
+                <select id="report-sort" name="sortColumn" class="form-select form-select-sm">
+                    <option value="">@T["(first column)"]</option>
+                    @foreach (var c in source.Columns) { <option value="@c.Key" selected="@(Model.SortColumn == c.Key)">@T.Text(c.Label)</option> }
+                </select>
+                <div class="form-check mt-1">
+                    <input class="form-check-input" type="checkbox" name="sortDescending" value="true" id="report-desc" checked="@Model.SortDescending" />
+                    <label class="form-check-label small" for="report-desc">@T["Largest or latest first"]</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold" for="report-group">@T["Group by (optional)"]</label>
+                <select id="report-group" name="groupBy" class="form-select form-select-sm">
+                    <option value="">@T["(no grouping)"]</option>
+                    @foreach (var c in source.Columns.Where(c => c.Type != ReportColumnType.Number || c.Key is "SemesterNumber"))
+                    {
+                        <option value="@c.Key" selected="@(Model.GroupBy == c.Key)">@T.Text(c.Label)</option>
+                    }
+                </select>
+                <div class="form-text">@T["One row per group, with how many rows it has; dates group by month."]</div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold" for="report-aggregate">@T["Totals of number columns"]</label>
+                <select id="report-aggregate" name="aggregate" class="form-select form-select-sm">
+                    <option value="avg" selected="@(Model.Aggregate == "avg")">@T["Average"]</option>
+                    <option value="sum" selected="@(Model.Aggregate == "sum")">@T["Total"]</option>
+                    <option value="min" selected="@(Model.Aggregate == "min")">@T["Lowest"]</option>
+                    <option value="max" selected="@(Model.Aggregate == "max")">@T["Highest"]</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <span class="form-label small fw-semibold d-block">@T["Share with"]</span>
+                @foreach (var r in shareable)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="sharedWithRoles" value="@r" id="share-@r" checked="@Model.SharedWithRoles.Contains(r)" />
+                        <label class="form-check-label small" for="share-@r">@RoleLabel(r)</label>
+                    </div>
+                }
+                <div class="form-text">@T["They see only their own data in it."]</div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold" for="report-schedule">@T["Send it to me"]</label>
+                <select id="report-schedule" name="schedule" class="form-select form-select-sm">
+                    <option value="None" selected="@(Model.Schedule == "None")">@T["Never"]</option>
+                    <option value="Daily" selected="@(Model.Schedule == "Daily")">@T["Every day"]</option>
+                    <option value="Weekly" selected="@(Model.Schedule == "Weekly")">@T["Every week"]</option>
+                    <option value="Monthly" selected="@(Model.Schedule == "Monthly")">@T["Every month"]</option>
+                </select>
+                <div class="form-text">@T["By notification and email."]</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-outline-primary" name="intent" value="preview" data-busy-text="@T["Running…"]">@T["Preview"]</button>
+        <button class="btn btn-primary" name="intent" value="save">@T["Save the report"]</button>
+        <span class="ms-auto d-flex gap-1" aria-label="@T["Download"]">
+            <button class="btn btn-sm btn-outline-secondary" name="intent" value="csv">CSV</button>
+            <button class="btn btn-sm btn-outline-secondary" name="intent" value="xlsx">Excel</button>
+            <button class="btn btn-sm btn-outline-secondary" name="intent" value="pdf">PDF</button>
+        </span>
+    </div>
+</form>
+
+@if (Model.Preview is not null)
+{
+    <div class="card border-0 shadow-sm" id="report-preview">
+        <div class="card-body">
+            <h3 class="h6">@T["Preview"]</h3>
+            <partial name="_ReportResults" model="Model.Preview" />
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/report-builder.js" asp-append-version="true"></script>
+}

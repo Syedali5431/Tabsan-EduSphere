@@ -2832,6 +2832,15 @@ html:is([data-theme="midnight_dark"], [data-theme="deep_navy"], [data-theme="gra
 .btn-outline-info:hover { background-color: #0891b2; border-color: #0891b2; color: #fff; }
 .page-eyebrow { color: var(--color-slate-600); }
 .text-bg-light { background-color: #f8f9fa; color: #212529; }
+/* The portal ships Bootstrap 5.1, which has no text-bg-* helpers (5.2+): without these a .badge using them is white text on
+   no background. Same colours as Bootstrap 5.2; every pair meets WCAG AA contrast. */
+.text-bg-primary { background-color: #0d6efd !important; color: #fff !important; }
+.text-bg-secondary { background-color: #6c757d !important; color: #fff !important; }
+.text-bg-success { background-color: #198754 !important; color: #fff !important; }
+.text-bg-danger { background-color: #dc3545 !important; color: #fff !important; }
+.text-bg-warning { background-color: #ffc107 !important; color: #000 !important; }
+.text-bg-info { background-color: #0dcaf0 !important; color: #000 !important; }
+.text-bg-dark { background-color: #212529 !important; color: #fff !important; }
 html:is([data-theme="midnight_dark"], [data-theme="deep_navy"], [data-theme="graphite_pro"], [data-theme="slate_grey"]) .text-warning { color: #fcd34d !important; }
 html:is([data-theme="midnight_dark"], [data-theme="deep_navy"], [data-theme="graphite_pro"], [data-theme="slate_grey"]) .text-info { color: #67e8f9 !important; }
 html:is([data-theme="midnight_dark"], [data-theme="deep_navy"], [data-theme="graphite_pro"], [data-theme="slate_grey"]) .btn-outline-warning { color: #fcd34d; border-color: #fbbf24; }
@@ -3109,3 +3118,34 @@ a.calendar-chip:hover {
 .min-w-0 {
   min-width: 0;
 }
+/* ── Content editor and what it writes ─────────────────────────────────────── */
+.rt-editor { border: 1px solid var(--surface-border-strong); border-radius: 0.6rem; background: var(--surface-1, #fff); }
+.rt-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding: 0.4rem; border-bottom: 1px solid var(--surface-border); }
+.rt-toolbar .rt-style { width: auto; min-width: 9rem; }
+.rt-btn { min-width: 2rem; height: 2rem; padding: 0 0.45rem; border: 1px solid transparent; border-radius: 0.4rem; background: transparent; color: inherit; line-height: 1; }
+.rt-btn:hover, .rt-btn:focus-visible { border-color: var(--surface-border-strong); background: var(--surface-3); }
+.rt-sep { width: 1px; height: 1.4rem; margin: 0 0.25rem; background: var(--surface-border-strong); }
+.rt-panel { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--surface-border); background: var(--surface-3); }
+.rt-area { min-height: 9rem; max-height: 32rem; overflow: auto; padding: 0.75rem; outline: none; }
+.rt-area:focus { box-shadow: inset 0 0 0 2px rgba(13, 110, 253, 0.35); border-radius: 0 0 0.6rem 0.6rem; }
+.rt-area:empty::before { content: attr(data-placeholder); color: var(--bs-secondary-color, #6c757d); }
+.rt-report:not(:empty) { padding: 0.4rem 0.75rem; border-top: 1px solid var(--surface-border); }
+.rich-content img { max-width: 100%; height: auto; }
+.rich-content img.rt-img-small { max-width: 30%; }
+.rich-content img.rt-img-medium { max-width: 60%; }
+.rich-content table { border-collapse: collapse; margin: 0.5rem 0; max-width: 100%; }
+.rich-content th, .rich-content td { border: 1px solid var(--surface-border-strong); padding: 0.35rem 0.6rem; vertical-align: top; }
+.rich-content th { background: var(--surface-3); }
+.rich-content blockquote { border-inline-start: 4px solid var(--surface-border-strong); padding-inline-start: 0.75rem; color: var(--bs-secondary-color, #555); }
+.rich-content math { font-size: 1.1em; }
+.rich-content > :last-child { margin-bottom: 0; }
+
+/* Badges: a round emblem in the badge's colour. */
+.badge-emblem {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 3rem; height: 3rem; border-radius: 50%; font-size: 1.5rem; line-height: 1;
+  background: color-mix(in srgb, var(--badge-color, #0d6efd) 18%, transparent);
+  border: 3px solid var(--badge-color, #0d6efd);
+}
+.badge-emblem.badge-emblem-lg { width: 5rem; height: 5rem; font-size: 2.5rem; }
+.portfolio-entry + .portfolio-entry { border-top: 1px solid var(--surface-border-strong); }

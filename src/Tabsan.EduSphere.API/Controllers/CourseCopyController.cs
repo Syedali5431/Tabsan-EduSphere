@@ -66,6 +66,54 @@ public sealed class CourseCopyController : ControllerBase
         return result.Ok ? NoContent() : StatusCode(result.Status, new { message = result.Error });
     }
 
+    /// <summary>The course as a Common Cartridge 1.3 package (.imscc) for Canvas, Moodle and other systems.</summary>
+    [HttpGet("offerings/{offeringId:guid}/export")]
+    public async Task<IActionResult> Export(Guid offeringId, CancellationToken ct)
+    {
+        var result = await _copy.ExportAsync(Actor(), offeringId, ct);
+        return result.Ok ? File(result.Value.Content, "application/zip", result.Value.FileName) : StatusCode(result.Status, new { message = result.Error });
+    }
+
+    /// <summary>Brings in a Common Cartridge (.imscc / .zip), a Moodle backup (.mbz) or a QTI quiz (.xml / .zip) as new
+    /// modules, hidden from students.</summary>
+    [HttpPost("offerings/{offeringId:guid}/import")]
+    [RequestSizeLimit(CourseCopyService.MaxImportBytes + 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = CourseCopyService.MaxImportBytes + 1024 * 1024)]
+    public async Task<IActionResult> Import(Guid offeringId, IFormFile? file, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0) return BadRequest(new { message = "Choose a course file." });
+        await using var stream = file.OpenReadStream();
+        return Answer(await _copy.ImportAsync(Actor(), offeringId, stream, Path.GetFileName(file.FileName), DateTime.UtcNow, ct));
+    }
+
+    // ── Courses that follow a template ──
+
+    /// <summary>The courses that follow this template.</summary>
+    [HttpGet("offerings/{offeringId:guid}/followers")]
+    public async Task<IActionResult> Followers(Guid offeringId, CancellationToken ct) => Answer(await _copy.FollowersAsync(Actor(), offeringId, ct));
+
+    /// <summary>Sends the template's changes to every course that follows it.</summary>
+    [HttpPost("offerings/{offeringId:guid}/followers/sync")]
+    public async Task<IActionResult> SyncFollowers(Guid offeringId, CancellationToken ct)
+        => Answer(await _copy.SyncFollowersAsync(Actor(), offeringId, DateTime.UtcNow, ct));
+
+    /// <summary>The templates this course follows.</summary>
+    [HttpGet("offerings/{offeringId:guid}/following")]
+    public async Task<IActionResult> Following(Guid offeringId, CancellationToken ct) => Answer(await _copy.FollowedAsync(Actor(), offeringId, ct));
+
+    /// <summary>Brings the template's latest changes into this course.</summary>
+    [HttpPost("offerings/{offeringId:guid}/following/{templateId:guid}/sync")]
+    public async Task<IActionResult> SyncFromTemplate(Guid offeringId, Guid templateId, CancellationToken ct)
+        => Answer(await _copy.SyncFromTemplateAsync(Actor(), offeringId, templateId, DateTime.UtcNow, ct));
+
+    /// <summary>Stops or starts again following the template (nothing in the course changes).</summary>
+    [HttpPut("offerings/{offeringId:guid}/following/{templateId:guid}")]
+    public async Task<IActionResult> SetFollowing(Guid offeringId, Guid templateId, [FromBody] SetFollowingRequest request, CancellationToken ct)
+    {
+        var result = await _copy.SetFollowingAsync(Actor(), offeringId, templateId, request?.Following ?? false, ct);
+        return result.Ok ? NoContent() : StatusCode(result.Status, new { message = result.Error });
+    }
+
     private IActionResult Answer<T>(CourseCopyResult<T> result)
         => result.Ok ? StatusCode(result.Status, result.Value) : StatusCode(result.Status, new { message = result.Error });
 

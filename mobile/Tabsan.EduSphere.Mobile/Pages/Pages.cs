@@ -566,12 +566,25 @@ public sealed class ConversationPage : ContentPage
 			var body = Ui.Body();
 			var bubble = Ui.Card(new VerticalStackLayout { Spacing = 2, Children = { new HorizontalStackLayout { Spacing = 8, Children = { who, when } }, body } }, padding: 10);
 			bubble.MaximumWidthRequest = 520;
+			// Tapping someone else's message offers to report it to the school.
+			var tap = new TapGestureRecognizer();
+			tap.Tapped += async (_, _) =>
+			{
+				if (bubble.BindingContext is not ConversationMessageItem item || !item.CanReport) return;
+				var choices = ConversationViewModel.ReportReasons.Select(r => Ui.T(r.TextKey)).ToArray();
+				var picked = await DisplayActionSheet(Ui.T("ReportMessage"), Ui.T("Cancel"), null, choices);
+				var reason = ConversationViewModel.ReportReasons.FirstOrDefault(r => Ui.T(r.TextKey) == picked).Reason;
+				if (reason is null) return;
+				if (await _vm.ReportAsync(item, reason)) await DisplayAlert(Ui.T("ReportMessage"), Ui.T("ReportSent"), "OK");
+			};
+			bubble.GestureRecognizers.Add(tap);
 			bubble.BindingContextChanged += (_, _) =>
 			{
 				if (bubble.BindingContext is not ConversationMessageItem m) return;
 				who.Text = m.Who;
 				when.Text = Ui.Date(m.SentAt);
 				body.Text = m.Body;
+				body.FontAttributes = m.Removed ? FontAttributes.Italic : FontAttributes.None;
 				bubble.HorizontalOptions = m.Mine ? LayoutOptions.End : LayoutOptions.Start;
 				bubble.Margin = m.Mine ? new Thickness(48, 0, 0, 0) : new Thickness(0, 0, 48, 0);
 				bubble.BackgroundColor = m.Mine ? Ui.Accent.WithAlpha(0.12f) : null;
@@ -586,7 +599,8 @@ public sealed class ConversationPage : ContentPage
 		var replyBox = Ui.Card(new VerticalStackLayout { Spacing = 10, Children = { Ui.Field(reply), send } }, padding: 14);
 		ToolbarItems.Add(new ToolbarItem { Text = Ui.T("Archive"), Command = vm.ArchiveCommand });
 		vm.Archived += async (_, _) => await Navigation.PopAsync();
-		Content = Ui.Page(Title, vm, subject, people, messages, replyBox).Content;
+		var hint = Ui.Small(Ui.T("ReportHint"));
+		Content = Ui.Page(Title, vm, subject, people, messages, replyBox, hint).Content;
 		Ui.ApplyDirection(this);
 	}
 
@@ -769,6 +783,7 @@ public sealed class CoursePage : ContentPage
 		{
 			Action(Ui.Primary(Ui.T("TakeAttendance")), () => Navigation.PushAsync(new TakeAttendancePage(new TakeAttendanceViewModel(_client), _offeringId)));
 			Action(Ui.Secondary(Ui.T("NewAnnouncement")), () => Navigation.PushAsync(new AnnouncementPage(new AnnouncementViewModel(_client) { OfferingId = _offeringId })));
+			Action(Ui.Secondary(Ui.T("PastoralNote")), () => Navigation.PushAsync(new PastoralNotePage(new PastoralNoteViewModel(_client), _offeringId)));
 		}
 		var parent = _vm.ChildId is not null;
 		if (!parent) Action(Ui.Secondary(Ui.T("Discussions")), () => Navigation.PushAsync(new DiscussionsPage(new DiscussionsViewModel(_client), _offeringId, _client)));
@@ -809,7 +824,9 @@ public sealed class CoursePage : ContentPage
 			foreach (var q in d.Quizzes)
 			{
 				var card = Ui.Card(Ui.Row(null, Ui.Title(q.Title), Ui.Chip($"{q.AttemptsUsed}/{q.MaxAttempts}", Ui.Sky)));
-				card.GestureRecognizers.Add(new TapGestureRecognizer { Command = _vm.OpenQuizCommand, CommandParameter = q });
+				var quizTap = new TapGestureRecognizer();
+				quizTap.Tapped += async (_, _) => await Navigation.PushAsync(new QuizPage(new QuizAttemptViewModel(_client, _vm.OpenAttemptInBrowserAsync), q));
+				card.GestureRecognizers.Add(quizTap);
 				_body.Add(card);
 			}
 		}
@@ -830,6 +847,8 @@ public sealed class SubmitPage : ContentPage
 		Title = vm.Assignment?.Title ?? Ui.T("HandIn");
 		var text = new Editor { Placeholder = Ui.T("YourAnswer"), AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 140 };
 		text.SetBinding(Editor.TextProperty, nameof(SubmitAssignmentViewModel.Text));
+		var document = new Entry { Placeholder = Ui.T("DocumentLink"), Keyboard = Keyboard.Url };
+		document.SetBinding(Entry.TextProperty, nameof(SubmitAssignmentViewModel.DocumentUrl));
 		var files = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
 		BindableLayout.SetItemsSource(files, vm.Files);
 		BindableLayout.SetItemTemplate(files, new DataTemplate(() =>
@@ -852,6 +871,7 @@ public sealed class SubmitPage : ContentPage
 		var page = Ui.Page(Title, vm,
 			about,
 			Ui.Field(text),
+			Ui.Field(document),
 			Ui.Stats(photo, file),
 			files,
 			handIn);
@@ -968,6 +988,197 @@ public sealed class DiscussionPage : ContentPage
 }
 
 // ── teachers ──────────────────────────────────────────────────────────────────────────────────
+
+/// <summary>A quiz: start it (with an access code if needed), answer with the time left showing, save and submit.</summary>
+public sealed class QuizPage : ContentPage
+{
+	private readonly QuizAttemptViewModel _vm;
+	private readonly CourseQuiz _quiz;
+	private readonly VerticalStackLayout _body = new() { Spacing = 12 };
+	private readonly Label _clock = Ui.Title(size: 16);
+	private IDispatcherTimer? _timer;
+
+	public QuizPage(QuizAttemptViewModel vm, CourseQuiz quiz)
+	{
+		_vm = vm;
+		_quiz = quiz;
+		BindingContext = vm;
+		Title = quiz.Title;
+		Content = Ui.Page(quiz.Title, vm, _clock, _body).Content;
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(QuizAttemptViewModel.Paper) or nameof(QuizAttemptViewModel.Submitted)) Render(); };
+		Render();
+		Ui.ApplyDirection(this);
+	}
+
+	protected override void OnDisappearing()
+	{
+		base.OnDisappearing();
+		_timer?.Stop();
+		_ = _vm.SaveAsync(); // keep what was answered
+	}
+
+	private void Render()
+	{
+		_body.Clear();
+		if (_vm.Submitted)
+		{
+			_timer?.Stop();
+			_clock.Text = "";
+			_body.Add(Ui.Card(Ui.Body(_vm.Result), padding: 14));
+			return;
+		}
+		if (_vm.Paper is null)
+		{
+			var lines = new List<View> { Ui.Small($"{(_quiz.TimeLimitMinutes is { } m ? string.Format(Ui.T("QuizTimeLimit"), m) + " · " : "")}{string.Format(Ui.T("QuizAttemptsUsed"), _quiz.AttemptsUsed, _quiz.MaxAttempts)}") };
+			var code = new Entry { Placeholder = Ui.T("AccessCodeOptional") };
+			code.SetBinding(Entry.TextProperty, nameof(QuizAttemptViewModel.AccessCode));
+			var start = Ui.Primary(Ui.T("StartQuiz"));
+			start.AutomationId = "quiz-start";
+			start.Clicked += async (_, _) => await _vm.StartAsync(_quiz.Id);
+			_body.Add(Ui.Lines(lines.ToArray()));
+			_body.Add(Ui.Field(code));
+			_body.Add(start);
+			return;
+		}
+		if (_vm.NeedsBrowser)
+		{
+			var go = Ui.Primary(Ui.T("ContinueInBrowser"));
+			go.Clicked += async (_, _) => await _vm.OpenInBrowserAsync();
+			_body.Add(Ui.Body(Ui.T("QuizInBrowser")));
+			_body.Add(go);
+			return;
+		}
+		if (!string.IsNullOrWhiteSpace(_vm.Paper.Instructions)) _body.Add(Ui.Small(PlainText.Of(_vm.Paper.Instructions)));
+		foreach (var a in _vm.Answers)
+		{
+			var box = new VerticalStackLayout { Spacing = 6, Children = { Ui.Title(a.Label) } };
+			if (a.IsChoice)
+			{
+				foreach (var c in a.Choices)
+				{
+					// One answer: radio buttons (their text is part of the button). Several answers: a tick box, and the
+					// whole line ticks it, not only the small box.
+					if (!a.IsMultiple)
+					{
+						var radio = Ui.InkText(new RadioButton { Content = c.Text, GroupName = a.Question.QuestionId.ToString(), IsChecked = c.IsChecked,
+							IsEnabled = !a.Question.Locked, FontSize = 14 }, RadioButton.TextColorProperty);
+						radio.CheckedChanged += (_, e) => a.Pick(c, e.Value);
+						c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(QuizChoiceInput.IsChecked) && radio.IsChecked != c.IsChecked) radio.IsChecked = c.IsChecked; };
+						box.Add(radio);
+						continue;
+					}
+					var tick = new CheckBox { IsChecked = c.IsChecked, IsEnabled = !a.Question.Locked, Color = Ui.Brand };
+					SemanticProperties.SetDescription(tick, c.Text);
+					tick.CheckedChanged += (_, e) => a.Pick(c, e.Value);
+					c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(QuizChoiceInput.IsChecked) && tick.IsChecked != c.IsChecked) tick.IsChecked = c.IsChecked; };
+					var label = Ui.Body(c.Text);
+					label.VerticalOptions = LayoutOptions.Center;
+					var row = new HorizontalStackLayout { Spacing = 4, Children = { tick, label } };
+					var tapRow = new TapGestureRecognizer();
+					tapRow.Tapped += (_, _) => { if (tick.IsEnabled) tick.IsChecked = !tick.IsChecked; };
+					label.GestureRecognizers.Add(tapRow);
+					box.Add(row);
+				}
+			}
+			else
+			{
+				InputView input = a.IsEssay ? new Editor { AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 140 }
+					: new Entry { Keyboard = a.IsNumeric ? Keyboard.Numeric : Keyboard.Default, Placeholder = a.IsNumeric ? Ui.T("YourNumber") : Ui.T("YourAnswer") };
+				input.BindingContext = a;
+				input.SetBinding(InputView.TextProperty, nameof(QuizAnswerInput.Value), BindingMode.TwoWay);
+				input.IsReadOnly = a.Question.Locked;
+				box.Add(Ui.Field(input));
+			}
+			_body.Add(Ui.Card(box, padding: 12));
+		}
+		var save = Ui.Secondary(Ui.T("SaveAnswers"));
+		save.Command = _vm.SaveCommand;
+		var submit = Ui.Primary(Ui.T("SubmitQuiz"));
+		submit.AutomationId = "quiz-submit";
+		submit.Clicked += async (_, _) =>
+		{
+			if (await DisplayAlert(_quiz.Title, $"{_vm.Progress}. {Ui.T("SubmitQuizConfirm")}", Ui.T("SubmitQuiz"), Ui.T("Cancel"))) await _vm.SubmitAsync();
+		};
+		_body.Add(Ui.Stats(save, submit));
+		StartClock();
+	}
+
+	private void StartClock()
+	{
+		_timer?.Stop();
+		if (_vm.TimeLeft(DateTime.UtcNow) is null) { _clock.Text = ""; return; }
+		_timer = Dispatcher.CreateTimer();
+		_timer.Interval = TimeSpan.FromSeconds(1);
+		var saved = DateTime.UtcNow;
+		_timer.Tick += async (_, _) =>
+		{
+			if (_vm.TimeLeft(DateTime.UtcNow) is not { } left) return;
+			_clock.Text = string.Format(Ui.T("TimeLeft"), QuizAttemptViewModel.Clock(left));
+			_clock.TextColor = left < TimeSpan.FromMinutes(2) ? Ui.Bad : Ui.Brand;
+			if (left == TimeSpan.Zero) { _timer?.Stop(); await _vm.SubmitAsync(); return; }
+			if (DateTime.UtcNow - saved > TimeSpan.FromMinutes(1)) { saved = DateTime.UtcNow; await _vm.SaveAsync(); } // save as you go
+		};
+		_timer.Start();
+	}
+}
+
+/// <summary>Teachers: a quick pastoral note (praise, a concern or a note) about a student in the class.</summary>
+public sealed class PastoralNotePage : ContentPage
+{
+	private readonly PastoralNoteViewModel _vm;
+	private readonly Guid _offeringId;
+
+	public PastoralNotePage(PastoralNoteViewModel vm, Guid offeringId)
+	{
+		_vm = vm;
+		_offeringId = offeringId;
+		BindingContext = vm;
+		Title = Ui.T("PastoralNote");
+		var student = new Picker { Title = Ui.T("Student"), ItemsSource = vm.Students, ItemDisplayBinding = new Binding(nameof(RosterStudent.StudentName)) };
+		student.SetBinding(Picker.SelectedItemProperty, nameof(PastoralNoteViewModel.Student), BindingMode.TwoWay);
+		var tones = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) } };
+		var buttons = new List<(Button Button, string Tone)>();
+		for (var i = 0; i < PastoralNoteViewModel.Tones.Length; i++)
+		{
+			var tone = PastoralNoteViewModel.Tones[i];
+			var b = Ui.Secondary(PastoralNoteViewModel.ToneWord(tone));
+			b.AutomationId = "pastoral-tone-" + tone.ToLowerInvariant();
+			b.Clicked += (_, _) => vm.Tone = tone;
+			buttons.Add((b, tone));
+			tones.Add(b, i);
+		}
+		void ShowTone()
+		{
+			foreach (var (b, tone) in buttons)
+			{
+				var on = vm.Tone == tone;
+				b.BackgroundColor = on ? (tone == "Concern" ? Ui.Bad : tone == "Positive" ? Ui.Good : Ui.Brand) : Colors.Transparent;
+				b.TextColor = on ? Colors.White : Ui.Brand;
+			}
+		}
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PastoralNoteViewModel.Tone)) ShowTone(); };
+		ShowTone();
+		var summary = new Entry { Placeholder = Ui.T("WhatHappened"), MaxLength = 200 };
+		summary.SetBinding(Entry.TextProperty, nameof(PastoralNoteViewModel.Summary));
+		var details = new Editor { Placeholder = Ui.T("MoreDetails"), AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 90 };
+		details.SetBinding(Editor.TextProperty, nameof(PastoralNoteViewModel.Details));
+		var share = new Switch { OnColor = Ui.Brand };
+		share.SetBinding(Switch.IsToggledProperty, nameof(PastoralNoteViewModel.ShareWithFamily));
+		var shareLabel = Ui.Body(Ui.T("ShareWithFamily"));
+		shareLabel.VerticalOptions = LayoutOptions.Center;
+		var save = Ui.Primary(Ui.T("Save"));
+		save.AutomationId = "pastoral-save";
+		save.Command = vm.SendCommand;
+		Content = Ui.Page(Title, vm, Ui.Field(student), tones, Ui.Field(summary), Ui.Field(details), new HorizontalStackLayout { Spacing = 8, Children = { share, shareLabel } }, save).Content;
+		Ui.ApplyDirection(this);
+	}
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		if (_vm.Students.Count == 0) await _vm.LoadAsync(_offeringId);
+	}
+}
 
 public sealed class TakeAttendancePage : ContentPage
 {

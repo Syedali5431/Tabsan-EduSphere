@@ -159,6 +159,38 @@ public class CommunityWebIntegrationTests : IClassFixture<WebApplicationFactory<
 
     // ── helpers ──
 
+    [Fact]
+    public async Task News_CommentsAndAnUploadedPicture()
+    {
+        var api = new FakeApi("Admin");
+        using var client = await SignedInClientAsync(api);
+        var post = await client.GetStringAsync($"/Portal/NewsPost?id={PostId}");
+        Assert.Contains("data-news-comments", post);
+        Assert.Contains("Ali &lt;Raza&gt;", post); // encoded
+        Assert.Contains("data-comment-form", post);
+        var commented = await client.PostAsync("/Portal/CommentOnNews", Form(TokenOf(post), ("id", PostId), ("body", "Good luck!")));
+        Assert.EndsWith("#comments", commented.Headers.Location!.ToString());
+        Assert.Contains("Good luck!", api.Body("POST", $"/api/v1/community/news/{PostId}/comments"));
+        await client.PostAsync("/Portal/RemoveNewsComment", Form(TokenOf(post), ("id", PostId), ("commentId", "c2000000-0000-0000-0000-000000000001")));
+        Assert.Contains("DELETE /api/v1/community/news/comments/c2000000-0000-0000-0000-000000000001", api.Writes);
+
+        var editor = await client.GetStringAsync("/Portal/EditNews");
+        Assert.Contains("enctype=\"multipart/form-data\"", editor);
+        Assert.Contains("name=\"AllowComments\"", editor);
+        var form = new MultipartFormDataContent
+        {
+            { new StringContent(TokenOf(editor)), "__RequestVerificationToken" }, { new StringContent("Concert"), "Title" }, { new StringContent("Hall at 6."), "Body" },
+            { new StringContent(CampusId), "Audience.CampusId" }, { new StringContent("true"), "AllowComments" }, { new StringContent("publish"), "submit" }
+        };
+        var picture = new ByteArrayContent([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]);
+        picture.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+        form.Add(picture, "picture", "concert.png");
+        Assert.Equal(HttpStatusCode.Redirect, (await client.PostAsync("/Portal/SaveNews", form)).StatusCode);
+        using var body = JsonDocument.Parse(api.Body("POST", "/api/v1/community/news"));
+        Assert.Equal("/Portal/EditorImage/d2000000-0000-0000-0000-000000000001", body.RootElement.GetProperty("imageUrl").GetString());
+        Assert.True(body.RootElement.GetProperty("allowComments").GetBoolean());
+    }
+
     private static string TokenOf(string html)
         => Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
 
@@ -195,6 +227,7 @@ public class CommunityWebIntegrationTests : IClassFixture<WebApplicationFactory<
         public bool MenuHasCommunity { get; set; } = true;
         public bool Refuse { get; set; }
         public string Body(string method, string path) => _writes.Last(w => w.Method == method && w.Path == path).Body;
+        public IEnumerable<string> Writes => _writes.Select(w => $"{w.Method} {w.Path}");
 
         private string Jwt()
         {
@@ -235,7 +268,10 @@ public class CommunityWebIntegrationTests : IClassFixture<WebApplicationFactory<
             if (path == c + "news" && request.Method == HttpMethod.Get)
                 return Json($$"""[{"id":"{{PostId}}","title":"Sports day","summary":"Friday on the big field.","publishAt":"2026-11-27T08:00:00","isPinned":true,"isNew":true,"authorName":"Mrs Admin","audience":{{Audience}}}]""");
             if (path == c + $"news/{PostId}")
-                return Json($$"""{"id":"{{PostId}}","title":"Sports day","body":"Friday on the big field.\n\nBring your kit.","publishAt":"2026-11-27T08:00:00","isPinned":true,"status":"Published","authorName":"Mrs Admin","audience":{{Audience}},"canManage":true,"seenBy":12,"audienceSize":40}""");
+                return Json($$"""{"id":"{{PostId}}","title":"Sports day","body":"Friday on the big field.\n\nBring your kit.","publishAt":"2026-11-27T08:00:00","isPinned":true,"status":"Published","authorName":"Mrs Admin","audience":{{Audience}},"canManage":true,"seenBy":12,"audienceSize":40,"allowComments":true,"canComment":true,"comments":[{"id":"c2000000-0000-0000-0000-000000000001","authorName":"Ali <Raza>","body":"Can't wait!","createdAt":"2026-11-27T09:00:00Z","canRemove":true}]}""");
+            if (path == c + $"news/{PostId}/comments") return Json("""{"id":"c2000000-0000-0000-0000-000000000002","authorName":"Mrs Admin","body":"x","createdAt":"2026-11-27T09:00:00Z","canRemove":true}""", HttpStatusCode.Created);
+            if (path == c + "news/comments/c2000000-0000-0000-0000-000000000001") return Json("true");
+            if (path == "/api/v1/editor/images") return Json("""{"id":"d2000000-0000-0000-0000-000000000001","url":"/Portal/EditorImage/d2000000-0000-0000-0000-000000000001"}""", HttpStatusCode.Created);
             if (path == c + "audiences")
                 return Json($$"""{"wholeSchool":true,"campuses":[{"id":"{{CampusId}}","name":"Gulberg"}],"semesters":[],"classes":[{"id":"{{ClassId}}","name":"MTH07 — Mathematics","campusId":"{{CampusId}}"}]}""");
             if (path == c + "news" && request.Method == HttpMethod.Post)

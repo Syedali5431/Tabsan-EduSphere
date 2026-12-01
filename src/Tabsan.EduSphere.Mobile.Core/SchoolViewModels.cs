@@ -37,7 +37,12 @@ public sealed class SchoolViewModel : PageViewModel
     public string Section
     {
         get => _section;
-        set => Set(ref _section, value is EventsSection or FormsSection || (value == WellbeingSection && ShowsWellbeing) ? value : NewsSection);
+        set
+        {
+            // A message about the section left behind ("Your reply is saved.") would sit over the next one's first card.
+            if (Set(ref _section, value is EventsSection or FormsSection || (value == WellbeingSection && ShowsWellbeing) ? value : NewsSection))
+                Notice = null;
+        }
     }
 
     /// <summary>Students and parents have the Wellbeing section; students also check in there.</summary>
@@ -54,6 +59,18 @@ public sealed class SchoolViewModel : PageViewModel
 
     /// <summary>1 "Very low" … 5 "Great".</summary>
     public static string MoodWord(int mood) => mood is >= 1 and <= 5 ? AppText.Get($"Mood{mood}") : "";
+    private int _bookable;
+    private string? _houses;
+
+    /// <summary>The student's (or each child's) house and points, one line each (null when not in a house).</summary>
+    public string? Houses { get => _houses; private set => Set(ref _houses, value); }
+
+    /// <summary>Students and parents can book interviews and appointments.</summary>
+    public bool ShowsBookings => _client.Session?.Role is "Student" or "Parent";
+    /// <summary>Sets of times open to book (shown on the Bookings button).</summary>
+    public int Bookable { get => _bookable; private set { if (Set(ref _bookable, value)) OnPropertyChanged(nameof(BookingsButtonText)); } }
+    public string BookingsButtonText => Bookable > 0 ? $"{AppText.Get("BookInterview")} ({Bookable})" : AppText.Get("BookInterview");
+
     /// <summary>News not opened yet.</summary>
     public int NewNews { get => _newNews; private set => Set(ref _newNews, value); }
     /// <summary>Open forms (or children) still to answer.</summary>
@@ -70,6 +87,18 @@ public sealed class SchoolViewModel : PageViewModel
         NewNews = news.Count(n => n.IsNew);
         FormsWaiting = forms.Count(f => !f.Answered && f.Open);
         await LoadWellbeingAsync();
+        if (ShowsBookings)
+        {
+            try
+            {
+                var parent = _client.Session?.Role == "Parent";
+                var lines = (await _client.GetMyHousesAsync()).Where(h => h.House is not null).Select(h => h.Line(parent)).ToList();
+                Houses = lines.Count == 0 ? null : string.Join("\n", lines);
+            }
+            catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { Houses = null; }
+            try { Bookable = (await _client.GetOpenBookingsAsync())?.Schedules.Count(s => s.FreeSlots > 0) ?? 0; }
+            catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { Bookable = 0; }
+        }
     });
 
     private async Task LoadWellbeingAsync()
@@ -144,7 +173,39 @@ public sealed class NewsPostViewModel : PageViewModel
     /// <summary>The post's paragraphs (an empty line separates them).</summary>
     public IReadOnlyList<string> Paragraphs => Post is null ? [] : Post.Body.Replace("\r\n", "\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    public Task LoadAsync(Guid id) => RunAsync(async () => Post = await _client.GetNewsPostAsync(id));
+    public Task LoadAsync(Guid id) => RunAsync(async () =>
+    {
+        // The picture first: the page draws the post when Post changes, so the picture has to be there by then.
+        var post = await _client.GetNewsPostAsync(id);
+        Picture = post?.UploadedPictureId is { } picture ? await _client.GetSchoolPictureAsync(picture) : null;
+        OnPropertyChanged(nameof(Picture));
+        Post = post;
+    });
+
+    private string _comment = "";
+
+    /// <summary>A picture uploaded to the school, fetched with the person's sign-in.</summary>
+    public byte[]? Picture { get; private set; }
+    public string Comment { get => _comment; set => Set(ref _comment, value); }
+
+    public async Task SendCommentAsync()
+    {
+        if (Post is null) return;
+        if (string.IsNullOrWhiteSpace(Comment)) { Error = AppText.Get("WriteComment"); return; }
+        var id = Post.Id;
+        if (await RunAsync(() => _client.CommentOnNewsAsync(id, Comment.Trim())))
+        {
+            Comment = "";
+            await LoadAsync(id);
+        }
+    }
+
+    public async Task RemoveCommentAsync(NewsCommentItem comment)
+    {
+        if (Post is null) return;
+        var id = Post.Id;
+        if (await RunAsync(() => _client.RemoveNewsCommentAsync(comment.Id))) await LoadAsync(id);
+    }
 }
 
 /// <summary>One question being answered: text, a date, a number, or ticks among its choices.</summary>

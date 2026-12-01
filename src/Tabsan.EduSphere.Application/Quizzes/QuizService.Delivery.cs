@@ -259,9 +259,13 @@ public sealed partial class QuizService
                     ? (null, null, null, $"Answers are limited to {MaxTextLength} characters.")
                     : (null, e.TextResponse?.Trim(), null, null);
             case QuestionType.Essay:
-                return e.TextResponse is { Length: > MaxEssayLength }
+            {
+                // Essays written in the editor keep their formatting, pictures and maths, cleaned of anything unsafe.
+                var essay = Tabsan.EduSphere.Domain.Common.RichText.IsHtml(e.TextResponse) ? Tabsan.EduSphere.Domain.Common.RichText.Clean(e.TextResponse) : e.TextResponse;
+                return essay is { Length: > MaxEssayLength }
                     ? (null, null, null, $"Essays are limited to {MaxEssayLength} characters.")
-                    : (null, e.TextResponse, null, null);
+                    : (null, essay, null, null);
+            }
         }
 
         if (e.ResponseJson is { Length: > MaxResponseJsonLength }) return (null, null, null, "The answer is too large.");

@@ -270,6 +270,12 @@ app.Use(async (context, next) =>
         {
             var claims = new List<Claim>();
 
+            // The user id: pages compare it with owners (own tickets, own replies). Without it they always saw "someone else".
+            if (identity.UserId is { } userId)
+            {
+                claims.Add(new Claim(ClaimTypes.NameIdentifier, userId.ToString()));
+            }
+
             if (!string.IsNullOrWhiteSpace(identity.UserName))
             {
                 claims.Add(new Claim(ClaimTypes.Name, identity.UserName));
@@ -314,6 +320,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     FallBackToParentUICultures = false,
     RequestCultureProviders = [new PortalRequestCultureProvider()]
 });
+
+// The API's per-minute limit reached: a "please wait" answer (429), not the error page.
+app.UseApiRateLimitedResponse();
 
 app.UseAuthorization();
 // UseSession was moved before UseRouting above — session data must be available during auth.

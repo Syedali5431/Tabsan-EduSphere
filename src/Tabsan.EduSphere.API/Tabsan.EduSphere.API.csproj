@@ -57,6 +57,10 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
       <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </None>
+    <!-- Files people upload (local media storage, git-ignored) are data, not app content: the Web SDK would otherwise
+         copy every uploads/**/*.meta.json into bin and into published builds. -->
+    <Content Remove="uploads\**" />
+    <None Remove="uploads\**" />
   </ItemGroup>
 
   <!-- Plan I: API publish should not carry transitive BackgroundJobs appsettings files. Both projects publish

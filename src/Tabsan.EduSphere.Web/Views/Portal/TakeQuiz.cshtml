@@ -30,7 +30,7 @@ else
                     </ul>
                     @if (!string.IsNullOrWhiteSpace(info.Instructions))
                     {
-                        <div class="p-3 bg-light rounded mb-3" style="white-space: pre-wrap;">@info.Instructions</div>
+                        <div class="p-3 bg-light rounded mb-3 rich-content">@RichContent.Show(info.Instructions)</div>
                     }
 
                     @if (Model.InProgress is { } current)

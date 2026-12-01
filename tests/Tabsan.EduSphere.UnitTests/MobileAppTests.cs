@@ -225,6 +225,10 @@ public class MobileAppTests
         Assert.StartsWith("multipart/form-data", upload.Request.Content!.Headers.ContentType!.MediaType);
         Assert.Contains("name=textContent", upload.Body);
         Assert.Contains("filename=photo.jpg", upload.Body);
+        await client.SubmitAssignmentAsync(id, null, [], documentUrl: " https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/edit ");
+        Assert.Contains("name=documentUrl", api.Calls.Last().Body);
+        Assert.Contains("https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/edit", api.Calls.Last().Body);
+        Assert.DoesNotContain("name=textContent", api.Calls.Last().Body);
 
         api.On("GET /api/v1/mobile/results", HttpStatusCode.Forbidden, """{"message":"لا يمكنك رؤية نتائج هذا الطالب."}""");
         var error = await Assert.ThrowsAsync<ApiException>(() => client.GetResultsAsync(Guid.NewGuid()));
@@ -1341,5 +1345,193 @@ public class MobileAppTests
 
         await vm.ArchiveAsync();
         Assert.True(archived);
+    }
+
+    // ── bookings (parents book interviews; students office hours) ──────────────────────────────
+
+    [Fact]
+    public async Task Bookings_ParentPicksTheChild_BooksAndCancels()
+    {
+        var (client, api, _) = Client();
+        api.On("POST /api/v1/auth/login", HttpStatusCode.OK, Login(role: "Parent"));
+        await client.SignInAsync("mum", "pw");
+        var schedule = Guid.NewGuid();
+        var slot = Guid.NewGuid();
+        var ali = Guid.NewGuid();
+        var zoya = Guid.NewGuid();
+        var booking = Guid.NewGuid();
+        var at = DateTime.UtcNow.AddDays(2);
+        api.On("GET /api/v1/bookings/open", HttpStatusCode.OK, $$$"""
+            {"schedules":[{"id":"{{{schedule}}}","course":"ENG-7 — English","title":"Interviews","organiser":"Ms Khan","freeSlots":3,"nextFree":"{{{at:O}}}",
+              "for":[{"studentProfileId":"{{{ali}}}","name":"Ali","booking":{"id":"{{{booking}}}","startsAt":"{{{at:O}}}","title":"Interviews","organiser":"Ms Khan","student":"Ali","course":"ENG-7","canCancel":true}},
+                     {"studentProfileId":"{{{zoya}}}","name":"Zoya"}]}],
+             "myBookings":[{"id":"{{{booking}}}","startsAt":"{{{at:O}}}","endsAt":"{{{at.AddMinutes(10):O}}}","title":"Interviews","course":"ENG-7 — English","location":"Room 12","organiser":"Ms Khan","student":"Ali","canCancel":true}]}
+            """);
+        var list = new BookingsViewModel(client);
+        await list.LoadAsync();
+        Assert.Single(list.Schedules);
+        Assert.Contains(string.Format(AppText.Get("BookedFor"), "Ali"), list.Schedules[0].State);
+        Assert.EndsWith("ENG-7 — English · Room 12", list.MyBookings[0].Where);
+
+        api.On("GET /api/v1/bookings/schedules/" + schedule, HttpStatusCode.OK, $$$"""
+            {"id":"{{{schedule}}}","course":"ENG-7 — English","title":"Interviews","organiser":"Ms Khan","location":"Room 12",
+             "slots":[{"id":"{{{slot}}}","startsAt":"{{{at.AddHours(1):O}}}","endsAt":"{{{at.AddHours(1).AddMinutes(10):O}}}","free":true,"bookable":true},
+                      {"id":"{{{Guid.NewGuid()}}}","startsAt":"{{{at:O}}}","endsAt":"{{{at.AddMinutes(10):O}}}","free":false,"bookable":false}],
+             "for":[{"studentProfileId":"{{{ali}}}","name":"Ali"},{"studentProfileId":"{{{zoya}}}","name":"Zoya"}]}
+            """);
+        api.On($"POST /api/v1/bookings/slots/{slot}/book", HttpStatusCode.Created, "{}");
+        var times = new BookingScheduleViewModel(client);
+        await times.LoadAsync(schedule);
+        Assert.True(times.ChoosesChild);
+        Assert.Single(times.FreeSlots);
+        Assert.Equal("ENG-7 — English · Ms Khan · Room 12", times.Header);
+        times.Child = times.Children[1];
+        times.Note = "  About maths  ";
+        await times.BookAsync(times.FreeSlots[0]);
+        using (var body = JsonDocument.Parse(api.Calls.Last(c => c.Key.EndsWith("/book", StringComparison.Ordinal)).Body!))
+        {
+            Assert.Equal(zoya, body.RootElement.GetProperty("studentProfileId").GetGuid());
+            Assert.Equal("About maths", body.RootElement.GetProperty("note").GetString());
+        }
+        Assert.Equal(AppText.Get("Booked"), times.Notice);
+        Assert.Equal(zoya, times.Child!.StudentProfileId); // the same child stays chosen
+
+        api.On($"POST /api/v1/bookings/{booking}/cancel", HttpStatusCode.OK, "true");
+        await list.CancelAsync(list.MyBookings[0]);
+        Assert.Contains(api.Calls, c => c.Key == $"POST /api/v1/bookings/{booking}/cancel");
+        Assert.Equal(AppText.Get("BookingCancelled"), list.Notice);
+    }
+
+    [Fact]
+    public async Task Teachers_WriteAPastoralNote_AndReadersCommentOnNews()
+    {
+        var (client, api, _) = Client();
+        api.On("POST /api/v1/auth/login", HttpStatusCode.OK, Login(role: "Faculty"));
+        await client.SignInAsync("khan", "pw");
+        var offering = Guid.NewGuid();
+        var ali = Guid.NewGuid();
+        api.On($"GET /api/v1/enrollment/roster/{offering}", HttpStatusCode.OK, $$$"""[{"studentProfileId":"{{{ali}}}","studentName":"Ali","registrationNumber":"R-1"}]""");
+        api.On("POST /api/v1/pastoral/records", HttpStatusCode.OK, "{}");
+        var note = new PastoralNoteViewModel(client);
+        await note.LoadAsync(offering);
+        await note.SendAsync();
+        Assert.Equal(AppText.Get("ChooseStudent"), note.Error);
+        note.Student = note.Students.Single();
+        note.Tone = "Positive";
+        await note.SendAsync();
+        Assert.Equal(AppText.Get("WriteWhatHappened"), note.Error);
+        note.Summary = " Helped a classmate ";
+        note.ShareWithFamily = true;
+        await note.SendAsync();
+        using (var body = JsonDocument.Parse(api.Calls.Last(c => c.Key == "POST /api/v1/pastoral/records").Body!))
+        {
+            var r = body.RootElement;
+            Assert.Equal(ali, r.GetProperty("studentProfileIds")[0].GetGuid());
+            Assert.Equal(("Positive", "General", "Helped a classmate", true), (r.GetProperty("tone").GetString(), r.GetProperty("kind").GetString(),
+                r.GetProperty("summary").GetString(), r.GetProperty("shareWithParents").GetBoolean()));
+        }
+        Assert.Equal(AppText.Get("NoteSaved"), note.Notice);
+        Assert.Equal("", note.Summary);
+
+        var post = Guid.NewGuid();
+        var picture = Guid.NewGuid();
+        api.On($"GET /api/v1/community/news/{post}", HttpStatusCode.OK, $$$"""
+            {"id":"{{{post}}}","title":"Fair","body":"Well done.","imageUrl":"/Portal/EditorImage/{{{picture}}}","publishAt":"2026-11-20T09:00:00Z","authorName":"Head",
+             "allowComments":true,"canComment":true,"comments":[{"id":"{{{Guid.NewGuid()}}}","authorName":"Mum","body":"Proud!","createdAt":"2026-11-20T10:00:00Z","canRemove":false}]}
+            """);
+        api.On($"GET /api/v1/editor/images/{picture}", HttpStatusCode.OK, "PNGBYTES");
+        api.On($"POST /api/v1/community/news/{post}/comments", HttpStatusCode.Created, "{}");
+        var news = new NewsPostViewModel(client);
+        byte[]? pictureWhenPostArrived = null;
+        news.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(NewsPostViewModel.Post)) pictureWhenPostArrived = news.Picture; };
+        await news.LoadAsync(post);
+        Assert.NotNull(pictureWhenPostArrived); // the page draws the post when it arrives: the picture must already be there
+        Assert.Equal(picture, news.Post!.UploadedPictureId);
+        Assert.NotNull(news.Picture);
+        Assert.Single(news.Post.Comments);
+        await news.SendCommentAsync();
+        Assert.Equal(AppText.Get("WriteComment"), news.Error);
+        news.Comment = " Great work ";
+        await news.SendCommentAsync();
+        Assert.Contains("Great work", api.Calls.Last(c => c.Key.EndsWith("/comments", StringComparison.Ordinal)).Body);
+        Assert.Equal("", news.Comment);
+    }
+
+    [Fact]
+    public async Task Quizzes_StartAnswerSaveAndSubmit_InTheApp()
+    {
+        var (client, api, _) = Client();
+        api.On("POST /api/v1/auth/login", HttpStatusCode.OK, Login());
+        await client.SignInAsync("ann", "pw");
+        var quiz = Guid.NewGuid();
+        var attempt = Guid.NewGuid();
+        var mc = Guid.NewGuid();
+        var ma = Guid.NewGuid();
+        var num = Guid.NewGuid();
+        var essay = Guid.NewGuid();
+        var a1 = Guid.NewGuid();
+        var a2 = Guid.NewGuid();
+        var deadline = DateTime.UtcNow.AddMinutes(20);
+        api.On($"POST /api/v1/quiz/{quiz}/start", HttpStatusCode.OK, $$$"""{"attemptId":"{{{attempt}}}","deadlineAt":"{{{deadline:O}}}"}""");
+        api.On($"GET /api/v1/quiz/attempt/{attempt}/paper", HttpStatusCode.OK, $$$"""
+            {"attemptId":"{{{attempt}}}","quizTitle":"Fractions","status":"InProgress","deadlineAt":"{{{deadline:O}}}","serverNow":"{{{DateTime.UtcNow:O}}}","oneQuestionAtATime":false,"totalMarks":8,
+             "questions":[
+               {"order":1,"questionId":"{{{mc}}}","type":"MultipleChoice","text":"<p>Half of 8?</p>","marks":2,"options":[{"id":"{{{a1}}}","text":"4"},{"id":"{{{a2}}}","text":"2"}]},
+               {"order":2,"questionId":"{{{ma}}}","type":"MultipleAnswers","text":"Even numbers","marks":2,"options":[{"id":"{{{a1}}}","text":"2"},{"id":"{{{a2}}}","text":"4"}]},
+               {"order":3,"questionId":"{{{num}}}","type":"Numeric","text":"3 + 4","marks":2,"saved":{"selectedOptionIds":[],"responseJson":"{\"value\":\"7\"}"}},
+               {"order":4,"questionId":"{{{essay}}}","type":"Essay","text":"Explain.","marks":2}]}
+            """);
+        api.On($"POST /api/v1/quiz/attempt/{attempt}/answers", HttpStatusCode.OK, """{"saved":4}""");
+        api.On("POST /api/v1/quiz/attempt/submit", HttpStatusCode.OK, """{"totalScore":6,"maxScore":8,"status":"Submitted"}""");
+
+        var vm = new QuizAttemptViewModel(client);
+        await vm.StartAsync(quiz);
+        Assert.True(vm.InApp);
+        Assert.Equal(4, vm.Answers.Count);
+        Assert.Equal("1. Half of 8? (2)", vm.Answers[0].Label);
+        Assert.Equal("7", vm.Answers[2].Value); // the saved answer
+        Assert.InRange(vm.TimeLeft(DateTime.UtcNow)!.Value.TotalMinutes, 18, 20.5);
+        var single = vm.Answers[0];
+        single.Pick(single.Choices[0], true);
+        single.Pick(single.Choices[1], true); // one answer only
+        Assert.Equal([false, true], single.Choices.Select(c => c.IsChecked));
+        var multiple = vm.Answers[1];
+        multiple.Pick(multiple.Choices[0], true);
+        multiple.Pick(multiple.Choices[1], true);
+        vm.Answers[3].Value = "Because.";
+        Assert.Equal(string.Format(AppText.Get("AnsweredOf"), 4, 4), vm.Progress);
+
+        await vm.SaveAsync();
+        using (var body = JsonDocument.Parse(api.Calls.Last(c => c.Key.EndsWith("/answers", StringComparison.Ordinal)).Body!))
+        {
+            var answers = body.RootElement.GetProperty("answers");
+            Assert.Equal(a2, answers[0].GetProperty("selectedOptionId").GetGuid());
+            Assert.Equal(2, answers[1].GetProperty("selectedOptionIds").GetArrayLength());
+            Assert.Equal("{\"value\":\"7\"}", answers[2].GetProperty("responseJson").GetString());
+            Assert.Equal("Because.", answers[3].GetProperty("textResponse").GetString());
+        }
+        string? resultWhenSubmitted = null;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(QuizAttemptViewModel.Submitted)) resultWhenSubmitted = vm.Result; };
+        await vm.SubmitAsync();
+        Assert.True(vm.Submitted);
+        Assert.Equal(string.Format(AppText.Get("QuizScore"), "6", "8"), vm.Result);
+        Assert.Equal(vm.Result, resultWhenSubmitted); // the page shows the result when Submitted changes
+        Assert.Null(vm.Notice); // not the earlier "answers saved"
+        Assert.Equal(attempt, JsonDocument.Parse(api.Calls.Last(c => c.Key == "POST /api/v1/quiz/attempt/submit").Body!).RootElement.GetProperty("attemptId").GetGuid());
+
+        // Questions the app cannot show: the attempt continues in the browser.
+        var other = Guid.NewGuid();
+        var attempt2 = Guid.NewGuid();
+        api.On($"POST /api/v1/quiz/{other}/start", HttpStatusCode.OK, $$$"""{"attemptId":"{{{attempt2}}}"}""");
+        api.On($"GET /api/v1/quiz/attempt/{attempt2}/paper", HttpStatusCode.OK, $$$"""{"attemptId":"{{{attempt2}}}","quizTitle":"Match","status":"InProgress","questions":[{"order":1,"questionId":"{{{Guid.NewGuid()}}}","type":"Matching","text":"Match","marks":1}]}""");
+        Guid? opened = null;
+        var vm2 = new QuizAttemptViewModel(client, id => { opened = id; return Task.CompletedTask; });
+        await vm2.StartAsync(other);
+        Assert.True(vm2.NeedsBrowser);
+        Assert.Null(vm2.TimeLeft(DateTime.UtcNow));
+        await vm2.SubmitAsync(); // nothing is sent from the app
+        Assert.False(vm2.Submitted);
+        await vm2.OpenInBrowserAsync();
+        Assert.Equal(attempt2, opened);
     }
 }

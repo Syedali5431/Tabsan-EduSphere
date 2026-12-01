@@ -39,6 +39,10 @@ public interface IModuleItemRepository
     Task<IReadOnlyList<(Guid ThreadId, Guid UserId)>> GetDiscussionContributionsAsync(IReadOnlyCollection<Guid> threadIds, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
     /// <summary>Plan M13: per SCORM package and student — finished (completed, passed or failed) and the best finished score.</summary>
     Task<IReadOnlyList<ModuleWorkEvidence>> GetScormEvidenceAsync(IReadOnlyCollection<Guid> packageIds, IReadOnlyCollection<Guid> studentIds, CancellationToken ct = default);
+
+    /// <summary>Course activities: a finished lesson (with its score), or a wiki edit, glossary entry or database entry, count as handed in.</summary>
+    Task<IReadOnlyList<ModuleWorkEvidence>> GetActivityEvidenceAsync(IReadOnlyCollection<Guid> activityIds, IReadOnlyCollection<Guid> studentIds, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<ModuleWorkEvidence>>([]);
     /// <summary>The graded assignment behind each LTI course item (when it has one).</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> GetLtiAssignmentsAsync(IReadOnlyCollection<Guid> linkIds, CancellationToken ct = default);
     Task<(string? EmbedUrl, string? StorageUrl)?> GetVideoAsync(Guid videoId, CancellationToken ct = default);

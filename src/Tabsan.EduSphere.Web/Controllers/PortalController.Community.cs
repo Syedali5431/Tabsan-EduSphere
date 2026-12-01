@@ -78,7 +78,7 @@ public partial class PortalController
             if (post is null || !post.CanManage) { TempData["PortalMessage"] = "News post not found."; return RedirectToAction(nameof(News)); }
             model.Input = new NewsInput
             {
-                Title = post.Title, Summary = post.Summary, Body = post.Body, ImageUrl = post.ImageUrl, Pinned = post.IsPinned,
+                Title = post.Title, Summary = post.Summary, Body = post.Body, ImageUrl = post.ImageUrl, Pinned = post.IsPinned, AllowComments = post.AllowComments,
                 PublishAt = CommunityFormat.Iso(post.PublishAt), ExpiresAt = CommunityFormat.Iso(post.ExpiresAt), Audience = AudienceInput.From(post.Audience)
             };
         }
@@ -86,10 +86,27 @@ public partial class PortalController
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveNews(Guid? id, NewsInput input, string? submit, CancellationToken ct)
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<IActionResult> SaveNews(Guid? id, NewsInput input, string? submit, IFormFile? picture, CancellationToken ct)
     {
+        // A picture from the computer or phone is stored like an editor picture, and the post links to it.
+        if (picture is { Length: > 0 })
+        {
+            using var buffer = new MemoryStream();
+            await picture.CopyToAsync(buffer, ct);
+            var uploaded = await _api.EditorImageUploadAsync(new Services.UploadPart(Path.GetFileName(picture.FileName), picture.ContentType, buffer.ToArray()), ct);
+            if (uploaded.Ok && System.Text.Json.JsonDocument.Parse(uploaded.Body).RootElement.TryGetProperty("url", out var url)) input.ImageUrl = url.GetString();
+            else
+            {
+                ViewData["Title"] = id is null ? "Write news" : "Change news";
+                return View(nameof(EditNews), new EditNewsPageModel
+                {
+                    IsConnected = true, Id = id, Input = input, Options = await AudienceOptionsAsync(ct), Message = uploaded.Message ?? "The picture could not be added."
+                });
+            }
+        }
         var request = new SaveNewsRequest(input.Title, input.Summary, input.Body, input.ImageUrl, input.Audience.ToRequest(),
-            CommunityFormat.Parse(input.PublishAt), CommunityFormat.Parse(input.ExpiresAt), input.Pinned, submit != "draft");
+            CommunityFormat.Parse(input.PublishAt), CommunityFormat.Parse(input.ExpiresAt), input.Pinned, submit != "draft", input.AllowComments);
         var raw = id is { } existing
             ? await _api.CommunitySendAsync(HttpMethod.Put, $"news/{existing}", request, ct)
             : await _api.CommunitySendAsync(HttpMethod.Post, "news", request, ct);
@@ -103,6 +120,22 @@ public partial class PortalController
         {
             IsConnected = true, Id = id, Input = input, Options = await AudienceOptionsAsync(ct), Message = raw.Message ?? "The post could not be saved."
         });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CommentOnNews(Guid id, string? body, CancellationToken ct)
+    {
+        var raw = await _api.CommunitySendAsync(HttpMethod.Post, $"news/{id}/comments", new NewsCommentRequest(body), ct);
+        if (!raw.Ok) TempData["PortalMessage"] = raw.Message ?? "The comment could not be added.";
+        return Redirect(Url.Action(nameof(NewsPost), new { id }) + "#comments");
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveNewsComment(Guid id, Guid commentId, CancellationToken ct)
+    {
+        var raw = await _api.CommunitySendAsync(HttpMethod.Delete, $"news/comments/{commentId}", null, ct);
+        TempData["PortalMessage"] = raw.Ok ? "The comment was taken down." : raw.Message ?? "The comment could not be taken down.";
+        return Redirect(Url.Action(nameof(NewsPost), new { id }) + "#comments");
     }
 
     [HttpPost, ValidateAntiForgeryToken]

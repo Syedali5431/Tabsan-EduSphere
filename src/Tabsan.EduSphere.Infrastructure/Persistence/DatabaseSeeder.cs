@@ -450,6 +450,15 @@ public static class DatabaseSeeder
         var forms            = await Upsert("forms",             "Forms",              "Consent forms, permission slips and surveys to fill in online, with who has answered", 49);
         var pastoral         = await Upsert("pastoral",          "Pastoral Care",      "Notes about students' behaviour and wellbeing, support plans, check-ins and the wellbeing team", 50);
         var wellbeing        = await Upsert("wellbeing",         "Wellbeing",          "Check in on how you are feeling, and see notes and support plans your school shared with you", 51);
+        var messageSafeguarding = await Upsert("message_safeguarding", "Message Safeguarding", "Reported and flagged messages, their review, paused messaging and the school's watch words", 52);
+        var badgesMenu       = await Upsert("badges",            "Badges",             "Badges and course certificates: made for a course or the school, given by hand or when students finish a course or module", 53);
+        var myBadges         = await Upsert("my_badges",         "My Badges",          "Your badges and certificates, with a link that shows anyone they are genuine", 54);
+        var portfolioMenu    = await Upsert("portfolio",         "Portfolios",         "Students collect their work, reflections and badges to share with teachers or by link", 55);
+        var atRiskMenu       = await Upsert("at_risk",           "Students at Risk",   "Students who may fail or drop out of a course, with the reasons (attendance, missing work, marks, activity) and follow-ups", 56);
+        var reportBuilder    = await Upsert("report_builder",    "Report Builder",     "Build, save, share, schedule and download your own reports", 57);
+        var courseCatalog    = await Upsert("course_catalog",    "Course Catalogue",   "Browse the courses open for enrolment and join one, or join with your teacher's code", 58);
+        var bookingsMenu     = await Upsert("bookings",          "Bookings",           "Parent–teacher interviews and office hours: teachers offer times, families and students book them", 59);
+        var housePointsMenu  = await Upsert("house_points",      "House Points",       "The school's houses, points given for effort and achievement, and the house leaderboard", 60);
         var assignments      = await Upsert("assignments",       "Assignments",        "Manage and submit assignments",                  14);
         var attendance       = await Upsert("attendance",        "Attendance",         "Record and view attendance",                     15);
         var enterAttendance  = await Upsert("enter_attendance",  "Enter Attendance",   "Manual attendance entry and CSV import workflow", 15);
@@ -704,6 +713,25 @@ public static class DatabaseSeeder
         EnsureRoleAccess(pastoral.Id, "Admin",   isAllowed: true);
         EnsureRoleAccess(pastoral.Id, "Faculty", isAllowed: true);
         EnsureRoleAccess(wellbeing.Id, "Student", isAllowed: true);
+        // Message safeguarding: the school's admins (SuperAdmins see every menu).
+        EnsureRoleAccess(messageSafeguarding.Id, "Admin", isAllowed: true);
+        // Badges: teachers and admins make and give them; students see theirs; everyone keeps or reads portfolios.
+        EnsureRoleAccess(badgesMenu.Id, "Admin", isAllowed: true);
+        EnsureRoleAccess(badgesMenu.Id, "Faculty", isAllowed: true);
+        EnsureRoleAccess(myBadges.Id, "Student", isAllowed: true);
+        foreach (var role in new[] { "Admin", "Faculty", "Student" }) EnsureRoleAccess(portfolioMenu.Id, role, isAllowed: true);
+        // Students at risk and the report builder: teachers and admins (SuperAdmins see every menu).
+        foreach (var role in new[] { "Admin", "Faculty" })
+        {
+            EnsureRoleAccess(atRiskMenu.Id, role, isAllowed: true);
+            EnsureRoleAccess(reportBuilder.Id, role, isAllowed: true);
+        }
+        // The course catalogue: students browse and join courses (seats, prerequisites and join codes apply).
+        EnsureRoleAccess(courseCatalog.Id, "Student", isAllowed: true);
+        // Bookings: teachers and admins offer times; students book office hours (parents book interviews in the app).
+        foreach (var role in new[] { "Admin", "Faculty", "Student" }) EnsureRoleAccess(bookingsMenu.Id, role, isAllowed: true);
+        // House points: admins set up houses; teachers give points; students see the board and their house (parents in the app).
+        foreach (var role in new[] { "Admin", "Faculty", "Student" }) EnsureRoleAccess(housePointsMenu.Id, role, isAllowed: true);
 
         // Assignments: Admin + Faculty + Student
         EnsureRoleAccess(assignments.Id, "Admin",   isAllowed: true);

@@ -197,9 +197,8 @@ public sealed class LiveClassesController : ControllerBase
         if (o is null) return NotFound();
         if (_scope.IsSuperAdmin()) return null;
         var tenant = _scope.GetTenantId();
-        var campus = _scope.GetCampusId();
         if (tenant.HasValue && o.TenantId != tenant) return Forbid();
-        if (campus.HasValue && o.CampusId != campus) return Forbid();
+        if (!await _scope.CoversOfferingAsync(offeringId, o.CampusId, ct)) return Forbid();
         return null;
     }
 

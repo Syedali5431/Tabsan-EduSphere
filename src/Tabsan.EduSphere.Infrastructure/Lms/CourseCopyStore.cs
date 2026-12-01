@@ -147,6 +147,92 @@ public sealed class CourseCopyStore(ApplicationDbContext db) : ICourseCopyStore
 
     public Task SaveChangesAsync(CancellationToken ct = default) => db.SaveChangesAsync(ct);
 
+    // ── Import and export ──
+
+    public async Task<IReadOnlyDictionary<Guid, EditorImage>> EditorFilesAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
+        => ids.Count == 0 ? new Dictionary<Guid, EditorImage>() : await db.EditorImages.AsNoTracking().Where(i => ids.Contains(i.Id)).ToDictionaryAsync(i => i.Id, ct);
+
+    public async Task<int> LastWeekAsync(Guid offeringId, CancellationToken ct = default)
+        => await db.CourseContentModules.Where(m => m.OfferingId == offeringId).Select(m => (int?)m.WeekNumber).MaxAsync(ct) ?? 0;
+
+    public async Task SaveImportAsync(CourseContent content, IReadOnlyList<EditorImage> files, CancellationToken ct = default)
+    {
+        db.EditorImages.AddRange(files);
+        db.CourseContentModules.AddRange(content.Modules);
+        db.Assignments.AddRange(content.Assignments);
+        db.Quizzes.AddRange(content.Quizzes);
+        db.QuizQuestions.AddRange(content.Questions);
+        db.QuizOptions.AddRange(content.Options);
+        db.ModuleItems.AddRange(content.Items);
+        await db.SaveChangesAsync(ct);
+    }
+
+    // ── Courses that follow a template ──
+
+    public Task<CourseTemplateFollower?> FollowerAsync(Guid templateOfferingId, Guid offeringId, CancellationToken ct = default)
+        => db.CourseTemplateFollowers.FirstOrDefaultAsync(f => f.TemplateOfferingId == templateOfferingId && f.OfferingId == offeringId, ct);
+
+    public async Task<IReadOnlyList<CourseTemplateFollower>> FollowersAsync(Guid templateOfferingId, CancellationToken ct = default)
+        => await db.CourseTemplateFollowers.Where(f => f.TemplateOfferingId == templateOfferingId).OrderBy(f => f.CreatedAt).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<CourseTemplateFollower>> FollowedAsync(Guid offeringId, CancellationToken ct = default)
+        => await db.CourseTemplateFollowers.Where(f => f.OfferingId == offeringId).OrderBy(f => f.CreatedAt).ToListAsync(ct);
+
+    public void AddFollower(CourseTemplateFollower follower) => db.CourseTemplateFollowers.Add(follower);
+
+    public Task<List<CourseCopyLink>> LinksAsync(Guid followerId, CancellationToken ct = default)
+        => db.CourseCopyLinks.Where(l => l.FollowerId == followerId).ToListAsync(ct);
+
+    public void AddLinks(IEnumerable<CourseCopyLink> links) => db.CourseCopyLinks.AddRange(links);
+
+    public void RemoveLinks(IEnumerable<CourseCopyLink> links)
+    {
+        foreach (var link in links)
+        {
+            // A link added in this same sync is simply not added.
+            if (db.Entry(link).State == EntityState.Added) db.Entry(link).State = EntityState.Detached;
+            else db.CourseCopyLinks.Remove(link);
+        }
+    }
+
+    public async Task<CourseContent> ReadForUpdateAsync(CourseCopyOffering offering, CancellationToken ct = default)
+    {
+        var id = offering.OfferingId;
+        var c = new CourseContent();
+        c.Modules.AddRange(await db.CourseContentModules.Where(m => m.OfferingId == id).ToListAsync(ct));
+        c.Items.AddRange(await db.ModuleItems.Where(i => i.OfferingId == id).ToListAsync(ct));
+        c.Assignments.AddRange(await db.Assignments.Where(a => a.CourseOfferingId == id).ToListAsync(ct));
+        c.Quizzes.AddRange(await db.Quizzes.Where(q => q.CourseOfferingId == id).ToListAsync(ct));
+        var quizIds = c.Quizzes.Select(q => q.Id).ToList();
+        c.Questions.AddRange(await db.QuizQuestions.Where(q => q.QuizId != null && quizIds.Contains(q.QuizId.Value)).ToListAsync(ct));
+        var questionIds = c.Questions.Select(q => q.Id).ToList();
+        c.Options.AddRange(await db.QuizOptions.Where(o => questionIds.Contains(o.QuizQuestionId)).ToListAsync(ct));
+        return c;
+    }
+
+    public async Task<IReadOnlySet<Guid>> QuizzesWithAttemptsAsync(IReadOnlyCollection<Guid> quizIds, CancellationToken ct = default)
+    {
+        if (quizIds.Count == 0) return new HashSet<Guid>();
+        var ids = quizIds.ToList();
+        return (await db.QuizAttempts.AsNoTracking().Where(a => ids.Contains(a.QuizId)).Select(a => a.QuizId).Distinct().ToListAsync(ct)).ToHashSet();
+    }
+
+    public async Task<IReadOnlySet<Guid>> AssignmentsWithSubmissionsAsync(IReadOnlyCollection<Guid> assignmentIds, CancellationToken ct = default)
+    {
+        if (assignmentIds.Count == 0) return new HashSet<Guid>();
+        var ids = assignmentIds.ToList();
+        return (await db.AssignmentSubmissions.AsNoTracking().Where(s => ids.Contains(s.AssignmentId)).Select(s => s.AssignmentId).Distinct().ToListAsync(ct)).ToHashSet();
+    }
+
+    public async Task SaveSyncAsync(CourseContent added, CourseCopyRun run, CancellationToken ct = default)
+    {
+        // New content goes in as a copy does (late policies are not part of a sync).
+        added.LatePolicy = null;
+        await SaveCopyAsync(added, run, ct);
+    }
+
+    public void DiscardChanges() => db.ChangeTracker.Clear();
+
     private IQueryable<CourseCopyOffering> Project(IQueryable<CourseOffering> offerings)
         => offerings.Select(o => new CourseCopyOffering(
             o.Id, o.CourseId, o.Course.Code, o.Course.Title, o.Course.DepartmentId, o.TenantId, o.CampusId,

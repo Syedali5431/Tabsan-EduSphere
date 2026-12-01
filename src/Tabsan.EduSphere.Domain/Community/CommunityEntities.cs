@@ -126,14 +126,59 @@ public class NewsPost : CommunityItem
 
     public void MarkNotified(DateTime now) { NotifiedAt ??= now; Touch(); }
 
+    /// <summary>People in the audience may comment on the post.</summary>
+    public bool AllowComments { get; private set; }
+
+    public void SetComments(bool allow) { AllowComments = allow; Touch(); }
+
     public bool IsLive(DateTime now) => Status == NewsStatus.Published && PublishAt <= now && (ExpiresAt is null || ExpiresAt > now);
+
+    /// <summary>A picture uploaded to the school (served by the portal) instead of a link.</summary>
+    private static readonly System.Text.RegularExpressions.Regex UploadedPicture =
+        new("^/Portal/EditorImage/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     internal static string? CleanUrl(string? url)
     {
         if (string.IsNullOrWhiteSpace(url)) return null;
+        if (UploadedPicture.IsMatch(url.Trim())) return url.Trim();
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps || url.Trim().Length > 1000)
             throw new ArgumentException("A picture link must start with https://.", nameof(url));
         return u.ToString();
+    }
+}
+
+/// <summary>A comment on a news post. The post's managers (and the writer) can take it down; it is kept, hidden.</summary>
+public class NewsComment : BaseEntity
+{
+    public const int MaxBodyLength = 1000;
+
+    public Guid PostId { get; private set; }
+    public Guid AuthorUserId { get; private set; }
+    public string Body { get; private set; } = "";
+    public DateTime? HiddenAt { get; private set; }
+    public Guid? HiddenByUserId { get; private set; }
+
+    private NewsComment() { }
+
+    public NewsComment(Guid postId, Guid authorUserId, string? body, DateTime now)
+    {
+        var b = (body ?? "").Trim();
+        if (b.Length == 0) throw new ArgumentException("Write a comment first.", nameof(body));
+        if (b.Length > MaxBodyLength) throw new ArgumentException($"Keep a comment to {MaxBodyLength} characters.", nameof(body));
+        PostId = postId;
+        AuthorUserId = authorUserId;
+        Body = b;
+        CreatedAt = now;
+    }
+
+    public bool IsVisible => HiddenAt is null;
+
+    public void Hide(Guid byUserId, DateTime now)
+    {
+        if (HiddenAt is not null) return;
+        HiddenAt = now;
+        HiddenByUserId = byUserId;
+        Touch();
     }
 }
 
@@ -264,6 +309,11 @@ public class SchoolEvent : CommunityItem
     public DateTime RepliesCloseAt => ReplyBy ?? StartsAt;
 
     public bool TakesReplies(DateTime now) => Status == EventStatus.Published && RepliesOpen && now < RepliesCloseAt;
+
+    /// <summary>When the people who replied were reminded (the day before).</summary>
+    public DateTime? RemindedAt { get; private set; }
+
+    public void MarkReminded(DateTime now) { RemindedAt = now; Touch(); }
 }
 
 /// <summary>One person's reply to an event (changed as often as they like until replies close).</summary>

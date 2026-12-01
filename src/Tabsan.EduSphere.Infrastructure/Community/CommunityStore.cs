@@ -228,6 +228,17 @@ public sealed class CommunityStore(ApplicationDbContext db) : ICommunityStore
 
     public void Add(NewsRead read) => db.NewsReads.Add(read);
 
+    public async Task<IReadOnlyList<NewsComment>> CommentsAsync(Guid postId, CancellationToken ct = default)
+        => await db.NewsComments.AsNoTracking().Where(c => c.PostId == postId).OrderBy(c => c.CreatedAt).Take(500).ToListAsync(ct);
+
+    public Task<NewsComment?> CommentAsync(Guid id, CancellationToken ct = default) => db.NewsComments.FirstOrDefaultAsync(c => c.Id == id, ct);
+
+    public void Add(NewsComment comment) => db.NewsComments.Add(comment);
+
+    public async Task<IReadOnlyList<SchoolEvent>> EventsToRemindAsync(DateTime after, DateTime until, CancellationToken ct = default)
+        => await db.SchoolEvents.Where(e => e.Status == EventStatus.Published && e.RemindedAt == null && e.StartsAt > after && e.StartsAt <= until)
+            .OrderBy(e => e.StartsAt).Take(200).ToListAsync(ct);
+
     public async Task<IReadOnlyList<NewsPost>> NewsToAnnounceAsync(DateTime now, CancellationToken ct = default)
         => await db.NewsPosts.Where(p => p.Status == NewsStatus.Published && p.NotifiedAt == null && p.PublishAt <= now && (p.ExpiresAt == null || p.ExpiresAt > now))
             .Take(50).ToListAsync(ct);
