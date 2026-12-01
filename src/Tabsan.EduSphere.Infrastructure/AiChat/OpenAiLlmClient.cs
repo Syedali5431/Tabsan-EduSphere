@@ -16,6 +16,7 @@ public sealed class OpenAiLlmClient : ILlmClient
 {
     private readonly HttpClient _http;
     private readonly string     _model;
+    private readonly double     _temperature;
     private readonly ILogger<OpenAiLlmClient> _logger;
 
     /// <summary>Initialises the client from configuration.</summary>
@@ -23,6 +24,9 @@ public sealed class OpenAiLlmClient : ILlmClient
     {
         _http   = http;
         _model  = config["AiChat:Model"] ?? "gpt-3.5-turbo";
+        // Low by default, so answers keep to the user guides' wording (AiChat:Temperature, 0 to 2).
+        _temperature = double.TryParse(config["AiChat:Temperature"], System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var t) && t is >= 0 and <= 2 ? t : 0.2;
         _logger = logger;
     }
 
@@ -30,17 +34,27 @@ public sealed class OpenAiLlmClient : ILlmClient
     /// Posts the conversation to the /v1/chat/completions endpoint and returns the reply text.
     /// Returns an empty string and logs an error on any HTTP or parsing failure.
     /// </summary>
-    public async Task<(string Reply, int TokensUsed)> SendAsync(
+    public Task<(string Reply, int TokensUsed)> SendAsync(
         string                                     systemPrompt,
         IEnumerable<(string Role, string Content)> messages,
         CancellationToken                          ct = default)
-    {
-        var payload = new
-        {
-            model    = _model,
-            messages = BuildMessages(systemPrompt, messages)
-        };
+        => PostAsync(new { model = _model, temperature = _temperature, messages = BuildMessages(systemPrompt, messages) }, ct);
 
+    /// <summary>JSON mode (<c>response_format: json_object</c>): the reply is one valid JSON object.</summary>
+    public Task<(string Reply, int TokensUsed)> SendJsonAsync(
+        string                                     systemPrompt,
+        IEnumerable<(string Role, string Content)> messages,
+        CancellationToken                          ct = default)
+        => PostAsync(new
+        {
+            model           = _model,
+            temperature     = _temperature,
+            messages        = BuildMessages(systemPrompt, messages),
+            response_format = new { type = "json_object" }
+        }, ct);
+
+    private async Task<(string Reply, int TokensUsed)> PostAsync(object payload, CancellationToken ct)
+    {
         try
         {
             using var response = await _http.PostAsJsonAsync("v1/chat/completions", payload, ct);

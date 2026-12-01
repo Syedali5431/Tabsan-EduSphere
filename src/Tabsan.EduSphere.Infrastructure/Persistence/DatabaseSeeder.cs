@@ -459,6 +459,8 @@ public static class DatabaseSeeder
         var courseCatalog    = await Upsert("course_catalog",    "Course Catalogue",   "Browse the courses open for enrolment and join one, or join with your teacher's code", 58);
         var bookingsMenu     = await Upsert("bookings",          "Bookings",           "Parent–teacher interviews and office hours: teachers offer times, families and students book them", 59);
         var housePointsMenu  = await Upsert("house_points",      "House Points",       "The school's houses, points given for effort and achievement, and the house leaderboard", 60);
+        var absencesMenu     = await Upsert("absences",          "Absence Explanations", "Absences parents were told about, the families' explanations, and accepting them (the day then counts as excused)", 61);
+        var lessonPlanner    = await Upsert("lesson_planner",    "Lesson Planner",     "The AI drafts a timed lesson plan from a topic and the teacher's notes; saved as a page in a course module", 62);
         var assignments      = await Upsert("assignments",       "Assignments",        "Manage and submit assignments",                  14);
         var attendance       = await Upsert("attendance",        "Attendance",         "Record and view attendance",                     15);
         var enterAttendance  = await Upsert("enter_attendance",  "Enter Attendance",   "Manual attendance entry and CSV import workflow", 15);
@@ -732,6 +734,10 @@ public static class DatabaseSeeder
         foreach (var role in new[] { "Admin", "Faculty", "Student" }) EnsureRoleAccess(bookingsMenu.Id, role, isAllowed: true);
         // House points: admins set up houses; teachers give points; students see the board and their house (parents in the app).
         foreach (var role in new[] { "Admin", "Faculty", "Student" }) EnsureRoleAccess(housePointsMenu.Id, role, isAllowed: true);
+        // Absence explanations: admins see their school's, teachers the students they teach (parents explain in the app).
+        foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(absencesMenu.Id, role, isAllowed: true);
+        // Lesson planner (AI): teachers and admins; the page says so when no AI is set up.
+        foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(lessonPlanner.Id, role, isAllowed: true);
 
         // Assignments: Admin + Faculty + Student
         EnsureRoleAccess(assignments.Id, "Admin",   isAllowed: true);

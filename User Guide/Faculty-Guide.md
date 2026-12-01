@@ -355,6 +355,12 @@ SCORM 2004 packages with **sequencing** rules set their own order: the package d
 - **Join code:** on **Enrollments**, **Turn on a join code** for a course; students type it in the **Course Catalogue**. **Make a new code** or **Turn the code off** at any time.
 - **Bookings:** offer **parent–teacher interviews** (parents book in the app) or **office hours** (students book) with a place or video link. **Add times** in slots (minutes each, minutes between); see who booked and their note; cancel a booking (the family is told). Everyone is reminded the day before.
 
+## 10.13a Lesson planner and absence explanations (Plan M19)
+
+- **Lesson Planner:** type the topic, class, minutes and (best) your notes, click **Plan the lesson**, check the plan, then save it as a page in one of your course's modules (**Save it to a course › Show its modules › Save as a page**). The page is hidden from students until you publish it.
+- **Absence Explanations:** parents are told the same day when you mark their child absent or late (after 30 minutes, so you can correct a slip first) and explain it in the app. Open **Absence Explanations**, then **Waiting for you**: **Accept** makes the day's absences excused; **Not accepted** keeps them as they are.
+- **AI Assistant** (bottom right): ask how to do something in EduSphere — it answers from the user guides and names the real menus and buttons.
+
 ## 10.14 Students at risk, reports and pastoral care (Plan M17, M18)
 
 - **Students at Risk** lists your courses with students at high (50+) and medium (25+) risk from attendance, missing work, marks, falling marks, inactivity and late work. Open a course to see the reasons, **Message** the student or write a **Pastoral note**, and mark them **Followed up** with a note (reminders stop until the risk rises). You are told when a student becomes high risk.

@@ -30,6 +30,11 @@ public sealed class TeacherAiController : ControllerBase
     public async Task<IActionResult> Rubric([FromBody] DraftRubricRequest request, CancellationToken ct)
         => Answer(await _ai.DraftRubricAsync(UserId(), request, DateTime.UtcNow, ct));
 
+    /// <summary>A lesson plan for a topic, class and length (and the teacher's notes); nothing is saved.</summary>
+    [HttpPost("lesson-plan")]
+    public async Task<IActionResult> LessonPlan([FromBody] LessonPlanRequest request, CancellationToken ct)
+        => Answer(await _ai.DraftLessonPlanAsync(UserId(), request, DateTime.UtcNow, ct));
+
     [HttpPost("rewrite")]
     public async Task<IActionResult> Rewrite([FromBody] RewriteRequest request, CancellationToken ct)
         => Answer(await _ai.RewriteAsync(UserId(), request, DateTime.UtcNow, ct));

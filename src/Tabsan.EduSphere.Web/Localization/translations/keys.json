@@ -376,6 +376,9 @@
  "AI help is available to teaching staff.": [
   "Controllers"
  ],
+ "AI is not set up on this installation. A SuperAdmin can connect a free local model or an AI service (see AI settings in the Installation Guide).": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "API Base URL": [
   "Views/Portal/Dashboard.cshtml"
  ],
@@ -456,9 +459,21 @@
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/ReportBuilder.cshtml"
  ],
+ "Absence Explanations": [
+  "Views/Portal/Absences.cshtml"
+ ],
+ "Absence explanations": [
+  "Views/Portal/Absences.cshtml"
+ ],
+ "Absences could not be loaded.": [
+  "Controllers/PortalController.Absences.cs"
+ ],
  "Absent": [
   "Views (inline expressions)",
   "Views/Portal/Attendance.cshtml"
+ ],
+ "Absent from {0} class(es)": [
+  "Views/Portal/Absences.cshtml"
  ],
  "Academic Management": [
   "Views/Shared/_Layout.cshtml"
@@ -480,6 +495,15 @@
  ],
  "Academic readability": [
   "Views/Portal/Dashboard.cshtml"
+ ],
+ "Accept": [
+  "Views/Portal/Absences.cshtml"
+ ],
+ "Accepted": [
+  "Views/Portal/Absences.cshtml"
+ ],
+ "Accepted (excused)": [
+  "Views/Portal/Absences.cshtml"
  ],
  "Accepted answers:": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -963,7 +987,8 @@
   "Views/Portal/ReportPayments.cshtml",
   "Views/Portal/Search.cshtml",
   "Views/Portal/StudentLifecycle.cshtml",
-  "Views/Portal/Students.cshtml"
+  "Views/Portal/Students.cshtml",
+  "Views/Portal/Absences.cshtml"
  ],
  "All (no filter)": [
   "Views/Portal/ResultCalculation.cshtml"
@@ -2349,6 +2374,9 @@
  "Checker: {0}.": [
   "Views/Portal/AssignmentOptions.cshtml"
  ],
+ "Checking understanding": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "Checking…": [
   "Views/Portal/AtRisk.cshtml",
   "Views/Portal/Notifications.cshtml"
@@ -2394,7 +2422,8 @@
  ],
  "Choose a course…": [
   "Views/Portal/Bookings.cshtml",
-  "Views/Portal/CourseCopy.cshtml"
+  "Views/Portal/CourseCopy.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Choose a department and {0}, tick the courses and the students, then enroll them all at once.": [
   "Views/Portal/Enrollments.cshtml"
@@ -2512,7 +2541,8 @@
  ],
  "Class or level (optional)": [
   "Views/Portal/QuizBuilder.cshtml",
-  "Views/Portal/RubricManage.cshtml"
+  "Views/Portal/RubricManage.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Class {0}": [
   "Views/Portal/ParentLinks.cshtml"
@@ -2524,7 +2554,8 @@
   "Views/Portal/Dashboard.cshtml"
  ],
  "Classes": [
-  "Views/Portal/LiveClasses.cshtml"
+  "Views/Portal/LiveClasses.cshtml",
+  "Views/Portal/Absences.cshtml"
  ],
  "Clean credential entry with stronger visual hierarchy": [
   "Views/Portal/Dashboard.cshtml"
@@ -2620,7 +2651,9 @@
   "Views/Portal/SsoSettings.cshtml",
   "Views/Portal/UserImport.cshtml",
   "Views/Portal/Wellbeing.cshtml",
-  "Views/Portal/WikiPage.cshtml"
+  "Views/Portal/WikiPage.cshtml",
+  "Views/Portal/Absences.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Close AI assistant": [
   "Views/Shared/ChatPanel.cshtml",
@@ -2844,7 +2877,9 @@
   "Views/Portal/Students.cshtml",
   "Views/Portal/TenantManagement.cshtml",
   "Views/Portal/ViewQuizzes.cshtml",
-  "Views/Portal/Wellbeing.cshtml"
+  "Views/Portal/Wellbeing.cshtml",
+  "Views/Portal/Absences.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Configure API connection on Dashboard first.": [
   "Controllers"
@@ -3056,7 +3091,8 @@
   "Views/Portal/Results.cshtml",
   "Views/Portal/StudyPlanDetail.cshtml",
   "Views/Portal/StudyPlanRecommendations.cshtml",
-  "Views/Portal/UserSettings.cshtml"
+  "Views/Portal/UserSettings.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Course '{0}' created.": [
   "Controllers"
@@ -3456,7 +3492,8 @@
  ],
  "Day": [
   "Views/Portal/TimetableAdmin.cshtml",
-  "Views/Portal/TimetableStudent.cshtml"
+  "Views/Portal/TimetableStudent.cshtml",
+  "Views/Portal/Absences.cshtml"
  ],
  "Day Filter": [
   "Views/Portal/TimetableStudent.cshtml"
@@ -3507,8 +3544,12 @@
  "Deadlines": [
   "Views/Portal/AcademicDeadlines.cshtml"
  ],
+ "Decided by {0}": [
+  "Views/Portal/Absences.cshtml"
+ ],
  "Decision": [
-  "Views/Portal/GraduationApplicationDetail.cshtml"
+  "Views/Portal/GraduationApplicationDetail.cshtml",
+  "Views/Portal/Absences.cshtml"
  ],
  "Deduct points for late work": [
   "Views/Portal/AssignmentPolicies.cshtml"
@@ -3858,6 +3899,9 @@
  ],
  "Discard the drafts": [
   "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Discard the plan": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Discrimination": [
   "Views/Portal/QuizStatistics.cshtml"
@@ -4531,6 +4575,12 @@
  "Expires At": [
   "Views/Portal/LicenseUpdate.cshtml"
  ],
+ "Explained — waiting for you": [
+  "Views/Portal/Absences.cshtml"
+ ],
+ "Explanation accepted: the day's absences now count as excused.": [
+  "Controllers/PortalController.Absences.cs"
+ ],
  "Explore Portal Search": [
   "Views/Portal/Dashboard.cshtml"
  ],
@@ -4587,6 +4637,9 @@
  "Export to Excel": [
   "Views/Portal/OutcomeMastery.cshtml",
   "Views/Portal/QuestionBanks.cshtml"
+ ],
+ "Extension": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "External Tools": [
   "Sidebar",
@@ -4690,6 +4743,15 @@
  ],
  "Falling marks (from 4 marked pieces): the latest two 15 points or more below the earlier ones gives 10 points.": [
   "Views/Portal/_RiskModelExplained.cshtml"
+ ],
+ "Families are told the same day when their child is marked absent or late, and explain it in the app. Accepting an explanation makes the day's absences count as excused.": [
+  "Views/Portal/Absences.cshtml"
+ ],
+ "Family reasons": [
+  "Views/Portal/Absences.cshtml"
+ ],
+ "Family's explanation": [
+  "Views/Portal/Absences.cshtml"
  ],
  "Father": [
   "Models/Portal/ParentLinkPageModels.cs",
@@ -5435,7 +5497,8 @@
   "Views/Portal/SchoolEvents.cshtml"
  ],
  "Homework": [
-  "Views/Portal/AcademicCalendar.cshtml"
+  "Views/Portal/AcademicCalendar.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "House Points": [
   "Sidebar"
@@ -5500,6 +5563,9 @@
  ],
  "If you provide": [
   "Views/Portal/UserImport.cshtml"
+ ],
+ "Illness": [
+  "Views/Portal/Absences.cshtml"
  ],
  "Import": [
   "Views/Portal/CourseCopy.cshtml",
@@ -5902,7 +5968,8 @@
  "Language": [
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/RubricManage.cshtml",
-  "Views/Shared/_LanguageSwitcher.cshtml"
+  "Views/Shared/_LanguageSwitcher.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Language & Translations": [
   "Views/Portal/LanguageSettings.cshtml"
@@ -6004,6 +6071,9 @@
   "Views/Portal/AssignmentPolicies.cshtml",
   "Views/Portal/Assignments.cshtml"
  ],
+ "Late to {0} class(es)": [
+  "Views/Portal/Absences.cshtml"
+ ],
  "Late work (from 2 handed in): half or more late gives 5 points.": [
   "Views/Portal/_RiskModelExplained.cshtml"
  ],
@@ -6094,6 +6164,12 @@
   "Views/Portal/Activities.cshtml",
   "Views/Portal/Activity.cshtml",
   "Views/Portal/Lesson.cshtml"
+ ],
+ "Lesson Planner": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
+ "Lesson planner": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Let people sign in with their institution account (Microsoft, Google, or any OpenID Connect or SAML 2.0 identity provider).": [
   "Views/Portal/SsoSettings.cshtml"
@@ -6497,6 +6573,9 @@
  "Marked": [
   "Views (inline expressions)"
  ],
+ "Marked as not accepted.": [
+  "Controllers/PortalController.Absences.cs"
+ ],
  "Marked as seen to.": [
   "Controllers"
  ],
@@ -6619,6 +6698,9 @@
  "Medal": [
   "Views/Portal/Badges.cshtml"
  ],
+ "Medical appointment": [
+  "Views/Portal/Absences.cshtml"
+ ],
  "Medium": [
   "Views (inline expressions)"
  ],
@@ -6737,7 +6819,8 @@
  ],
  "Minutes": [
   "Views/Portal/LiveClasses.cshtml",
-  "Views/Portal/LiveSessionAttendance.cshtml"
+  "Views/Portal/LiveSessionAttendance.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Minutes between": [
   "Views/Portal/BookingSchedule.cshtml"
@@ -6779,7 +6862,8 @@
   "Views/Portal/GradingWorkspace.cshtml"
  ],
  "Module": [
-  "Views/Portal/PortalCapabilityMatrix.cshtml"
+  "Views/Portal/PortalCapabilityMatrix.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Module & Dashboard Composition": [
   "Views/Portal/ModuleComposition.cshtml"
@@ -7160,6 +7244,9 @@
  "No School student matches this search. Only students of School departments you manage are listed.": [
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "No absences to show from the last 60 days.": [
+  "Views/Portal/Absences.cshtml"
+ ],
  "No accessibility problems found.": [
   "wwwroot/js/rich-editor.js"
  ],
@@ -7447,6 +7534,9 @@
  "No parent accounts yet. Create them on User Import with the role Parent.": [
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "No parent is linked, so nobody was told.": [
+  "Views/Portal/Absences.cshtml"
+ ],
  "No passing results found.": [
   "Views/Portal/DegreeAudit.cshtml"
  ],
@@ -7708,6 +7798,9 @@
   "Views/Portal/DegreeAudit.cshtml",
   "Views/Portal/GraduationEligibility.cshtml"
  ],
+ "Not accepted": [
+  "Views/Portal/Absences.cshtml"
+ ],
  "Not assigned": [
   "Views (inline expressions)"
  ],
@@ -7816,7 +7909,9 @@
   "Views/Portal/Students.cshtml",
   "Views/Portal/TenantManagement.cshtml",
   "Views/Portal/ViewQuizzes.cshtml",
-  "Views/Portal/Wellbeing.cshtml"
+  "Views/Portal/Wellbeing.cshtml",
+  "Views/Portal/Absences.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Not connected. Open the Dashboard and configure the API connection first.": [
   "Views/Portal/UserSettings.cshtml"
@@ -7827,6 +7922,9 @@
  "Not enrolled": [
   "Views (inline expressions)",
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "Not explained yet": [
+  "Views/Portal/Absences.cshtml"
  ],
  "Not following": [
   "Views/Portal/CourseCopy.cshtml"
@@ -7899,6 +7997,9 @@
  ],
  "Note (optional)": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
+ ],
+ "Note for the family (optional)": [
+  "Views/Portal/Absences.cshtml"
  ],
  "Note not found.": [
   "Controllers"
@@ -7988,6 +8089,9 @@
  ],
  "OIDC authorization URL": [
   "Views/Portal/LtiTools.cshtml"
+ ],
+ "Objectives": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Off": [
   "Views/Portal/Courses.cshtml",
@@ -8402,7 +8506,8 @@
  ],
  "Other": [
   "Models/Portal/ParentLinkPageModels.cs",
-  "Views/Portal/ParentLinks.cshtml"
+  "Views/Portal/ParentLinks.cshtml",
+  "Views/Portal/Absences.cshtml"
  ],
  "Other calendars, +, From URL, then paste the link.": [
   "Views/Portal/AcademicCalendar.cshtml"
@@ -8562,6 +8667,9 @@
  "Parent–teacher interviews (parents book)": [
   "Views (inline expressions)",
   "Views/Portal/Bookings.cshtml"
+ ],
+ "Part": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Part of (optional)": [
   "Views/Portal/Outcomes.cshtml"
@@ -8771,8 +8879,14 @@
  "Plan rejected.": [
   "Controllers"
  ],
+ "Plan the lesson": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "Planned Courses": [
   "Views/Portal/StudyPlanDetail.cshtml"
+ ],
+ "Planning the lesson…": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Plans": [
   "Views/Portal/Pastoral.cshtml",
@@ -9590,6 +9704,9 @@
  "Release settings saved.": [
   "Controllers"
  ],
+ "Religious or cultural day": [
+  "Views/Portal/Absences.cshtml"
+ ],
  "Remarks": [
   "Views (inline expressions)",
   "Views/Portal/Attendance.cshtml",
@@ -9863,6 +9980,9 @@
  "Resolved by {0}{1}": [
   "Views/Portal/DiscussionThread.cshtml",
   "Views/Portal/DiscussionThreadDetail.cshtml"
+ ],
+ "Resources": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Responsive controls optimized for desktop and mobile": [
   "Views/Portal/Dashboard.cshtml"
@@ -10309,6 +10429,9 @@
  "Save accommodation": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
+ "Save as a page": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "Save as draft": [
   "Views/Portal/EditEvent.cshtml",
   "Views/Portal/EditForm.cshtml",
@@ -10323,6 +10446,9 @@
  ],
  "Save dates": [
   "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Save it to a course": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Save item": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
@@ -11077,7 +11203,8 @@
   "Views/Portal/Pastoral.cshtml",
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/PastoralSetup.cshtml",
-  "Views/Portal/QuestionBanks.cshtml"
+  "Views/Portal/QuestionBanks.cshtml",
+  "Views/Portal/Absences.cshtml"
  ],
  "Show all {0} department students": [
   "Views/Portal/Enrollments.cshtml"
@@ -11096,6 +11223,9 @@
  ],
  "Show its content": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Show its modules": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Show password": [
   "Views/Login/Index.cshtml"
@@ -11428,7 +11558,8 @@
   "Views/Portal/TakeQuiz.cshtml",
   "Views/Portal/TenantManagement.cshtml",
   "Views/Portal/TimetableTeacher.cshtml",
-  "Views/Portal/ViewQuizzes.cshtml"
+  "Views/Portal/ViewQuizzes.cshtml",
+  "Views/Portal/Absences.cshtml"
  ],
  "Status updated for \"{0}\".": [
   "Controllers"
@@ -11494,7 +11625,8 @@
   "Views/Portal/Results.cshtml",
   "Views/Portal/SidebarSettings.cshtml",
   "Views/Portal/StudyPlan.cshtml",
-  "Views/Portal/UserImport.cshtml"
+  "Views/Portal/UserImport.cshtml",
+  "Views/Portal/Absences.cshtml"
  ],
  "Student (Optional)": [
   "Views/Portal/Attendance.cshtml"
@@ -11916,6 +12048,9 @@
  "Supervisor assigned.": [
   "Controllers"
  ],
+ "Support": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "Support Tickets": [
   "Views/Portal/Helpdesk.cshtml"
  ],
@@ -12231,6 +12366,9 @@
  "That part is not in this package.": [
   "wwwroot/js/scorm-page.js"
  ],
+ "The AI can make mistakes: read the plan before you use it.": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "The AI can make mistakes: read the result before you save.": [
   "wwwroot/js/rich-editor.js"
  ],
@@ -12238,7 +12376,11 @@
   "wwwroot/js/rich-editor.js"
  ],
  "The AI did not give an answer that could be used. Try again.": [
-  "Controllers"
+  "Controllers",
+  "Controllers/PortalController.LessonPlanner.cs"
+ ],
+ "The AI drafts a timed lesson plan from a topic and your notes: objectives, activities, checking understanding, support and extension. Check it, change it as you like, and save it as a page in a course.": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "The AI is working on it…": [
   "wwwroot/js/rich-editor.js"
@@ -12510,6 +12652,9 @@
  "The credentials could not be switched off.": [
   "Controllers/PortalController.Scorm.cs"
  ],
+ "The decision could not be saved.": [
+  "Controllers/PortalController.Absences.cs"
+ ],
  "The deployment could not be added.": [
   "Controllers"
  ],
@@ -12642,6 +12787,9 @@
  "The latest risk check of each student in each course.": [
   "Views (inline expressions)"
  ],
+ "The lesson": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "The lesson could not be loaded.": [
   "Controllers"
  ],
@@ -12650,6 +12798,12 @@
  ],
  "The lesson could not start again.": [
   "Controllers"
+ ],
+ "The lesson plan is ready. Check it, then save it to a course.": [
+  "Controllers/PortalController.LessonPlanner.cs"
+ ],
+ "The lesson plan is saved as a page in the module. Students see it once you publish it.": [
+  "Controllers/PortalController.LessonPlanner.cs"
  ],
  "The link \"{0}\" does not say where it goes. Use words that describe the page.": [
   "wwwroot/js/rich-editor.js"
@@ -12777,6 +12931,9 @@
  "The picture could not be added.": [
   "Controllers",
   "wwwroot/js/rich-editor.js"
+ ],
+ "The plan could not be saved.": [
+  "Controllers/PortalController.LessonPlanner.cs"
  ],
  "The plan's owner is reminded on this day.": [
   "Views/Portal/PastoralPlan.cshtml"
@@ -13179,6 +13336,9 @@
  "This course has no groups.": [
   "Views (inline expressions)"
  ],
+ "This course has no modules yet. Add one on LMS Manage first.": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "This course has no timetable slots in its semester.": [
   "Views/Portal/LiveClasses.cshtml"
  ],
@@ -13553,7 +13713,8 @@
   "Views/Portal/LtiTools.cshtml"
  ],
  "Topic": [
-  "Views/Portal/QuizBuilder.cshtml"
+  "Views/Portal/QuizBuilder.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "Total": [
   "Views/Portal/Attendance.cshtml",
@@ -13646,6 +13807,9 @@
  ],
  "Translators fill in or correct the language columns, keeping {0}, {1} … as they are.": [
   "Views/Portal/LanguageSettings.cshtml"
+ ],
+ "Travel": [
+  "Views/Portal/Absences.cshtml"
  ],
  "Trebuchet MS": [
   "Views/Portal/DashboardSettings.cshtml"
@@ -14145,6 +14309,9 @@
  "Waiting for approval": [
   "Views/Portal/Activity.cshtml"
  ],
+ "Waiting for you": [
+  "Views/Portal/Absences.cshtml"
+ ],
  "Waiting list": [
   "Views/Portal/CourseCatalog.cshtml"
  ],
@@ -14223,6 +14390,9 @@
  ],
  "What happened, in a few words": [
   "Views/Portal/PastoralNote.cshtml"
+ ],
+ "What happens": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "What is in the portfolio": [
   "Views/Portal/_PortfolioEntries.cshtml"
@@ -14432,6 +14602,9 @@
  ],
  "Write a comment": [
   "wwwroot/js/grading-workspace.js"
+ ],
+ "Write a lesson plan first.": [
+  "Controllers/PortalController.LessonPlanner.cs"
  ],
  "Write a note": [
   "Controllers",
@@ -14694,6 +14867,9 @@
  "Your last check-in:": [
   "Views/Portal/Wellbeing.cshtml"
  ],
+ "Your notes or the text to teach (optional)": [
+  "Views/Portal/LessonPlanner.cshtml"
+ ],
  "Your outcomes could not be loaded.": [
   "Controllers"
  ],
@@ -14919,7 +15095,8 @@
  ],
  "e.g. Grade 7": [
   "Views/Portal/QuizBuilder.cshtml",
-  "Views/Portal/RubricManage.cshtml"
+  "Views/Portal/RubricManage.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "e.g. John Doe": [
   "Views/Portal/UserImport.cshtml"
@@ -14934,7 +15111,8 @@
   "Views/Portal/ApiTokens.cshtml"
  ],
  "e.g. Photosynthesis": [
-  "Views/Portal/QuizBuilder.cshtml"
+  "Views/Portal/QuizBuilder.cshtml",
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "e.g. Project Evaluation Rubric": [
   "Views/Portal/RubricManage.cshtml"
@@ -15273,6 +15451,9 @@
  ],
  "{0} member(s)": [
   "Views/Portal/AssignmentPolicies.cshtml"
+ ],
+ "{0} minutes": [
+  "Views/Portal/LessonPlanner.cshtml"
  ],
  "{0} new": [
   "Views/Portal/Messages.cshtml"

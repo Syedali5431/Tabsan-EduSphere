@@ -41,6 +41,8 @@ const ids = {};
   ids.videoItem = (structure.modules ?? structure).flatMap(m => m.items ?? []).find(i => i.itemType === 'Video')?.id;
   const homework = await get('tmsgul.maths', `assignment/by-offering/${ids.offering}`) ?? [];
   ids.homework2 = (homework.items ?? homework).find(a => a.title === 'Homework 2: Word problems')?.id;
+  const quizzes = await get('tmsgul.maths', `quiz/by-offering/${ids.offering}`) ?? [];
+  ids.practiceQuiz = (quizzes.items ?? quizzes).find(q => q.title === 'Practice quiz: fractions')?.quizId;
   console.log('ids', ids);
 }
 
@@ -78,6 +80,39 @@ const flows = [
     { do: [go(i => `/Portal/PastoralStudent/${i.studentProfile}`)], shot: 'pastoral-student', caption: 'A student\'s pastoral page: notes, follow-ups, support plans and wellbeing check-ins.', full: true },
     { do: [go(i => `/Portal/ModuleItem/${i.videoItem}`), top('#video-extras')], shot: 'video-extras', caption: 'A video item as its teacher sees it: caption files by language, and questions at chosen times.', full: true },
     { do: [go(i => `/Portal/GradingWorkspace?assignmentId=${i.homework2}`), async p => { await p.click('[data-bs-target="#ws-settings"]'); await p.waitForTimeout(600); }, top('#starter-url')], shot: 'starting-document', caption: 'The grading workspace: a starting document (Google or Microsoft) that students copy and hand in.' },
+    // The AI pages need an AI provider (AiChat settings; the demo uses a local open model through Ollama).
+    { do: [go(i => `/Portal/QuizBuilder?quizId=${i.practiceQuiz}`), async p => {
+        // From a passage: small local models ask about a text far more reliably than they do sums of their own.
+        await p.fill('#ai-topic', 'Fraction words'); await p.fill('#ai-level', 'Class 9'); await p.fill('#ai-count', '3');
+        await p.fill('#ai-source', 'A fraction has two parts. The numerator is the number on top: it says how many parts you have. '
+          + 'The denominator is the number at the bottom: it says how many equal parts the whole is cut into. '
+          + 'Fractions that show the same amount, such as 1/2 and 2/4, are called equivalent fractions.');
+        await Promise.all([p.waitForNavigation({ timeout: 180000 }), p.getByRole('button', { name: 'Draft questions', exact: true }).click()]);
+      }, top('#ai-questions')], shot: 'ai-questions', caption: 'Draft questions with AI: tick the drafts to keep and add them to the quiz.', full: true },
+    { do: [go(i => `/Portal/Activity/${i.wiki}`), async p => {
+        await p.locator('a[href*="WikiPage"]').first().click(); await p.waitForLoadState('networkidle');
+        const edit = p.getByRole('button', { name: /^Edit/ }).or(p.getByRole('link', { name: /^Edit/ }));
+        if (await edit.count()) { await edit.first().click(); await p.waitForTimeout(600); }
+        await p.locator('[aria-label="AI help"]').first().click(); await p.waitForTimeout(600);
+        await p.locator('[aria-label="AI help"]').first().evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 140)); await p.waitForTimeout(400);
+      }], shot: 'editor-ai', caption: 'The editor\'s AI help: simplify, summarise, translate or add questions; nothing changes until you choose Use it.' },
+    { do: [go('/Portal/HousePoints'), async p => {
+        await p.click('[data-ai-chat-toggle]'); await p.waitForTimeout(800);
+        const replies = () => document.querySelectorAll('.ai-chat-message.is-assistant:not(.is-typing)').length;
+        const before = await p.evaluate(replies);
+        await p.fill('[data-ai-chat-input]', 'How do I add captions and questions to a video?');
+        await p.click('[data-ai-chat-submit]');
+        await p.waitForFunction(n => document.querySelectorAll('.ai-chat-message.is-assistant:not(.is-typing)').length > n
+          && !document.querySelector('[data-ai-chat-typing]'), before, { timeout: 180000 });
+        await p.waitForTimeout(1500);
+      }], shot: 'ai-assistant', caption: 'The AI Assistant answers from the user guides.' },
+    { do: [go('/Portal/LessonPlanner'), async p => {
+        await p.fill('#plan-topic', 'Equivalent fractions'); await p.fill('#plan-level', 'Class 5'); await p.fill('#plan-minutes', '40');
+        await p.fill('#plan-notes', 'Fractions that show the same amount, such as 1/2, 2/4 and 3/6, are equivalent. Multiply or divide the top and bottom by the same number to find one.');
+        await Promise.all([p.waitForNavigation({ timeout: 180000 }), p.getByRole('button', { name: 'Plan the lesson' }).click()]);
+        await p.selectOption('#plan-offering', { label: 'Mathematics (Class 9)' }).catch(() => {});
+        await p.waitForLoadState('networkidle');
+      }, top('#plan-topic')], shot: 'lesson-planner', caption: 'The lesson planner: a timed plan from a topic and notes, ready to save as a page in a course module.', full: true },
   ]),
   flow('school-admin', 'demo.admin', [
     { do: [go('/Portal/News')], shot: 'news', caption: 'School News: posts for the whole school, a campus, a year level or one class.' },
@@ -89,6 +124,7 @@ const flows = [
     { do: [go(i => `/Portal/ReportBuilderRun/${i.report}`), wait(1500)], shot: 'report-run', caption: 'A report\'s results, ready to download as CSV, Excel or PDF.' },
     { do: [go('/Portal/MessageSafeguarding')], shot: 'safeguarding', caption: 'Message Safeguarding: reported and flagged messages, the watch words, and paused messaging.' },
     { do: [go('/Portal/Pastoral')], shot: 'pastoral', caption: 'Pastoral Care: notes by class, follow-ups due, and check-ins waiting for someone.' },
+    { do: [go('/Portal/Absences?status=Explained')], shot: 'absences', caption: 'Absence Explanations: the families\' reasons, waiting for the school to accept them (the day then counts as excused) or not.', full: true },
   ]),
   flow('school-student', 'tmsgul.c9s1', [
     { do: [go('/Portal/CourseCatalog')], shot: 'catalogue', caption: 'The Course Catalogue: courses open for enrolment, and joining with a code.' },

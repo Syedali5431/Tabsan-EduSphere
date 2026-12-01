@@ -72,7 +72,7 @@ public class TeacherAiTests
         var (system, user) = llm.Asked.Single();
         Assert.Contains("MultipleChoice, ShortAnswer, Essay", system);
         Assert.Contains("in Urdu for students in Grade 7", system);
-        Assert.Contains("Write 10 question(s).", user);
+        Assert.Contains("Write exactly 10 question(s).", user);
         Assert.Contains("<<<\nPlants use light.\n>>>", user.Replace("\r\n", "\n")); // the passage is plain text, fenced off as content
     }
 

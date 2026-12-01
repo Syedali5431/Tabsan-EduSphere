@@ -1,0 +1,141 @@
+@model Tabsan.EduSphere.Web.Models.Portal.LessonPlannerPageModel
+@{
+    ViewData["Title"] = T.Text("Lesson planner");
+    ViewData["ActivePage"] = "lesson_planner";
+    var req = Model.Request;
+    var plan = Model.Plan;
+}
+
+<div class="mb-3">
+    <h2 class="h3 mb-1">@T["Lesson planner"]</h2>
+    <p class="text-muted mb-0">@T["The AI drafts a timed lesson plan from a topic and your notes: objectives, activities, checking understanding, support and extension. Check it, change it as you like, and save it as a page in a course."]</p>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-planner-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+@if (!Model.AiAvailable)
+{
+    <div class="alert alert-warning" data-ai-off>@T["AI is not set up on this installation. A SuperAdmin can connect a free local model or an AI service (see AI settings in the Installation Guide)."]</div>
+    return;
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form asp-action="DraftLessonPlan" method="post" class="row g-2" data-busy-text="@T["Planning the lesson…"]" data-plan-form>
+            @Html.AntiForgeryToken()
+            <div class="col-md-6">
+                <label class="form-label small" for="plan-topic">@T["Topic"]</label>
+                <input id="plan-topic" name="topic" class="form-control" maxlength="300" required value="@req?.Topic" placeholder="@T["e.g. Photosynthesis"]" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small" for="plan-level">@T["Class or level (optional)"]</label>
+                <input id="plan-level" name="level" class="form-control" maxlength="60" value="@req?.Level" placeholder="@T["e.g. Grade 7"]" />
+            </div>
+            <div class="col-3 col-md-2">
+                <label class="form-label small" for="plan-minutes">@T["Minutes"]</label>
+                <input id="plan-minutes" name="minutes" type="number" min="10" max="240" class="form-control" value="@(req?.Minutes is > 0 ? req.Minutes : 40)" required />
+            </div>
+            <div class="col-3 col-md-2">
+                <label class="form-label small" for="plan-language">@T["Language"]</label>
+                <select id="plan-language" name="language" class="form-select">
+                    <option value="en" selected="@((req?.Language ?? T.Language) == "en")">English</option>
+                    <option value="ur" selected="@((req?.Language ?? T.Language) == "ur")">اردو</option>
+                    <option value="ar" selected="@((req?.Language ?? T.Language) == "ar")">العربية</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label small" for="plan-notes">@T["Your notes or the text to teach (optional)"]</label>
+                <textarea id="plan-notes" name="notes" class="form-control" rows="4" maxlength="20000">@req?.Notes</textarea>
+            </div>
+            <div class="col-12"><button class="btn btn-primary">@T["Plan the lesson"]</button></div>
+        </form>
+    </div>
+</div>
+
+@if (plan is not null)
+{
+    <div class="card border-0 shadow-sm mb-3" data-lesson-plan>
+        <div class="card-body">
+            <div class="d-flex flex-wrap align-items-start gap-2 mb-2">
+                <h3 class="h4 me-auto mb-0">@plan.Title</h3>
+                <span class="badge text-bg-light">@T.Format("{0} minutes", plan.Minutes)</span>
+            </div>
+            <h4 class="h6 mt-3">@T["Objectives"]</h4>
+            <ul>@foreach (var o in plan.Objectives) { <li>@o</li> }</ul>
+            <h4 class="h6">@T["The lesson"]</h4>
+            <div class="table-responsive">
+                <table class="table table-sm align-top">
+                    <thead><tr><th scope="col" class="text-nowrap">@T["Part"]</th><th scope="col" class="text-nowrap">@T["Minutes"]</th><th scope="col">@T["What happens"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in plan.Parts)
+                        {
+                            <tr><td class="fw-semibold text-nowrap">@p.Name</td><td class="text-nowrap">@p.Minutes</td><td>@p.Activity</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (plan.CheckForUnderstanding.Length > 0) { <h4 class="h6">@T["Checking understanding"]</h4><p>@plan.CheckForUnderstanding</p> }
+            @if (plan.Support.Length > 0) { <h4 class="h6">@T["Support"]</h4><p>@plan.Support</p> }
+            @if (plan.Extension.Length > 0) { <h4 class="h6">@T["Extension"]</h4><p>@plan.Extension</p> }
+            @if (plan.Resources.Count > 0) { <h4 class="h6">@T["Resources"]</h4><ul>@foreach (var r in plan.Resources) { <li>@r</li> }</ul> }
+            @if (plan.Homework.Length > 0) { <h4 class="h6">@T["Homework"]</h4><p>@plan.Homework</p> }
+            <p class="small text-muted mb-0">@T["The AI can make mistakes: read the plan before you use it."]</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" data-save-plan>
+        <div class="card-body">
+            <h3 class="h5">@T["Save it to a course"]</h3>
+            <form asp-action="LessonPlanner" method="get" class="row g-2 mb-2">
+                <div class="col-md-8">
+                    <label class="form-label small" for="plan-offering">@T["Course"]</label>
+                    <select id="plan-offering" name="offeringId" class="form-select">
+                        <option value="">@T["Choose a course…"]</option>
+                        @foreach (var o in Model.Offerings)
+                        {
+                            <option value="@o.Id" selected="@(o.Id == Model.OfferingId)">@o.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end"><button class="btn btn-outline-secondary" data-show-modules>@T["Show its modules"]</button></div>
+            </form>
+            @if (Model.OfferingId is { } offering)
+            {
+                @if (Model.Modules.Count == 0)
+                {
+                    <p class="text-muted mb-0">@T["This course has no modules yet. Add one on LMS Manage first."]</p>
+                }
+                else
+                {
+                    <form asp-action="SaveLessonPlan" method="post" class="row g-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="offeringId" value="@offering" />
+                        <div class="col-md-8">
+                            <label class="form-label small" for="plan-module">@T["Module"]</label>
+                            <select id="plan-module" name="moduleId" class="form-select" required>
+                                @foreach (var m in Model.Modules) { <option value="@m.Id">@m.Title</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end gap-2">
+                            <button class="btn btn-primary">@T["Save as a page"]</button>
+                        </div>
+                    </form>
+                }
+            }
+            <form asp-action="DiscardLessonPlan" method="post" class="mt-2">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-sm btn-link px-0">@T["Discard the plan"]</button>
+            </form>
+        </div>
+    </div>
+}

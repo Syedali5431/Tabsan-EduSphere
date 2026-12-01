@@ -297,6 +297,15 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - **Database:** the migrations up to `HousePoints` (20261128211710) are in `Scripts/01-Schema-Current.sql` and are applied by the API at start-up.
 
 
+### 9.17 Free local AI, the AI Assistant's knowledge and absence alerts (Plan M19, December 2026)
+
+- **A free AI on the school's own computer.** Install Ollama (ollama.com, MIT licence) on the API server or a computer next to it, then download an open model, for example `ollama pull qwen2.5:3b` (Apache 2.0, about 2 GB; runs well on a 6 GB graphics card). Point the API at it — no key is needed, nothing leaves the school and there is no charge:
+  `AiChat__Provider=OpenAI`, `AiChat__BaseUrl=http://127.0.0.1:11434/`, `AiChat__Model=qwen2.5:3b`. Restart the API: the AI buttons, the Lesson Planner and the AI Assistant appear for teachers.
+- **Choosing a model.** A 3B model drafts good questions from a pasted passage, plans lessons and answers "how do I…" questions in about 2–6 seconds on a GPU, but gets arithmetic wrong and cannot translate into Urdu or Arabic well. For better maths and translation use a larger model (`qwen2.5:7b`, about 5 GB; slower on a 6 GB card) or a paid service (`AiChat:Provider=Anthropic` with `AiChat:ApiKey`).
+- **Other AI settings:** `AiChat:Temperature` (0.2: answers keep to the guides' wording), `AiChat:TeacherDailyLimit` (200 drafts per teacher per day), `AiChat:KnowledgePath` (another folder of guides).
+- **What the AI Assistant knows.** It answers from the user guides in this folder and the User Manual's text, copied next to the API into `Knowledge` when it is built (after changing the manual run `node tools/user-manual/export-knowledge.mjs`). Each question brings the most relevant sections into the assistant's instructions, and each role only gets the guides written for it. The change log and the licence key-generator guide are never used. Nothing is retrained: update the guides and the answers follow.
+- **Absence alerts** (Absence Explanations page): `AbsenceAlerts:Enabled` (true), `AbsenceAlerts:DelayMinutes` (30 — the wait after a mark, so mistakes can be corrected first), `AbsenceAlerts:IncludeLate` (true). Parents are told once per child per day; marks older than a day are never sent.
+
 ## 10. Operational Workflows
 
 ### 10.1 New Department Onboarding

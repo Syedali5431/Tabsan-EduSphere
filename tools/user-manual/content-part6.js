@@ -11,18 +11,32 @@ module.exports = [
       {
         title: 'The content editor', roles: 'SuperAdmin, Admin, Faculty (students for essays and portfolio entries)', index: ['Content editor', 'Rich text'],
         intro: [
-          'Pages, announcements, assignment instructions, news posts, wiki pages, lesson pages and essay answers use the same editor: headings, bold and italic, lists, links, tables, quotes, code and pictures. Pictures are uploaded to the school (PNG, JPEG, GIF or WebP) and only people signed in can see them. Anything pasted is cleaned, so scripts and hidden content never reach students.',
+          'Pages, announcements, assignment instructions, quiz instructions, wiki pages, lesson pages, discussion replies, portfolio entries and essay answers use the same editor (school news posts are plain text, with a paragraph per empty line): headings, bold and italic, lists, links, tables, quotes, code and pictures. Pictures are uploaded to the school (PNG, JPEG, GIF or WebP) and only people signed in can see them. Anything pasted is cleaned, so scripts and hidden content never reach students.',
           'Where the school has set up an AI provider, the editor has an **AI** button for teachers. Select text (or none for all of it) and choose **Simplify** (simpler words for younger readers), **Summarise**, **Translate** into English, Urdu or Arabic, or **Add questions** that check understanding. The result is shown first; nothing changes until you click **Use it**.',
         ],
         tips: ['The AI help is off until a SuperAdmin sets the provider and key (see *AI settings* in the Installation Guide). Without it the button is not shown.', 'Check every AI draft before students see it: it can be wrong.'],
-        figs: [['flow:school-admin/2', 'The content editor, here writing a school news post']],
+        figs: [['flow:school-teacher/15', 'The content editor on a wiki page, with the AI help open']],
       },
       {
         title: 'AI tools for teachers', roles: 'Faculty, Admin', index: ['AI tools', 'Draft questions', 'Draft rubric'],
         intro: [
           'In the quiz builder, **Draft questions with AI** writes multiple-choice, true/false and short-answer questions from a topic or from text you paste. Tick the drafts you want and click **Add to the quiz**; they are added as normal questions you can change.',
           'On an assignment\'s rubric, **Draft a rubric with AI** writes criteria and levels from the assignment\'s title and instructions. Change it as you like before you save it.',
+          'The **AI Assistant** button at the bottom right of every page answers questions about using EduSphere. It answers from the user guides and this manual (each person only from the parts written for their role), so it names the real menus and buttons; when the guides do not cover a question it says so. It also helps with general study questions.',
+          'EduSphere can use a free, open-source model running on the school\'s own computer (through Ollama; nothing leaves the school and there is no charge), or a paid service such as Claude or OpenAI. Small local models write good drafts from a passage you paste but can get sums wrong, so always check the answers they mark as correct.',
         ],
+        tips: ['Pasting the lesson text under **Text to ask about** gives better questions than a topic alone.', 'Drafts with the same answer twice are left out automatically.'],
+        figs: [['flow:school-teacher/14', 'Draft questions with AI from a short passage about fractions'], ['flow:school-teacher/16', 'The AI Assistant answering from the user guides']],
+      },
+      {
+        title: 'The lesson planner', roles: 'Faculty, Admin', index: ['Lesson planner', 'AI lesson plan'],
+        intro: [
+          'Open **Lesson Planner** (Faculty Related). Type the **Topic**, the **Class or level**, how many **Minutes** the lesson lasts and the language, and paste your notes or the text you want to teach if you have them. Click **Plan the lesson**.',
+          'The AI writes objectives, the parts of the lesson with their minutes (they always add up to the lesson\'s length), how to check understanding, support for students who find it hard, an extension for those ready for more, resources and homework.',
+          'To keep it, choose the course under **Save it to a course**, click **Show its modules**, choose the module and click **Save as a page**. The plan becomes a page of that module, hidden from students; publish it on **LMS Manage** if you want students to see it. **Discard the plan** starts again.',
+        ],
+        tips: ['Your notes give the AI the facts to build on, so the plan follows your scheme of work.', 'Read the plan before you teach it: the AI can make mistakes.'],
+        figs: [['flow:school-teacher/17', 'A 40-minute lesson plan on equivalent fractions, ready to save to a course']],
       },
       {
         title: 'Copying courses, templates and course files', roles: 'Faculty, Admin', index: ['Course copy', 'Templates', 'Common Cartridge', 'Import course'],
@@ -118,6 +132,16 @@ module.exports = [
         ],
         figs: [['flow:school-teacher/6', 'Bookings of a course'], ['flow:school-teacher/7', 'Interview times with who booked them'], ['flow:school-student/2', 'A student\'s bookings']],
         tips: ['Choosing another time moves a booking. Everyone is reminded the day before.', 'Only the person who booked, a parent of the student or the teacher can cancel; a student cannot cancel an interview their family booked.'],
+      },
+      {
+        title: 'Absence alerts and explanations', roles: 'Admin, Faculty; Parent (in the app)', index: ['Absence alerts', 'Absence explanations', 'Excused absence'],
+        intro: [
+          'When a student is marked **absent** (or **late**), their parents are told the same day: one message per child per day, in the app, by push notification and by email (and SMS where the school has set it up), naming the classes. EduSphere waits 30 minutes after the mark first, so a teacher can correct a mistake before anyone is told.',
+          'Parents explain in the app: **More › Attendance**, choose the child, then **Explain** on the day. They choose a reason (Illness, Medical appointment, Family reasons, Religious or cultural day, Travel or Other) and can add a note; for Other the note is needed. They can change the explanation until the school has decided.',
+          'Staff open **Absence Explanations** (Faculty Related). Admins see their school\'s absences, teachers those of the students they teach. **Waiting for you** lists the explained ones. **Accept** makes the day\'s absences count as **excused**, so they no longer lower the student\'s attendance; **Not accepted** keeps them unexcused. A note for the family is optional.',
+        ],
+        tips: ['A student without a linked parent still appears on the page, marked "No parent is linked, so nobody was told". Link parents on Parent Links.', 'The SuperAdmin can change the wait, leave out late arrivals or turn the alerts off (AbsenceAlerts settings in the Installation Guide).'],
+        figs: [['flow:school-admin/10', 'Absence Explanations: a parent\'s reason waiting for the school'], ['flow:school-app/6', 'In the app: a child\'s absence and explaining it']],
       },
       {
         title: 'House points', roles: 'Admin (houses); Faculty (points); Student, Parent (see)', index: ['House points', 'Houses'],

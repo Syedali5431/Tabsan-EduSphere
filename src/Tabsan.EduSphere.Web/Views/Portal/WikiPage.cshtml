@@ -59,7 +59,7 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@wp.Id" /><input type="hidden" name="activityId" value="@Model.ActivityId" /><input type="hidden" name="version" value="@wp.Version" />
                             <label class="visually-hidden" for="wiki-text">@T["Text"]</label>
-                            <textarea class="form-control" id="wiki-text" name="body" rows="10" data-rich-editor>@(Model.Draft ?? wp.Body)</textarea>
+                            <textarea class="form-control" id="wiki-text" name="body" rows="10" data-rich-editor data-rich-ai>@(Model.Draft ?? wp.Body)</textarea>
                             <p class="small text-muted mb-0">@T["Write [[Page title]] to link to another page of the wiki."]</p>
                             <div><button class="btn btn-primary btn-sm">@T["Save"]</button></div>
                         </form>

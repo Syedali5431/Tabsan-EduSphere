@@ -298,6 +298,8 @@ public class ApplicationDbContext : DbContext
 
     /// <summary>Daily per-student session attendance records.</summary>
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+    /// <summary>Absence alerts: one notice per student and day, told to the parents, with the family's explanation.</summary>
+    public DbSet<AbsenceNotice> AbsenceNotices => Set<AbsenceNotice>();
 
     // ── Phase 5: Quizzes ───────────────────────────────────────────────────────
     /// <summary>Quiz headers authored by faculty for course offerings.</summary>

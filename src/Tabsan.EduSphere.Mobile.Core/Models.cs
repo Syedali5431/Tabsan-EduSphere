@@ -830,3 +830,22 @@ public sealed class FamilyWellbeing
     public List<WellbeingNoteItem> Records { get; set; } = [];
     public List<WellbeingPlanItem> Plans { get; set; } = [];
 }
+
+/// <summary>A day a child was marked absent or late that the family was told about, and its explanation.</summary>
+public sealed class AbsenceNoticeItem
+{
+    public Guid Id { get; set; }
+    public Guid StudentProfileId { get; set; }
+    public string Student { get; set; } = "";
+    public DateTime Date { get; set; }
+    public bool WasAbsent { get; set; }
+    public int AbsentCount { get; set; }
+    public int LateCount { get; set; }
+    public string Courses { get; set; } = "";
+    /// <summary>Unexplained, Explained, Accepted or NotAccepted.</summary>
+    public string Status { get; set; } = "";
+    public string? Reason { get; set; }
+    public string? Note { get; set; }
+    public string? ReviewNote { get; set; }
+    public bool CanExplain { get; set; }
+}

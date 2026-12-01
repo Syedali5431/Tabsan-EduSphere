@@ -1140,6 +1140,8 @@ public sealed class AttendanceScreenViewModel : PageViewModel
 
     public ObservableCollection<AttendanceCourse> Courses { get; } = [];
     public ObservableCollection<AttendanceDay> Days { get; } = [];
+    /// <summary>Parents: the chosen child's absences the family was told about (newest first), to explain.</summary>
+    public ObservableCollection<AbsenceNoticeItem> Absences { get; } = [];
     /// <summary>Attended (present or late) out of all marked classes in view.</summary>
     public decimal? Overall { get => _overall; private set => Set(ref _overall, value); }
     public AsyncCommand LoadCommand { get; }
@@ -1150,10 +1152,15 @@ public sealed class AttendanceScreenViewModel : PageViewModel
         {
             Courses.Clear();
             Days.Clear();
+            Absences.Clear();
             Overall = null;
             return;
         }
         var child = _selection.IsParent ? _selection.ChildId : null;
+        // Fetched before the list is cleared, so two loads at once (the page opening, the child changing) never add twice.
+        var absences = _selection.IsParent ? (await _client.GetAbsencesAsync()).Where(a => a.StudentProfileId == child).OrderByDescending(a => a.Date).ToList() : [];
+        Absences.Clear();
+        foreach (var a in absences) Absences.Add(a);
         var courses = await _client.GetAttendanceAsync(child);
         var days = await _client.GetAttendanceDaysAsync(child);
         _selection.AddClasses(days.Select(d => d.SemesterName));

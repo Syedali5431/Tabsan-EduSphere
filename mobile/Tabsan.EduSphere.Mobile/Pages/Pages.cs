@@ -1496,6 +1496,16 @@ public sealed class AttendancePage : ContentPage
 				return Ui.Card(Ui.Row(null, Ui.Lines(date, course), chip), padding: 12);
 			}));
 			body.Add(Ui.Status(vm));
+			if (selection.IsParent)
+			{
+				// Absences the family was told about, to explain (the school then accepts the explanation or not).
+				var absences = new VerticalStackLayout { Spacing = 0 };
+				BindableLayout.SetItemsSource(absences, vm.Absences);
+				BindableLayout.SetEmptyView(absences, Ui.Empty(Ui.T("NoAbsences"), vm));
+				BindableLayout.SetItemTemplate(absences, new DataTemplate(() => AbsenceCard(client)));
+				body.Add(Ui.Heading(Ui.T("Absences")));
+				body.Add(absences);
+			}
 			body.Add(Ui.Stats(overall));
 			body.Add(Ui.Heading(Ui.T("Courses")));
 			body.Add(ResultsPage.AttendanceCourses(vm.Courses, vm));
@@ -1512,6 +1522,81 @@ public sealed class AttendancePage : ContentPage
 	{
 		base.OnAppearing();
 		await _vm.LoadAsync();
+	}
+
+	/// <summary>One absence: the day, the classes, where it stands and (until the school decides) Explain.</summary>
+	private View AbsenceCard(EduSphereClient client)
+	{
+		var date = Ui.Title(size: 14);
+		date.SetBinding(Label.TextProperty, nameof(AbsenceNoticeItem.Date), stringFormat: "{0:ddd d MMM yyyy}");
+		var what = Ui.Small();
+		var note = Ui.Small();
+		var chip = Ui.Chip("", Ui.Warn);
+		var chipText = (Label)chip.Content!;
+		var explain = Ui.Primary(Ui.T("Explain"));
+		explain.Padding = new Thickness(12, 6);
+		explain.MinimumHeightRequest = 36;
+		explain.FontSize = 13;
+		var card = Ui.Card(Ui.Lines(Ui.Row(null, date, chip), what, note, explain), padding: 12);
+		card.BindingContextChanged += (_, _) =>
+		{
+			if (card.BindingContext is not AbsenceNoticeItem a) return;
+			var counts = new List<string>();
+			if (a.AbsentCount > 0) counts.Add(string.Format(Ui.T("AbsentFrom"), a.AbsentCount));
+			if (a.LateCount > 0) counts.Add(string.Format(Ui.T("LateTo"), a.LateCount));
+			what.Text = string.Join(" · ", counts) + (a.Courses.Length > 0 ? " — " + a.Courses : "");
+			var (text, color) = a.Status switch
+			{
+				"Explained" => (Ui.T("AbsenceExplained"), Ui.Sky),
+				"Accepted" => (Ui.T("AbsenceAccepted"), Ui.Good),
+				"NotAccepted" => (Ui.T("AbsenceNotAccepted"), Ui.Bad),
+				_ => (Ui.T("AbsenceUnexplained"), Ui.Warn)
+			};
+			chipText.Text = text;
+			chipText.TextColor = color;
+			chip.BackgroundColor = color.WithAlpha(0.13f);
+			var lines = new List<string>();
+			if (a.Reason is not null) lines.Add(ExplainAbsenceViewModel.ReasonText(a.Reason) + (string.IsNullOrWhiteSpace(a.Note) ? "" : ": " + a.Note));
+			if (!string.IsNullOrWhiteSpace(a.ReviewNote)) lines.Add(string.Format(Ui.T("SchoolSaid"), a.ReviewNote));
+			note.Text = string.Join(Environment.NewLine, lines);
+			note.IsVisible = lines.Count > 0;
+			explain.IsVisible = a.CanExplain;
+			explain.AutomationId = "absence-explain-" + a.Id;
+		};
+		explain.Clicked += async (_, _) =>
+		{
+			if (card.BindingContext is AbsenceNoticeItem a) await Navigation.PushAsync(new ExplainAbsencePage(new ExplainAbsenceViewModel(client, a)));
+		};
+		return card;
+	}
+}
+
+/// <summary>A parent explains why their child was away: a reason and a note.</summary>
+public sealed class ExplainAbsencePage : ContentPage
+{
+	public ExplainAbsencePage(ExplainAbsenceViewModel vm)
+	{
+		BindingContext = vm;
+		Title = Ui.T("ExplainAbsence");
+		var a = vm.Absence;
+		var day = Ui.Title(a.Date.ToString("dddd d MMMM yyyy"));
+		var who = Ui.Small(a.Student + (a.Courses.Length > 0 ? " — " + a.Courses : ""));
+		var reasons = ExplainAbsenceViewModel.Reasons.ToList();
+		var picker = new Picker { Title = Ui.T("WhyAway"), ItemsSource = reasons.Select(ExplainAbsenceViewModel.ReasonText).ToList(), SelectedIndex = Math.Max(0, reasons.IndexOf(vm.Reason)) };
+		picker.AutomationId = "absence-reason";
+		picker.SelectedIndexChanged += (_, _) => { if (picker.SelectedIndex >= 0) vm.Reason = reasons[picker.SelectedIndex]; };
+		var note = new Editor { Placeholder = Ui.T("NoteForSchool"), AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 90, MaxLength = 500 };
+		note.AutomationId = "absence-note";
+		note.SetBinding(Editor.TextProperty, nameof(ExplainAbsenceViewModel.Note));
+		var send = Ui.Primary(Ui.T("Send"));
+		send.AutomationId = "absence-send";
+		send.Clicked += async (_, _) =>
+		{
+			await vm.SendAsync();
+			if (vm.Sent) { await Task.Delay(1200); await Navigation.PopAsync(); }
+		};
+		Content = Ui.Page(Title, vm, day, who, Ui.Body(Ui.T("WhyAway")), Ui.Field(picker), Ui.Field(note), send).Content;
+		Ui.ApplyDirection(this);
 	}
 }
 

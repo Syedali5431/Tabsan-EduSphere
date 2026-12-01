@@ -61,6 +61,7 @@ Positioning target after Plan M:
 | M15 | Course Copy & Templates | P1 | 1 dw | M7, M8 | ✅ M15.1 (Common Cartridge import/export, template sync and SCORM copy open) |
 | M16 | School News, Events & Online Forms (Schoolbox-style community) | P1 | 2 dw | M12 | ✅ M16.1–M16.3 (image upload, comments on news and event reminders open) |
 | M17 | Pastoral Care & Wellbeing (Schoolbox-style) | P1 | 2 dw | M16 | ✅ M17.1–M17.4 (points / house points, bulk notes from the app and a wellbeing trends report open) |
+| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 3 dw done, ~20 dw open | M18 | ✅ M19.1–M19.3 (local AI grounded in the guides, absence alerts, AI lesson planner); M19.4–M19.14 open |
 
 **Totals:** P1 ≈ 20–24 dw · P2 ≈ 11 dw · P3/P4 ≈ 18–21 dw · Overall ≈ 9–12 months for 1 dev, ~5–6 months for 2.
 
@@ -984,6 +985,75 @@ Reason: a side-by-side comparison with Moodle, Schoolbox and Canvas (2026-11-28)
 
 ### ✅ Validation Summary
 - Full runs (2026-11-29): unit 881/881, integration 435/436 (1 long-standing skip), web-integration 176/176; Android build succeeded. New tests this round include `InsightsTests`, `CloudDocumentTests`, `BookingTests`, `CourseJoinCodeTests`, `WellbeingTrendTests`, app view-model tests in `MobileAppTests`, integration `InsightsIntegrationTests`, `BookingsIntegrationTests`, `CourseCatalogIntegrationTests`, `HousePointsIntegrationTests` (and additions to the grading, quiz and community ones), and portal `InsightsWebIntegrationTests`, `BookingsWebIntegrationTests`, `CourseCatalogWebIntegrationTests`, `HousePointsWebIntegrationTests`.
+
+## Phase M19 - Parity with SchoolBytes, Schoolbox, Canvas and Moodle (third round) and a free local AI
+Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school administration, NSW), Schoolbox (K–12 learning and community portal), Canvas (2026 releases) and Moodle 5.0/5.1. Sources: the vendors' feature pages (schoolbytes.education/features; schoolbox.education learning-management-system, school-portal-software, student-wellbeing-and-pastoral-care, our-ai-philosophy), Canvas release notes 2026 and Moodle 5.1 release notes. Each gap below was checked against the code before it was listed.
+
+### Comparison (✅ EduSphere has it · 🟡 partly · ❌ missing · — not in that product)
+
+| Area | SchoolBytes | Schoolbox | Canvas | Moodle | EduSphere |
+|---|---|---|---|---|---|
+| Student records, enrolment, timetable, results/GPA, transcripts | ✅ | 🟡 (via SIS) | 🟡 | 🟡 | ✅ |
+| Fees, billing, statements, receipts | ✅ | — | — | — | ✅ |
+| Daily attendance | ✅ | 🟡 | 🟡 | 🟡 | ✅ |
+| **Absence alerts to parents and explanations** | ✅ | 🟡 (Intellischool alerts) | — | — | ✅ **M19.2** |
+| Behaviour / pastoral notes, wellbeing | ✅ | ✅ | — | — | ✅ (M17) |
+| House points, recognition, badges | — | ✅ | 🟡 | ✅ | ✅ (M18) |
+| News, events, forms with consent | ✅ | ✅ | — | — | ✅ (M16) |
+| Excursion approval workflow and paying with consent | ✅ | 🟡 | — | — | 🟡 (events and consent forms; no approval chain or payment) |
+| Parent–teacher interviews, office hours | ✅ | ✅ | — | — | ✅ (M18) |
+| **Medical: conditions, allergies, medications, sick bay** | ✅ | — | — | — | ❌ |
+| **Class builder (next year's classes from friendships, balance)** | ✅ | — | — | — | ❌ |
+| Sport selection | ✅ | 🟡 (fixtures) | — | — | ❌ |
+| Bulk email/SMS to parent groups with templates | ✅ | ✅ | 🟡 | 🟡 | 🟡 (announcements, notifications, SMS provider; no saved templates) |
+| Room and equipment booking | ✅ | ✅ | — | — | 🟡 (rooms in the timetable; resources cannot be booked) |
+| Extracurricular teams, fixtures, results | — | ✅ | — | — | ❌ |
+| Polls / social stream | — | ✅ | 🟡 | ✅ | 🟡 (discussions; no polls) |
+| Email digests | — | ✅ | ✅ | ✅ | ❌ |
+| QR-code sign-in for young students | — | ✅ | — | — | ❌ |
+| LMS: modules, quizzes, rubrics, grading workspace, outcomes, SCORM, LTI | — | ✅ | ✅ | ✅ | ✅ (M2–M13) |
+| Course templates, Common Cartridge, Moodle backup import | — | ✅ | ✅ | ✅ | ✅ (M15, M18) |
+| Wikis, glossaries, databases, branching lessons | — | 🟡 | 🟡 | ✅ | ✅ (M18) |
+| Students at risk, report builder | — | ✅ (Intellischool) | ✅ | ✅ | ✅ (M18) |
+| AI tools for teachers (questions, rubrics, rewriting) | — | ✅ | ✅ | ✅ | ✅ (M18), now with a **free local model** (M19.1) |
+| **AI lesson planner** | — | ✅ | 🟡 | — | ✅ **M19.3** |
+| **AI help assistant that knows the product's own guides** | — | ✅ | ✅ (IgniteAI) | 🟡 | ✅ **M19.1** |
+| AI on/off per course (teacher control) | — | ✅ (governance) | ✅ | ✅ (5.1) | ❌ |
+| Student notebook (private notes per course) | — | 🟡 (journals) | ✅ (2026) | — | ❌ |
+| Native app for students, parents, teachers, admins | ✅ (parents) | ✅ | ✅ | ✅ | ✅ (M12) |
+| Urdu/Arabic with right-to-left | — | — | 🟡 | ✅ | ✅ (M11) |
+| Licensing, multi-campus, multi-tenant, helpdesk, FYP, degree audit | — | — | — | — | ✅ (EduSphere only) |
+
+### Stage M19.1 - A free, local AI that knows EduSphere ✅ (2026-12-02)
+- [x] Runs with any OpenAI-compatible service; the demo uses **Ollama** (MIT licence) with **Qwen2.5 3B** (Apache 2.0) on the server's own GPU: no key, no charge, nothing leaves the school (`AiChat:Provider=OpenAI`, `AiChat:BaseUrl=http://127.0.0.1:11434/`, `AiChat:Model=qwen2.5:3b`).
+- [x] **The AI Assistant answers from the user guides** (`HelpKnowledgeBase`): the Markdown guides and the user manual's text (`tools/user-manual/export-knowledge.mjs` writes `src/Tabsan.EduSphere.API/Knowledge/User-Manual.md`) are split at their headings and searched (BM25) for each question; the best five sections go into the assistant's instructions with "use these menu names, never invent them". Each role searches only the guides written for it (and the manual's "For:" lines); the change log and the licence key-generator guide are never used. Updating the guides updates the answers: nothing is retrained.
+- [x] Fixed: the assistant checked a module key ("AiChatbot") that no module has, so it never answered; it now uses `ai_chat`.
+- [x] Teacher tools made reliable with small models: JSON mode for question, rubric and lesson-plan drafts (`ILlmClient.SendJsonAsync`); lookups that skip oddly shaped replies instead of failing with a server error; maths as plain text (LaTeX such as `\frac{1}{4}` becomes 1/4); drafts with the same answer twice dropped; `AiChat:Temperature` (default 0.2); a 3-minute timeout for local models; the editor's ✨AI on wiki pages, lesson pages and activity descriptions; the chat panel no longer spills over its message box.
+- Limits found: a 3B model gets sums wrong (it marked wrong answers as correct when asked for arithmetic from a topic). Drafts from a pasted passage are far more reliable, and the pages say to check every draft. Urdu and Arabic translation by a 3B model is not usable: use a larger model (Qwen2.5 7B) or a paid service for translation.
+
+### Stage M19.2 - Absence alerts and explanations (SchoolBytes) ✅ (2026-12-02)
+- [x] Every minute (`AbsenceAlertWorker`), students marked **absent** (or **late**) at least `AbsenceAlerts:DelayMinutes` (30) ago are told to their linked parents: one notification per child per day (app, push, email, and SMS where set up), naming the classes. Only marks made in the last day count, so turning it on never sends old absences. Settings: `AbsenceAlerts:Enabled`, `DelayMinutes`, `IncludeLate`.
+- [x] Parents explain in the app (More › Attendance › Explain): Illness, Medical appointment, Family reasons, Religious or cultural day, Travel, or Other with a note; they can change it until the school decides.
+- [x] Staff page **Absence Explanations** (admins: their school; teachers: the students they teach): filter by status, accept (the day's "Absent" marks become "Excused", so attendance percentages are fair) or not, with a note for the family.
+- New: `absence_notices` table (migration `AbsenceNotices`), `/api/v1/absences` (`mine`, list, `{id}/explain`, `{id}/review`, under the attendance licence), menu `absences`.
+
+### Stage M19.3 - AI lesson planner (Schoolbox) ✅ (2026-12-02)
+- [x] **Lesson Planner** (teachers, admins): topic, class, minutes, language and optional notes give objectives, three to six timed parts that fill the lesson (the server shares out the minutes when the model's do not add up), checking understanding, support, extension, resources and homework, with one automatic retry when a small model stops short. **Save as a page** puts it in a module of a course, hidden from students until the teacher publishes it. `/api/v1/ai/teacher/lesson-plan`, menu `lesson_planner`.
+
+### Remaining gaps (roadmap, in order of value to schools)
+| # | Feature | From | Effort | Notes |
+|---|---|---|---|---|
+| M19.4 | Medical records: conditions, allergies, medications with expiry, care plans, sick-bay visits, alerts on rosters and excursion lists | SchoolBytes | 3 dw | Sensitive data: field-level access (nurse, admin), audit, never in AI prompts |
+| M19.5 | Excursions: multi-stage approval, consent and payment in one step, attendee roll from the event | SchoolBytes | 3 dw | Builds on events, forms and fees; card payments need a payment provider |
+| M19.6 | Email digests (a daily or weekly summary instead of single emails) | Schoolbox, Canvas, Moodle | 1 dw | Per-user setting; uses the notification inbox |
+| M19.7 | Polls in news, courses and the app | Schoolbox, Moodle | 1 dw | |
+| M19.8 | AI on/off per course and activity, and an AI use log | Moodle 5.1, Schoolbox | 1 dw | Teachers decide where students may use the assistant |
+| M19.9 | Class builder for next year (friendship and separation requests, balance, drag and drop) | SchoolBytes | 3 dw | |
+| M19.10 | Room and equipment booking with a timetable overlay | Schoolbox, SchoolBytes | 2 dw | Rooms already exist in the timetable |
+| M19.11 | Saved message templates and parent groups for bulk email/SMS | SchoolBytes | 1 dw | |
+| M19.12 | Extracurricular teams, fixtures and results; sport selection | Schoolbox, SchoolBytes | 3 dw | |
+| M19.13 | Student notebook (private notes per course and page) | Canvas | 1 dw | |
+| M19.14 | QR-code sign-in for young students | Schoolbox | 1 dw | Printable class cards; short-lived codes |
 
 ## Out of Scope (EduSphere already ahead — protect, don't rebuild)
 SIS & academic structure, results/GPA calculation, degree audit & graduation, transcripts/certificates, timetable/rooms, attendance, fees/payments, FYP, parent portal, AI chat & study planner, helpdesk, incidents, compliance/ISO modules, licensing & multi-tenancy, theming/sidebar customisation.

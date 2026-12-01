@@ -620,11 +620,23 @@ else
     {
         var cfg = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
         client.BaseAddress = new Uri(cfg["AiChat:BaseUrl"] ?? "https://api.openai.com/");
+        // A local model (Ollama) can take well over a minute for its first answer while it loads.
+        client.Timeout = TimeSpan.FromMinutes(3);
         var apiKey = cfg["AiChat:ApiKey"] ?? string.Empty;
         if (!string.IsNullOrWhiteSpace(apiKey))
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
     });
 }
+// What the AI assistant knows about EduSphere: the Markdown user guides, copied next to the API into "Knowledge"
+// (AiChat:KnowledgePath to use another folder). Updating the guides updates the answers; nothing is retrained.
+builder.Services.AddSingleton(sp =>
+{
+    var cfg = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
+    var folder = cfg["AiChat:KnowledgePath"] is { Length: > 0 } p ? p : Path.Combine(AppContext.BaseDirectory, "Knowledge");
+    var kb = Tabsan.EduSphere.Application.AiChat.HelpKnowledgeBase.FromFolder(folder);
+    Console.WriteLine($"[Startup] AI assistant knowledge: {kb.Count} guide sections from {folder}");
+    return kb;
+});
 // Teacher AI tools (Plan: question drafts, rubric drafts, rewriting lesson text) use the same client.
 builder.Services.AddScoped<Tabsan.EduSphere.Application.AiTools.TeacherAiService>();
 
@@ -718,6 +730,10 @@ builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.BookingService
 // House points: houses, members, points and the leaderboard.
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.IHouseStore, Tabsan.EduSphere.Infrastructure.Pastoral.HouseStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.HousePointsService>();
+// Absence alerts: parents told the same day when their child is marked absent or late; they explain it in the app.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Attendance.IAbsenceStore, Tabsan.EduSphere.Infrastructure.Attendance.AbsenceStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Attendance.AbsenceAlertService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.AbsenceAlertWorker>();
 
 // ── Phase 13: Global Search ───────────────────────────────────────────────
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Interfaces.ISearchRepository, Tabsan.EduSphere.Infrastructure.Repositories.SearchRepository>();

@@ -9785,7 +9785,6 @@ GO
 COMMIT;
 GO
 
-
 BEGIN TRANSACTION;
 GO
 
@@ -9876,7 +9875,6 @@ GO
 
 COMMIT;
 GO
-
 
 BEGIN TRANSACTION;
 GO
@@ -10000,7 +9998,6 @@ GO
 COMMIT;
 GO
 
-
 BEGIN TRANSACTION;
 GO
 
@@ -10077,7 +10074,6 @@ GO
 
 COMMIT;
 GO
-
 
 BEGIN TRANSACTION;
 GO
@@ -10389,8 +10385,6 @@ GO
 COMMIT;
 GO
 
-
-
 BEGIN TRANSACTION;
 GO
 
@@ -10696,7 +10690,6 @@ GO
 COMMIT;
 GO
 
-
 BEGIN TRANSACTION;
 GO
 
@@ -10705,12 +10698,12 @@ IF NOT EXISTS (
     WHERE [MigrationId] = N'20261128070815_ContentEditorPictures'
 )
 BEGIN
-    DECLARE @var0 sysname;
-    SELECT @var0 = [d].[name]
+    DECLARE @var11 sysname;
+    SELECT @var11 = [d].[name]
     FROM [sys].[default_constraints] [d]
     INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
     WHERE ([d].[parent_object_id] = OBJECT_ID(N'[quizzes]') AND [c].[name] = N'Instructions');
-    IF @var0 IS NOT NULL EXEC(N'ALTER TABLE [quizzes] DROP CONSTRAINT [' + @var0 + '];');
+    IF @var11 IS NOT NULL EXEC(N'ALTER TABLE [quizzes] DROP CONSTRAINT [' + @var11 + '];');
     ALTER TABLE [quizzes] ALTER COLUMN [Instructions] nvarchar(max) NULL;
 END;
 GO
@@ -10720,12 +10713,12 @@ IF NOT EXISTS (
     WHERE [MigrationId] = N'20261128070815_ContentEditorPictures'
 )
 BEGIN
-    DECLARE @var1 sysname;
-    SELECT @var1 = [d].[name]
+    DECLARE @var12 sysname;
+    SELECT @var12 = [d].[name]
     FROM [sys].[default_constraints] [d]
     INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
     WHERE ([d].[parent_object_id] = OBJECT_ID(N'[assignments]') AND [c].[name] = N'Description');
-    IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [assignments] DROP CONSTRAINT [' + @var1 + '];');
+    IF @var12 IS NOT NULL EXEC(N'ALTER TABLE [assignments] DROP CONSTRAINT [' + @var12 + '];');
     ALTER TABLE [assignments] ALTER COLUMN [Description] nvarchar(max) NULL;
 END;
 GO
@@ -10771,7 +10764,6 @@ GO
 COMMIT;
 GO
 
--- Courses that follow a template (template changes sent to every copy).
 BEGIN TRANSACTION;
 GO
 
@@ -10860,7 +10852,6 @@ GO
 COMMIT;
 GO
 
--- Message safeguarding: reports, watch words, hidden messages and paused messaging.
 BEGIN TRANSACTION;
 GO
 
@@ -11011,7 +11002,6 @@ GO
 COMMIT;
 GO
 
--- Badges, course certificates and portfolios.
 BEGIN TRANSACTION;
 GO
 
@@ -11199,7 +11189,6 @@ GO
 COMMIT;
 GO
 
--- Course activities: wikis, glossaries, databases and branching lessons.
 BEGIN TRANSACTION;
 GO
 
@@ -11461,7 +11450,6 @@ GO
 COMMIT;
 GO
 
--- Video captions and in-video questions.
 BEGIN TRANSACTION;
 GO
 
@@ -11567,7 +11555,6 @@ GO
 COMMIT;
 GO
 
--- Google and Microsoft documents in assignments (starting documents and document links).
 BEGIN TRANSACTION;
 GO
 
@@ -11602,8 +11589,6 @@ GO
 COMMIT;
 GO
 
-
--- Insights: students at risk (kept risk checks and follow-ups) and saved custom reports (report builder).
 BEGIN TRANSACTION;
 GO
 
@@ -11715,7 +11700,6 @@ GO
 COMMIT;
 GO
 
--- Course join codes: students join a course with the code their teacher shares.
 BEGIN TRANSACTION;
 GO
 
@@ -11750,7 +11734,6 @@ GO
 COMMIT;
 GO
 
--- Bookings: parent-teacher interviews and office hours (sets of times, times and bookings).
 BEGIN TRANSACTION;
 GO
 
@@ -11891,7 +11874,6 @@ GO
 COMMIT;
 GO
 
--- School news comments (and comments switch), and event reminders (when repliers were reminded).
 BEGIN TRANSACTION;
 GO
 
@@ -11956,7 +11938,6 @@ GO
 COMMIT;
 GO
 
--- House points: houses, which house each student is in, and points given.
 BEGIN TRANSACTION;
 GO
 
@@ -12081,3 +12062,69 @@ GO
 
 COMMIT;
 GO
+
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261201184152_AbsenceNotices'
+)
+BEGIN
+    CREATE TABLE [absence_notices] (
+        [Id] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Date] datetime2 NOT NULL,
+        [WasAbsent] bit NOT NULL,
+        [AbsentCount] int NOT NULL,
+        [LateCount] int NOT NULL,
+        [Courses] nvarchar(500) NOT NULL,
+        [NotifiedAt] datetime2 NOT NULL,
+        [ParentsTold] int NOT NULL,
+        [Status] int NOT NULL,
+        [Reason] int NULL,
+        [Note] nvarchar(500) NULL,
+        [ExplainedByUserId] uniqueidentifier NULL,
+        [ExplainedAt] datetime2 NULL,
+        [ReviewNote] nvarchar(500) NULL,
+        [ReviewedByUserId] uniqueidentifier NULL,
+        [ReviewedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_absence_notices] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261201184152_AbsenceNotices'
+)
+BEGIN
+    CREATE INDEX [IX_absence_notices_date_status] ON [absence_notices] ([Date], [Status]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261201184152_AbsenceNotices'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_absence_notices_student_date] ON [absence_notices] ([StudentProfileId], [Date]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261201184152_AbsenceNotices'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261201184152_AbsenceNotices', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+

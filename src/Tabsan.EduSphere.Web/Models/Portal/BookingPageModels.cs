@@ -34,3 +34,25 @@ public sealed class HousePointsPageModel
     public Guid? OfferingId { get; set; }
     public List<EnrollmentRosterItem> Roster { get; set; } = [];
 }
+
+/// <summary>Absence explanations: the absences families were told about, their explanations and the school's decisions.</summary>
+public sealed class AbsencesPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public string? Status { get; set; }
+    public List<Tabsan.EduSphere.Application.Attendance.AbsenceNoticeDto> Notices { get; set; } = [];
+}
+
+/// <summary>AI lesson planner: the form, the plan (kept for the session) and where to save it.</summary>
+public sealed class LessonPlannerPageModel
+{
+    public bool IsConnected { get; set; }
+    public bool AiAvailable { get; set; }
+    public string? Message { get; set; }
+    public Tabsan.EduSphere.Application.AiTools.LessonPlanRequest? Request { get; set; }
+    public Tabsan.EduSphere.Application.AiTools.LessonPlanDto? Plan { get; set; }
+    public List<LookupItem> Offerings { get; set; } = [];
+    public Guid? OfferingId { get; set; }
+    public List<Tabsan.EduSphere.Application.Lms.ModuleStructureModule> Modules { get; set; } = [];
+}

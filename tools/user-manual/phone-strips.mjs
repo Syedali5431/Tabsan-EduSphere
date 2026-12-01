@@ -14,6 +14,8 @@ const strips = [
   ['homework-and-messages', ['s-submit.png', 's-conversation.png']],
   // Getting Started: signing in, and the home page of a student and of a parent.
   ['sign-in-and-home', ['start.png', 's-home.png', 'p-home.png']],
+  // Absence alerts: the parent's list and explaining an absence.
+  ['absences', ['p-absences.png', 'p-explain-filled.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

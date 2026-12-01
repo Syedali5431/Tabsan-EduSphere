@@ -509,6 +509,12 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - The **User Manual** (chapters 17–20) explains each page with screenshots; demo data for all of it: `Scripts/School-Demo-Data/05-School-Life-Demo.mjs`.
 
 
+## Absence alerts, the lesson planner and the AI Assistant (Plan M19)
+
+- **Absence Explanations** shows the school's absences families were told about, their explanations and the decisions. Students without a linked parent are marked "No parent is linked" — link parents on **Parent Links** so families are told.
+- **Lesson Planner** and the AI buttons need an AI provider; a free local model works (see the SuperAdmin Guide, 9.17).
+- The **AI Assistant** answers questions about using EduSphere from these guides; admins get the admin and teacher guides as well as the general ones.
+
 ## 17. Admin Handover Template
 
 Use this at shift handover or weekly closure.

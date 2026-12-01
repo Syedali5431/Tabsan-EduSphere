@@ -59,6 +59,7 @@ public sealed class ModuleLicenseEnforcementMiddleware
         ("/api/v1/quiz", "quizzes"),
         ("/api/v1/attendance", "attendance"),
         ("/api/v1/timetable", "attendance"),
+        ("/api/v1/absences", "attendance"),
         ("/api/v1/progression", "results"),
         ("/api/v1/gradebook", "results"),
         ("/api/v1/result", "results"),

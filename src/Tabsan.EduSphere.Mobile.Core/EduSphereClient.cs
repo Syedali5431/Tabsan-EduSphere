@@ -442,6 +442,14 @@ public sealed class EduSphereClient
     /// <summary>The student's (or each child's) house and house points.</summary>
     public async Task<List<MyHouseItem>> GetMyHousesAsync(CancellationToken ct = default) => await GetAsync<List<MyHouseItem>>("api/v1/house-points/mine", ct) ?? [];
 
+    /// <summary>Absences a parent was told about (their children's) or a student's own, from the last 60 days.</summary>
+    public async Task<List<AbsenceNoticeItem>> GetAbsencesAsync(CancellationToken ct = default)
+        => await GetAsync<List<AbsenceNoticeItem>>("api/v1/absences/mine", ct) ?? [];
+
+    /// <summary>A parent explains an absence: Illness, MedicalAppointment, FamilyReasons, ReligiousOrCulturalDay, Travel or Other (with a note).</summary>
+    public Task<AbsenceNoticeItem?> ExplainAbsenceAsync(Guid id, string reason, string? note, CancellationToken ct = default)
+        => SendAsync<AbsenceNoticeItem>(HttpMethod.Post, $"api/v1/absences/{id}/explain", new { reason, note }, false, ct);
+
     /// <summary>Teachers: writes a pastoral note about a student in their class (praise, a concern or a note).</summary>
     public Task WritePastoralNoteAsync(Guid offeringId, Guid studentProfileId, string tone, string kind, string summary, string? details, bool shareWithFamily, CancellationToken ct = default)
         => SendAsync<object>(HttpMethod.Post, "api/v1/pastoral/records", new

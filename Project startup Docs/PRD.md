@@ -1,5 +1,11 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-02 — Product Requirements Synchronization (free local AI; SchoolBytes, Schoolbox, Canvas and Moodle compared; absence alerts; AI lesson planner)
+- **Added** §28a (Plan M19): a free, open-source AI run on the school's own computer (Ollama, Qwen2.5 3B) for the AI Assistant and the teacher tools; the AI Assistant answers from the user guides and the manual (each role from its own guides); absence alerts to parents with explanations from the app and an Absence Explanations page; an AI Lesson Planner that saves plans as hidden course pages. The comparison table and the remaining roadmap (M19.4–M19.14) are in the parity plan, Phase M19.
+- **Fixed:** the AI Assistant never answered (it checked a module key no module has); a reply of an unexpected shape made AI question drafts fail with a server error; maths in AI drafts came out as raw LaTeX; small models' JSON was often malformed (now JSON mode); the chat panel's replies spilled over its message box; the editor's AI help was missing on wiki and lesson pages; the app's parent attendance list could show an absence twice when two loads overlapped; the lesson planner's course choice relied on a script the portal's security policy blocks.
+- **Limits recorded:** a 3B model is not reliable for arithmetic it makes up or for Urdu/Arabic translation; drafts from a pasted passage are reliable. Use a 7B model or a paid service where that matters.
+- **User Manual 1.9** (197 pages): screenshots of AI question drafts, the editor's AI help, the AI Assistant, the lesson planner, Absence Explanations and the app's absences; SuperAdmin, Admin and Faculty guides updated.
+
 ### 2026-12-02 — Product Requirements Synchronization (portal and app tested by every role; two fixes; User Manual 1.8)
 - **Tested** on a copy of the demo database, so the public demo was not changed: every portal page linked from the menus for SuperAdmin, admin, finance, teacher, student and parent (about 850 pages, plus 55 pages that open one record such as a ticket, form, wiki page or quiz attempt), with no server errors; every page loaded in Chrome with no script errors; every API call the mobile app makes, for each role. The Android app on an emulator for student, teacher, parent, admin and SuperAdmin: every tab and More page, plus grading a hand-in, taking attendance, taking and submitting a quiz, handing in (a link that is not a Google or Microsoft document is refused, a Google Docs link is accepted) and replying to a message. Tests: unit 883/883, integration 449/450 (1 long-standing skip), web integration 178/178, contract 1/1.
 - **Fixed:**
@@ -6613,6 +6619,26 @@ Plans M15–M18 close the remaining gaps with Moodle, Schoolbox and Canvas found
 - **LTI certification** with 1EdTech, and **accessibility testing with real users** (screen readers, keyboard-only and low-vision users) beyond the automated WCAG checks.
 
 ---
+
+## 28a. Plan M19 — SchoolBytes, Schoolbox, Canvas and Moodle (third round) and a free local AI (December 2026)
+The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical records, excursion approval and payment, email digests, polls, AI per course, class builder, resource booking, message templates, fixtures and sport selection, student notebook, QR sign-in), is in `Docs/Phased-Architecture-Plan/M-Canvas-LMS-Parity-Gap-Closure.md`, Phase M19.
+
+### 28a.1 Free local AI and the AI Assistant's knowledge (M19.1)
+- **FR-M19.1** The AI features work with any OpenAI-compatible service, including a free, open-source model run on the school's own computer (Ollama with Qwen2.5 3B on the demo): no key, no cost, no data leaving the school. Settings: `AiChat:Provider`, `AiChat:BaseUrl`, `AiChat:Model`, `AiChat:ApiKey` (paid services), `AiChat:Temperature` (default 0.2).
+- **FR-M19.2** The AI Assistant answers questions about using EduSphere from the user guides and the User Manual's text: the guides are split at their headings and the five sections that best match a question (BM25) go into its instructions, with the rule to use the menu and button names as written and to say when the guides do not cover a question. Each role searches only the guides for it (and the manual sections whose "For:" line names it). The change log and the licence key-generator guide are never used. Updating the guides updates the answers; nothing is retrained.
+- **FR-M19.3** The assistant works when the `ai_chat` module is on (it previously checked a key no module has, so it never answered).
+- **FR-M19.4** Teacher AI drafts (questions, rubrics, lesson plans) ask for JSON (JSON mode where the provider has it), skip oddly shaped parts of a reply instead of failing, write maths as plain text (LaTeX is turned into 1/4, ×, √ …), drop multiple-choice drafts with the same answer twice, and allow 3 minutes for a local model's first answer. The editor's AI help is on teacher-written wiki pages, lesson pages and activity descriptions (it stays off for students' own work).
+
+### 28a.2 Absence alerts and explanations (M19.2)
+- **FR-M19.5** Every minute, students marked absent or late at least `AbsenceAlerts:DelayMinutes` (30) earlier are told to their linked parents: one notification per child per day (app, push, email, SMS where set up) naming the classes. Only marks made in the last day count. `AbsenceAlerts:Enabled` and `AbsenceAlerts:IncludeLate` switch the alerts and late arrivals off.
+- **FR-M19.6** Parents explain in the app (reason: Illness, Medical appointment, Family reasons, Religious or cultural day, Travel, Other with a note) and can change it until the school decides. Only a parent of the student can explain.
+- **FR-M19.7** Absence Explanations (admins: their school; teachers: students they teach) lists the absences by status; accepting an explanation turns the day's "Absent" marks into "Excused"; not accepting keeps them. Other families and other teachers cannot see or change a notice.
+
+### 28a.3 AI lesson planner (M19.3)
+- **FR-M19.8** Teachers and admins get a lesson plan from a topic, class, length, language and optional notes: two to four objectives, three to six timed parts whose minutes always add up to the lesson, checking understanding, support, extension, resources and homework. The plan can be saved as a page in a course module, hidden from students until the teacher publishes it.
+
+### 28a.4 Acceptance evidence (2 December 2026)
+- On a copy of the demo database with the local model: the assistant answered six real questions as student, teacher and admin in 0.6–2.2 s, naming the real menus and declining what the student's guides do not cover; question drafts 6/6 usable and correct from a passage; lesson plans about 8 in 9 usable first time (one automatic retry); a teacher marked a student absent, the parent was told within a minute, explained in the app (emulator), the teacher accepted and the record became Excused; a lesson plan was saved to a module as a hidden page.
 
 ## 29. Approval
 
