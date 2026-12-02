@@ -41,6 +41,14 @@ public sealed class PushNotificationService : IPushNotificationService
         (NotificationType.Excursions, "Excursions", "/Portal/Excursions")
     ];
 
+    /// <summary>The label people see for a kind of notification and the portal page it opens.</summary>
+    public static (string Label, string Url) Describe(NotificationType type)
+    {
+        foreach (var t in Types)
+            if (t.Type == type) return (t.Label, t.Url);
+        return ("Notifications", "/Portal/Notifications");
+    }
+
     private readonly IPushSubscriptionRepository _repo;
     private readonly IWebPushSender _sender;
     private readonly WebPushOptions _options;

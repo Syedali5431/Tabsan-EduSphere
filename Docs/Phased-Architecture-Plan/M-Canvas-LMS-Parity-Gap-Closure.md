@@ -61,7 +61,7 @@ Positioning target after Plan M:
 | M15 | Course Copy & Templates | P1 | 1 dw | M7, M8 | ✅ M15.1 (Common Cartridge import/export, template sync and SCORM copy open) |
 | M16 | School News, Events & Online Forms (Schoolbox-style community) | P1 | 2 dw | M12 | ✅ M16.1–M16.3 (image upload, comments on news and event reminders open) |
 | M17 | Pastoral Care & Wellbeing (Schoolbox-style) | P1 | 2 dw | M16 | ✅ M17.1–M17.4 (points / house points, bulk notes from the app and a wellbeing trends report open) |
-| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 9 dw done, ~14 dw open | M18 | ✅ M19.1–M19.5 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions); M19.6–M19.14 open |
+| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 10 dw done, ~13 dw open | M18 | ✅ M19.1–M19.6 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries); M19.7–M19.14 open |
 
 **Totals:** P1 ≈ 20–24 dw · P2 ≈ 11 dw · P3/P4 ≈ 18–21 dw · Overall ≈ 9–12 months for 1 dev, ~5–6 months for 2.
 
@@ -1009,7 +1009,7 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 | Room and equipment booking | ✅ | ✅ | — | — | 🟡 (rooms in the timetable; resources cannot be booked) |
 | Extracurricular teams, fixtures, results | — | ✅ | — | — | ❌ |
 | Polls / social stream | — | ✅ | 🟡 | ✅ | 🟡 (discussions; no polls) |
-| Email digests | — | ✅ | ✅ | ✅ | ❌ |
+| **Email digests** | — | ✅ | ✅ | ✅ | ✅ **M19.6** |
 | QR-code sign-in for young students | — | ✅ | — | — | ❌ |
 | LMS: modules, quizzes, rubrics, grading workspace, outcomes, SCORM, LTI | — | ✅ | ✅ | ✅ | ✅ (M2–M13) |
 | Course templates, Common Cartridge, Moodle backup import | — | ✅ | ✅ | ✅ | ✅ (M15, M18) |
@@ -1056,10 +1056,16 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 - New: tables `excursions`, `excursion_approvals`, `excursion_permissions` (migration `MedicalRecordsAndExcursions`); `/api/v1/excursions` (under `notifications`); menu `excursions` (Admin, Faculty); notifications of type **Excursions**.
 - Not built: card payments (need a payment provider such as Stripe or a local gateway).
 
+### Stage M19.6 - Email summaries of notifications (Schoolbox, Canvas, Moodle) ✅ (2026-12-02)
+- [x] Everyone chooses Off, Daily or Weekly (day), the hour in their own time zone and whether single emails still come — on the Notifications page (portal) or Settings › Email summary (app).
+- [x] A job every 5 minutes sends the summaries that are due: unread notifications since the last one, grouped by kind (health first), encoded, at most 40 listed; nothing when nothing is new; a failed send is retried with the same notifications and shown on the card.
+- [x] While it is on, single notification emails stop for that person (unless both are chosen). Preview and "Send me one now" (once in 10 minutes).
+- [x] Every email has a signed "stop these emails" link (`/email-summary/stop`, no sign-in, asks once).
+- New: table `email_digest_settings` (migration `EmailDigests`); `/api/v1/email-digest`; settings `EmailDigest:*`.
+
 ### Remaining gaps (roadmap, in order of value to schools)
 | # | Feature | From | Effort | Notes |
 |---|---|---|---|---|
-| M19.6 | Email digests (a daily or weekly summary instead of single emails) | Schoolbox, Canvas, Moodle | 1 dw | Per-user setting; uses the notification inbox |
 | M19.7 | Polls in news, courses and the app | Schoolbox, Moodle | 1 dw | |
 | M19.8 | AI on/off per course and activity, and an AI use log | Moodle 5.1, Schoolbox | 1 dw | Teachers decide where students may use the assistant |
 | M19.9 | Class builder for next year (friendship and separation requests, balance, drag and drop) | SchoolBytes | 3 dw | |

@@ -515,6 +515,10 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - **Lesson Planner** and the AI buttons need an AI provider; a free local model works (see the SuperAdmin Guide, 9.17).
 - The **AI Assistant** answers questions about using EduSphere from these guides; admins get the admin and teacher guides as well as the general ones.
 
+## Email summaries (Plan M19.6)
+
+- Staff, students and parents can get one email with their unread notifications, daily or weekly (**Notifications › Email summary**, or Settings in the app), instead of an email for each. Accounts need an email address for it; nothing is sent when there is nothing new, and every email has a link to stop it.
+
 ## Medical records and excursions (Plan M19.4–M19.5)
 
 - **Medical Records:** choose a student (or find one by name or registration number) to keep their conditions and allergies (how serious, the signs, what staff should do — needed for severe and life-threatening ones), medicines (dose, when and how, whether the school keeps a supply, expiry date), the family doctor and sick-bay visits. **Record the visit and tell the family** tells the parents at once. What parents add in the app is marked **From a parent, not checked yet** until you click **Mark as checked**. Medicines the school keeps that expire within 30 days are listed on the left; families are told 14 days before. Every look at a record and every change goes into the audit log; medical details never go to the AI.

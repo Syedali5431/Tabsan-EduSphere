@@ -49,6 +49,9 @@ const ids = {};
   const trips = await get('demo.admin', 'excursions') ?? [];
   ids.trip = trips.find(t => t.title === 'Lahore Museum maths trail')?.id;
   ids.tripWaiting = trips.find(t => t.title === 'Planetarium visit')?.id;
+  // The email summary (Plan M19.6): the signed stop link from the teacher's own preview.
+  const preview = await get('tmsgul.maths', 'email-digest/preview');
+  ids.stopLink = (preview?.html.match(/href="([^"]*email-summary\/stop[^"]*)"/) || [])[1]?.replace(/&amp;/g, '&').replace(/^https?:\/\/[^/]+/, '');
   console.log('ids', ids);
 }
 
@@ -137,6 +140,11 @@ const flows = [
     { do: [go('/Portal/Excursions')], shot: 'excursions', caption: 'Excursions: each trip\'s approval and how many families have answered and paid.' },
     { do: [go(i => `/Portal/Excursions?id=${i.tripWaiting}`)], shot: 'excursion-approve', caption: 'An excursion waiting for approval: the plan, the steps, and the decision.', full: true },
     { do: [go(i => `/Portal/Excursions?id=${i.trip}`), top('#families')], shot: 'excursion-families', caption: 'Families\' consent and payments, with the office confirming a bank transfer.', full: true },
+  ]),
+  flow('school-summary', 'tmsgul.maths', [
+    { do: [go('/Portal/Notifications'), async p => { await p.locator('#email-summary').evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 280)); await p.waitForTimeout(400); }], shot: 'email-summary', caption: 'The email summary on the Notifications page: how often, the day and the hour, and what is waiting.' },
+    { do: [go('/Portal/EmailSummaryPreview')], shot: 'email-summary-preview', caption: 'The preview: the email as it would go out now, grouped by kind.', full: true },
+    { do: [go(i => i.stopLink)], shot: 'email-summary-stop', caption: 'The link at the bottom of every summary: stop these emails without signing in.' },
   ]),
   flow('school-student', 'tmsgul.c9s1', [
     { do: [go('/Portal/CourseCatalog')], shot: 'catalogue', caption: 'The Course Catalogue: courses open for enrolment, and joining with a code.' },

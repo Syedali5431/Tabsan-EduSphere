@@ -207,6 +207,8 @@ public class ApplicationDbContext : DbContext
     // Plan M4.3 — Web Push.
     public DbSet<Tabsan.EduSphere.Domain.Notifications.PushSubscription> PushSubscriptions => Set<Tabsan.EduSphere.Domain.Notifications.PushSubscription>();
     public DbSet<Tabsan.EduSphere.Domain.Notifications.NotificationPreference> NotificationPreferences => Set<Tabsan.EduSphere.Domain.Notifications.NotificationPreference>();
+    /// <summary>Plan M19.6: email summaries of unread notifications.</summary>
+    public DbSet<Tabsan.EduSphere.Domain.Notifications.EmailDigestSetting> EmailDigestSettings => Set<Tabsan.EduSphere.Domain.Notifications.EmailDigestSetting>();
     // Calendar feed links and the due-date reminders already sent.
     public DbSet<Tabsan.EduSphere.Domain.Calendar.CalendarFeedToken> CalendarFeedTokens => Set<Tabsan.EduSphere.Domain.Calendar.CalendarFeedToken>();
     public DbSet<Tabsan.EduSphere.Domain.Calendar.DueReminderLog> DueReminderLogs => Set<Tabsan.EduSphere.Domain.Calendar.DueReminderLog>();

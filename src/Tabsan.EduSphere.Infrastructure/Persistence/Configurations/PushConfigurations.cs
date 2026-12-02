@@ -36,3 +36,23 @@ internal sealed class NotificationPreferenceConfiguration : IEntityTypeConfigura
         builder.HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+/// <summary>Plan M19.6: one email-summary setting per person.</summary>
+internal sealed class EmailDigestSettingConfiguration : IEntityTypeConfiguration<EmailDigestSetting>
+{
+    public void Configure(EntityTypeBuilder<EmailDigestSetting> builder)
+    {
+        builder.ToTable("email_digest_settings");
+        builder.HasKey(s => s.Id);
+        builder.Property(s => s.Id).ValueGeneratedNever();
+        builder.Property(s => s.Frequency).HasConversion<int>();
+        builder.Property(s => s.WeeklyDay).HasConversion<int>();
+        builder.Property(s => s.TimeZoneId).IsRequired().HasMaxLength(EmailDigestSetting.MaxTimeZoneLength);
+        builder.Property(s => s.LastError).HasMaxLength(EmailDigestSetting.MaxErrorLength);
+        builder.Ignore(s => s.IsOn);
+        builder.Ignore(s => s.ReplacesSingleEmails);
+        builder.HasIndex(s => s.UserId).IsUnique().HasDatabaseName("IX_email_digest_settings_user");
+        builder.HasIndex(s => new { s.Frequency, s.NextDueAt }).HasDatabaseName("IX_email_digest_settings_due");
+        builder.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

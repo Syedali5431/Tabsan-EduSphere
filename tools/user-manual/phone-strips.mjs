@@ -20,6 +20,8 @@ const strips = [
   ['medical', ['app-child.png', 'app-medical.png', 'app-add-medical.png']],
   // Excursions: the family's trips, one trip, and consent with the payment in one step.
   ['excursions', ['app-excursions.png', 'app-excursion-answer.png', 'app-excursion-consent.png']],
+  // The email summary: Settings, and choosing how often.
+  ['email-summary', ['app-settings-summary.png', 'app-email-summary.png', 'app-email-summary-saved.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

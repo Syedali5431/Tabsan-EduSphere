@@ -312,6 +312,12 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - **Excursion settings:** `Excursions:ApprovalSteps` — the steps in order, separated by semicolons (default `Head of department;Principal`; up to 5); `Excursions:AllowSameApprover` (false — one person may not decide two steps of the same trip; set true for a school with a single administrator); `Excursions:PaymentInstructions` — what families read about paying (for example the school's bank account). Approvers are the school's active Admins (the SuperAdmins when a school has none).
 - **Payments:** families pay by bank transfer (giving the reference) or at the office, and the office confirms; card payments need a payment provider, which is not built in yet.
 
+### 9.19 Email summaries of notifications (Plan M19.6, December 2026)
+
+- Everyone chooses on **Notifications** (portal) or in the app's Settings whether they get one email with their unread notifications, daily or weekly at an hour in their own time zone. While it is on, single notification emails (`NotificationEmail`) stop for that person unless they ask for both. A background job checks every 5 minutes; nothing is sent when there is nothing new; a failed send is tried again with the same notifications.
+- **Settings (`EmailDigest`):** `Enabled` (true; false hides it and sends none); `PortalBaseUrl` — the portal address used in the links (empty: taken from `NotificationEmail:PortalUrl`); `MaxItems` (40 listed, the rest counted); `SendNowMinutes` (10 — how often **Send me one now** may be used); `SigningKey` — signs the stop link (empty: the sign-in key is used; changing it makes the links in emails already sent invalid). The `Email` (SMTP) settings must work.
+- The **stop these emails** link (`/email-summary/stop`) opens without signing in; it is signed for one person, asks once, and only turns that person's summary off.
+
 ## 10. Operational Workflows
 
 ### 10.1 New Department Onboarding

@@ -361,6 +361,10 @@ SCORM 2004 packages with **sequencing** rules set their own order: the package d
 - **Absence Explanations:** parents are told the same day when you mark their child absent or late (after 30 minutes, so you can correct a slip first) and explain it in the app. Open **Absence Explanations**, then **Waiting for you**: **Accept** makes the day's absences excused; **Not accepted** keeps them as they are.
 - **AI Assistant** (bottom right): ask how to do something in EduSphere — it answers from the user guides and names the real menus and buttons.
 
+## 10.13c Email summary (Plan M19.6)
+
+- **Notifications › Email summary:** one email with the notifications you have not read, every day or once a week at the hour you choose, instead of an email for each one. **Preview** shows it; **Send me one now** sends it at once; the link in the email stops it.
+
 ## 10.13b Medical alerts and excursions (Plan M19.4–M19.5)
 
 - **Medical Alerts:** the allergies, conditions that need attention and medicines kept at school of the students you teach, with what to do in an emergency. Keep it to yourself; the full medical record is kept by the school's administrators.

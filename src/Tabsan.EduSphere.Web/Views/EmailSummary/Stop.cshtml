@@ -1,0 +1,30 @@
+@{
+    Layout = "~/Views/Credentials/_Public.cshtml";
+    ViewData["Title"] = T.Text("Email summary");
+    var state = ViewData["State"] as string ?? "invalid";
+}
+<section class="card border-0 shadow-sm" data-summary-stop="@state">
+    <div class="card-body">
+        @if (state == "ask")
+        {
+            <h1 class="h4">@T["Stop the email summary?"]</h1>
+            <p class="text-muted">@T["You will no longer get the email summary of your notifications. You can turn it on again on the Notifications page."]</p>
+            <form method="post" asp-action="StopConfirmed">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="u" value="@ViewData["User"]" />
+                <input type="hidden" name="t" value="@ViewData["Token"]" />
+                <button type="submit" class="btn btn-danger">@T["Stop these emails"]</button>
+            </form>
+        }
+        else if (state == "stopped")
+        {
+            <h1 class="h4">✔ @T["The email summary is off."]</h1>
+            <p class="mb-0 text-muted">@T["You will no longer get it. You can turn it on again on the Notifications page."]</p>
+        }
+        else
+        {
+            <h1 class="h4">@T["This link is not valid."]</h1>
+            <p class="mb-0 text-muted">@T["Check that the whole link was copied, or change the email summary on the Notifications page."]</p>
+        }
+    </div>
+</section>

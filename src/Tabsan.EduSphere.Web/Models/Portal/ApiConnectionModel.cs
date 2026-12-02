@@ -649,6 +649,8 @@ public class NotificationsPageModel
     public string? Message     { get; set; }
     public List<NotificationItem> Notifications { get; set; } = new();
     public int    UnreadCount  { get; set; }
+    /// <summary>Plan M19.6: the person's email summary (null when it could not be loaded).</summary>
+    public Tabsan.EduSphere.Application.Notifications.EmailDigestDto? Digest { get; set; }
 }
 
 // ── Students ──────────────────────────────────────────────────────────────────

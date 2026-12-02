@@ -180,6 +180,23 @@ module.exports = [
         tips: ['Cancelling an approved excursion tells the families; the office refunds payments outside EduSphere.', 'The SuperAdmin sets the approval steps, whether one person may decide two steps, and the payment instructions families see (Excursions settings in the Installation Guide). Card payments need a payment provider, which is not part of EduSphere yet.'],
       },
       {
+        title: 'Email summary of notifications', roles: 'Everyone (portal and app)', index: ['Email summary', 'Digest', 'Notifications by email'],
+        intro: [
+          'Instead of an email for every notification, anyone can get **one email summary**: the notifications they have not read yet, grouped by kind (health first, then pastoral care, attendance, messages, excursions, due dates, homework and results), every day or once a week. Nothing is sent when there is nothing new, and what was already read in the portal or the app is left out.',
+          'Open **Notifications** and use the **Email summary** card: choose **Off**, **Daily** or **Weekly**, the day (weekly) and the hour. Times are in your own time zone, taken from the browser (or the phone). While the summary is on, single notification emails stop unless you tick **Also send single notification emails**. The card shows where it is sent, when the next one is due, the last one sent, and how many notifications are waiting.',
+          '**Preview** shows the email as it would go out now; **Send me one now** sends it straight away (once every 10 minutes). If an email cannot be sent, the card says so and the same notifications are tried again next time.',
+          'Every summary ends with a **stop these emails** link that works without signing in: it asks once and then turns the summary off.',
+          'In the app: **More › Settings › Change the email summary**. Parents, who use the app rather than the portal, set it there.',
+        ],
+        steps: [
+          'Open **Notifications** (portal) or **Settings › Change the email summary** (app).',
+          'Choose **Daily** or **Weekly**, the day and the hour, and click **Save**.',
+          'Use **Preview** to see what the next summary would say.',
+        ],
+        figs: [['flow:school-summary/1', 'The Email summary card on a teacher\'s Notifications page'], ['flow:school-summary/2', 'The preview of the next summary'], ['flow:school-summary/3', 'Stopping the summary from the link in the email'], ['flow:school-app/9', 'In the app: Settings and the email summary']],
+        tips: ['The account needs an email address; the school office adds it.', 'The SuperAdmin can switch summaries off and sets the portal address used in the links (EmailDigest settings in the SuperAdmin Guide). The school\'s email server must be set up.'],
+      },
+      {
         title: 'House points', roles: 'Admin (houses); Faculty (points); Student, Parent (see)', index: ['House points', 'Houses'],
         intro: [
           'Admins add the school\'s houses (name, colour, motto) with **Add the house** and put students in them, by registration number or with **Sort the students without a house evenly**. Staff give or take points with a reason, to students of a class or to a whole house. The page shows the leaderboard and the latest points; a teacher can remove points they gave.',

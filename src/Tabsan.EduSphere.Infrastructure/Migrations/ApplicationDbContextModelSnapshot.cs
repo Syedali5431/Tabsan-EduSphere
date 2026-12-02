@@ -8680,6 +8680,70 @@ namespace Tabsan.EduSphere.Infrastructure.Migrations
                     b.ToTable("module_status", (string)null);
                 });
 
+            modelBuilder.Entity("Tabsan.EduSphere.Domain.Notifications.EmailDigestSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AlsoSingleEmails")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CoveredUpTo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Frequency")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("LastSentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LastSentCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LocalHour")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NextDueAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("WeeklyDay")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_email_digest_settings_user");
+
+                    b.HasIndex("Frequency", "NextDueAt")
+                        .HasDatabaseName("IX_email_digest_settings_due");
+
+                    b.ToTable("email_digest_settings", (string)null);
+                });
+
             modelBuilder.Entity("Tabsan.EduSphere.Domain.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12383,6 +12447,15 @@ namespace Tabsan.EduSphere.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Module");
+                });
+
+            modelBuilder.Entity("Tabsan.EduSphere.Domain.Notifications.EmailDigestSetting", b =>
+                {
+                    b.HasOne("Tabsan.EduSphere.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Tabsan.EduSphere.Domain.Notifications.NotificationPreference", b =>

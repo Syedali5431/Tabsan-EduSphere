@@ -331,6 +331,9 @@
  "A student's own earlier attempts and their group's work are not counted as matches.": [
   "Views/Portal/SimilaritySettings.cshtml"
  ],
+ "A summary was sent a few minutes ago. Try again later.": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "A table has no header row. Screen readers use it to read each cell.": [
   "wwwroot/js/rich-editor.js"
  ],
@@ -1290,6 +1293,9 @@
  "Also reported": [
   "Views/Portal/MessageReport.cshtml"
  ],
+ "Also send single notification emails": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "Amount": [
   "Views/Portal/Payments.cshtml",
   "Views/Portal/ReportPayments.cshtml"
@@ -1610,6 +1616,9 @@
  ],
  "Assignments — {0}": [
   "Views/Portal/Analytics.cshtml"
+ ],
+ "At": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "At (UTC)": [
   "Views/Portal/AuditLogs.cshtml"
@@ -2396,6 +2405,9 @@
  "Check submissions": [
   "Views/Portal/SimilaritySettings.cshtml"
  ],
+ "Check that the whole link was copied, or change the email summary on the Notifications page.": [
+  "Views/EmailSummary/Stop.cshtml"
+ ],
  "Check that the whole link was copied.": [
   "Views/Portal/../Credentials/Verify.cshtml"
  ],
@@ -2534,6 +2546,9 @@
  ],
  "Choose content from {0}": [
   "Views/Shared/Components/ExternalTools/Default.cshtml"
+ ],
+ "Choose how often: off, daily or weekly.": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "Choose items": [
   "Views/Portal/CourseCopy.cshtml"
@@ -3521,6 +3536,9 @@
  "Custom parameters": [
   "Views/Portal/LtiTools.cshtml"
  ],
+ "Daily": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "Dashboard": [
   "Sidebar",
   "Views/Portal/Buildings.cshtml",
@@ -3583,6 +3601,9 @@
   "Views/Portal/TimetableAdmin.cshtml",
   "Views/Portal/TimetableStudent.cshtml",
   "Views/Portal/Absences.cshtml"
+ ],
+ "Day (weekly)": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "Day Filter": [
   "Views/Portal/TimetableStudent.cshtml"
@@ -4331,6 +4352,19 @@
  ],
  "Email is required.": [
   "Controllers"
+ ],
+ "Email summaries are not available on this server.": [
+  "Views/Portal/Notifications.cshtml"
+ ],
+ "Email summary": [
+  "Views/Portal/Notifications.cshtml",
+  "Views/EmailSummary/Stop.cshtml"
+ ],
+ "Email summary preview": [
+  "Views/Portal/EmailSummaryPreview.cshtml"
+ ],
+ "Email summary saved.": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "Embed URL (e.g. YouTube)": [
   "Views/Portal/LmsManage.cshtml"
@@ -5685,6 +5719,9 @@
  "How many students of a program attained each program learning outcome — for accreditation reviews (PEC, HEC, NCAAA, ABET-style).": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
+ "How often": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "How serious": [
   "Views/Portal/_MedicalConditionFields.cshtml"
  ],
@@ -6200,6 +6237,9 @@
  ],
  "Last sent": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Last sent: {0} notifications on": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "Last sign-in": [
   "Views (inline expressions)"
@@ -7434,6 +7474,9 @@
  "Next →": [
   "Views/Portal/TakeQuizAttempt.cshtml"
  ],
+ "Next:": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "No": [
   "Views (inline expressions)",
   "Views/Portal/Buildings.cshtml",
@@ -8309,7 +8352,8 @@
  "Notifications": [
   "Sidebar",
   "Views/Portal/Notifications.cshtml",
-  "Views/Shared/_Layout.cshtml"
+  "Views/Shared/_Layout.cshtml",
+  "Views/Portal/EmailSummaryPreview.cshtml"
  ],
  "Notifications are blocked for this site in your browser settings.": [
   "wwwroot/js/pwa.js"
@@ -8351,7 +8395,8 @@
   "Views/Portal/Courses.cshtml",
   "Views/Portal/LtiTools.cshtml",
   "Views/Portal/ModuleComposition.cshtml",
-  "Views/Portal/Outcomes.cshtml"
+  "Views/Portal/Outcomes.cshtml",
+  "Views/Portal/Notifications.cshtml"
  ],
  "Offer new times": [
   "Views/Portal/Bookings.cshtml"
@@ -8407,6 +8452,9 @@
  ],
  "One department": [
   "Views/Portal/LtiTools.cshtml"
+ ],
+ "One email with the notifications you have not read yet, every day or once a week, instead of an email for each one. Nothing is sent when there is nothing new.": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "One or two sentences for the news list.": [
   "Views/Portal/EditNews.cshtml"
@@ -9324,7 +9372,8 @@
  "Preview": [
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/Gradebook.cshtml",
-  "Views/Portal/ReportBuilderEdit.cshtml"
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/Notifications.cshtml"
  ],
  "Preview — nothing is recorded": [
   "Views/Portal/ScormPlay.cshtml"
@@ -10685,7 +10734,8 @@
   "Views/Portal/TenantManagement.cshtml",
   "Views/Portal/WikiPage.cshtml",
   "Views/Portal/_PortfolioEntries.cshtml",
-  "Views/Portal/MedicalRecords.cshtml"
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/Notifications.cshtml"
  ],
  "Save Assignments": [
   "Views/Portal/Departments.cshtml"
@@ -11346,6 +11396,9 @@
  "Send it to me": [
   "Views/Portal/ReportBuilderEdit.cshtml"
  ],
+ "Send me one now": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "Send message": [
   "Views/Shared/ChatPanel.cshtml"
  ],
@@ -11375,6 +11428,9 @@
  ],
  "Sent to hospital": [
   "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Sent to {0}.": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "Sent: {0} conversations, one for each student or parent.": [
   "Controllers"
@@ -11910,6 +11966,12 @@
  "Stop sharing": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Stop the email summary?": [
+  "Views/EmailSummary/Stop.cshtml"
+ ],
+ "Stop these emails": [
+  "Views/EmailSummary/Stop.cshtml"
+ ],
  "Stopped": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -12245,7 +12307,8 @@
   "Views/Portal/Results.cshtml",
   "Views/Portal/TimetableAdmin.cshtml",
   "Views/Portal/TimetableStudent.cshtml",
-  "Views/Portal/TimetableTeacher.cshtml"
+  "Views/Portal/TimetableTeacher.cshtml",
+  "Views/Portal/EmailSummaryPreview.cshtml"
  ],
  "Subject (Fallback)": [
   "Views/Portal/TimetableAdmin.cshtml"
@@ -13009,6 +13072,15 @@
  "The deployment could not be changed.": [
   "Controllers"
  ],
+ "The email could not be sent. The school's email server may not be set up.": [
+  "Views/Portal/Notifications.cshtml"
+ ],
+ "The email summary could not be saved.": [
+  "Views/Portal/Notifications.cshtml"
+ ],
+ "The email summary is off.": [
+  "Views/EmailSummary/Stop.cshtml"
+ ],
  "The end of the lesson": [
   "Views/Portal/Activity.cshtml"
  ],
@@ -13128,6 +13200,9 @@
  ],
  "The key could not be rotated.": [
   "Controllers"
+ ],
+ "The last summary could not be sent. It will be tried again next time.": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "The late and missing work policy.": [
   "Views/Portal/CourseCopy.cshtml"
@@ -13334,6 +13409,9 @@
  "The post is taken down.": [
   "Controllers"
  ],
+ "The preview could not be loaded.": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "The preview could not be made (": [
   "wwwroot/js/grading-workspace.js"
  ],
@@ -13480,6 +13558,12 @@
  "The suggested watch words": [
   "Views/Portal/MessageSafeguarding.cshtml"
  ],
+ "The summary could not be sent.": [
+  "Views/Portal/Notifications.cshtml"
+ ],
+ "The summary was sent to your email.": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "The support plan could not be changed.": [
   "Controllers"
  ],
@@ -13610,6 +13694,9 @@
  ],
  "There is nothing before this.": [
   "wwwroot/js/scorm-page.js"
+ ],
+ "There is nothing new since the last summary.": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "These controls affect": [
   "Views/Portal/SidebarSettings.cshtml"
@@ -13754,6 +13841,9 @@
  ],
  "This link has expired. Open the package again from the course.": [
   "Views/ScormPlay/Expired.cshtml"
+ ],
+ "This link is not valid.": [
+  "Views/EmailSummary/Stop.cshtml"
  ],
  "This message": [
   "Views/Portal/MessageReport.cshtml"
@@ -13920,6 +14010,9 @@
  ],
  "Timed out": [
   "Views (inline expressions)"
+ ],
+ "Times are in your own time zone": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "Times you can book": [
   "Views/Portal/Bookings.cshtml"
@@ -14220,6 +14313,9 @@
  ],
  "Turn the code off": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "Turn the email summary on first.": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "Turn the link off": [
   "Views/Portal/AcademicCalendar.cshtml"
@@ -14726,6 +14822,9 @@
   "Views/Portal/CourseLms.cshtml",
   "Views/Portal/LmsManage.cshtml"
  ],
+ "Weekly": [
+  "Views/Portal/Notifications.cshtml"
+ ],
  "Weekly schedule": [
   "Views/Shared/ChatPanel.cshtml"
  ],
@@ -14837,6 +14936,9 @@
  ],
  "What your graded work shows you have mastered in each course.": [
   "Views/Portal/MyOutcomes.cshtml"
+ ],
+ "What your next email summary would look like if it went out now.": [
+  "Views/Portal/EmailSummaryPreview.cshtml"
  ],
  "When": [
   "Views/Portal/Badges.cshtml",
@@ -15183,11 +15285,20 @@
  "You signed in with single sign-on. Your account also requires the code from your authenticator app.": [
   "Views/Login/Index.cshtml"
  ],
+ "You will no longer get it. You can turn it on again on the Notifications page.": [
+  "Views/EmailSummary/Stop.cshtml"
+ ],
+ "You will no longer get the email summary of your notifications. You can turn it on again on the Notifications page.": [
+  "Views/EmailSummary/Stop.cshtml"
+ ],
  "Your Dashboard Widgets ({0})": [
   "Views/Portal/ModuleComposition.cshtml"
  ],
  "Your EduSphere account is inactive or locked. Contact your administrator.": [
   "Controllers"
+ ],
+ "Your account has no email address. Ask the school office to add one.": [
+  "Views/Portal/Notifications.cshtml"
  ],
  "Your account requires a password update before you can continue.": [
   "Views/Portal/ForceChangePassword.cshtml"
@@ -16032,6 +16143,9 @@
   "Views/Portal/Excursions.cshtml"
  ],
  "{0} unread": [
+  "Views/Portal/Notifications.cshtml"
+ ],
+ "{0} unread waiting for the next summary.": [
   "Views/Portal/Notifications.cshtml"
  ],
  "{0} waitlisted": [

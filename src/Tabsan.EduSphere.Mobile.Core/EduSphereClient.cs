@@ -466,6 +466,14 @@ public sealed class EduSphereClient
     public Task<MedicalRecordItem?> AddMedicationAsync(Guid studentProfileId, string name, string? dosage, string? instructions, bool heldAtSchool, DateTime? expiresOn, CancellationToken ct = default)
         => SendAsync<MedicalRecordItem>(HttpMethod.Post, $"api/v1/medical/students/{studentProfileId}/medications", new { name, dosage, instructions, heldAtSchool, expiresOn }, false, ct);
 
+    // ── Email summary (Plan M19.6) ─────────────────────────────────────────────────────────
+
+    public Task<EmailSummaryItem?> GetEmailSummaryAsync(CancellationToken ct = default)
+        => GetAsync<EmailSummaryItem>("api/v1/email-digest", ct);
+
+    public Task<EmailSummaryItem?> SaveEmailSummaryAsync(string frequency, int weeklyDay, int localHour, string? timeZoneId, bool alsoSingleEmails, CancellationToken ct = default)
+        => SendAsync<EmailSummaryItem>(HttpMethod.Put, "api/v1/email-digest", new { frequency, weeklyDay, localHour, timeZoneId, alsoSingleEmails }, false, ct);
+
     // ── Excursions (parents) ────────────────────────────────────────────────────────────────
 
     public async Task<List<FamilyExcursionItem>> GetFamilyExcursionsAsync(CancellationToken ct = default)

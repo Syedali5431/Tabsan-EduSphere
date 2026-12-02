@@ -12406,6 +12406,62 @@ BEGIN
 END;
 GO
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062828_EmailDigests'
+)
+BEGIN
+    CREATE TABLE [email_digest_settings] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [Frequency] int NOT NULL,
+        [WeeklyDay] int NOT NULL,
+        [LocalHour] int NOT NULL,
+        [TimeZoneId] nvarchar(64) NOT NULL,
+        [AlsoSingleEmails] bit NOT NULL,
+        [NextDueAt] datetime2 NULL,
+        [CoveredUpTo] datetime2 NOT NULL,
+        [LastSentAt] datetime2 NULL,
+        [LastSentCount] int NOT NULL,
+        [LastError] nvarchar(300) NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_email_digest_settings] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_email_digest_settings_users_UserId] FOREIGN KEY ([UserId]) REFERENCES [users] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062828_EmailDigests'
+)
+BEGIN
+    CREATE INDEX [IX_email_digest_settings_due] ON [email_digest_settings] ([Frequency], [NextDueAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062828_EmailDigests'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_email_digest_settings_user] ON [email_digest_settings] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062828_EmailDigests'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202062828_EmailDigests', N'8.0.8');
+END;
+GO
+
+
 COMMIT;
 GO
 

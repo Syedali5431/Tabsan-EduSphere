@@ -1849,6 +1849,12 @@ public sealed class SettingsPage : ContentPage
 		changePassword.Clicked += async (_, _) => await Navigation.PushAsync(new ChangePasswordPage(new ChangePasswordViewModel(vm.Client)));
 		var security = Ui.Card(new VerticalStackLayout { Spacing = 8, Children = { Ui.Title(Ui.T("Password")), changePassword } }, padding: 16);
 
+		// Plan M19.6: one email with the unread notifications, daily or weekly.
+		var emailSummary = Ui.Secondary(Ui.T("ChangeEmailSummary"));
+		emailSummary.AutomationId = "emailsummary";
+		emailSummary.Clicked += async (_, _) => await Navigation.PushAsync(new EmailSummaryPage(new EmailSummaryViewModel(vm.Client)));
+		var summary = Ui.Card(new VerticalStackLayout { Spacing = 8, Children = { Ui.Title(Ui.T("EmailSummary")), Ui.Small(Ui.T("EmailSummaryShort")), emailSummary } }, padding: 16);
+
 		var serverLine = Ui.Small($"{Ui.T("Server")}: {ServerAddress.Display(server)}");
 		var aboutLines = Ui.Lines(Ui.Title("Tabsan EduSphere", 14), Ui.Small(vm.VersionText), serverLine);
 		if (ServerAddress.IsUnencrypted(server))
@@ -1881,7 +1887,7 @@ public sealed class SettingsPage : ContentPage
 		var footer = Ui.Small(Ui.T("PoweredBy"));
 		footer.HorizontalTextAlignment = TextAlignment.Center;
 		footer.Margin = new Thickness(0, 8, 0, 16);
-		Content = Ui.Page(Title, vm, account, theme, security, about, signOut, footer).Content;
+		Content = Ui.Page(Title, vm, account, theme, summary, security, about, signOut, footer).Content;
 		Ui.ApplyDirection(this);
 	}
 }

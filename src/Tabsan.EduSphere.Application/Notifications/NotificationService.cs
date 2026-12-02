@@ -34,6 +34,7 @@ public class NotificationService : INotificationService
 
     // Plan M11 — notification emails use each recipient's language.
     private readonly Tabsan.EduSphere.Application.Localization.IPortalLanguageService? _languages;
+    private readonly IEmailDigestStore? _digests;
 
     public NotificationService(
         INotificationRepository repo,
@@ -45,9 +46,11 @@ public class NotificationService : INotificationService
         IOptions<NotificationEmailOptions>? emailOptions = null,
         IOptions<NotificationSmsOptions>? smsOptions = null,
         IPushNotificationDispatcher? pushDispatcher = null,
-        Tabsan.EduSphere.Application.Localization.IPortalLanguageService? languages = null)
+        Tabsan.EduSphere.Application.Localization.IPortalLanguageService? languages = null,
+        IEmailDigestStore? digests = null)
     {
         _languages = languages;
+        _digests = digests;
         _pushDispatcher = pushDispatcher;
         _repo = repo;
         _fanoutQueue = fanoutQueue;
@@ -221,6 +224,14 @@ public class NotificationService : INotificationService
     {
         if (!_emailOptions.Enabled || _emailDeliveryProvider is null)
             return;
+
+        // Plan M19.6: people whose email summary replaces single emails get the notification in the summary instead.
+        if (_digests is not null && recipientUserIds.Count > 0)
+        {
+            var summarised = await _digests.ReplacingSingleEmailsAsync(recipientUserIds, ct);
+            if (summarised.Count > 0) recipientUserIds = recipientUserIds.Where(id => !summarised.Contains(id)).ToList();
+            if (recipientUserIds.Count == 0) return;
+        }
 
         var emails = await _repo.GetActiveUserEmailLanguagesAsync(recipientUserIds, ct);
         if (emails.Count == 0)

@@ -1,5 +1,9 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-02 — Product Requirements Synchronization (email summaries of notifications)
+- **Added** §28a.8–28a.9 (Plan M19.6): everyone can get one email with their unread notifications, daily or weekly at an hour in their own time zone, instead of single emails; a preview, "send me one now", retry after a failed send, and a signed link that stops it without signing in.
+- **User Manual 2.1** with screenshots of the Email summary card, its preview, the stop page and the app's Settings; general, Admin, Faculty and SuperAdmin guides updated.
+
 ### 2026-12-02 — Product Requirements Synchronization (medical records; excursions with approval, consent and payment)
 - **Added** §28a.5–28a.7 (Plan M19.4–M19.5): student medical records kept by admins, added to by parents in the app and shown to teachers only as alerts, with sick-bay visits and medicine expiry told to families and every look audited; excursions planned for events, approved step by step by different administrators, answered by parents with consent and payment in one step, followed up by the office, and a roll of cleared students with their medical alerts.
 - **User Manual 2.0** (204 pages) with screenshots of Medical Records, Medical Alerts, Excursions (list, approval, families and roll) and the app's medical details and excursion consent; Admin, Faculty, SuperAdmin and general guides updated.
@@ -6662,7 +6666,18 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 - Unit tests (8): record access by role and school, severe conditions needing a care plan, parents' entries until checked, sick-bay and expiry notices told once; the approval chain (proposer and repeated approver refused, reasons for "no", resubmission), families asked on approval, consent with signature, medical confirmation and payment, confirmation by the office, the roll of cleared students only, free trips, answers closing at the start, cancelling and hourly reminders.
 - On a copy of the demo database: an admin recorded a life-threatening peanut allergy and an adrenaline pen, the parent added asthma and the doctor in the app (emulator), the teacher saw only the alerts, a sick-bay visit reached the parent; a teacher planned a museum trip, the admin and the SuperAdmin approved its two steps (the teacher and the same admin were refused), the parent gave consent and paid by transfer in the app, the office confirmed it and the teacher marked the student on the roll.
 
-## 29. Approval
+### 28a.8 Email summaries of notifications (M19.6)
+- **FR-M19.19** Every signed-in person sets their email summary on the Notifications page or in the app's Settings: Off, Daily or Weekly (with the day), the hour (0–23) in their own time zone (taken from the browser or phone; unknown zones count as UTC), and whether single notification emails still come. Turning it on needs an email address on the account; turning it off always works.
+- **FR-M19.20** A background job (every 5 minutes) sends each summary that is due: the person's active notifications received since the last summary (or since it was turned on) that are still unread, grouped by kind with the most urgent kinds first (health, pastoral care, attendance, messages, excursions), at most `EmailDigest:MaxItems` (40) listed and the rest counted. Nothing is sent when there is nothing new. Everything from the notifications is HTML-encoded; links open the portal (staff-only pages link to the inbox instead).
+- **FR-M19.21** While the summary is on, single notification emails are not sent to that person unless they chose both. A failed send is recorded on the setting, shown to the person, and the same notifications are tried at the next time.
+- **FR-M19.22** **Preview** shows the summary as it would go out now; **Send me one now** sends it (summary on; at most once in `EmailDigest:SendNowMinutes`, 10).
+- **FR-M19.23** Every summary has a "stop these emails" link signed (HMAC-SHA256) for its person; it opens without signing in, asks once, and turns only that person's summary off. `EmailDigest:Enabled` = false hides the setting and sends none.
+
+### 28a.9 Acceptance evidence for M19.6 (2 December 2026)
+- Unit tests (7): the next time in the person's zone (daily, weekly, an hour that has passed, unknown zones), the email address required, notifications before turning it on left out, unread-only since the last summary, encoding and grouping, "and N more", nothing new = no email, a failed send retried with the same notifications, send-now limits, signed links (forged and other people's refused), single emails replaced unless both are chosen.
+- On a copy of the demo database with a local mail server: demo.parent turned on a daily 17:00 Karachi summary; five notifications of different kinds were sent to them; the preview and "send me one now" produced one email with five items, health first and the message text encoded, and a second try within 10 minutes was refused; the background job sent the next summary when it became due; in the app (emulator) the parent changed it to weekly.
+
+
 
 | Name | Role | Signature | Date |
 |-----|------|----------|------|

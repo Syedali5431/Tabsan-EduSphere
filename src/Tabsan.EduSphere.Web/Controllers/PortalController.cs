@@ -2553,12 +2553,13 @@ public partial class PortalController : Controller
     public async Task<IActionResult> Notifications(CancellationToken ct)
     {
         ViewData["Title"] = "Notifications";
-        var model = new NotificationsPageModel { IsConnected = _api.IsConnected() };
+        var model = new NotificationsPageModel { IsConnected = _api.IsConnected(), Message = TempData["PortalMessage"]?.ToString() };
         if (!model.IsConnected) return View(model);
         try
         {
             model.Notifications = await _api.GetNotificationsAsync(ct);
             model.UnreadCount   = await _api.GetUnreadNotificationCountAsync(ct);
+            model.Digest        = await LoadEmailDigestAsync(ct);
         }
         catch (Exception ex) { model.Message = ex.Message; }
         return View(model);

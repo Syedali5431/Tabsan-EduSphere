@@ -90,7 +90,10 @@ public class Phase31Stage2SecurityHardeningTests
             "AchievementsController.OpenBadge",
             "AchievementsController.SharedPortfolio",
             "AchievementsController.VerifiedCertificate",
-            "AchievementsController.Verify"
+            "AchievementsController.Verify",
+            // Plan M19.6: the "stop these emails" link in an email summary. The link is signed (HMAC) for one person; it only turns
+            // that person's summary off.
+            "EmailDigestController.Stop"
         };
 
         Assert.Equal(expected.OrderBy(x => x), allowAnonymousEndpoints);

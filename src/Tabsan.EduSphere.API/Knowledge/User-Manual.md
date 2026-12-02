@@ -1865,6 +1865,28 @@ Tip: Cancelling an approved excursion tells the families; the office refunds pay
 
 Tip: The SuperAdmin sets the approval steps, whether one person may decide two steps, and the payment instructions families see (Excursions settings in the Installation Guide). Card payments need a payment provider, which is not part of EduSphere yet.
 
+### Email summary of notifications
+
+For: Everyone (portal and app).
+
+Instead of an email for every notification, anyone can get **one email summary**: the notifications they have not read yet, grouped by kind (health first, then pastoral care, attendance, messages, excursions, due dates, homework and results), every day or once a week. Nothing is sent when there is nothing new, and what was already read in the portal or the app is left out.
+
+Open **Notifications** and use the **Email summary** card: choose **Off**, **Daily** or **Weekly**, the day (weekly) and the hour. Times are in your own time zone, taken from the browser (or the phone). While the summary is on, single notification emails stop unless you tick **Also send single notification emails**. The card shows where it is sent, when the next one is due, the last one sent, and how many notifications are waiting.
+
+**Preview** shows the email as it would go out now; **Send me one now** sends it straight away (once every 10 minutes). If an email cannot be sent, the card says so and the same notifications are tried again next time.
+
+Every summary ends with a **stop these emails** link that works without signing in: it asks once and then turns the summary off.
+
+In the app: **More › Settings › Change the email summary**. Parents, who use the app rather than the portal, set it there.
+
+1. Open **Notifications** (portal) or **Settings › Change the email summary** (app).
+2. Choose **Daily** or **Weekly**, the day and the hour, and click **Save**.
+3. Use **Preview** to see what the next summary would say.
+
+Tip: The account needs an email address; the school office adds it.
+
+Tip: The SuperAdmin can switch summaries off and sets the portal address used in the links (EmailDigest settings in the SuperAdmin Guide). The school's email server must be set up.
+
 ### House points
 
 For: Admin (houses); Faculty (points); Student, Parent (see).
