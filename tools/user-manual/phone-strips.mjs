@@ -22,6 +22,8 @@ const strips = [
   ['excursions', ['app-excursions.png', 'app-excursion-answer.png', 'app-excursion-consent.png']],
   // The email summary: Settings, and choosing how often.
   ['email-summary', ['app-settings-summary.png', 'app-email-summary.png', 'app-email-summary-saved.png']],
+  // Polls: the School tab's Polls button, the polls, and the results after voting.
+  ['polls', ['app-school-polls.png', 'app-polls.png', 'app-poll-results.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

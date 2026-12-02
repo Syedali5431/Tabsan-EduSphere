@@ -466,6 +466,15 @@ public sealed class EduSphereClient
     public Task<MedicalRecordItem?> AddMedicationAsync(Guid studentProfileId, string name, string? dosage, string? instructions, bool heldAtSchool, DateTime? expiresOn, CancellationToken ct = default)
         => SendAsync<MedicalRecordItem>(HttpMethod.Post, $"api/v1/medical/students/{studentProfileId}/medications", new { name, dosage, instructions, heldAtSchool, expiresOn }, false, ct);
 
+    // ── Polls (Plan M19.7) ─────────────────────────────────────────────────────────────────
+
+    /// <summary>Polls for the person; only one course's or one news post's when given.</summary>
+    public async Task<List<PollItem>> GetPollsAsync(Guid? offeringId = null, Guid? newsPostId = null, CancellationToken ct = default)
+        => await GetAsync<List<PollItem>>("api/v1/polls" + (offeringId is { } o ? $"?offeringId={o}" : newsPostId is { } n ? $"?newsPostId={n}" : ""), ct) ?? [];
+
+    public Task<PollItem?> VotePollAsync(Guid pollId, IReadOnlyCollection<Guid> optionIds, CancellationToken ct = default)
+        => SendAsync<PollItem>(HttpMethod.Post, $"api/v1/polls/{pollId}/vote", new { optionIds }, false, ct);
+
     // ── Email summary (Plan M19.6) ─────────────────────────────────────────────────────────
 
     public Task<EmailSummaryItem?> GetEmailSummaryAsync(CancellationToken ct = default)

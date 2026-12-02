@@ -78,6 +78,11 @@ public sealed class SchoolViewModel : PageViewModel
     public int ExcursionsWaiting { get => _excursionsWaiting; private set { if (Set(ref _excursionsWaiting, value)) OnPropertyChanged(nameof(ExcursionsButtonText)); } }
     public string ExcursionsButtonText => ExcursionsWaiting > 0 ? $"{AppText.Get("Excursions")} ({ExcursionsWaiting})" : AppText.Get("Excursions");
 
+    private int _pollsWaiting;
+    /// <summary>Plan M19.7: open polls the person has not voted in yet.</summary>
+    public int PollsWaiting { get => _pollsWaiting; private set { if (Set(ref _pollsWaiting, value)) OnPropertyChanged(nameof(PollsButtonText)); } }
+    public string PollsButtonText => PollsWaiting > 0 ? $"{AppText.Get("Polls")} ({PollsWaiting})" : AppText.Get("Polls");
+
     /// <summary>News not opened yet.</summary>
     public int NewNews { get => _newNews; private set => Set(ref _newNews, value); }
     /// <summary>Open forms (or children) still to answer.</summary>
@@ -106,6 +111,8 @@ public sealed class SchoolViewModel : PageViewModel
             try { Bookable = (await _client.GetOpenBookingsAsync())?.Schedules.Count(s => s.FreeSlots > 0) ?? 0; }
             catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { Bookable = 0; }
         }
+        try { PollsWaiting = (await _client.GetPollsAsync()).Count(p => p.Waiting); }
+        catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { PollsWaiting = 0; }
         if (ShowsExcursions)
         {
             try { ExcursionsWaiting = (await _client.GetFamilyExcursionsAsync()).Count(x => x.Waiting); }
@@ -180,6 +187,8 @@ public sealed class NewsPostViewModel : PageViewModel
     private NewsPostDetail? _post;
 
     public NewsPostViewModel(EduSphereClient client) => _client = client;
+
+    public EduSphereClient Client => _client;
 
     public NewsPostDetail? Post { get => _post; private set { if (Set(ref _post, value)) OnPropertyChanged(nameof(Paragraphs)); } }
     /// <summary>The post's paragraphs (an empty line separates them).</summary>

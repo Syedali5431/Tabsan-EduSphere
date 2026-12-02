@@ -20,6 +20,8 @@ public sealed class NewsPostPageModel
     public bool IsConnected { get; set; }
     public string? Message { get; set; }
     public NewsPostDto? Post { get; set; }
+    /// <summary>Plan M19.7: the polls under the post.</summary>
+    public List<PollDto> Polls { get; set; } = [];
 }
 
 /// <summary>Writing or changing a post (also kept when the API refuses, so nothing written is lost).</summary>

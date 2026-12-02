@@ -61,7 +61,7 @@ Positioning target after Plan M:
 | M15 | Course Copy & Templates | P1 | 1 dw | M7, M8 | ✅ M15.1 (Common Cartridge import/export, template sync and SCORM copy open) |
 | M16 | School News, Events & Online Forms (Schoolbox-style community) | P1 | 2 dw | M12 | ✅ M16.1–M16.3 (image upload, comments on news and event reminders open) |
 | M17 | Pastoral Care & Wellbeing (Schoolbox-style) | P1 | 2 dw | M16 | ✅ M17.1–M17.4 (points / house points, bulk notes from the app and a wellbeing trends report open) |
-| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 10 dw done, ~13 dw open | M18 | ✅ M19.1–M19.6 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries); M19.7–M19.14 open |
+| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 11 dw done, ~12 dw open | M18 | ✅ M19.1–M19.7 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries, polls); M19.8–M19.14 open |
 
 **Totals:** P1 ≈ 20–24 dw · P2 ≈ 11 dw · P3/P4 ≈ 18–21 dw · Overall ≈ 9–12 months for 1 dev, ~5–6 months for 2.
 
@@ -1008,7 +1008,7 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 | Bulk email/SMS to parent groups with templates | ✅ | ✅ | 🟡 | 🟡 | 🟡 (announcements, notifications, SMS provider; no saved templates) |
 | Room and equipment booking | ✅ | ✅ | — | — | 🟡 (rooms in the timetable; resources cannot be booked) |
 | Extracurricular teams, fixtures, results | — | ✅ | — | — | ❌ |
-| Polls / social stream | — | ✅ | 🟡 | ✅ | 🟡 (discussions; no polls) |
+| **Polls** / social stream | — | ✅ | 🟡 | ✅ | ✅ **M19.7** polls (discussions for the stream) |
 | **Email digests** | — | ✅ | ✅ | ✅ | ✅ **M19.6** |
 | QR-code sign-in for young students | — | ✅ | — | — | ❌ |
 | LMS: modules, quizzes, rubrics, grading workspace, outcomes, SCORM, LTI | — | ✅ | ✅ | ✅ | ✅ (M2–M13) |
@@ -1063,10 +1063,15 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 - [x] Every email has a signed "stop these emails" link (`/email-summary/stop`, no sign-in, asks once).
 - New: table `email_digest_settings` (migration `EmailDigests`); `/api/v1/email-digest`; settings `EmailDigest:*`.
 
+### Stage M19.7 - Polls in news, courses and the app (Schoolbox, Moodle) ✅ (2026-12-02)
+- [x] Polls with the community audience (school, campus, year level, class; students, parents, staff); teachers ask their own classes, admins the school; optionally under a news post (the post's audience).
+- [x] One vote per person (one or several answers), changeable until the poll closes (by hand or at its closing time); results after voting, after closing or staff only; anonymous polls show counts only.
+- [x] Portal: Polls (for me / I manage), the editor, polls under news posts, Polls buttons on Course Content and LMS pages. App: School › Polls (with how many wait), a course's Polls, polls under news posts.
+- New: tables `school_polls`, `poll_options`, `poll_votes` (migration `Polls`); `/api/v1/polls` (under `notifications`); menu `polls` (Admin, Faculty, Student, Finance).
+
 ### Remaining gaps (roadmap, in order of value to schools)
 | # | Feature | From | Effort | Notes |
 |---|---|---|---|---|
-| M19.7 | Polls in news, courses and the app | Schoolbox, Moodle | 1 dw | |
 | M19.8 | AI on/off per course and activity, and an AI use log | Moodle 5.1, Schoolbox | 1 dw | Teachers decide where students may use the assistant |
 | M19.9 | Class builder for next year (friendship and separation requests, balance, drag and drop) | SchoolBytes | 3 dw | |
 | M19.10 | Room and equipment booking with a timetable overlay | Schoolbox, SchoolBytes | 2 dw | Rooms already exist in the timetable |

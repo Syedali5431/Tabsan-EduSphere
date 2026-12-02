@@ -183,6 +183,10 @@ else
     <a asp-action="LiveClasses" asp-route-offeringId="@Model.OfferingId" class="btn btn-outline-secondary me-2">
         <i class="bi bi-camera-video"></i> @T["Live classes"]
     </a>
+    @* Plan M19.7: the course's polls. *@
+    <a asp-action="Polls" asp-route-offeringId="@Model.OfferingId" class="btn btn-outline-secondary me-2" data-course-polls>
+        <i class="bi bi-bar-chart"></i> @T["Polls"]
+    </a>
     @if (User.IsInRole("Student"))
     {
         @* Plan M8.3: the student's groups in this course. *@

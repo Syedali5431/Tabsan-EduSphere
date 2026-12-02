@@ -118,3 +118,44 @@ internal sealed class FormResponseConfiguration : IEntityTypeConfiguration<FormR
         b.HasOne<SchoolForm>().WithMany().HasForeignKey(x => x.FormId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+// ── Plan M19.7: polls ──
+
+internal sealed class SchoolPollConfiguration : IEntityTypeConfiguration<SchoolPoll>
+{
+    public void Configure(EntityTypeBuilder<SchoolPoll> b)
+    {
+        b.MapItem("school_polls");
+        b.Property(x => x.Description).HasMaxLength(SchoolPoll.MaxDescriptionLength);
+        b.Property(x => x.Status).HasConversion<byte>();
+        b.Property(x => x.Results).HasConversion<byte>();
+        b.HasIndex(x => x.CourseOfferingId).HasDatabaseName("IX_school_polls_offering");
+        b.HasIndex(x => x.NewsPostId).HasDatabaseName("IX_school_polls_news");
+    }
+}
+
+internal sealed class PollOptionConfiguration : IEntityTypeConfiguration<PollOption>
+{
+    public void Configure(EntityTypeBuilder<PollOption> b)
+    {
+        b.ToTable("poll_options");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.Property(x => x.Text).IsRequired().HasMaxLength(PollOption.MaxTextLength);
+        b.HasIndex(x => new { x.PollId, x.Position }).HasDatabaseName("IX_poll_options_poll_position");
+        b.HasOne<SchoolPoll>().WithMany().HasForeignKey(x => x.PollId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class PollVoteConfiguration : IEntityTypeConfiguration<PollVote>
+{
+    public void Configure(EntityTypeBuilder<PollVote> b)
+    {
+        b.ToTable("poll_votes");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.HasIndex(x => new { x.PollId, x.UserId, x.OptionId }).IsUnique().HasDatabaseName("IX_poll_votes_poll_user_option");
+        b.HasOne<SchoolPoll>().WithMany().HasForeignKey(x => x.PollId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne<PollOption>().WithMany().HasForeignKey(x => x.OptionId).OnDelete(DeleteBehavior.NoAction);
+    }
+}

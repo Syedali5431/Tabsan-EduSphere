@@ -19,6 +19,7 @@ namespace Tabsan.EduSphere.WebIntegrationTests;
 public class CommunityWebIntegrationTests : IClassFixture<WebApplicationFactory<WebEntryPointMarker>>
 {
     private const string PostId = "e2000000-0000-0000-0000-000000000001";
+    private const string PollId = "e2000000-0000-0000-0000-0000000000a1", PollOption = "e2000000-0000-0000-0000-0000000000b1";
     private const string EventId = "e2000000-0000-0000-0000-000000000002";
     private const string FormId = "e2000000-0000-0000-0000-000000000003";
     private const string CampusId = "e2000000-0000-0000-0000-000000000004";
@@ -157,6 +158,25 @@ public class CommunityWebIntegrationTests : IClassFixture<WebApplicationFactory<
         Assert.Contains("3 آ رہے ہیں · 1 شاید · 0 نہیں آ رہے", urdu);
     }
 
+    // Plan M19.7: a poll under a news post — voting sends the chosen answer and comes back to the poll; staff see the counts.
+    [Fact]
+    public async Task News_PollUnderThePost_VoteSendsTheChoice()
+    {
+        var api = new FakeApi("Student");
+        using var client = await SignedInClientAsync(api);
+        var post = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/NewsPost?id={PostId}"));
+        Assert.Contains($"data-poll=\"{PollId}\"", post);
+        Assert.Contains("Which day for sports day?", post);
+        Assert.Contains("data-poll-vote", post);
+        Assert.Contains("The results are shown when the poll closes.", post);
+        var voted = await client.PostAsync("/Portal/VotePoll", Form(TokenOf(post), ("id", PollId), ("optionIds", PollOption), ("returnUrl", $"/Portal/NewsPost?id={PostId}")));
+        Assert.Equal($"/Portal/NewsPost?id={PostId}#poll-{PollId}", voted.Headers.Location!.ToString());
+        Assert.Contains(PollOption, api.Body("POST", $"/api/v1/polls/{PollId}/vote"));
+        // A return address outside the portal is not followed.
+        var outside = await client.PostAsync("/Portal/VotePoll", Form(TokenOf(post), ("id", PollId), ("optionIds", PollOption), ("returnUrl", "https://evil.example/")));
+        Assert.Equal($"/Portal/Polls#poll-{PollId}", outside.Headers.Location!.ToString());
+    }
+
     // ── helpers ──
 
     [Fact]
@@ -260,7 +280,7 @@ public class CommunityWebIntegrationTests : IClassFixture<WebApplicationFactory<
                 }));
             if (path == "/api/v1/sidebar-menu/my-visible")
                 return Json("[" + (MenuHasCommunity
-                        ? """{"id":"00000000-0000-0000-0000-0000000000f1","key":"news","name":"School News","purpose":"","parentId":null,"displayOrder":47,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},{"id":"00000000-0000-0000-0000-0000000000f2","key":"events","name":"Events","purpose":"","parentId":null,"displayOrder":48,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},{"id":"00000000-0000-0000-0000-0000000000f3","key":"forms","name":"Forms","purpose":"","parentId":null,"displayOrder":49,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},"""
+                        ? """{"id":"00000000-0000-0000-0000-0000000000f1","key":"news","name":"School News","purpose":"","parentId":null,"displayOrder":47,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},{"id":"00000000-0000-0000-0000-0000000000f9","key":"polls","name":"Polls","purpose":"","parentId":null,"displayOrder":66,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},{"id":"00000000-0000-0000-0000-0000000000f2","key":"events","name":"Events","purpose":"","parentId":null,"displayOrder":48,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},{"id":"00000000-0000-0000-0000-0000000000f3","key":"forms","name":"Forms","purpose":"","parentId":null,"displayOrder":49,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},"""
                         : "")
                     + """{"id":"00000000-0000-0000-0000-0000000000e3","key":"dashboard","name":"Dashboard","purpose":"","parentId":null,"displayOrder":1,"isActive":true,"isSystemMenu":true,"roleAccesses":[],"subMenus":[]}]""");
 
@@ -294,6 +314,9 @@ public class CommunityWebIntegrationTests : IClassFixture<WebApplicationFactory<
             if (path == c + $"forms/{FormId}/export")
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("For,Class\r\nAli Raza,Class 7\r\n", Encoding.UTF8, "text/csv") };
             if (path == "/api/v1/live/upcoming") return Json("[]");
+            if (path == "/api/v1/polls" && request.Method == HttpMethod.Get)
+                return Json($$"""[{"id":"{{PollId}}","question":"Which day for sports day?","allowMultiple":false,"anonymous":false,"results":"AfterClosing","status":"Open","takesVotes":true,"hasClosed":false,"newsPostId":"{{PostId}}","audience":{{Audience}},"authorName":"Mrs Admin","options":[{"id":"{{PollOption}}","text":"Friday","mine":false},{"id":"e2000000-0000-0000-0000-0000000000b2","text":"Saturday","mine":false}],"voted":false,"showsResults":false,"canVote":true,"canManage":false}]""");
+            if (path == $"/api/v1/polls/{PollId}/vote") return Json("{}");
 
             return path.Contains("menu", StringComparison.OrdinalIgnoreCase) || path.Contains("notification", StringComparison.OrdinalIgnoreCase)
                 || path.Contains("offering", StringComparison.OrdinalIgnoreCase) || path.Contains("course", StringComparison.OrdinalIgnoreCase)

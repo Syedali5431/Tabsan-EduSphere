@@ -12462,6 +12462,142 @@ END;
 GO
 
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE TABLE [school_polls] (
+        [Id] uniqueidentifier NOT NULL,
+        [Description] nvarchar(2000) NULL,
+        [AllowMultiple] bit NOT NULL,
+        [Anonymous] bit NOT NULL,
+        [Results] tinyint NOT NULL,
+        [ClosesAt] datetime2 NULL,
+        [NewsPostId] uniqueidentifier NULL,
+        [Status] tinyint NOT NULL,
+        [OpenedAt] datetime2 NULL,
+        [ClosedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        [TenantId] uniqueidentifier NULL,
+        [CampusId] uniqueidentifier NULL,
+        [SemesterId] uniqueidentifier NULL,
+        [CourseOfferingId] uniqueidentifier NULL,
+        [Roles] tinyint NOT NULL,
+        [AuthorUserId] uniqueidentifier NOT NULL,
+        [Title] nvarchar(200) NOT NULL,
+        CONSTRAINT [PK_school_polls] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE TABLE [poll_options] (
+        [Id] uniqueidentifier NOT NULL,
+        [PollId] uniqueidentifier NOT NULL,
+        [Position] int NOT NULL,
+        [Text] nvarchar(200) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_poll_options] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_poll_options_school_polls_PollId] FOREIGN KEY ([PollId]) REFERENCES [school_polls] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE TABLE [poll_votes] (
+        [Id] uniqueidentifier NOT NULL,
+        [PollId] uniqueidentifier NOT NULL,
+        [OptionId] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [VotedAt] datetime2 NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_poll_votes] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_poll_votes_poll_options_OptionId] FOREIGN KEY ([OptionId]) REFERENCES [poll_options] ([Id]),
+        CONSTRAINT [FK_poll_votes_school_polls_PollId] FOREIGN KEY ([PollId]) REFERENCES [school_polls] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE INDEX [IX_poll_options_poll_position] ON [poll_options] ([PollId], [Position]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE INDEX [IX_poll_votes_OptionId] ON [poll_votes] ([OptionId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_poll_votes_poll_user_option] ON [poll_votes] ([PollId], [UserId], [OptionId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE INDEX [IX_school_polls_news] ON [school_polls] ([NewsPostId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE INDEX [IX_school_polls_offering] ON [school_polls] ([CourseOfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    CREATE INDEX [IX_school_polls_tenant] ON [school_polls] ([TenantId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202073017_Polls'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202073017_Polls', N'8.0.8');
+END;
+GO
+
+
 COMMIT;
 GO
 

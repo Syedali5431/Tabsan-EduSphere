@@ -85,6 +85,12 @@ public sealed class SchoolPage : ContentPage
 		excursionsButton.IsVisible = vm.ShowsExcursions;
 		excursionsButton.Clicked += async (_, _) => await Navigation.PushAsync(new ExcursionsPage(new ExcursionsViewModel(client), client));
 		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SchoolViewModel.ExcursionsButtonText)) excursionsButton.Text = vm.ExcursionsButtonText; };
+		// Plan M19.7: polls for the person (with how many wait for their vote).
+		var pollsButton = Ui.Secondary(vm.PollsButtonText);
+		pollsButton.AutomationId = "school-polls";
+		pollsButton.Margin = new Thickness(16, 4, 16, 0);
+		pollsButton.Clicked += async (_, _) => await Navigation.PushAsync(new PollsPage(new PollsViewModel(client)));
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SchoolViewModel.PollsButtonText)) pollsButton.Text = vm.PollsButtonText; };
 		// The house and its points (a parent: each child's).
 		var houses = Ui.Small();
 		houses.Margin = new Thickness(16, 6, 16, 0);
@@ -116,7 +122,7 @@ public sealed class SchoolPage : ContentPage
 		var lists = new Grid { Children = { news, events, forms, wellbeing } };
 		var refresh = new RefreshView { Content = lists, Command = vm.LoadCommand };
 		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));
-		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, bookingsButton, excursionsButton, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
+		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, bookingsButton, excursionsButton, pollsButton, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
 		Ui.ApplyDirection(this);
 	}
 
@@ -354,11 +360,14 @@ public sealed class NewsPostPage : ContentPage
 	private readonly NewsPostViewModel _vm;
 	private readonly Guid _id;
 	private readonly VerticalStackLayout _body = new() { Spacing = 10 };
+	/// <summary>Plan M19.7: the polls under the post.</summary>
+	private readonly PollsViewModel _polls;
 
 	public NewsPostPage(NewsPostViewModel vm, Guid id)
 	{
 		_vm = vm;
 		_id = id;
+		_polls = new PollsViewModel(vm.Client, newsPostId: id);
 		BindingContext = vm;
 		Title = Ui.T("News");
 		var page = Ui.Page(Ui.T("News"), vm, _body);
@@ -379,6 +388,16 @@ public sealed class NewsPostPage : ContentPage
 			_body.Add(new Image { Source = ImageSource.FromUri(image), Aspect = Aspect.AspectFill, HeightRequest = 200 });
 		if (!string.IsNullOrWhiteSpace(p.Summary)) _body.Add(Ui.Body(p.Summary));
 		foreach (var paragraph in _vm.Paragraphs) _body.Add(Ui.Body(paragraph));
+		if (_polls.Items.Count > 0)
+		{
+			if (!string.IsNullOrWhiteSpace(_polls.Error))
+			{
+				var error = Ui.Small(_polls.Error);
+				error.TextColor = Ui.Bad;
+				_body.Add(error);
+			}
+			foreach (var poll in _polls.Items) _body.Add(PollCards.Card(poll, _polls, Render));
+		}
 		if (!p.AllowComments) return;
 
 		// Comments: each with its writer and time (the writer or the post's managers can take one down), and a box to add one.
@@ -409,6 +428,8 @@ public sealed class NewsPostPage : ContentPage
 	{
 		base.OnAppearing();
 		if (_vm.Post is null) await _vm.LoadAsync(_id);
+		await _polls.LoadAsync();
+		Render();
 	}
 }
 

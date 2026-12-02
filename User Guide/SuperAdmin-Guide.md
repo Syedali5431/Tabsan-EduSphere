@@ -312,6 +312,10 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - **Excursion settings:** `Excursions:ApprovalSteps` — the steps in order, separated by semicolons (default `Head of department;Principal`; up to 5); `Excursions:AllowSameApprover` (false — one person may not decide two steps of the same trip; set true for a school with a single administrator); `Excursions:PaymentInstructions` — what families read about paying (for example the school's bank account). Approvers are the school's active Admins (the SuperAdmins when a school has none).
 - **Payments:** families pay by bank transfer (giving the reference) or at the office, and the office confirms; card payments need a payment provider, which is not built in yet.
 
+### 9.20 Polls (Plan M19.7, December 2026)
+
+- Menu **Polls** (Admin, Faculty, Student, Finance; parents vote in the app) under the `notifications` licence (`/api/v1/polls`). Teachers ask their own classes; admins their school (or campus); SuperAdmins any school. Opening a poll tells its audience once (notification type School news). Tables `school_polls`, `poll_options`, `poll_votes` (migration `Polls`); every create, change, open, close and removal is in the audit log.
+
 ### 9.19 Email summaries of notifications (Plan M19.6, December 2026)
 
 - Everyone chooses on **Notifications** (portal) or in the app's Settings whether they get one email with their unread notifications, daily or weekly at an hour in their own time zone. While it is on, single notification emails (`NotificationEmail`) stop for that person unless they ask for both. A background job checks every 5 minutes; nothing is sent when there is nothing new; a failed send is tried again with the same notifications.

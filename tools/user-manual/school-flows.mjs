@@ -146,6 +146,21 @@ const flows = [
     { do: [go('/Portal/EmailSummaryPreview')], shot: 'email-summary-preview', caption: 'The preview: the email as it would go out now, grouped by kind.', full: true },
     { do: [go(i => i.stopLink)], shot: 'email-summary-stop', caption: 'The link at the bottom of every summary: stop these emails without signing in.' },
   ]),
+  // Polls (Plan M19.7): a student votes, the teacher follows the class's polls and writes one, a poll under a news post.
+  flow('polls-student', 'tmsgul.c9s1', [
+    { do: [go('/Portal/Polls')], shot: 'polls', caption: 'Polls for a student: one to vote in, the results of one already voted in, and a school poll whose results come when it closes.', full: true },
+  ]),
+  flow('polls-teacher', 'tmsgul.maths', [
+    { do: [go(i => `/Portal/Polls?tab=manage&offeringId=${i.offering}`)], shot: 'polls-manage', caption: 'A teacher\'s class polls: the results with who voted (unless anonymous), closing and changing them.', full: true },
+    { do: [go(i => `/Portal/EditPoll?offeringId=${i.offering}`), async p => {
+        await p.fill('#poll-question', 'Which revision session would help most?');
+        await p.fill('#poll-answers', 'Fractions\nAlgebra\nGeometry\nWord problems');
+        await p.check('#poll-multiple');
+      }], shot: 'poll-editor', caption: 'A new poll: the question, the answers, who sees the results, when it closes, and who it is for.', full: true },
+  ]),
+  flow('polls-admin', 'demo.admin', [
+    { do: [go(i => `/Portal/NewsPost/${i.news}`), top('#polls')], shot: 'news-poll', caption: 'A poll under a news post, with its results for the school (anonymous: counts only).' },
+  ]),
   flow('school-student', 'tmsgul.c9s1', [
     { do: [go('/Portal/CourseCatalog')], shot: 'catalogue', caption: 'The Course Catalogue: courses open for enrolment, and joining with a code.' },
     { do: [go('/Portal/Bookings')], shot: 'bookings', caption: 'A student\'s bookings: office hours to book, and the times already booked.' },

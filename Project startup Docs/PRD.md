@@ -1,5 +1,9 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-02 — Product Requirements Synchronization (polls in news, courses and the app)
+- **Added** §28a.10–28a.11 (Plan M19.7): polls with the community audience (school, campus, year level, class; students, parents, staff), on their own or under a news post; one vote per person, changeable until closing; results after voting, after closing or for staff only; anonymous polls; in the portal (Polls, course pages, news posts) and the app.
+- **User Manual 2.2** with screenshots of a student's polls, a teacher's class polls and the editor, a poll under a news post, and the app's polls.
+
 ### 2026-12-02 — Product Requirements Synchronization (email summaries of notifications)
 - **Added** §28a.8–28a.9 (Plan M19.6): everyone can get one email with their unread notifications, daily or weekly at an hour in their own time zone, instead of single emails; a preview, "send me one now", retry after a failed send, and a signed link that stops it without signing in.
 - **User Manual 2.1** with screenshots of the Email summary card, its preview, the stop page and the app's Settings; general, Admin, Faculty and SuperAdmin guides updated.
@@ -6678,6 +6682,18 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 - On a copy of the demo database with a local mail server: demo.parent turned on a daily 17:00 Karachi summary; five notifications of different kinds were sent to them; the preview and "send me one now" produced one email with five items, health first and the message text encoded, and a second try within 10 minutes was refused; the background job sent the next summary when it became due; in the app (emulator) the parent changed it to weekly.
 
 
+
+### 28a.10 Polls (M19.7)
+- **FR-M19.24** Teachers make polls for one of their own classes; admins for their school (or their campus), SuperAdmins for any school — the whole school, a campus, a year level or a class, and students, parents and/or staff — or under a news post they can change (the poll then has the post's audience). A poll has a question (and optional description), 2 to 10 different answers, one or several answers allowed, anonymous or not, when results are shown (after voting, after closing, staff only) and an optional closing time. It is saved as a draft or opened; opening tells its audience once.
+- **FR-M19.25** Everyone in the audience (admins and SuperAdmins only for staff polls of the school or a campus) votes once — exactly one answer, or at least one when several are allowed — and can change the vote while the poll is open and before its closing time. Drafts are seen only by those who manage them.
+- **FR-M19.26** Voters see the counts and percentages as the author chose; those who manage the poll always see them, who chose what unless the poll is anonymous (then nobody does), and how many of those asked voted. The answers cannot change after the first vote; a poll with votes cannot be removed, only closed (and opened again).
+- **FR-M19.27** Polls appear on the Polls page (the waiting ones first), filtered by course from the Course Content and LMS pages, under their news post, and in the app (School › Polls, a course's Polls button, news posts). Creating, changing, opening, closing and removing are audited.
+
+### 28a.11 Acceptance evidence for M19.7 (2 December 2026)
+- Unit tests (5): a teacher's class poll reaching only that class (and its parents), other students refused; one vote changeable until the closing time, the rules for one or several answers, staff voting only when asked; results after voting, after closing and staff only, names only when not anonymous; answers fixed after the first vote, removal refused, drafts hidden; a poll under a news post taking its audience, and opening again not telling anyone twice.
+- On a copy of the demo database: a teacher asked Class 9 Mathematics (7 people told) which day suits for a test; the student voted, changed the vote, the parent voted, the teacher saw the results with names and could not change the answers; an admin put an anonymous, several-answer poll under "Science fair winners" (214 people told); the parent's and student's votes stayed hidden from them until closing while the admin saw the counts; in the app (emulator) the parent changed their vote.
+
+## 29. Approval
 
 | Name | Role | Signature | Date |
 |-----|------|----------|------|

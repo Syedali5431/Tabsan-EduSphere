@@ -463,6 +463,7 @@ public static class DatabaseSeeder
         var lessonPlanner    = await Upsert("lesson_planner",    "Lesson Planner",     "The AI drafts a timed lesson plan from a topic and the teacher's notes; saved as a page in a course module", 62);
         var medicalRecords   = await Upsert("medical_records",   "Medical Records",    "Students' conditions, allergies and care plans, medicines with expiry dates, the family doctor and sick-bay visits", 63);
         var medicalAlerts    = await Upsert("medical_alerts",    "Medical Alerts",     "Allergies, conditions and medicines kept at school for the students you teach, with what to do", 64);
+        var pollsMenu        = await Upsert("polls",             "Polls",              "Questions to vote on for the school, a campus, a year level or a class (also under news posts), with the results", 66);
         var excursionsMenu   = await Upsert("excursions",        "Excursions",         "Plan excursions, approval steps, families' consent and payment, and the roll with medical alerts", 65);
         var assignments      = await Upsert("assignments",       "Assignments",        "Manage and submit assignments",                  14);
         var attendance       = await Upsert("attendance",        "Attendance",         "Record and view attendance",                     15);
@@ -710,7 +711,7 @@ public static class DatabaseSeeder
         EnsureRoleAccess(messages.Id, "Student", isAllowed: true);
         // News, events and forms: everyone who signs in to the portal reads and answers; teachers and admins also write
         // (parents use the app).
-        foreach (var menu in new[] { news, events, forms })
+        foreach (var menu in new[] { news, events, forms, pollsMenu })
             foreach (var role in new[] { "Admin", "Faculty", "Student", "Finance" })
                 EnsureRoleAccess(menu.Id, role, isAllowed: true);
         // Pastoral care: teachers and admins (the API limits each to the students they teach or look after); students see

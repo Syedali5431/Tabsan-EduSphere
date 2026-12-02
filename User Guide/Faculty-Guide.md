@@ -361,6 +361,10 @@ SCORM 2004 packages with **sequencing** rules set their own order: the package d
 - **Absence Explanations:** parents are told the same day when you mark their child absent or late (after 30 minutes, so you can correct a slip first) and explain it in the app. Open **Absence Explanations**, then **Waiting for you**: **Accept** makes the day's absences excused; **Not accepted** keeps them as they are.
 - **AI Assistant** (bottom right): ask how to do something in EduSphere — it answers from the user guides and names the real menus and buttons.
 
+## 10.13d Polls (Plan M19.7)
+
+- **Polls › New poll** (or the **Polls** button on a course's LMS page): ask one of your classes — its students, their parents or both — a question with 2 to 10 answers. Choose whether students may pick several answers, whether it is anonymous, who sees the results and when it closes, then **Open for voting**. The class is told; **Polls I manage** shows the results and, unless anonymous, who chose what.
+
 ## 10.13c Email summary (Plan M19.6)
 
 - **Notifications › Email summary:** one email with the notifications you have not read, every day or once a week at the hour you choose, instead of an email for each one. **Preview** shows it; **Send me one now** sends it at once; the link in the email stops it.

@@ -61,6 +61,12 @@ public partial class PortalController
         if (raw.Status == 404) { TempData["PortalMessage"] = "News post not found."; return RedirectToAction(nameof(News)); }
         model.Post = ReadCommunity<NewsPostDto>(raw);
         if (!raw.Ok) model.Message ??= raw.Message ?? "The news could not be loaded.";
+        else
+        {
+            // Plan M19.7: the polls under the post (the post still shows when they cannot be loaded).
+            try { model.Polls = ReadCommunity<List<PollDto>>(await _api.SendV1Async(HttpMethod.Get, $"polls?newsPostId={id}", null, ct)) ?? []; }
+            catch (Exception ex) when (ex is System.Text.Json.JsonException or HttpRequestException) { model.Polls = []; }
+        }
         return View(model);
     }
 

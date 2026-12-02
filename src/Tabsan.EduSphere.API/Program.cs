@@ -742,6 +742,9 @@ builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.MedicineExpiryWo
 // Plan M19.5: excursions (approval steps, consent and payment in one step, the roll with medical alerts).
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IExcursionStore, Tabsan.EduSphere.Infrastructure.Community.ExcursionStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.ExcursionService>();
+// Plan M19.7: polls in news, courses and the app.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IPollStore, Tabsan.EduSphere.Infrastructure.Community.PollStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.PollService>();
 // Plan M19.6: email summaries of unread notifications.
 builder.Services.Configure<Tabsan.EduSphere.Application.Notifications.EmailDigestOptions>(builder.Configuration.GetSection(Tabsan.EduSphere.Application.Notifications.EmailDigestOptions.SectionName));
 builder.Services.PostConfigure<Tabsan.EduSphere.Application.Notifications.EmailDigestOptions>(o => { if (string.IsNullOrWhiteSpace(o.SigningKey)) o.SigningKey = builder.Configuration["JwtSettings:SecretKey"] ?? string.Empty; });

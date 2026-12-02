@@ -1,0 +1,62 @@
+@model Tabsan.EduSphere.Web.Models.Portal.PollsPageModel
+@{
+    ViewData["Title"] = T.Text("Polls");
+    var here = Context.Request.Path + Context.Request.QueryString;
+    var list = Model.Tab == "manage" ? Model.Managed : Model.Polls;
+    var className = list.Select(p => p.Audience).FirstOrDefault(a => a.CourseOfferingId == Model.OfferingId)?.CourseName;
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h2 class="h3 mb-0 me-auto">@T["Polls"]@if (Model.OfferingId is not null && className is not null) { <span class="text-muted fs-5"> · @className</span> }</h2>
+    @if (Model.CanWrite)
+    {
+        <nav class="btn-group btn-group-sm" aria-label="@T["Polls"]">
+            <a class="btn @(Model.Tab == "vote" ? "btn-secondary" : "btn-outline-secondary")" asp-action="Polls" asp-route-offeringId="@Model.OfferingId" aria-current="@(Model.Tab == "vote" ? "page" : null)">@T["Polls for me"]</a>
+            <a class="btn @(Model.Tab == "manage" ? "btn-secondary" : "btn-outline-secondary")" asp-action="Polls" asp-route-tab="manage" asp-route-offeringId="@Model.OfferingId" aria-current="@(Model.Tab == "manage" ? "page" : null)">@T["Polls I manage"]</a>
+        </nav>
+        <a class="btn btn-sm btn-primary" asp-action="EditPoll" asp-route-offeringId="@Model.OfferingId" data-new-poll>@T["New poll"]</a>
+    }
+</div>
+@if (Model.OfferingId is not null)
+{
+    <p class="small"><a asp-action="Polls" asp-route-tab="@(Model.Tab == "manage" ? "manage" : null)">@T["All polls"]</a></p>
+}
+
+@if (list.Count == 0)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center text-muted py-5">
+            <div class="fs-1 mb-2">📊</div>
+            <p class="mb-0">@(Model.Tab == "manage" ? T["You have not made any polls yet."] : T["There are no polls for you at the moment."])</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var p in list)
+        {
+            <div class="col-lg-6">
+                <partial name="_PollCard" model="new Tabsan.EduSphere.Web.Models.Portal.PollCardModel(p, here)" />
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

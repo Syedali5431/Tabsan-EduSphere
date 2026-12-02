@@ -41,6 +41,17 @@
         </div>
     </article>
 
+    @* Plan M19.7: the polls under the post. *@
+    @if (Model.Polls.Count > 0)
+    {
+        <div class="mt-3" id="polls">
+            @foreach (var poll in Model.Polls)
+            {
+                <partial name="_PollCard" model="new PollCardModel(poll, Context.Request.Path + Context.Request.QueryString)" />
+            }
+        </div>
+    }
+
     @if (p.AllowComments)
     {
         var comments = p.Comments ?? [];
@@ -97,6 +108,7 @@
                 }
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-sm btn-outline-primary" asp-action="EditNews" asp-route-id="@p.Id">@T["Change"]</a>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="EditPoll" asp-route-newsPostId="@p.Id" data-add-poll>@T["Add a poll"]</a>
                     @if (p.Status != "Withdrawn")
                     {
                         <form method="post" asp-action="WithdrawNews" class="d-inline">

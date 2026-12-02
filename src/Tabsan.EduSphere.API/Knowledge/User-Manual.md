@@ -1887,6 +1887,26 @@ Tip: The account needs an email address; the school office adds it.
 
 Tip: The SuperAdmin can switch summaries off and sets the portal address used in the links (EmailDigest settings in the SuperAdmin Guide). The school's email server must be set up.
 
+### Polls
+
+For: Faculty and Admin (make); everyone (vote); Parent (in the app).
+
+A **poll** is one question with 2 to 10 answers. Teachers ask one of their classes (its students, their parents, or both); admins ask the whole school, a campus, a year level or a class, and can include staff. A poll can stand on its own or sit **under a news post**, where it is for the same people as the post.
+
+Everyone the poll is for votes once — one answer, or several when the poll allows it — and can change the vote until the poll closes, by hand or at its closing time. The people it is for are told when it opens.
+
+The author chooses who sees the results: **everyone once they have voted**, **everyone when the poll closes**, or **only the people who manage the poll**. Those who manage it always see the counts and, unless the poll is **anonymous**, who chose what, with how many of the people asked have voted.
+
+Open **Polls** to vote (the polls waiting for you come first). A course's polls are also behind the **Polls** button on its Course Content page, and a news post shows its polls under the text. In the app: **School › Polls**, a course's **Polls** button, and under news posts.
+
+1. Open **Polls** and click **New poll** (or **Add a poll** on a news post you wrote).
+2. Write the question and the answers (one per line), choose who sees the results, a closing time if you want one, and who it is for.
+3. Click **Open for voting** (or **Save as draft**). Follow the results on **Polls I manage**; **Close the poll** when you are done.
+
+Tip: The answers can change until the first vote; after that, close the poll and make a new one. A poll nobody voted in can be removed.
+
+Tip: Polls are part of the notifications licence, like news, events and forms.
+
 ### House points
 
 For: Admin (houses); Faculty (points); Student, Parent (see).

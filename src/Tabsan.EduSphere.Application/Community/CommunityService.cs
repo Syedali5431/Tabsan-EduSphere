@@ -81,7 +81,7 @@ public sealed partial class CommunityService
 
     /// <summary>Checks and sets an item's audience: the campus, year level and class must be the author's school's (and
     /// campus's, for an admin of one campus); teachers write to one of their own classes.</summary>
-    private async Task<string?> ApplyAudienceAsync(CommunityItem item, CommunityMember m, AudienceRequest? a, CancellationToken ct)
+    internal async Task<string?> ApplyAudienceAsync(CommunityItem item, CommunityMember m, AudienceRequest? a, CancellationToken ct)
     {
         a ??= new AudienceRequest(null, null, null, null);
         var roles = AudienceRoles.None;

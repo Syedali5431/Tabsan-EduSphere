@@ -258,6 +258,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<Tabsan.EduSphere.Domain.Community.SchoolEvent> SchoolEvents => Set<Tabsan.EduSphere.Domain.Community.SchoolEvent>();
     public DbSet<Tabsan.EduSphere.Domain.Community.EventReply> EventReplies => Set<Tabsan.EduSphere.Domain.Community.EventReply>();
     public DbSet<Tabsan.EduSphere.Domain.Community.SchoolForm> SchoolForms => Set<Tabsan.EduSphere.Domain.Community.SchoolForm>();
+    // Plan M19.7: polls.
+    public DbSet<Tabsan.EduSphere.Domain.Community.SchoolPoll> SchoolPolls => Set<Tabsan.EduSphere.Domain.Community.SchoolPoll>();
+    public DbSet<Tabsan.EduSphere.Domain.Community.PollOption> PollOptions => Set<Tabsan.EduSphere.Domain.Community.PollOption>();
+    public DbSet<Tabsan.EduSphere.Domain.Community.PollVote> PollVotes => Set<Tabsan.EduSphere.Domain.Community.PollVote>();
     public DbSet<Tabsan.EduSphere.Domain.Community.FormField> FormFields => Set<Tabsan.EduSphere.Domain.Community.FormField>();
     public DbSet<Tabsan.EduSphere.Domain.Community.FormResponse> FormResponses => Set<Tabsan.EduSphere.Domain.Community.FormResponse>();
     // Pictures added in the content editor.

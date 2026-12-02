@@ -787,6 +787,8 @@ public sealed class CoursePage : ContentPage
 		}
 		var parent = _vm.ChildId is not null;
 		if (!parent) Action(Ui.Secondary(Ui.T("Discussions")), () => Navigation.PushAsync(new DiscussionsPage(new DiscussionsViewModel(_client), _offeringId, _client)));
+		// Plan M19.7: the course's polls.
+		Action(Ui.Secondary(Ui.T("Polls")), () => Navigation.PushAsync(new PollsPage(new PollsViewModel(_client, offeringId: _offeringId), d.Course.Title)));
 		if (actions.Children.Count > 0) _body.Add(actions);
 
 		if (d.Assignments.Count > 0) _body.Add(Ui.Heading(Ui.T("Assignments")));

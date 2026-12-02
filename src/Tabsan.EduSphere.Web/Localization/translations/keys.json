@@ -319,6 +319,15 @@
  "A picture is marked as decoration (no description). If it shows something important, describe it.": [
   "wwwroot/js/rich-editor.js"
  ],
+ "A poll for one class appears with the course; parents vote in the app.": [
+  "Views/Portal/EditPoll.cshtml"
+ ],
+ "A poll has at most 10 answers.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "A poll under a news post is for the same people as the post.": [
+  "Views/Portal/EditPoll.cshtml"
+ ],
  "A preview is not available for this file. Use Download to open it.": [
   "wwwroot/js/submission-page.js"
  ],
@@ -750,6 +759,9 @@
  ],
  "Add a medicine": [
   "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Add a poll": [
+  "Views/Portal/NewsPost.cshtml"
  ],
  "Add a question": [
   "Views/Portal/EditForm.cshtml",
@@ -1207,6 +1219,9 @@
  "All pages": [
   "Views/Portal/WikiPage.cshtml"
  ],
+ "All polls": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "All portfolios": [
   "Views/Portal/Portfolio.cshtml"
  ],
@@ -1354,7 +1369,8 @@
  ],
  "Anonymous": [
   "Views (inline expressions)",
-  "Views/Portal/GradingWorkspace.cshtml"
+  "Views/Portal/GradingWorkspace.cshtml",
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Anonymous (names revealed)": [
   "Views (inline expressions)",
@@ -1365,6 +1381,9 @@
  ],
  "Anonymous reviews": [
   "Views/Portal/AssignmentOptions.cshtml"
+ ],
+ "Anonymous: nobody sees who voted for what": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Answer": [
   "Views/Portal/FormResponses.cshtml",
@@ -1402,6 +1421,9 @@
  ],
  "Answers (for a question)": [
   "Views/Portal/Activity.cshtml"
+ ],
+ "Answers (one per line, 2 to 10)": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Answers are taken until then; a day before, everyone who has not answered is reminded.": [
   "Views/Portal/EditForm.cshtml"
@@ -2322,7 +2344,8 @@
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml",
   "Views/Shared/_LanguageSwitcher.cshtml",
-  "Views/Portal/MedicalRecords.cshtml"
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Change Password": [
   "Views/Portal/UserSettings.cshtml"
@@ -2342,9 +2365,15 @@
  "Change month": [
   "Views/Portal/AcademicCalendar.cshtml"
  ],
+ "Change my vote": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
  "Change news": [
   "Controllers",
   "Views/Portal/EditNews.cshtml"
+ ],
+ "Change poll": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Change support plan": [
   "Controllers",
@@ -2498,6 +2527,9 @@
  "Choose a level first.": [
   "wwwroot/js/grading-workspace.js"
  ],
+ "Choose a news post you can change.": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "Choose a page from the menu.": [
   "Views/Portal/Start.cshtml"
  ],
@@ -2538,6 +2570,9 @@
  "Choose an .xlsx file to import.": [
   "Controllers"
  ],
+ "Choose an answer.": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "Choose an assignment first.": [
   "Controllers"
  ],
@@ -2552,6 +2587,12 @@
  ],
  "Choose items": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Choose one answer.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "Choose one or more": [
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Choose someone": [
   "Views/Portal/PastoralSetup.cshtml"
@@ -2571,6 +2612,9 @@
  ],
  "Choose the {0} to see its courses and students.": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "Choose when people see the results.": [
+  "Views/Portal/Polls.cshtml"
  ],
  "Choose when the event starts.": [
   "Controllers"
@@ -2725,7 +2769,8 @@
   "Views/Portal/Absences.cshtml",
   "Views/Portal/LessonPlanner.cshtml",
   "Views/Portal/MedicalRecords.cshtml",
-  "Views/Portal/Excursions.cshtml"
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/Polls.cshtml"
  ],
  "Close AI assistant": [
   "Views/Shared/ChatPanel.cshtml",
@@ -2737,6 +2782,9 @@
  "Close the form": [
   "Views/Portal/FormResponses.cshtml"
  ],
+ "Close the poll": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
  "Close the report": [
   "Views/Portal/MessageReport.cshtml"
  ],
@@ -2747,10 +2795,15 @@
   "Views/Portal/DiscussionThread.cshtml",
   "Views/Portal/DiscussionThreadDetail.cshtml",
   "Views/Portal/FormResponses.cshtml",
-  "Views/Portal/SchoolForms.cshtml"
+  "Views/Portal/SchoolForms.cshtml",
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Closes": [
-  "Views/Portal/QuizBuilder.cshtml"
+  "Views/Portal/QuizBuilder.cshtml",
+  "Views/Portal/_PollCard.cshtml"
+ ],
+ "Closes (your time)": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Closes {0} · {1} questions": [
   "Views/Portal/CourseCopy.cshtml"
@@ -2968,7 +3021,8 @@
   "Views/Portal/LessonPlanner.cshtml",
   "Views/Portal/MedicalRecords.cshtml",
   "Views/Portal/MedicalAlerts.cshtml",
-  "Views/Portal/Excursions.cshtml"
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/Polls.cshtml"
  ],
  "Configure API connection on Dashboard first.": [
   "Controllers"
@@ -4154,7 +4208,8 @@
   "Views/Portal/Quizzes.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml",
-  "Views/Portal/Excursions.cshtml"
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Draft a rubric with AI": [
   "Views/Portal/RubricManage.cshtml"
@@ -4657,6 +4712,12 @@
  ],
  "Everyone it is for is told when the post appears: in the app, by push and by e-mail where they have switched those on.": [
   "Views/Portal/EditNews.cshtml"
+ ],
+ "Everyone, once they have voted": [
+  "Views/Portal/EditPoll.cshtml"
+ ],
+ "Everyone, when the poll closes": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Evidence ({0})": [
   "Views/Portal/MyOutcomes.cshtml"
@@ -5323,6 +5384,9 @@
  ],
  "Give": [
   "Views/Portal/HousePoints.cshtml"
+ ],
+ "Give at least 2 answers.": [
+  "Views/Portal/Polls.cshtml"
  ],
  "Give every attempt full marks for this question?": [
   "Views/Portal/QuizBuilder.cshtml",
@@ -7193,6 +7257,9 @@
  "Moodle backup": [
   "Views (inline expressions)"
  ],
+ "More about it": [
+  "Views/Portal/EditPoll.cshtml"
+ ],
  "Most common": [
   "Views/Portal/Pastoral.cshtml"
  ],
@@ -7420,6 +7487,10 @@
  ],
  "New password is required.": [
   "Controllers"
+ ],
+ "New poll": [
+  "Views/Portal/Polls.cshtml",
+  "Views/Portal/EditPoll.cshtml"
  ],
  "New portfolio": [
   "Views/Portal/Portfolios.cshtml"
@@ -8015,6 +8086,9 @@
  "No work was handed in by the due date, so this is the missing-work grade.": [
   "Views/Portal/AssignmentSubmission.cshtml"
  ],
+ "No, on its own": [
+  "Views/Portal/EditPoll.cshtml"
+ ],
  "Nobody": [
   "Views/Portal/PastoralNote.cshtml"
  ],
@@ -8197,7 +8271,9 @@
   "Views/Portal/LessonPlanner.cshtml",
   "Views/Portal/MedicalRecords.cshtml",
   "Views/Portal/MedicalAlerts.cshtml",
-  "Views/Portal/Excursions.cshtml"
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/Polls.cshtml",
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Not connected. Open the Dashboard and configure the API connection first.": [
   "Views/Portal/UserSettings.cshtml"
@@ -8597,8 +8673,17 @@
  "Only students with consent given and nothing left to pay are on the roll. Take this list (or the CSV) with you: it shows each student's medical alerts and what to do.": [
   "Views/Portal/Excursions.cshtml"
  ],
+ "Only teachers and admins make polls.": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "Only teachers and admins write for the school.": [
   "Controllers"
+ ],
+ "Only the people who made the poll see the results.": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
+ "Only the people who manage the poll": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Only the school's safeguarding staff see your report. If someone is in danger now, tell an adult or call for help straight away.": [
   "Views/Portal/MessageThread.cshtml"
@@ -8628,7 +8713,8 @@
   "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/QuizGrading.cshtml",
   "Views/Portal/SchoolForms.cshtml",
-  "Views/Shared/Components/ExternalTools/Default.cshtml"
+  "Views/Shared/Components/ExternalTools/Default.cshtml",
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Open AI assistant": [
   "Views/Shared/FloatingChatButton.cshtml"
@@ -8654,6 +8740,9 @@
  "Open User Import": [
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "Open again": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
  "Open course content": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -8670,6 +8759,10 @@
  ],
  "Open for enrolment": [
   "Views (inline expressions)"
+ ],
+ "Open for voting": [
+  "Views/Portal/EditPoll.cshtml",
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Open grading workspace": [
   "Views/Portal/Assignments.cshtml"
@@ -9118,6 +9211,18 @@
  "People": [
   "Views/Portal/_AudiencePicker.cshtml"
  ],
+ "People have voted, so the answers can no longer change.": [
+  "Views/Portal/EditPoll.cshtml"
+ ],
+ "People have voted, so the answers can no longer change. Close this poll and make a new one.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "People have voted: close the poll instead.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "People may choose more than one answer": [
+  "Views/Portal/EditPoll.cshtml"
+ ],
  "Per": [
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
@@ -9259,6 +9364,21 @@
  ],
  "Points given ({0}).": [
   "Controllers"
+ ],
+ "Poll not found.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "Polls": [
+  "Views/Portal/Polls.cshtml",
+  "Views/Portal/CourseLms.cshtml",
+  "Views/Portal/LmsManage.cshtml"
+ ],
+ "Polls I manage": [
+  "Views/Portal/Polls.cshtml",
+  "Views/Portal/EditPoll.cshtml"
+ ],
+ "Polls for me": [
+  "Views/Portal/Polls.cshtml"
  ],
  "Portal Branding": [
   "Views/Portal/DashboardSettings.cshtml"
@@ -9663,7 +9783,8 @@
  "Question": [
   "Views/Portal/EditForm.cshtml",
   "Views/Portal/_QuizQuestionEditor.cshtml",
-  "Views/Portal/_VideoExtras.cshtml"
+  "Views/Portal/_VideoExtras.cshtml",
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Question (optional)": [
   "Views/Portal/Activity.cshtml"
@@ -10087,7 +10208,8 @@
   "Views/Portal/_ModuleItemsEditor.cshtml",
   "Views/Portal/_PortfolioEntries.cshtml",
   "Views/Portal/_VideoExtras.cshtml",
-  "Views/Portal/MedicalRecords.cshtml"
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Remove item": [
   "wwwroot/js/quiz-editor.js"
@@ -10127,6 +10249,9 @@
  ],
  "Remove this page?": [
   "Views/Portal/Activity.cshtml"
+ ],
+ "Remove this poll?": [
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Remove this prerequisite?": [
   "Views/Portal/Prerequisites.cshtml"
@@ -10796,7 +10921,8 @@
  "Save as draft": [
   "Views/Portal/EditEvent.cshtml",
   "Views/Portal/EditForm.cshtml",
-  "Views/Portal/EditNews.cshtml"
+  "Views/Portal/EditNews.cshtml",
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Save badge": [
   "Views/Portal/Badges.cshtml"
@@ -10860,7 +10986,8 @@
   "Views/Portal/GradingConfig.cshtml"
  ],
  "Saved as a draft.": [
-  "Controllers"
+  "Controllers",
+  "Views/Portal/Polls.cshtml"
  ],
  "Saved as your provisional grade": [
   "wwwroot/js/grading-workspace.js"
@@ -11600,6 +11727,9 @@
  ],
  "Show inactive assignments": [
   "Views/Portal/Assignments.cshtml"
+ ],
+ "Show it under a news post": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Show its content": [
   "Views/Portal/CourseCopy.cshtml"
@@ -12762,6 +12892,9 @@
  "Thank you for checking in.": [
   "Controllers"
  ],
+ "Thank you for voting.": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "Thank you. Someone from the wellbeing team will find you soon.": [
   "Controllers"
  ],
@@ -12770,6 +12903,9 @@
  ],
  "Thank you. Your answers are saved.": [
   "Controllers"
+ ],
+ "That answer is not part of the poll.": [
+  "Views/Portal/Polls.cshtml"
  ],
  "That did not work.": [
   "Controllers"
@@ -12855,6 +12991,9 @@
  "The answer could not be saved.": [
   "Controllers",
   "wwwroot/js/video-questions.js"
+ ],
+ "The answers can change until the first vote.": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "The answers could not be downloaded.": [
   "Controllers"
@@ -12972,6 +13111,9 @@
  ],
  "The class could not be opened.": [
   "Controllers"
+ ],
+ "The closing time has passed: choose a later one or none.": [
+  "Views/Portal/Polls.cshtml"
  ],
  "The comment could not be added.": [
   "Controllers"
@@ -13376,6 +13518,30 @@
  "The points were taken back.": [
   "Controllers"
  ],
+ "The poll could not be changed.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "The poll could not be removed.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "The poll could not be saved.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "The poll is closed": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "The poll is closed.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "The poll is open for voting.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "The poll was removed.": [
+  "Views/Portal/Polls.cshtml"
+ ],
+ "The polls could not be loaded.": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "The portal is available in English, Urdu and Arabic. Everyone can switch language from the top bar; their choice is remembered.": [
   "Views/Portal/LanguageSettings.cshtml"
  ],
@@ -13470,6 +13636,12 @@
  ],
  "The request was not valid JSON.": [
   "Controllers"
+ ],
+ "The results are shown to the people who vote.": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
+ "The results are shown when the poll closes.": [
+  "Views/Portal/_PollCard.cshtml"
  ],
  "The review could not be saved.": [
   "Controllers"
@@ -13654,6 +13826,9 @@
  "The tool's sign-in request was refused.": [
   "Controllers"
  ],
+ "The vote could not be saved.": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "The whole school": [
   "Views/Portal/Badges.cshtml"
  ],
@@ -13679,6 +13854,9 @@
  ],
  "There are no matching results for the current filter selection.": [
   "Views/Portal/Results.cshtml"
+ ],
+ "There are no polls for you at the moment.": [
+  "Views/Portal/Polls.cshtml"
  ],
  "There are no program outcomes yet.": [
   "Views/Portal/Outcomes.cshtml"
@@ -13881,6 +14059,9 @@
  "This part opens through the package's own order; use Next.": [
   "Views/Portal/ScormPlay.cshtml",
   "wwwroot/js/scorm-page.js"
+ ],
+ "This poll is not for you to vote in.": [
+  "Views/Portal/Polls.cshtml"
  ],
  "This portfolio is not shared by link (any more).": [
   "Views/Portal/../Credentials/Portfolio.cshtml"
@@ -14323,6 +14504,9 @@
  "Turn the link off? Calendars subscribed to it stop updating.": [
   "Views/Portal/AcademicCalendar.cshtml"
  ],
+ "Two answers are the same.": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "Two-Factor Authentication": [
   "Sidebar",
   "Views/Portal/TwoFactorSettings.cshtml",
@@ -14392,6 +14576,9 @@
  ],
  "Unable to verify 2FA setup right now. Please try again.": [
   "Controllers"
+ ],
+ "Under the news post": [
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Underline": [
   "wwwroot/js/rich-editor.js"
@@ -14765,6 +14952,12 @@
  "Visible to students": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
  ],
+ "Vote": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
+ "Vote to see the results.": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
  "Waiting": [
   "Views/Portal/Excursions.cshtml"
  ],
@@ -14960,6 +15153,9 @@
  "When the form opens, everyone it is for is asked to fill it in.": [
   "Views/Portal/EditForm.cshtml"
  ],
+ "When the poll opens, everyone it is for is told.": [
+  "Views/Portal/EditPoll.cshtml"
+ ],
  "When the student finishes a module": [
   "Views/Portal/Badges.cshtml"
  ],
@@ -15012,6 +15208,9 @@
  ],
  "Who sees it": [
   "Views/Portal/Portfolio.cshtml"
+ ],
+ "Who sees the results": [
+  "Views/Portal/EditPoll.cshtml"
  ],
  "Who should follow it up?": [
   "Views/Portal/PastoralNote.cshtml"
@@ -15228,6 +15427,9 @@
   "Views (inline expressions)",
   "Views/Portal/Enrollments.cshtml"
  ],
+ "You cannot change this poll.": [
+  "Views/Portal/Polls.cshtml"
+ ],
  "You copied this course here on {0}. Copying it again adds a second copy of everything you choose.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -15252,6 +15454,9 @@
  ],
  "You have not made any forms yet.": [
   "Views/Portal/SchoolForms.cshtml"
+ ],
+ "You have not made any polls yet.": [
+  "Views/Portal/Polls.cshtml"
  ],
  "You have not written any news yet.": [
   "Views/Portal/News.cshtml"
@@ -15285,6 +15490,9 @@
  "You signed in with single sign-on. Your account also requires the code from your authenticator app.": [
   "Views/Login/Index.cshtml"
  ],
+ "You voted": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
  "You will no longer get it. You can turn it on again on the Notifications page.": [
   "Views/EmailSummary/Stop.cshtml"
  ],
@@ -15304,7 +15512,8 @@
   "Views/Portal/ForceChangePassword.cshtml"
  ],
  "Your answer": [
-  "Views/Portal/TakeQuizAttempt.cshtml"
+  "Views/Portal/TakeQuizAttempt.cshtml",
+  "Views/Portal/_PollCard.cshtml"
  ],
  "Your answer to this question will be final. Continue?": [
   "wwwroot/js/take-quiz.js"
@@ -15767,6 +15976,9 @@
  "of your work matches other sources. Quote and reference what you use.": [
   "Views/Portal/AssignmentSubmission.cshtml"
  ],
+ "of {0} asked": [
+  "Views/Portal/_PollCard.cshtml"
+ ],
  "on": [
   "Views (inline expressions)"
  ],
@@ -15788,7 +16000,8 @@
   "Views/Portal/PastoralPlan.cshtml",
   "Views/Portal/Rooms.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
-  "Views/Portal/Wellbeing.cshtml"
+  "Views/Portal/Wellbeing.cshtml",
+  "Views/Portal/EditPoll.cshtml"
  ],
  "or": [
   "Views/Login/Index.cshtml"
@@ -15883,6 +16096,9 @@
  ],
  "{0} ({1} groups)": [
   "Views/Portal/AssignmentOptions.cshtml"
+ ],
+ "{0} ({1}%)": [
+  "Views/Portal/_PollCard.cshtml"
  ],
  "{0} - Tabsan EduSphere": [
   "Views/Shared/_Layout.cshtml"
@@ -16147,6 +16363,9 @@
  ],
  "{0} unread waiting for the next summary.": [
   "Views/Portal/Notifications.cshtml"
+ ],
+ "{0} voted": [
+  "Views/Portal/_PollCard.cshtml"
  ],
  "{0} waitlisted": [
   "Views/Portal/Enrollments.cshtml"
