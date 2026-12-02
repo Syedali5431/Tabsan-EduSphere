@@ -301,6 +301,17 @@ public class ApplicationDbContext : DbContext
     /// <summary>Absence alerts: one notice per student and day, told to the parents, with the family's explanation.</summary>
     public DbSet<AbsenceNotice> AbsenceNotices => Set<AbsenceNotice>();
 
+    // ── Plan M19.4: medical records ────────────────────────────────────────────
+    public DbSet<Tabsan.EduSphere.Domain.Medical.MedicalCondition> MedicalConditions => Set<Tabsan.EduSphere.Domain.Medical.MedicalCondition>();
+    public DbSet<Tabsan.EduSphere.Domain.Medical.StudentMedication> StudentMedications => Set<Tabsan.EduSphere.Domain.Medical.StudentMedication>();
+    public DbSet<Tabsan.EduSphere.Domain.Medical.MedicalProfile> MedicalProfiles => Set<Tabsan.EduSphere.Domain.Medical.MedicalProfile>();
+    public DbSet<Tabsan.EduSphere.Domain.Medical.SickBayVisit> SickBayVisits => Set<Tabsan.EduSphere.Domain.Medical.SickBayVisit>();
+
+    // ── Plan M19.5: excursions ─────────────────────────────────────────────────
+    public DbSet<Tabsan.EduSphere.Domain.Community.Excursion> Excursions => Set<Tabsan.EduSphere.Domain.Community.Excursion>();
+    public DbSet<Tabsan.EduSphere.Domain.Community.ExcursionApproval> ExcursionApprovals => Set<Tabsan.EduSphere.Domain.Community.ExcursionApproval>();
+    public DbSet<Tabsan.EduSphere.Domain.Community.ExcursionPermission> ExcursionPermissions => Set<Tabsan.EduSphere.Domain.Community.ExcursionPermission>();
+
     // ── Phase 5: Quizzes ───────────────────────────────────────────────────────
     /// <summary>Quiz headers authored by faculty for course offerings.</summary>
     public DbSet<Quiz> Quizzes => Set<Quiz>();

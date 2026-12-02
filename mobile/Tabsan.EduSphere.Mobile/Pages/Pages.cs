@@ -267,7 +267,7 @@ public sealed class HomePage : ContentPage
 			{
 				var card = ChildCard(c);
 				var tap = new TapGestureRecognizer();
-				tap.Tapped += async (_, _) => await Navigation.PushAsync(new ChildPage(new ChildViewModel(_client), c));
+				tap.Tapped += async (_, _) => await Navigation.PushAsync(new ChildPage(new ChildViewModel(_client), c, _client));
 				card.GestureRecognizers.Add(tap);
 				_body.Add(card);
 			}
@@ -1692,7 +1692,7 @@ public sealed class ChildrenPage : ContentPage
 			if (e.CurrentSelection.FirstOrDefault() is ChildSummary child)
 			{
 				list.SelectedItem = null;
-				await Navigation.PushAsync(new ChildPage(new ChildViewModel(client), child));
+				await Navigation.PushAsync(new ChildPage(new ChildViewModel(client), child, client));
 			}
 		};
 		Content = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }, Children = { Ui.Status(vm), list } };
@@ -1712,7 +1712,7 @@ public sealed class ChildPage : ContentPage
 	private readonly ChildViewModel _vm;
 	private readonly ChildSummary _child;
 
-	public ChildPage(ChildViewModel vm, ChildSummary child)
+	public ChildPage(ChildViewModel vm, ChildSummary child, EduSphereClient client)
 	{
 		_vm = vm;
 		_child = child;
@@ -1742,13 +1742,23 @@ public sealed class ChildPage : ContentPage
 			Ui.Stat(Ui.T("AttendanceRate"), child.AttendancePercent is { } a ? $"{a:0.#}%" : "—", Ui.PercentColor(child.AttendancePercent)),
 			Ui.Stat(standing, standingValue, Ui.Sky),
 			Ui.Stat(Ui.T("Fees"), fees.ToString("N0"), fees > 0 ? Ui.Bad : Ui.Good));
+		// The child's medical details (the parent keeps them up to date) and excursions to answer.
+		var medical = Ui.Secondary(Ui.T("MedicalDetails"));
+		medical.AutomationId = "child-medical";
+		medical.Clicked += async (_, _) => await Navigation.PushAsync(new MedicalPage(new MedicalViewModel(client, child.StudentProfileId, child.Name), client));
+		var trips = Ui.Secondary(Ui.T("Excursions"));
+		trips.AutomationId = "child-excursions";
+		trips.Clicked += async (_, _) => await Navigation.PushAsync(new ExcursionsPage(new ExcursionsViewModel(client), client));
+		var actions = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) } };
+		actions.Add(medical, 0);
+		actions.Add(trips, 1);
 		Content = new ScrollView
 		{
 			Content = new VerticalStackLayout
 			{
 				Children =
 				{
-					new VerticalStackLayout { Padding = new Thickness(16, 12, 16, 0), Spacing = 8, Children = { banner, stats } },
+					new VerticalStackLayout { Padding = new Thickness(16, 12, 16, 0), Spacing = 8, Children = { banner, stats, actions } },
 					ResultsPage.Build(vm.Results, vm.Attendance, vm.ReportCards),
 					new VerticalStackLayout { Padding = new Thickness(16, 0, 16, 24), Children = { Ui.Heading(Ui.T("Announcements")), announcements } }
 				}

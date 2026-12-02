@@ -461,6 +461,9 @@ public static class DatabaseSeeder
         var housePointsMenu  = await Upsert("house_points",      "House Points",       "The school's houses, points given for effort and achievement, and the house leaderboard", 60);
         var absencesMenu     = await Upsert("absences",          "Absence Explanations", "Absences parents were told about, the families' explanations, and accepting them (the day then counts as excused)", 61);
         var lessonPlanner    = await Upsert("lesson_planner",    "Lesson Planner",     "The AI drafts a timed lesson plan from a topic and the teacher's notes; saved as a page in a course module", 62);
+        var medicalRecords   = await Upsert("medical_records",   "Medical Records",    "Students' conditions, allergies and care plans, medicines with expiry dates, the family doctor and sick-bay visits", 63);
+        var medicalAlerts    = await Upsert("medical_alerts",    "Medical Alerts",     "Allergies, conditions and medicines kept at school for the students you teach, with what to do", 64);
+        var excursionsMenu   = await Upsert("excursions",        "Excursions",         "Plan excursions, approval steps, families' consent and payment, and the roll with medical alerts", 65);
         var assignments      = await Upsert("assignments",       "Assignments",        "Manage and submit assignments",                  14);
         var attendance       = await Upsert("attendance",        "Attendance",         "Record and view attendance",                     15);
         var enterAttendance  = await Upsert("enter_attendance",  "Enter Attendance",   "Manual attendance entry and CSV import workflow", 15);
@@ -738,6 +741,12 @@ public static class DatabaseSeeder
         foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(absencesMenu.Id, role, isAllowed: true);
         // Lesson planner (AI): teachers and admins; the page says so when no AI is set up.
         foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(lessonPlanner.Id, role, isAllowed: true);
+        // Medical records: admins keep them (parents add to their child's in the app); teachers see only the alerts.
+        EnsureRoleAccess(medicalRecords.Id, "Admin", isAllowed: true);
+        EnsureRoleAccess(medicalRecords.Id, "Faculty", isAllowed: false);
+        foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(medicalAlerts.Id, role, isAllowed: true);
+        // Excursions: teachers plan, admins approve; families give consent and pay in the app.
+        foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(excursionsMenu.Id, role, isAllowed: true);
 
         // Assignments: Admin + Faculty + Student
         EnsureRoleAccess(assignments.Id, "Admin",   isAllowed: true);

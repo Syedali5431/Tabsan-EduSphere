@@ -36,7 +36,9 @@ public sealed class PushNotificationService : IPushNotificationService
         (NotificationType.SchoolNews, "School news, events and forms", "/Portal/News"),
         (NotificationType.Pastoral, "Pastoral care and wellbeing", "/Portal/Pastoral"),
         (NotificationType.StudentsAtRisk, "Students at risk", "/Portal/AtRisk"),
-        (NotificationType.Bookings, "Interviews and appointments", "/Portal/Bookings")
+        (NotificationType.Bookings, "Interviews and appointments", "/Portal/Bookings"),
+        (NotificationType.Health, "Health and sick bay", "/Portal/MedicalRecords"),
+        (NotificationType.Excursions, "Excursions", "/Portal/Excursions")
     ];
 
     private readonly IPushSubscriptionRepository _repo;

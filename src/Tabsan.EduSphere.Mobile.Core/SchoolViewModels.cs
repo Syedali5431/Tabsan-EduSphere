@@ -71,6 +71,13 @@ public sealed class SchoolViewModel : PageViewModel
     public int Bookable { get => _bookable; private set { if (Set(ref _bookable, value)) OnPropertyChanged(nameof(BookingsButtonText)); } }
     public string BookingsButtonText => Bookable > 0 ? $"{AppText.Get("BookInterview")} ({Bookable})" : AppText.Get("BookInterview");
 
+    private int _excursionsWaiting;
+    /// <summary>Parents give consent (and pay) for excursions.</summary>
+    public bool ShowsExcursions => _client.Session?.Role == "Parent";
+    /// <summary>Excursions waiting for the parent's answer or payment.</summary>
+    public int ExcursionsWaiting { get => _excursionsWaiting; private set { if (Set(ref _excursionsWaiting, value)) OnPropertyChanged(nameof(ExcursionsButtonText)); } }
+    public string ExcursionsButtonText => ExcursionsWaiting > 0 ? $"{AppText.Get("Excursions")} ({ExcursionsWaiting})" : AppText.Get("Excursions");
+
     /// <summary>News not opened yet.</summary>
     public int NewNews { get => _newNews; private set => Set(ref _newNews, value); }
     /// <summary>Open forms (or children) still to answer.</summary>
@@ -98,6 +105,11 @@ public sealed class SchoolViewModel : PageViewModel
             catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { Houses = null; }
             try { Bookable = (await _client.GetOpenBookingsAsync())?.Schedules.Count(s => s.FreeSlots > 0) ?? 0; }
             catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { Bookable = 0; }
+        }
+        if (ShowsExcursions)
+        {
+            try { ExcursionsWaiting = (await _client.GetFamilyExcursionsAsync()).Count(x => x.Waiting); }
+            catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { ExcursionsWaiting = 0; }
         }
     });
 

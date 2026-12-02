@@ -735,6 +735,14 @@ builder.Services.AddScoped<Tabsan.EduSphere.Application.Attendance.IAbsenceStore
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Attendance.AbsenceAlertService>();
 builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.AbsenceAlertWorker>();
 
+// Plan M19.4: medical records (admins keep them, teachers see alerts, parents add to their child's); medicine expiry reminders.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Medical.IMedicalStore, Tabsan.EduSphere.Infrastructure.Medical.MedicalStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Medical.MedicalRecordService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.MedicineExpiryWorker>();
+// Plan M19.5: excursions (approval steps, consent and payment in one step, the roll with medical alerts).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IExcursionStore, Tabsan.EduSphere.Infrastructure.Community.ExcursionStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.ExcursionService>();
+
 // ── Phase 13: Global Search ───────────────────────────────────────────────
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Interfaces.ISearchRepository, Tabsan.EduSphere.Infrastructure.Repositories.SearchRepository>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Interfaces.ISearchService, Tabsan.EduSphere.Application.Search.SearchService>();

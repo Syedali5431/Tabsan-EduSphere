@@ -61,7 +61,7 @@ Positioning target after Plan M:
 | M15 | Course Copy & Templates | P1 | 1 dw | M7, M8 | ✅ M15.1 (Common Cartridge import/export, template sync and SCORM copy open) |
 | M16 | School News, Events & Online Forms (Schoolbox-style community) | P1 | 2 dw | M12 | ✅ M16.1–M16.3 (image upload, comments on news and event reminders open) |
 | M17 | Pastoral Care & Wellbeing (Schoolbox-style) | P1 | 2 dw | M16 | ✅ M17.1–M17.4 (points / house points, bulk notes from the app and a wellbeing trends report open) |
-| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 3 dw done, ~20 dw open | M18 | ✅ M19.1–M19.3 (local AI grounded in the guides, absence alerts, AI lesson planner); M19.4–M19.14 open |
+| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 9 dw done, ~14 dw open | M18 | ✅ M19.1–M19.5 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions); M19.6–M19.14 open |
 
 **Totals:** P1 ≈ 20–24 dw · P2 ≈ 11 dw · P3/P4 ≈ 18–21 dw · Overall ≈ 9–12 months for 1 dev, ~5–6 months for 2.
 
@@ -1000,9 +1000,9 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 | Behaviour / pastoral notes, wellbeing | ✅ | ✅ | — | — | ✅ (M17) |
 | House points, recognition, badges | — | ✅ | 🟡 | ✅ | ✅ (M18) |
 | News, events, forms with consent | ✅ | ✅ | — | — | ✅ (M16) |
-| Excursion approval workflow and paying with consent | ✅ | 🟡 | — | — | 🟡 (events and consent forms; no approval chain or payment) |
+| **Excursion approval workflow and paying with consent** | ✅ | 🟡 | — | — | ✅ **M19.5** (card payments need a payment provider) |
 | Parent–teacher interviews, office hours | ✅ | ✅ | — | — | ✅ (M18) |
-| **Medical: conditions, allergies, medications, sick bay** | ✅ | — | — | — | ❌ |
+| **Medical: conditions, allergies, medications, sick bay** | ✅ | — | — | — | ✅ **M19.4** |
 | **Class builder (next year's classes from friendships, balance)** | ✅ | — | — | — | ❌ |
 | Sport selection | ✅ | 🟡 (fixtures) | — | — | ❌ |
 | Bulk email/SMS to parent groups with templates | ✅ | ✅ | 🟡 | 🟡 | 🟡 (announcements, notifications, SMS provider; no saved templates) |
@@ -1040,11 +1040,25 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 ### Stage M19.3 - AI lesson planner (Schoolbox) ✅ (2026-12-02)
 - [x] **Lesson Planner** (teachers, admins): topic, class, minutes, language and optional notes give objectives, three to six timed parts that fill the lesson (the server shares out the minutes when the model's do not add up), checking understanding, support, extension, resources and homework, with one automatic retry when a small model stops short. **Save as a page** puts it in a module of a course, hidden from students until the teacher publishes it. `/api/v1/ai/teacher/lesson-plan`, menu `lesson_planner`.
 
+### Stage M19.4 - Medical records and medical alerts (SchoolBytes) ✅ (2026-12-02)
+- [x] **Medical Records** (admins of the school; SuperAdmins every school): conditions and allergies with severity (mild to life-threatening), signs and what staff should do (needed for severe and life-threatening), medicines with dose, instructions, "kept at school" and expiry, the family doctor and notes, and sick-bay visits (when, why, what was done, how it ended — the parents are told at once). Search any student; students with information listed first, those with entries to check and the most serious first.
+- [x] Parents see and add to their own children's record in the app (Children › Medical details); their entries are marked "from a parent" until an admin checks them, and they cannot change what the school checked. They keep the doctor's details up to date.
+- [x] **Medical Alerts** (teachers: the students they teach; admins: the school): allergies, moderate or worse conditions and medicines kept at school, with what to do — never the history. The same alerts are on each excursion's families list, roll and CSV.
+- [x] Families are told once, 14 days before a medicine the school keeps expires (hourly check; told again when the date changes); the admin page lists those expiring within 30 days.
+- [x] Every staff look at a record and every change is audited (`MedicalRecordViewed`, `MedicalConditionSaved`, …); medical data is never given to the AI. Notifications of type **Health**.
+- New: tables `medical_conditions`, `student_medications`, `medical_profiles`, `sick_bay_visits`; `/api/v1/medical` (under the `sis` licence); menus `medical_records` (Admin) and `medical_alerts` (Admin, Faculty).
+
+### Stage M19.5 - Excursions: approval, consent and payment in one step, the roll (SchoolBytes) ✅ (2026-12-02)
+- [x] Teachers (and admins) plan an excursion for one of their events (students or parents in its audience): purpose, risk assessment, transport, supervision, cost per student, payment due date and consent wording. **Send for approval** needs the risk assessment.
+- [x] Approval steps (`Excursions:ApprovalSteps`, default "Head of department;Principal") decided in order by administrators of the school: never by the proposer, and each step by someone different (unless `Excursions:AllowSameApprover`). "Not approved" needs a reason, goes back to the teacher, and a resubmission starts the steps again. Approvers are told at each step.
+- [x] On the last approval the parents of every student the event is for are asked. In the app they give consent (typed name as signature, confirming the school has current medical details) and say how they pay — bank transfer with its reference (to be confirmed) or at the office — in one step, changeable until the trip starts. Children who join the class later get a place too.
+- [x] Staff follow consent and payments (consented, no answer, cleared, collected), confirm transfers, mark cash paid or waive, remind families (at most hourly), download the CSV (formulas neutralised), cancel (families told) and take the **roll** of cleared students only, with their medical alerts.
+- New: tables `excursions`, `excursion_approvals`, `excursion_permissions` (migration `MedicalRecordsAndExcursions`); `/api/v1/excursions` (under `notifications`); menu `excursions` (Admin, Faculty); notifications of type **Excursions**.
+- Not built: card payments (need a payment provider such as Stripe or a local gateway).
+
 ### Remaining gaps (roadmap, in order of value to schools)
 | # | Feature | From | Effort | Notes |
 |---|---|---|---|---|
-| M19.4 | Medical records: conditions, allergies, medications with expiry, care plans, sick-bay visits, alerts on rosters and excursion lists | SchoolBytes | 3 dw | Sensitive data: field-level access (nurse, admin), audit, never in AI prompts |
-| M19.5 | Excursions: multi-stage approval, consent and payment in one step, attendee roll from the event | SchoolBytes | 3 dw | Builds on events, forms and fees; card payments need a payment provider |
 | M19.6 | Email digests (a daily or weekly summary instead of single emails) | Schoolbox, Canvas, Moodle | 1 dw | Per-user setting; uses the notification inbox |
 | M19.7 | Polls in news, courses and the app | Schoolbox, Moodle | 1 dw | |
 | M19.8 | AI on/off per course and activity, and an AI use log | Moodle 5.1, Schoolbox | 1 dw | Teachers decide where students may use the assistant |

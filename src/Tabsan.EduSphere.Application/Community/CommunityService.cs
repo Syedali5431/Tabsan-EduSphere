@@ -118,6 +118,8 @@ public sealed partial class CommunityService
         return null;
     }
 
+    internal static AudienceDto DescribeAudience(CommunityItem i, AudienceNames names) => Describe(i, names);
+
     private static AudienceDto Describe(CommunityItem i, AudienceNames names)
         => new(i.CampusId, i.CampusId is { } c ? names.Campuses.GetValueOrDefault(c) : null,
             i.SemesterId, i.SemesterId is { } s ? names.Semesters.GetValueOrDefault(s) : null,

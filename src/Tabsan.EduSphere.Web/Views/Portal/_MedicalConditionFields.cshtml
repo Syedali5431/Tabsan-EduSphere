@@ -1,0 +1,36 @@
+@model (string Kind, string? Name, string Severity, string? Symptoms, string? CarePlan, string? Notes, string Key)
+@{
+    var k = Model.Key;
+}
+<div class="col-md-3">
+    <label class="form-label small" for="kind-@k">@T["Type"]</label>
+    <select class="form-select form-select-sm" id="kind-@k" name="kind">
+        <option value="Condition" selected="@(Model.Kind == "Condition")">@T["Condition"]</option>
+        <option value="Allergy" selected="@(Model.Kind == "Allergy")">@T["Allergy"]</option>
+    </select>
+</div>
+<div class="col-md-5">
+    <label class="form-label small" for="name-@k">@T["Name (for example asthma, peanut allergy)"]</label>
+    <input class="form-control form-control-sm" id="name-@k" name="name" value="@Model.Name" maxlength="200" required />
+</div>
+<div class="col-md-4">
+    <label class="form-label small" for="severity-@k">@T["How serious"]</label>
+    <select class="form-select form-select-sm" id="severity-@k" name="severity">
+        <option value="Mild" selected="@(Model.Severity == "Mild")">@T["Mild"]</option>
+        <option value="Moderate" selected="@(Model.Severity == "Moderate")">@T["Moderate"]</option>
+        <option value="Severe" selected="@(Model.Severity == "Severe")">@T["Severe"]</option>
+        <option value="LifeThreatening" selected="@(Model.Severity == "LifeThreatening")">@T["Life-threatening"]</option>
+    </select>
+</div>
+<div class="col-md-6">
+    <label class="form-label small" for="symptoms-@k">@T["Signs to look out for"]</label>
+    <textarea class="form-control form-control-sm" id="symptoms-@k" name="symptoms" rows="2" maxlength="1000">@Model.Symptoms</textarea>
+</div>
+<div class="col-md-6">
+    <label class="form-label small" for="careplan-@k">@T["What staff should do (needed for severe)"]</label>
+    <textarea class="form-control form-control-sm" id="careplan-@k" name="carePlan" rows="2" maxlength="2000">@Model.CarePlan</textarea>
+</div>
+<div class="col-12">
+    <label class="form-label small" for="notes-@k">@T["Notes"]</label>
+    <input class="form-control form-control-sm" id="notes-@k" name="notes" value="@Model.Notes" maxlength="1000" />
+</div>

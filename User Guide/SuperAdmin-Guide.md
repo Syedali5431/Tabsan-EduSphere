@@ -306,6 +306,12 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - **What the AI Assistant knows.** It answers from the user guides in this folder and the User Manual's text, copied next to the API into `Knowledge` when it is built (after changing the manual run `node tools/user-manual/export-knowledge.mjs`). Each question brings the most relevant sections into the assistant's instructions, and each role only gets the guides written for it. The change log and the licence key-generator guide are never used. Nothing is retrained: update the guides and the answers follow.
 - **Absence alerts** (Absence Explanations page): `AbsenceAlerts:Enabled` (true), `AbsenceAlerts:DelayMinutes` (30 — the wait after a mark, so mistakes can be corrected first), `AbsenceAlerts:IncludeLate` (true). Parents are told once per child per day; marks older than a day are never sent.
 
+### 9.18 Medical records and excursions (Plan M19.4–M19.5, December 2026)
+
+- **Medical Records** (Admin) and **Medical Alerts** (Admin, Faculty) are under the student information licence (`sis`); **Excursions** (Admin, Faculty) under `notifications`. Medical records are sensitive: every look and change is audited, teachers only see alerts, and nothing medical is sent to the AI. Families are told 14 days before a medicine the school keeps expires (checked every hour).
+- **Excursion settings:** `Excursions:ApprovalSteps` — the steps in order, separated by semicolons (default `Head of department;Principal`; up to 5); `Excursions:AllowSameApprover` (false — one person may not decide two steps of the same trip; set true for a school with a single administrator); `Excursions:PaymentInstructions` — what families read about paying (for example the school's bank account). Approvers are the school's active Admins (the SuperAdmins when a school has none).
+- **Payments:** families pay by bank transfer (giving the reference) or at the office, and the office confirms; card payments need a payment provider, which is not built in yet.
+
 ## 10. Operational Workflows
 
 ### 10.1 New Department Onboarding

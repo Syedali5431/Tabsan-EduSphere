@@ -230,7 +230,7 @@ const glossary = [
   const logoMark = await sharp(fs.readFileSync(LOGO_DIR + '/tabsan-mark.png')).resize({ width: 96 }).png().toBuffer();
   const hero = await loadImage(resolveImage('testadmin:Departments'));
   const today = '29 November 2026';
-  const VERSION = '1.9';
+  const VERSION = '2.0';
 
   const band = (children, padTop, padBottom) => new d.Table({
     width: { size: BODY_W, type: d.WidthType.DXA }, columnWidths: [BODY_W],
@@ -258,7 +258,7 @@ const glossary = [
 
   const docInfo = [
     new d.Paragraph({ heading: d.HeadingLevel.HEADING_1, pageBreakBefore: true, children: [new d.TextRun('About This Manual')] }),
-    para('This manual describes Tabsan EduSphere as of 2 December 2026, including single sign-on, the online learning features (course modules, quizzes and question banks, the grading workspace, peer review, similarity checking, learning outcomes, live classes, external tools and SCORM packages), languages, phone notifications, the integration settings, and the features added since version 1.6 (version 1.8 added screenshots of the content editor, video captions and questions, Google and Microsoft documents and the first screens of the app; version 1.9 adds the AI tools with a free local model, the AI Assistant, the lesson planner and absence alerts): the content editor and AI tools for teachers, course copy, templates and course files, wikis, glossaries, databases and branching lessons, video captions and questions, badges, certificates and portfolios, the course catalogue, school news, events and forms, bookings, house points, pastoral care, message safeguarding, Students at Risk, the Report Builder and the mobile app. Screenshots were captured from the live application using the demonstration data sets.'),
+    para('This manual describes Tabsan EduSphere as of 2 December 2026, including single sign-on, the online learning features (course modules, quizzes and question banks, the grading workspace, peer review, similarity checking, learning outcomes, live classes, external tools and SCORM packages), languages, phone notifications, the integration settings, and the features added since version 1.6 (version 1.8 added screenshots of the content editor, video captions and questions, Google and Microsoft documents and the first screens of the app; version 1.9 added the AI tools with a free local model, the AI Assistant, the lesson planner and absence alerts; version 2.0 adds medical records and alerts, and excursions with approval, consent and payment): the content editor and AI tools for teachers, course copy, templates and course files, wikis, glossaries, databases and branching lessons, video captions and questions, badges, certificates and portfolios, the course catalogue, school news, events and forms, bookings, house points, absence alerts, medical records, excursions, pastoral care, message safeguarding, Students at Risk, the Report Builder and the mobile app. Screenshots were captured from the live application using the demonstration data sets.'),
     dataTable(['Item', 'Detail'], [
       ['Product', 'Tabsan EduSphere Campus Portal'],
       ['Document', 'User Manual'],

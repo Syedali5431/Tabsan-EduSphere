@@ -450,6 +450,33 @@ public sealed class EduSphereClient
     public Task<AbsenceNoticeItem?> ExplainAbsenceAsync(Guid id, string reason, string? note, CancellationToken ct = default)
         => SendAsync<AbsenceNoticeItem>(HttpMethod.Post, $"api/v1/absences/{id}/explain", new { reason, note }, false, ct);
 
+    // ── Medical details (parents: their children's) ─────────────────────────────────────────
+
+    public Task<MedicalRecordItem?> GetMedicalRecordAsync(Guid studentProfileId, CancellationToken ct = default)
+        => GetAsync<MedicalRecordItem>($"api/v1/medical/students/{studentProfileId}", ct);
+
+    /// <summary>The family doctor and anything else the school should know.</summary>
+    public Task<MedicalRecordItem?> SaveMedicalProfileAsync(Guid studentProfileId, string? doctorName, string? doctorPhone, string? notes, CancellationToken ct = default)
+        => SendAsync<MedicalRecordItem>(HttpMethod.Put, $"api/v1/medical/students/{studentProfileId}/profile", new { doctorName, doctorPhone, notes }, false, ct);
+
+    /// <summary>A parent adds a condition or allergy (kind Condition/Allergy; severity Mild, Moderate, Severe, LifeThreatening).</summary>
+    public Task<MedicalRecordItem?> AddMedicalConditionAsync(Guid studentProfileId, string kind, string name, string severity, string? symptoms, string? carePlan, CancellationToken ct = default)
+        => SendAsync<MedicalRecordItem>(HttpMethod.Post, $"api/v1/medical/students/{studentProfileId}/conditions", new { kind, name, severity, symptoms, carePlan }, false, ct);
+
+    public Task<MedicalRecordItem?> AddMedicationAsync(Guid studentProfileId, string name, string? dosage, string? instructions, bool heldAtSchool, DateTime? expiresOn, CancellationToken ct = default)
+        => SendAsync<MedicalRecordItem>(HttpMethod.Post, $"api/v1/medical/students/{studentProfileId}/medications", new { name, dosage, instructions, heldAtSchool, expiresOn }, false, ct);
+
+    // ── Excursions (parents) ────────────────────────────────────────────────────────────────
+
+    public async Task<List<FamilyExcursionItem>> GetFamilyExcursionsAsync(CancellationToken ct = default)
+        => await GetAsync<List<FamilyExcursionItem>>("api/v1/excursions/family", ct) ?? [];
+
+    /// <summary>Consent (or not) with the payment in the same step: payMethod BankTransfer (with the reference) or AtOffice.</summary>
+    public Task<FamilyExcursionItem?> AnswerExcursionAsync(Guid excursionId, Guid studentProfileId, bool consent, string? signedName, string? note, bool medicalConfirmed,
+        string? payMethod, string? reference, CancellationToken ct = default)
+        => SendAsync<FamilyExcursionItem>(HttpMethod.Post, $"api/v1/excursions/{excursionId}/answer",
+            new { studentProfileId, consent, signedName, note, medicalConfirmed, payMethod, reference }, false, ct);
+
     /// <summary>Teachers: writes a pastoral note about a student in their class (praise, a concern or a note).</summary>
     public Task WritePastoralNoteAsync(Guid offeringId, Guid studentProfileId, string tone, string kind, string summary, string? details, bool shareWithFamily, CancellationToken ct = default)
         => SendAsync<object>(HttpMethod.Post, "api/v1/pastoral/records", new

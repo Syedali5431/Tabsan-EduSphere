@@ -16,6 +16,10 @@ const strips = [
   ['sign-in-and-home', ['start.png', 's-home.png', 'p-home.png']],
   // Absence alerts: the parent's list and explaining an absence.
   ['absences', ['p-absences.png', 'p-explain-filled.png']],
+  // Medical details: the child's page, what the school knows, and a parent adding an allergy.
+  ['medical', ['app-child.png', 'app-medical.png', 'app-add-medical.png']],
+  // Excursions: the family's trips, one trip, and consent with the payment in one step.
+  ['excursions', ['app-excursions.png', 'app-excursion-answer.png', 'app-excursion-consent.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

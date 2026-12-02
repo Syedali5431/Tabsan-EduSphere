@@ -11,7 +11,7 @@ namespace Tabsan.EduSphere.UnitTests;
 /// staff), who may write and manage, scheduled news announced once, event replies with guests and places, forms answered
 /// per child by either parent, questions locked once answered, tracking, reminders and the CSV export.
 /// </summary>
-public class CommunityTests
+public partial class CommunityTests
 {
     private static readonly DateTime Now = new(2026, 11, 28, 9, 0, 0, DateTimeKind.Utc);
     private static readonly Guid School = Guid.NewGuid(), OtherSchool = Guid.NewGuid(), Gulberg = Guid.NewGuid(), Dha = Guid.NewGuid(),

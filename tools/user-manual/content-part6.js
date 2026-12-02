@@ -144,6 +144,42 @@ module.exports = [
         figs: [['flow:school-admin/10', 'Absence Explanations: a parent\'s reason waiting for the school'], ['flow:school-app/6', 'In the app: a child\'s absence and explaining it']],
       },
       {
+        title: 'Medical records and medical alerts', roles: 'Admin (records); Faculty (alerts); Parent (in the app)', index: ['Medical records', 'Medical alerts', 'Allergies', 'Sick bay', 'Medicines'],
+        intro: [
+          '**Medical Records** keeps what the school needs to know about each student\'s health: **conditions and allergies** (how serious they are, the signs to look out for and what staff should do — needed for anything severe or life-threatening), **medicines** (dose, when and how they are given, whether the school keeps a supply, and the expiry date), the **family doctor**, and **sick-bay visits**.',
+          'The list on the left shows the students with medical information; a search finds any student. Entries a parent added in the app are marked **From a parent, not checked yet** and the student shows **To check** until an admin clicks **Mark as checked**. The box below lists medicines the school keeps that expire within 30 days; families are told automatically 14 days before.',
+          'Recording a **sick-bay visit** (when, why the student came, what was done and how it ended) tells the parents straight away.',
+          'Teachers open **Medical Alerts**: only the allergies, conditions that need attention and medicines kept at school of the students they teach, with what to do — never the full history. The same alerts appear on each excursion\'s families list and roll.',
+          'Parents open **Children**, choose the child and tap **Medical details**: they see what the school knows, keep the doctor\'s details up to date and add a condition, allergy or medicine with **Add a condition, allergy or medicine**. They can change what they added until the school checks it.',
+        ],
+        steps: [
+          'Open **Medical Records** and choose a student (or find one by name or registration number).',
+          'Use **Add a condition or allergy** or **Add a medicine**; **Change** and **Remove** edit what is there.',
+          'Check what parents added with **Mark as checked**.',
+          'Record a visit under **Sick-bay visits** and click **Record the visit and tell the family**.',
+        ],
+        figs: [['flow:school-admin/11', 'Medical Records: a student\'s allergies, conditions, medicines and visits'], ['flow:school-teacher/18', 'Medical Alerts for a teacher'], ['flow:school-app/7', 'In the app: a child\'s medical details and adding an allergy']],
+        tips: ['Medical details are sensitive: every look at a record and every change is written to the audit log, and they are never given to the AI features.', 'Teachers cannot open Medical Records; give the nurse or office the Admin role if they keep the records.'],
+      },
+      {
+        title: 'Excursions: approval, consent and payment', roles: 'Faculty (plan); Admin (approve, payments); Parent (consent, in the app)', index: ['Excursions', 'Permission slips', 'Consent', 'Excursion payments', 'Approval steps'],
+        intro: [
+          'An excursion is planned for an **event** (Events, category Excursion), which gives its date, place and who goes: the students of the class, year level or campus the event is for. The plan adds what students will learn, the **risk assessment**, transport, supervising staff, the **cost per student** and when payment is due, and the words parents agree to.',
+          'The plan goes through the school\'s **approval steps** in order (by default Head of department, then Principal). Each step is decided by an administrator — never by the teacher who planned it, and each step by someone different. **Do not approve** needs a reason; the teacher changes the plan and sends it again.',
+          'Once the last step says yes, the parents are told. In the app (**School › Excursions**, or **Children › Excursions**) they read the plan and, in one step, give consent (typing their name as a signature and confirming the school has the child\'s current medical details) and say how they pay: **I paid by bank transfer** with the reference, or **I will pay at the school office**. They can change their answer until the excursion starts.',
+          'The excursion\'s page shows how many consented, how many have not answered, who is cleared to go and what was collected. The office clicks **Confirm paid** (a transfer), **Mark paid** (cash) or **Waive**. **Remind families who have not answered or paid** sends a reminder (at most once an hour).',
+          'On the day, **Roll on the day** lists only the students who are cleared (consent given and nothing left to pay) with their medical alerts and what to do; mark each **Here** or **Not here**. **Download (CSV)** gives the whole list to print or take along.',
+        ],
+        steps: [
+          'Create the event in **Events** for the class going (Excursion category).',
+          'Open **Excursions**, click **Plan an excursion**, choose the event, fill in the plan and **Save the plan**.',
+          'Click **Send for approval**. Approvers are told; each decides with **Approve** or **Do not approve**.',
+          'Follow the families\' answers and payments on the excursion\'s page, then take the roll on the day.',
+        ],
+        figs: [['flow:school-admin/12', 'Excursions'], ['flow:school-admin/13', 'An excursion waiting for approval'], ['flow:school-admin/14', 'Families\' consent, payments and the roll'], ['flow:school-app/8', 'In the app: excursions, one trip, and consent with the payment']],
+        tips: ['Cancelling an approved excursion tells the families; the office refunds payments outside EduSphere.', 'The SuperAdmin sets the approval steps, whether one person may decide two steps, and the payment instructions families see (Excursions settings in the Installation Guide). Card payments need a payment provider, which is not part of EduSphere yet.'],
+      },
+      {
         title: 'House points', roles: 'Admin (houses); Faculty (points); Student, Parent (see)', index: ['House points', 'Houses'],
         intro: [
           'Admins add the school\'s houses (name, colour, motto) with **Add the house** and put students in them, by registration number or with **Sort the students without a house evenly**. Staff give or take points with a reason, to students of a class or to a whole house. The page shows the leaderboard and the latest points; a teacher can remove points they gave.',

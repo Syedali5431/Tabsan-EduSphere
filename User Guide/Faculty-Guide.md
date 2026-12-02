@@ -361,6 +361,12 @@ SCORM 2004 packages with **sequencing** rules set their own order: the package d
 - **Absence Explanations:** parents are told the same day when you mark their child absent or late (after 30 minutes, so you can correct a slip first) and explain it in the app. Open **Absence Explanations**, then **Waiting for you**: **Accept** makes the day's absences excused; **Not accepted** keeps them as they are.
 - **AI Assistant** (bottom right): ask how to do something in EduSphere — it answers from the user guides and names the real menus and buttons.
 
+## 10.13b Medical alerts and excursions (Plan M19.4–M19.5)
+
+- **Medical Alerts:** the allergies, conditions that need attention and medicines kept at school of the students you teach, with what to do in an emergency. Keep it to yourself; the full medical record is kept by the school's administrators.
+- **Excursions:** first create the event in **Events** (category Excursion) for the class going. Then **Excursions › Plan an excursion**: choose the event, write what students will learn, the **risk assessment**, transport, supervising staff and ratio, the cost per student and when payment is due, and **Save the plan**. **Send for approval** when it is ready: administrators decide the school's steps in order (by default Head of department, then Principal). If a step says no, you are told why; change the plan and send it again.
+- Once approved, families give consent and pay in the app. The trip's page shows who has answered and paid; you can **Remind families who have not answered or paid** and record cash with **Mark paid**. On the day, **Roll on the day** lists only the students who are cleared, with their medical alerts and what to do — mark each **Here** or **Not here**, or **Download (CSV)** to print it.
+
 ## 10.14 Students at risk, reports and pastoral care (Plan M17, M18)
 
 - **Students at Risk** lists your courses with students at high (50+) and medium (25+) risk from attendance, missing work, marks, falling marks, inactivity and late work. Open a course to see the reasons, **Message** the student or write a **Pastoral note**, and mark them **Followed up** with a note (reminders stop until the risk rises). You are told when a student becomes high risk.

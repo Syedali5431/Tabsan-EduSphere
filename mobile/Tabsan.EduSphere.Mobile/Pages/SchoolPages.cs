@@ -78,6 +78,13 @@ public sealed class SchoolPage : ContentPage
 		bookingsButton.IsVisible = vm.ShowsBookings;
 		bookingsButton.Clicked += async (_, _) => await Navigation.PushAsync(new BookingsPage(new BookingsViewModel(client), client));
 		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SchoolViewModel.BookingsButtonText)) bookingsButton.Text = vm.BookingsButtonText; };
+		// Parents: excursions to give consent for (and pay).
+		var excursionsButton = Ui.Secondary(vm.ExcursionsButtonText);
+		excursionsButton.AutomationId = "school-excursions";
+		excursionsButton.Margin = new Thickness(16, 4, 16, 0);
+		excursionsButton.IsVisible = vm.ShowsExcursions;
+		excursionsButton.Clicked += async (_, _) => await Navigation.PushAsync(new ExcursionsPage(new ExcursionsViewModel(client), client));
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SchoolViewModel.ExcursionsButtonText)) excursionsButton.Text = vm.ExcursionsButtonText; };
 		// The house and its points (a parent: each child's).
 		var houses = Ui.Small();
 		houses.Margin = new Thickness(16, 6, 16, 0);
@@ -109,7 +116,7 @@ public sealed class SchoolPage : ContentPage
 		var lists = new Grid { Children = { news, events, forms, wellbeing } };
 		var refresh = new RefreshView { Content = lists, Command = vm.LoadCommand };
 		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));
-		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, bookingsButton, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
+		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, bookingsButton, excursionsButton, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
 		Ui.ApplyDirection(this);
 	}
 

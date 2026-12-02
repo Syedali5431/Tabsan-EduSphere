@@ -224,6 +224,8 @@ public sealed partial class MobileService : IMobileService
                 NotificationType.SchoolNews => "school",
                 NotificationType.Pastoral => "wellbeing",
                 NotificationType.Bookings => "bookings",
+                NotificationType.Health => "children",
+                NotificationType.Excursions => "school",
                 _ => "notifications"
             }
         });

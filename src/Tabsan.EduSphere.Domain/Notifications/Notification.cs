@@ -45,7 +45,13 @@ public enum NotificationType
     StudentsAtRisk = 12,
 
     /// <summary>Bookings: a parent–teacher interview or office-hours time booked, moved, cancelled or coming up.</summary>
-    Bookings = 13
+    Bookings = 13,
+
+    /// <summary>Health: a sick-bay visit, or a medicine the school keeps that runs out soon.</summary>
+    Health = 14,
+
+    /// <summary>Excursions: approval steps for staff, consent and payment requests and reminders for families.</summary>
+    Excursions = 15
 }
 
 /// <summary>

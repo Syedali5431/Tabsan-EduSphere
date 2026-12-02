@@ -1819,6 +1819,52 @@ Tip: A student without a linked parent still appears on the page, marked "No par
 
 Tip: The SuperAdmin can change the wait, leave out late arrivals or turn the alerts off (AbsenceAlerts settings in the Installation Guide).
 
+### Medical records and medical alerts
+
+For: Admin (records); Faculty (alerts); Parent (in the app).
+
+**Medical Records** keeps what the school needs to know about each student's health: **conditions and allergies** (how serious they are, the signs to look out for and what staff should do — needed for anything severe or life-threatening), **medicines** (dose, when and how they are given, whether the school keeps a supply, and the expiry date), the **family doctor**, and **sick-bay visits**.
+
+The list on the left shows the students with medical information; a search finds any student. Entries a parent added in the app are marked **From a parent, not checked yet** and the student shows **To check** until an admin clicks **Mark as checked**. The box below lists medicines the school keeps that expire within 30 days; families are told automatically 14 days before.
+
+Recording a **sick-bay visit** (when, why the student came, what was done and how it ended) tells the parents straight away.
+
+Teachers open **Medical Alerts**: only the allergies, conditions that need attention and medicines kept at school of the students they teach, with what to do — never the full history. The same alerts appear on each excursion's families list and roll.
+
+Parents open **Children**, choose the child and tap **Medical details**: they see what the school knows, keep the doctor's details up to date and add a condition, allergy or medicine with **Add a condition, allergy or medicine**. They can change what they added until the school checks it.
+
+1. Open **Medical Records** and choose a student (or find one by name or registration number).
+2. Use **Add a condition or allergy** or **Add a medicine**; **Change** and **Remove** edit what is there.
+3. Check what parents added with **Mark as checked**.
+4. Record a visit under **Sick-bay visits** and click **Record the visit and tell the family**.
+
+Tip: Medical details are sensitive: every look at a record and every change is written to the audit log, and they are never given to the AI features.
+
+Tip: Teachers cannot open Medical Records; give the nurse or office the Admin role if they keep the records.
+
+### Excursions: approval, consent and payment
+
+For: Faculty (plan); Admin (approve, payments); Parent (consent, in the app).
+
+An excursion is planned for an **event** (Events, category Excursion), which gives its date, place and who goes: the students of the class, year level or campus the event is for. The plan adds what students will learn, the **risk assessment**, transport, supervising staff, the **cost per student** and when payment is due, and the words parents agree to.
+
+The plan goes through the school's **approval steps** in order (by default Head of department, then Principal). Each step is decided by an administrator — never by the teacher who planned it, and each step by someone different. **Do not approve** needs a reason; the teacher changes the plan and sends it again.
+
+Once the last step says yes, the parents are told. In the app (**School › Excursions**, or **Children › Excursions**) they read the plan and, in one step, give consent (typing their name as a signature and confirming the school has the child's current medical details) and say how they pay: **I paid by bank transfer** with the reference, or **I will pay at the school office**. They can change their answer until the excursion starts.
+
+The excursion's page shows how many consented, how many have not answered, who is cleared to go and what was collected. The office clicks **Confirm paid** (a transfer), **Mark paid** (cash) or **Waive**. **Remind families who have not answered or paid** sends a reminder (at most once an hour).
+
+On the day, **Roll on the day** lists only the students who are cleared (consent given and nothing left to pay) with their medical alerts and what to do; mark each **Here** or **Not here**. **Download (CSV)** gives the whole list to print or take along.
+
+1. Create the event in **Events** for the class going (Excursion category).
+2. Open **Excursions**, click **Plan an excursion**, choose the event, fill in the plan and **Save the plan**.
+3. Click **Send for approval**. Approvers are told; each decides with **Approve** or **Do not approve**.
+4. Follow the families' answers and payments on the excursion's page, then take the roll on the day.
+
+Tip: Cancelling an approved excursion tells the families; the office refunds payments outside EduSphere.
+
+Tip: The SuperAdmin sets the approval steps, whether one person may decide two steps, and the payment instructions families see (Excursions settings in the Installation Guide). Card payments need a payment provider, which is not part of EduSphere yet.
+
 ### House points
 
 For: Admin (houses); Faculty (points); Student, Parent (see).

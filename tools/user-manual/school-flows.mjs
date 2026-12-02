@@ -43,6 +43,12 @@ const ids = {};
   ids.homework2 = (homework.items ?? homework).find(a => a.title === 'Homework 2: Word problems')?.id;
   const quizzes = await get('tmsgul.maths', `quiz/by-offering/${ids.offering}`) ?? [];
   ids.practiceQuiz = (quizzes.items ?? quizzes).find(q => q.title === 'Practice quiz: fractions')?.quizId;
+  // Medical records and excursions (made on the demo copy: a museum trip families answered, a planetarium trip waiting for approval).
+  const children = await get('demo.parent', 'mobile/children') ?? [];
+  ids.fatima = children.find(c => (c.name ?? '').includes('Fatima'))?.studentProfileId;
+  const trips = await get('demo.admin', 'excursions') ?? [];
+  ids.trip = trips.find(t => t.title === 'Lahore Museum maths trail')?.id;
+  ids.tripWaiting = trips.find(t => t.title === 'Planetarium visit')?.id;
   console.log('ids', ids);
 }
 
@@ -113,6 +119,8 @@ const flows = [
         await p.selectOption('#plan-offering', { label: 'Mathematics (Class 9)' }).catch(() => {});
         await p.waitForLoadState('networkidle');
       }, top('#plan-topic')], shot: 'lesson-planner', caption: 'The lesson planner: a timed plan from a topic and notes, ready to save as a page in a course module.', full: true },
+    { do: [go('/Portal/MedicalAlerts')], shot: 'medical-alerts', caption: 'Medical Alerts: what a teacher needs to know about the students they teach, and what to do.' },
+    { do: [go(i => `/Portal/Excursions?id=${i.trip}`), top('#roll')], shot: 'excursion-roll', caption: 'The roll on the day: students cleared to go, with their medical alerts.' },
   ]),
   flow('school-admin', 'demo.admin', [
     { do: [go('/Portal/News')], shot: 'news', caption: 'School News: posts for the whole school, a campus, a year level or one class.' },
@@ -125,6 +133,10 @@ const flows = [
     { do: [go('/Portal/MessageSafeguarding')], shot: 'safeguarding', caption: 'Message Safeguarding: reported and flagged messages, the watch words, and paused messaging.' },
     { do: [go('/Portal/Pastoral')], shot: 'pastoral', caption: 'Pastoral Care: notes by class, follow-ups due, and check-ins waiting for someone.' },
     { do: [go('/Portal/Absences?status=Explained')], shot: 'absences', caption: 'Absence Explanations: the families\' reasons, waiting for the school to accept them (the day then counts as excused) or not.', full: true },
+    { do: [go(i => `/Portal/MedicalRecords?student=${i.fatima}`)], shot: 'medical-records', caption: 'Medical Records: a student\'s conditions, allergies, medicines and sick-bay visits.', full: true },
+    { do: [go('/Portal/Excursions')], shot: 'excursions', caption: 'Excursions: each trip\'s approval and how many families have answered and paid.' },
+    { do: [go(i => `/Portal/Excursions?id=${i.tripWaiting}`)], shot: 'excursion-approve', caption: 'An excursion waiting for approval: the plan, the steps, and the decision.', full: true },
+    { do: [go(i => `/Portal/Excursions?id=${i.trip}`), top('#families')], shot: 'excursion-families', caption: 'Families\' consent and payments, with the office confirming a bank transfer.', full: true },
   ]),
   flow('school-student', 'tmsgul.c9s1', [
     { do: [go('/Portal/CourseCatalog')], shot: 'catalogue', caption: 'The Course Catalogue: courses open for enrolment, and joining with a code.' },
@@ -144,12 +156,15 @@ const results = {};
 for (const f of flows) {
   if (only !== 'all' && only !== f.name) continue;
   const dir = `flows/${f.name}`;
-  fs.rmSync(dir, { recursive: true, force: true });
+  // FROM_STEP=n retakes only steps n and later of one flow, keeping the earlier screenshots.
+  const from = Number(process.env.FROM_STEP ?? 1);
+  if (from <= 1) fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   const { ctx, page } = await session(f.user);
   results[f.name] = { user: f.user, steps: [] };
   let n = 1;
   for (const st of f.steps) {
+    if (n < from) { const file = `${dir}/${String(n++).padStart(2, '0')}-${st.shot}.png`; results[f.name].steps.push({ file, caption: st.caption, error: null, kept: true }); continue; }
     let error = null;
     for (const a of st.do) { try { await a(page); } catch (e) { error = String(e).split('\n')[0]; break; } }
     await page.waitForLoadState('networkidle').catch(() => {});

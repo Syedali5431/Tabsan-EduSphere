@@ -678,7 +678,8 @@
   "Views/Portal/PastoralStudent.cshtml",
   "Views/Portal/StudyPlanDetail.cshtml",
   "Views/Portal/_ModuleItemsEditor.cshtml",
-  "Views/Shared/Components/ExternalTools/Default.cshtml"
+  "Views/Shared/Components/ExternalTools/Default.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Add Building": [
   "Views/Portal/Buildings.cshtml"
@@ -732,6 +733,9 @@
  "Add a comment…": [
   "wwwroot/js/submission-viewer.js"
  ],
+ "Add a condition or allergy": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "Add a deployment for": [
   "Views/Portal/LtiTools.cshtml"
  ],
@@ -740,6 +744,9 @@
  ],
  "Add a material or relax your filters to view existing content.": [
   "Views/Portal/CourseMaterial.cshtml"
+ ],
+ "Add a medicine": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Add a question": [
   "Views/Portal/EditForm.cshtml",
@@ -1166,6 +1173,9 @@
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/TimetableTeacher.cshtml"
  ],
+ "All excursions": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "All existing modules target this mode.": [
   "Views/Portal/InstitutionPolicy.cshtml"
  ],
@@ -1229,6 +1239,14 @@
   "Views/Portal/Attendance.cshtml",
   "Views/Portal/GenerateCertificates.cshtml",
   "Views/Portal/Results.cshtml"
+ ],
+ "Allergies, conditions that need attention and medicines kept at school for the students you teach, with what to do. Keep this to yourself: it is shared with staff so they can keep students safe.": [
+  "Views/Portal/MedicalAlerts.cshtml"
+ ],
+ "Allergy": [
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/_MedicalConditionFields.cshtml",
+  "Views/Portal/MedicalAlerts.cshtml"
  ],
  "Allow the tool to read the class list": [
   "Views/Portal/LtiTools.cshtml"
@@ -1394,6 +1412,9 @@
  "Anyone with this link sees the portfolio. Choose another option to turn the link off; sharing by link again makes a new one.": [
   "Views/Portal/Portfolio.cshtml"
  ],
+ "Anything else the school should know": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "Anything the school should know (optional)": [
   "Views/Portal/MessageThread.cshtml"
  ],
@@ -1453,15 +1474,22 @@
  "Apply to every quiz in this course": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
+ "Approval": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Approval History": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
+ ],
+ "Approval steps at your school: {0}.": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Approve": [
   "Views/Portal/Activity.cshtml",
   "Views/Portal/Fyp.cshtml",
   "Views/Portal/GraduationApplicationDetail.cshtml",
   "Views/Portal/GraduationApplications.cshtml",
-  "Views/Portal/Results.cshtml"
+  "Views/Portal/Results.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Approve Completion": [
   "Views/Portal/Fyp.cshtml"
@@ -1470,13 +1498,17 @@
   "Views/Portal/GraduationApplications.cshtml"
  ],
  "Approved": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Approved modification request correction.": [
   "Controllers"
  ],
  "Approved.": [
   "Controllers"
+ ],
+ "Approved: families asked": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Approver": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
@@ -1596,6 +1628,9 @@
  ],
  "At risk since {0}": [
   "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "At the office": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Attach a file or add submission text before submitting.": [
   "Controllers"
@@ -1792,6 +1827,9 @@
  "Bachelor": [
   "Views/Portal/ReportDegreeCertificate.cshtml"
  ],
+ "Back": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Back to Dashboard": [
   "Views/Portal/DashboardSettings.cshtml",
   "Views/Portal/PortalCapabilityMatrix.cshtml"
@@ -1859,6 +1897,9 @@
  ],
  "Bank": [
   "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Bank transfer": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Base body text size.": [
   "Views/Portal/DashboardSettings.cshtml"
@@ -1946,6 +1987,9 @@
  ],
  "Bring in the latest changes": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Bring: {0}": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Bringing in the changes…": [
   "Views/Portal/CourseCopy.cshtml"
@@ -2170,6 +2214,9 @@
  "Cancel the event": [
   "Views/Portal/EventReplies.cshtml"
  ],
+ "Cancel the excursion": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Cancel this booking?": [
   "Views/Portal/BookingSchedule.cshtml",
   "Views/Portal/Bookings.cshtml"
@@ -2188,7 +2235,8 @@
   "Views/Portal/AcademicCalendar.cshtml",
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
-  "wwwroot/js/calendar.js"
+  "wwwroot/js/calendar.js",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Cannot reach the API at {0}. Make sure the API is running.": [
   "Controllers"
@@ -2264,7 +2312,8 @@
   "Views/Portal/ReportBuilderRun.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml",
-  "Views/Shared/_LanguageSwitcher.cshtml"
+  "Views/Shared/_LanguageSwitcher.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Change Password": [
   "Views/Portal/UserSettings.cshtml"
@@ -2467,6 +2516,9 @@
  "Choose a student or group and a due date.": [
   "Controllers"
  ],
+ "Choose a student to see or change their medical record.": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "Choose a time": [
   "Views (inline expressions)",
   "Views/Portal/Bookings.cshtml"
@@ -2579,6 +2631,9 @@
  "Clear formatting": [
   "wwwroot/js/rich-editor.js"
  ],
+ "Cleared to go": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Click": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
@@ -2653,7 +2708,9 @@
   "Views/Portal/Wellbeing.cshtml",
   "Views/Portal/WikiPage.cshtml",
   "Views/Portal/Absences.cshtml",
-  "Views/Portal/LessonPlanner.cshtml"
+  "Views/Portal/LessonPlanner.cshtml",
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Close AI assistant": [
   "Views/Shared/ChatPanel.cshtml",
@@ -2702,6 +2759,12 @@
  ],
  "Collect your best work, what you learned and your badges. Keep a portfolio to yourself, share it with your teachers, or share it by link.": [
   "Views/Portal/Portfolios.cshtml"
+ ],
+ "Collected": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Collected by the family": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "College": [
   "Views/Portal/AdminUsers.cshtml",
@@ -2806,7 +2869,15 @@
   "Views/Portal/PastoralStudent.cshtml"
  ],
  "Condition": [
-  "Views/Portal/ReportBuilderEdit.cshtml"
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/_MedicalConditionFields.cshtml"
+ ],
+ "Conditions and allergies": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Conditions, allergies and what to do, medicines with their expiry dates, the family doctor and sick-bay visits. Teachers see only the alerts for the students they teach; families see and add to their own child's record in the app. Every look and change is recorded in the audit log, and medical details are never given to the AI.": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Confidential": [
   "Views/Portal/PastoralStudent.cshtml"
@@ -2879,7 +2950,10 @@
   "Views/Portal/ViewQuizzes.cshtml",
   "Views/Portal/Wellbeing.cshtml",
   "Views/Portal/Absences.cshtml",
-  "Views/Portal/LessonPlanner.cshtml"
+  "Views/Portal/LessonPlanner.cshtml",
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/MedicalAlerts.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Configure API connection on Dashboard first.": [
   "Controllers"
@@ -2901,6 +2975,9 @@
  ],
  "Confirm new password": [
   "Views/Portal/UserSettings.cshtml"
+ ],
+ "Confirm paid": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Confirm setup": [
   "Views/Portal/TwoFactorSettings.cshtml"
@@ -2928,6 +3005,12 @@
  ],
  "Connection settings": [
   "Views/Portal/Dashboard.cshtml"
+ ],
+ "Consent": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Consent given": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Contact with family": [
   "Views (inline expressions)"
@@ -3035,6 +3118,12 @@
  ],
  "Correction reason is required for audit traceability.": [
   "Controllers"
+ ],
+ "Cost per student (0 = free)": [
+  "Views/Portal/_ExcursionPlanFields.cshtml"
+ ],
+ "Cost per student: {0}": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Could not load applications.": [
   "Controllers"
@@ -3939,8 +4028,14 @@
  "Displayed in the sidebar brand area and page titles.": [
   "Views/Portal/DashboardSettings.cshtml"
  ],
+ "Do not approve": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Do not use simple patterns like 123456, password, or qwerty.": [
   "Controllers"
+ ],
+ "Doctor's phone": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Document Management": [
   "Sidebar"
@@ -3958,12 +4053,18 @@
  "Done — this device will show EduSphere notifications.": [
   "wwwroot/js/pwa.js"
  ],
+ "Dose": [
+  "Views/Portal/_MedicationFields.cshtml"
+ ],
  "Download": [
   "Views/Portal/GenerateCertificates.cshtml",
   "Views/Portal/GraduationApplicationDetail.cshtml",
   "Views/Portal/ModuleItem.cshtml",
   "Views/Portal/ReportBuilderEdit.cshtml",
   "Views/Portal/ReportBuilderRun.cshtml"
+ ],
+ "Download (CSV)": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Download .imscc file": [
   "Views/Portal/CourseCopy.cshtml"
@@ -4031,7 +4132,8 @@
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/Quizzes.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
-  "Views/Portal/SchoolForms.cshtml"
+  "Views/Portal/SchoolForms.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Draft a rubric with AI": [
   "Views/Portal/RubricManage.cshtml"
@@ -4436,7 +4538,8 @@
  "Event": [
   "Views/Portal/AcademicCalendar.cshtml",
   "Views/Portal/SchoolEvents.cshtml",
-  "wwwroot/js/calendar.js"
+  "wwwroot/js/calendar.js",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Event not found.": [
   "Controllers"
@@ -4449,7 +4552,8 @@
   "Controllers",
   "Sidebar",
   "Views/Portal/AcademicCalendar.cshtml",
-  "Views/Portal/SchoolEvents.cshtml"
+  "Views/Portal/SchoolEvents.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Events I manage": [
   "Views/Portal/EditEvent.cshtml",
@@ -4551,7 +4655,11 @@
  ],
  "Excursion": [
   "Views/Portal/EditEvent.cshtml",
-  "Views/Portal/SchoolEvents.cshtml"
+  "Views/Portal/SchoolEvents.cshtml",
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Excursions": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Excused": [
   "Views (inline expressions)",
@@ -4567,13 +4675,23 @@
   "Controllers"
  ],
  "Expired": [
-  "Views/Portal/ApiTokens.cshtml"
+  "Views/Portal/ApiTokens.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Expires": [
   "Views/Portal/ApiTokens.cshtml"
  ],
  "Expires At": [
   "Views/Portal/LicenseUpdate.cshtml"
+ ],
+ "Expires on {0}": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Expires soon": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Expiry date": [
+  "Views/Portal/_MedicationFields.cshtml"
  ],
  "Explained — waiting for you": [
   "Views/Portal/Absences.cshtml"
@@ -4744,8 +4862,14 @@
  "Falling marks (from 4 marked pieces): the latest two 15 points or more below the earlier ones gives 10 points.": [
   "Views/Portal/_RiskModelExplained.cshtml"
  ],
+ "Families": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Families are told the same day when their child is marked absent or late, and explain it in the app. Accepting an explanation makes the day's absences count as excused.": [
   "Views/Portal/Absences.cshtml"
+ ],
+ "Family doctor": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Family reasons": [
   "Views/Portal/Absences.cshtml"
@@ -4812,6 +4936,9 @@
  ],
  "Fill in the form for this event": [
   "Views/Portal/SchoolEvents.cshtml"
+ ],
+ "Fill in the risk assessment to send it for approval.": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Filter": [
   "Views/Portal/GradingWorkspace.cshtml",
@@ -4884,7 +5011,8 @@
   "Views/Portal/Badges.cshtml",
   "Views/Portal/Pastoral.cshtml",
   "Views/Portal/PastoralNote.cshtml",
-  "Views/Portal/Portfolios.cshtml"
+  "Views/Portal/Portfolios.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Find [variables] in the question": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
@@ -4894,7 +5022,11 @@
  ],
  "Find a student": [
   "Views/Portal/Pastoral.cshtml",
-  "Views/Portal/PastoralNote.cshtml"
+  "Views/Portal/PastoralNote.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Find a student (name or registration number)": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Find active files and links published by your faculty.": [
   "Views/Portal/CourseMaterialStudent.cshtml"
@@ -4924,6 +5056,9 @@
   "Views/Portal/Activity.cshtml",
   "Views/Portal/QuizGrading.cshtml",
   "Views/Portal/ReportQuizzes.cshtml"
+ ],
+ "First create the event (its date, place and the class or year level going) in Events, for students or parents. Then plan the excursion for it here.": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "First time starts (your time)": [
   "Views/Portal/BookingSchedule.cshtml"
@@ -5003,6 +5138,9 @@
  "For {0}": [
   "Views/Portal/FillForm.cshtml"
  ],
+ "For: {0}": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Force Change Password": [
   "Views/Portal/ForceChangePassword.cshtml"
  ],
@@ -5043,7 +5181,8 @@
   "Views/Portal/_QuizQuestionEditor.cshtml"
  ],
  "Free": [
-  "Views/Portal/BookingSchedule.cshtml"
+  "Views/Portal/BookingSchedule.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Friday": [
   "Views/Portal/TimetableAdmin.cshtml"
@@ -5055,6 +5194,12 @@
  ],
  "From (UTC)": [
   "Views/Portal/AuditLogs.cshtml"
+ ],
+ "From a parent, checked": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "From a parent, not checked yet": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "From the timetable": [
   "Views/Portal/LiveClasses.cshtml"
@@ -5441,6 +5586,12 @@
  "Helping a classmate": [
   "Views/Portal/HousePoints.cshtml"
  ],
+ "Here": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Here?": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Hidden": [
   "Views/Portal/MessageReport.cshtml",
   "Views/Portal/MessageSafeguarding.cshtml",
@@ -5519,6 +5670,9 @@
  "How far each student has worked through the course modules.": [
   "Views/Portal/ModuleProgress.cshtml"
  ],
+ "How it ended": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "How it is earned:": [
   "Views/Portal/../Credentials/Verify.cshtml"
  ],
@@ -5530,6 +5684,9 @@
  ],
  "How many students of a program attained each program learning outcome — for accreditation reviews (PEC, HEC, NCAAA, ABET-style).": [
   "Views/Portal/OutcomeAttainment.cshtml"
+ ],
+ "How serious": [
+  "Views/Portal/_MedicalConditionFields.cshtml"
  ],
  "How serious?": [
   "Views/Portal/PastoralNote.cshtml"
@@ -5924,6 +6081,9 @@
  "Kept as changed in the course: {0}": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Kept at school": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "Key": [
   "Views/Portal/ModuleComposition.cshtml",
   "Views/Portal/ReportSettings.cshtml"
@@ -6221,6 +6381,12 @@
   "Sidebar",
   "Views/Portal/LicenseUpdate.cshtml",
   "Views/Shared/_Layout.cshtml"
+ ],
+ "Life-threatening": [
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/_MedicalConditionFields.cshtml",
+  "Views/Portal/MedicalAlerts.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Light bulb": [
   "Views/Portal/Badges.cshtml"
@@ -6543,6 +6709,9 @@
  "Mark again": [
   "Views (inline expressions)"
  ],
+ "Mark as checked": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "Mark as done": [
   "Views (inline expressions)"
  ],
@@ -6557,6 +6726,9 @@
  ],
  "Mark attendance now": [
   "Views (inline expressions)"
+ ],
+ "Mark paid": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Mark project as complete?": [
   "Views/Portal/Fyp.cshtml"
@@ -6698,8 +6870,32 @@
  "Medal": [
   "Views/Portal/Badges.cshtml"
  ],
+ "Medical": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Medical alerts": [
+  "Views/Portal/MedicalAlerts.cshtml"
+ ],
+ "Medical alerts and what to do": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Medical appointment": [
   "Views/Portal/Absences.cshtml"
+ ],
+ "Medical records": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Medicine": [
+  "Views/Portal/_MedicationFields.cshtml"
+ ],
+ "Medicines": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Medicines at school expiring within 30 days": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Medicines kept at school:": [
+  "Views/Portal/MedicalAlerts.cshtml"
  ],
  "Medium": [
   "Views (inline expressions)"
@@ -6784,6 +6980,12 @@
  "Midterm": [
   "Views/Portal/Results.cshtml"
  ],
+ "Mild": [
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/_MedicalConditionFields.cshtml",
+  "Views/Portal/MedicalAlerts.cshtml",
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Min Core": [
   "Views/Portal/DegreeRules.cshtml"
  ],
@@ -6853,7 +7055,11 @@
   "Views/Portal/Dashboard.cshtml"
  ],
  "Moderate": [
-  "Views (inline expressions)"
+  "Views (inline expressions)",
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/_MedicalConditionFields.cshtml",
+  "Views/Portal/MedicalAlerts.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Moderated grading (other graders give provisional grades; {0} choose the final grade)": [
   "Views/Portal/_AssignmentSettingsForm.cshtml"
@@ -7054,6 +7260,9 @@
   "Views/Portal/StudentLifecycle.cshtml",
   "Views/Portal/TenantManagement.cshtml",
   "Views/Portal/_VideoExtras.cshtml"
+ ],
+ "Name (for example asthma, peanut allergy)": [
+  "Views/Portal/_MedicalConditionFields.cshtml"
  ],
  "Name of {0}": [
   "Views/Portal/CampusManagement.cshtml",
@@ -7274,6 +7483,9 @@
  "No announcements for the selected scope.": [
   "Views/Portal/Announcements.cshtml"
  ],
+ "No answer yet": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "No applications found.": [
   "Views/Portal/GraduationApplications.cshtml"
  ],
@@ -7407,6 +7619,9 @@
  "No evidence": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
+ "No excursions yet.": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "No external tools in this course yet.": [
   "Views/Shared/Components/ExternalTools/Default.cshtml"
  ],
@@ -7476,6 +7691,9 @@
  "No materials found": [
   "Views/Portal/CourseMaterial.cshtml"
  ],
+ "No medical information has been recorded yet. Find a student to add some.": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "No messages yet. Write to a teacher, a student, a parent or the school office with New message.": [
   "Views/Portal/Messages.cshtml"
  ],
@@ -7526,7 +7744,8 @@
   "Views/Portal/Activity.cshtml"
  ],
  "No parent account": [
-  "Views/Portal/FormResponses.cshtml"
+  "Views/Portal/FormResponses.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "No parent account matches this search.": [
   "Views/Portal/ParentLinks.cshtml"
@@ -7652,6 +7871,9 @@
  "No student in this course is at risk right now.": [
   "Views/Portal/AtRiskCourse.cshtml"
  ],
+ "No student matches.": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "No student you teach or look after matches.": [
   "Views/Portal/Pastoral.cshtml"
  ],
@@ -7741,6 +7963,9 @@
  "No valid attendance entries were submitted.": [
   "Controllers"
  ],
+ "No visits yet.": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "No widgets assigned for your role.": [
   "Views/Portal/ModuleComposition.cshtml"
  ],
@@ -7755,6 +7980,9 @@
  ],
  "Nobody has started the lesson yet.": [
   "Views/Portal/Activity.cshtml"
+ ],
+ "Nobody is cleared to go yet.": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Nobody is enrolled in this course yet.": [
   "Views/Portal/Enrollments.cshtml"
@@ -7784,9 +8012,18 @@
  "None of your courses assess learning outcomes yet.": [
   "Views/Portal/MyOutcomes.cshtml"
  ],
+ "None of your students has a medical alert.": [
+  "Views/Portal/MedicalAlerts.cshtml"
+ ],
+ "None recorded.": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "None yet.": [
   "Views/Portal/AssignmentSubmission.cshtml",
   "Views/Portal/TakeQuiz.cshtml"
+ ],
+ "None. Families are told 14 days before a medicine the school keeps expires.": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Normal (16px)": [
   "Views/Portal/DashboardSettings.cshtml"
@@ -7800,6 +8037,9 @@
  ],
  "Not accepted": [
   "Views/Portal/Absences.cshtml"
+ ],
+ "Not approved": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Not assigned": [
   "Views (inline expressions)"
@@ -7911,7 +8151,10 @@
   "Views/Portal/ViewQuizzes.cshtml",
   "Views/Portal/Wellbeing.cshtml",
   "Views/Portal/Absences.cshtml",
-  "Views/Portal/LessonPlanner.cshtml"
+  "Views/Portal/LessonPlanner.cshtml",
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/MedicalAlerts.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Not connected. Open the Dashboard and configure the API connection first.": [
   "Views/Portal/UserSettings.cshtml"
@@ -7931,7 +8174,8 @@
  ],
  "Not going": [
   "Views/Portal/EventReplies.cshtml",
-  "Views/Portal/SchoolEvents.cshtml"
+  "Views/Portal/SchoolEvents.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Not graded": [
   "Views/Shared/Components/ExternalTools/Default.cshtml",
@@ -7941,6 +8185,9 @@
   "Views (inline expressions)",
   "Views/Portal/AssignmentSubmission.cshtml"
  ],
+ "Not here": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Not imported": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -7949,6 +8196,9 @@
  ],
  "Not met": [
   "Views/Portal/OutcomeAttainment.cshtml"
+ ],
+ "Not paid": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Not published": [
   "Views/Portal/AcademicCalendar.cshtml",
@@ -7962,6 +8212,9 @@
  ],
  "Not replied": [
   "Views/Portal/EventReplies.cshtml"
+ ],
+ "Not sent for approval yet. Steps: {0}.": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Not specified": [
   "Views/Portal/ParentLinks.cshtml"
@@ -8006,7 +8259,8 @@
  ],
  "Notes": [
   "Views/Portal/PastoralStudent.cshtml",
-  "Views/Portal/Payments.cshtml"
+  "Views/Portal/Payments.cshtml",
+  "Views/Portal/_MedicalConditionFields.cshtml"
  ],
  "Notes / Text Submission": [
   "Views/Portal/Assignments.cshtml"
@@ -8291,6 +8545,9 @@
  ],
  "Only students take SCORM packages; teachers use Preview.": [
   "Controllers/PortalController.Scorm.cs"
+ ],
+ "Only students with consent given and nothing left to pay are on the roll. Take this list (or the CSV) with you: it shows each student's medical alerts and what to do.": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Only teachers and admins write for the school.": [
   "Controllers"
@@ -8618,7 +8875,11 @@
   "Views/Portal/Activity.cshtml"
  ],
  "Paid": [
-  "Views/Portal/ReportPayments.cshtml"
+  "Views/Portal/ReportPayments.cshtml",
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Paid by transfer: to confirm": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Pairs": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
@@ -8755,6 +9016,9 @@
  "Paused": [
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "Payment": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Payment Analytics": [
   "Views (inline expressions)"
  ],
@@ -8769,6 +9033,12 @@
  ],
  "Payment confirmed.": [
   "Controllers"
+ ],
+ "Payment due": [
+  "Views/Portal/_ExcursionPlanFields.cshtml"
+ ],
+ "Payment due {0}": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Payment reports are available only for Admin, SuperAdmin, or Finance users.": [
   "Controllers"
@@ -8873,6 +9143,12 @@
  "Places taken": [
   "Views/Portal/EventReplies.cshtml"
  ],
+ "Plan a trip for one of your events, send it through the school's approval steps, and once it is approved families give consent and pay in one step in the app. On the day, take the roll of the students who are cleared, with their medical alerts.": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Plan an excursion": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Plan endorsed.": [
   "Controllers"
  ],
@@ -8884,6 +9160,12 @@
  ],
  "Planned Courses": [
   "Views/Portal/StudyPlanDetail.cshtml"
+ ],
+ "Planned by": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Planned by {0}": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Planning the lesson…": [
   "Views/Portal/LessonPlanner.cshtml"
@@ -9532,6 +9814,9 @@
  "Reason (sent to everyone it is for)": [
   "Views/Portal/EventReplies.cshtml"
  ],
+ "Reason (sent to families)": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Reason / Remarks": [
   "Views/Portal/Fyp.cshtml"
  ],
@@ -9568,6 +9853,12 @@
  "Recipients": [
   "Views/Portal/NewMessage.cshtml"
  ],
+ "Record the visit and tell the family": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "Recorded by": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "Recording": [
   "Views/Portal/LiveClasses.cshtml"
  ],
@@ -9579,6 +9870,9 @@
  ],
  "Redo": [
   "wwwroot/js/rich-editor.js"
+ ],
+ "Reference: {0}": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Refuse sign-in when the identity provider's role does not match the EduSphere account": [
   "Views/Portal/SsoSettings.cshtml"
@@ -9715,6 +10009,9 @@
  "Remind everyone who has not answered": [
   "Views/Portal/FormResponses.cshtml"
  ],
+ "Remind families who have not answered or paid": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Reminder": [
   "Views/Portal/AcademicDeadlines.cshtml"
  ],
@@ -9740,7 +10037,8 @@
   "Views/Portal/StudyPlanDetail.cshtml",
   "Views/Portal/_ModuleItemsEditor.cshtml",
   "Views/Portal/_PortfolioEntries.cshtml",
-  "Views/Portal/_VideoExtras.cshtml"
+  "Views/Portal/_VideoExtras.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Remove item": [
   "wwwroot/js/quiz-editor.js"
@@ -9987,6 +10285,9 @@
  "Responsive controls optimized for desktop and mobile": [
   "Views/Portal/Dashboard.cshtml"
  ],
+ "Rested, then went back to class": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "Result": [
   "Views/Portal/Fyp.cshtml"
  ],
@@ -10134,6 +10435,12 @@
  "Risk": [
   "Views (inline expressions)"
  ],
+ "Risk assessment": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Risk assessment: the risks and how they are managed": [
+  "Views/Portal/_ExcursionPlanFields.cshtml"
+ ],
  "Risk score": [
   "Views (inline expressions)",
   "Views/Portal/AtRiskCourse.cshtml"
@@ -10178,6 +10485,9 @@
  ],
  "Roll number or name": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "Roll on the day": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Room": [
   "Views/Portal/TimetableAdmin.cshtml",
@@ -10374,7 +10684,8 @@
   "Views/Portal/SsoSettings.cshtml",
   "Views/Portal/TenantManagement.cshtml",
   "Views/Portal/WikiPage.cshtml",
-  "Views/Portal/_PortfolioEntries.cshtml"
+  "Views/Portal/_PortfolioEntries.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Save Assignments": [
   "Views/Portal/Departments.cshtml"
@@ -10486,7 +10797,8 @@
   "Views/Portal/PastoralNote.cshtml"
  ],
  "Save the plan": [
-  "Views/Portal/PastoralPlan.cshtml"
+  "Views/Portal/PastoralPlan.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Save the report": [
   "Views/Portal/ReportBuilderEdit.cshtml"
@@ -11025,6 +11337,9 @@
  "Send answers": [
   "Views/Portal/FillForm.cshtml"
  ],
+ "Send for approval": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Send it as: Authorization: Bearer <token> — base address {0}/api/v1/": [
   "Views/Portal/ApiTokens.cshtml"
  ],
@@ -11057,6 +11372,9 @@
  ],
  "Sent as": [
   "Views/Portal/LibraryConfig.cshtml"
+ ],
+ "Sent to hospital": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Sent: {0} conversations, one for each student or parent.": [
   "Controllers"
@@ -11131,6 +11449,12 @@
  ],
  "Several choices": [
   "Views/Portal/EditForm.cshtml"
+ ],
+ "Severe": [
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/_MedicalConditionFields.cshtml",
+  "Views/Portal/MedicalAlerts.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Share as a template": [
   "Views/Portal/CourseCopy.cshtml"
@@ -11276,6 +11600,9 @@
   "Models/Portal/ParentLinkPageModels.cs",
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "Sick-bay visits": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "Sidebar Settings": [
   "Sidebar",
   "Views/Portal/SidebarSettings.cshtml",
@@ -11300,6 +11627,9 @@
  "Signature (typed name)": [
   "Views/Portal/EditForm.cshtml"
  ],
+ "Signed: {0}": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Signing": [
   "Views (inline expressions)"
  ],
@@ -11308,6 +11638,12 @@
  ],
  "Signing keys ({0})": [
   "Views/Portal/LtiTools.cshtml"
+ ],
+ "Signs to look out for": [
+  "Views/Portal/_MedicalConditionFields.cshtml"
+ ],
+ "Signs:": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Similarity Checking": [
   "Sidebar",
@@ -11559,7 +11895,8 @@
   "Views/Portal/TenantManagement.cshtml",
   "Views/Portal/TimetableTeacher.cshtml",
   "Views/Portal/ViewQuizzes.cshtml",
-  "Views/Portal/Absences.cshtml"
+  "Views/Portal/Absences.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Status updated for \"{0}\".": [
   "Controllers"
@@ -11626,7 +11963,8 @@
   "Views/Portal/SidebarSettings.cshtml",
   "Views/Portal/StudyPlan.cshtml",
   "Views/Portal/UserImport.cshtml",
-  "Views/Portal/Absences.cshtml"
+  "Views/Portal/Absences.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Student (Optional)": [
   "Views/Portal/Attendance.cshtml"
@@ -11793,7 +12131,8 @@
   "Views (inline expressions)"
  ],
  "Students found": [
-  "Views/Portal/Pastoral.cshtml"
+  "Views/Portal/Pastoral.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Students have handed in work, so the marks were not changed.": [
   "Views/Portal/CourseCopy.cshtml"
@@ -11855,6 +12194,9 @@
  ],
  "Students will be able to…": [
   "Views/Portal/Outcomes.cshtml"
+ ],
+ "Students with medical information": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Students write a long answer that you mark by hand.": [
   "wwwroot/js/quiz-editor.js"
@@ -12037,6 +12379,12 @@
  ],
  "Superscript": [
   "wwwroot/js/rich-editor.js"
+ ],
+ "Supervising staff and ratio": [
+  "Views/Portal/_ExcursionPlanFields.cshtml"
+ ],
+ "Supervision": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Supervisor": [
   "Views/Portal/Fyp.cshtml",
@@ -12932,6 +13280,9 @@
   "Controllers",
   "wwwroot/js/rich-editor.js"
  ],
+ "The plan": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "The plan could not be saved.": [
   "Controllers/PortalController.LessonPlanner.cs"
  ],
@@ -13056,6 +13407,9 @@
  ],
  "The school has no houses yet.": [
   "Views/Portal/HousePoints.cshtml"
+ ],
+ "The school keeps a supply": [
+  "Views/Portal/_MedicationFields.cshtml"
  ],
  "The school's badges": [
   "Views/Portal/Badges.cshtml"
@@ -13641,6 +13995,9 @@
  "To change your password, open Settings in the app.": [
   "Views/Portal/Start.cshtml"
  ],
+ "To check": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "To complete it, students must": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
  ],
@@ -13808,6 +14165,10 @@
  "Translators fill in or correct the language columns, keeping {0}, {1} … as they are.": [
   "Views/Portal/LanguageSettings.cshtml"
  ],
+ "Transport": [
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/_ExcursionPlanFields.cshtml"
+ ],
  "Travel": [
   "Views/Portal/Absences.cshtml"
  ],
@@ -13879,7 +14240,8 @@
   "Views/Portal/ReportSemesterResults.cshtml",
   "Views/Portal/SidebarSettings.cshtml",
   "Views/Portal/StudyPlanDetail.cshtml",
-  "Views/Portal/StudyPlanRecommendations.cshtml"
+  "Views/Portal/StudyPlanRecommendations.cshtml",
+  "Views/Portal/_MedicalConditionFields.cshtml"
  ],
  "Type name, registration, department, or program": [
   "Views/Portal/GenerateCertificates.cshtml"
@@ -13939,7 +14301,8 @@
   "wwwroot/js/rich-editor.js"
  ],
  "Undo": [
-  "wwwroot/js/rich-editor.js"
+  "wwwroot/js/rich-editor.js",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Unexpected response from API.": [
   "Controllers"
@@ -14306,11 +14669,18 @@
  "Visible to students": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
  ],
+ "Waiting": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Waiting for approval": [
-  "Views/Portal/Activity.cshtml"
+  "Views/Portal/Activity.cshtml",
+  "Views/Portal/Excursions.cshtml"
  ],
  "Waiting for you": [
   "Views/Portal/Absences.cshtml"
+ ],
+ "Waiting for: {0}": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Waiting list": [
   "Views/Portal/CourseCatalog.cshtml"
@@ -14318,8 +14688,14 @@
  "Waitlisted": [
   "Views (inline expressions)"
  ],
+ "Waive": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "Waive the late deduction": [
   "wwwroot/js/grading-workspace.js"
+ ],
+ "Waived": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Watch Video": [
   "Views/Portal/CourseLms.cshtml"
@@ -14382,6 +14758,9 @@
  "Wellbeing team and settings": [
   "Views/Portal/Pastoral.cshtml"
  ],
+ "Went back to class": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "What did you find?": [
   "Views/Portal/MessageReport.cshtml"
  ],
@@ -14403,6 +14782,10 @@
  "What it opens no longer exists.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "What parents agree to": [
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/_ExcursionPlanFields.cshtml"
+ ],
  "What should the AI do with all of the text?": [
   "wwwroot/js/rich-editor.js"
  ],
@@ -14413,6 +14796,13 @@
   "Views/Portal/PastoralPlan.cshtml",
   "Views/Portal/PastoralStudent.cshtml"
  ],
+ "What staff should do (needed for severe)": [
+  "Views/Portal/_MedicalConditionFields.cshtml"
+ ],
+ "What students will learn": [
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/_ExcursionPlanFields.cshtml"
+ ],
  "What the student needs, and why": [
   "Views/Portal/PastoralPlan.cshtml"
  ],
@@ -14422,12 +14812,17 @@
  "What this page supports": [
   "Views/Portal/Dashboard.cshtml"
  ],
+ "What to do:": [
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/MedicalAlerts.cshtml"
+ ],
  "What was copied": [
   "Views/Portal/CourseCopy.cshtml"
  ],
  "What was done": [
   "Views/Portal/PastoralNote.cshtml",
-  "Views/Portal/PastoralStudent.cshtml"
+  "Views/Portal/PastoralStudent.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "What was done (for the record)": [
   "Views/Portal/MessageReport.cshtml"
@@ -14448,10 +14843,14 @@
   "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/EditNews.cshtml",
   "Views/Portal/MessageSafeguarding.cshtml",
-  "Views/Portal/XapiSettings.cshtml"
+  "Views/Portal/XapiSettings.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "When (your time)": [
   "Views/Portal/PastoralNote.cshtml"
+ ],
+ "When and how it is given": [
+  "Views/Portal/_MedicationFields.cshtml"
  ],
  "When students can hand in": [
   "Views/Portal/AssignmentOptions.cshtml"
@@ -14530,7 +14929,8 @@
   "Views/Portal/_AudiencePicker.cshtml"
  ],
  "Why": [
-  "Views/Portal/MessageSafeguarding.cshtml"
+  "Views/Portal/MessageSafeguarding.cshtml",
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Why (shown after answering, optional)": [
   "Views/Portal/_VideoExtras.cshtml"
@@ -14540,6 +14940,9 @@
  ],
  "Why is it removed?": [
   "Views/Portal/PastoralStudent.cshtml"
+ ],
+ "Why the student came": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "Why:": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -14839,6 +15242,12 @@
  ],
  "Your courses": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Your decision for \"{0}\" (a reason is needed to say no)": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "Your decision is needed": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "Your details were updated.": [
   "Controllers"
@@ -15168,6 +15577,12 @@
  "every item with a requirement": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
  ],
+ "expired on {0}": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
+ "expires on {0}": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "faculty-admin-import-template.csv": [
   "Views/Portal/UserImport.cshtml"
  ],
@@ -15306,6 +15721,9 @@
  "the API address and shared secret (": [
   "Views/Portal/LiveClassSettings.cshtml"
  ],
+ "the whole school": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "their current loans from within EduSphere once the loan API URL is set.": [
   "Views/Portal/LibraryConfig.cshtml"
  ],
@@ -15369,6 +15787,9 @@
  ],
  "{0} UTC · {1} of {2} joined": [
   "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
+ "{0} alert(s)": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "{0} already enrolled": [
   "Views/Portal/Enrollments.cshtml"
@@ -15446,6 +15867,9 @@
  "{0} matching words": [
   "Views/Portal/SimilarityReport.cshtml"
  ],
+ "{0} medicine(s)": [
+  "Views/Portal/MedicalRecords.cshtml"
+ ],
  "{0} medium risk": [
   "Views/Portal/AtRiskCourse.cshtml"
  ],
@@ -15489,6 +15913,9 @@
   "Views/Portal/CourseCopy.cshtml",
   "wwwroot/js/course-copy.js"
  ],
+ "{0} of {1} consented": [
+  "Views/Portal/Excursions.cshtml"
+ ],
  "{0} of {1} done": [
   "Views/Portal/AssignmentOptions.cshtml"
  ],
@@ -15518,6 +15945,12 @@
  ],
  "{0} outcome links use another course's own outcomes. Align the work with this course's outcomes.": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "{0} paid, {1} to confirm": [
+  "Views/Portal/Excursions.cshtml"
+ ],
+ "{0} parent(s) told": [
+  "Views/Portal/MedicalRecords.cshtml"
  ],
  "{0} parts — students move between them with the contents list beside the player.": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
@@ -15594,6 +16027,9 @@
  ],
  "{0} total": [
   "Views/Portal/AdminUsers.cshtml"
+ ],
+ "{0} transfer(s) to confirm": [
+  "Views/Portal/Excursions.cshtml"
  ],
  "{0} unread": [
   "Views/Portal/Notifications.cshtml"

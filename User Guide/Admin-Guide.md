@@ -515,6 +515,12 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - **Lesson Planner** and the AI buttons need an AI provider; a free local model works (see the SuperAdmin Guide, 9.17).
 - The **AI Assistant** answers questions about using EduSphere from these guides; admins get the admin and teacher guides as well as the general ones.
 
+## Medical records and excursions (Plan M19.4–M19.5)
+
+- **Medical Records:** choose a student (or find one by name or registration number) to keep their conditions and allergies (how serious, the signs, what staff should do — needed for severe and life-threatening ones), medicines (dose, when and how, whether the school keeps a supply, expiry date), the family doctor and sick-bay visits. **Record the visit and tell the family** tells the parents at once. What parents add in the app is marked **From a parent, not checked yet** until you click **Mark as checked**. Medicines the school keeps that expire within 30 days are listed on the left; families are told 14 days before. Every look at a record and every change goes into the audit log; medical details never go to the AI.
+- **Medical Alerts:** the allergies, conditions that need attention and medicines kept at school of every student who has any, with what to do. Teachers see the same for the students they teach (they cannot open Medical Records).
+- **Excursions:** teachers plan a trip for an event; you decide the approval steps (**Approve**, or **Do not approve** with a reason). You cannot decide a step for a trip you planned, nor two steps of the same trip — another administrator (or the SuperAdmin) decides the next one. Once approved, parents give consent and pay in the app; on the trip's page **Confirm paid** a bank transfer, **Mark paid** cash at the office, or **Waive** the cost. **Remind families who have not answered or paid**, **Download (CSV)** and the **Roll on the day** (cleared students only, with their medical alerts) are on the same page.
+
 ## 17. Admin Handover Template
 
 Use this at shift handover or weekly closure.

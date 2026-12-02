@@ -12128,3 +12128,284 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE TABLE [excursion_approvals] (
+        [Id] uniqueidentifier NOT NULL,
+        [ExcursionId] uniqueidentifier NOT NULL,
+        [Order] int NOT NULL,
+        [Step] nvarchar(100) NOT NULL,
+        [Decision] int NOT NULL,
+        [DecidedByUserId] uniqueidentifier NULL,
+        [DecidedAt] datetime2 NULL,
+        [Note] nvarchar(500) NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_excursion_approvals] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE TABLE [excursion_permissions] (
+        [Id] uniqueidentifier NOT NULL,
+        [ExcursionId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Consent] int NOT NULL,
+        [AnsweredByUserId] uniqueidentifier NULL,
+        [AnsweredAt] datetime2 NULL,
+        [SignedName] nvarchar(200) NULL,
+        [ParentNote] nvarchar(500) NULL,
+        [MedicalConfirmed] bit NOT NULL,
+        [Payment] int NOT NULL,
+        [PayMethod] int NOT NULL,
+        [PaymentReference] nvarchar(100) NULL,
+        [AmountPaid] decimal(10,2) NULL,
+        [PaymentRecordedByUserId] uniqueidentifier NULL,
+        [PaymentRecordedAt] datetime2 NULL,
+        [Attended] bit NULL,
+        [CheckedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_excursion_permissions] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE TABLE [excursions] (
+        [Id] uniqueidentifier NOT NULL,
+        [EventId] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [ProposedByUserId] uniqueidentifier NOT NULL,
+        [Purpose] nvarchar(2000) NOT NULL,
+        [RiskAssessment] nvarchar(4000) NULL,
+        [Transport] nvarchar(300) NULL,
+        [Supervision] nvarchar(500) NULL,
+        [Cost] decimal(10,2) NOT NULL,
+        [PaymentDueAt] datetime2 NULL,
+        [ConsentText] nvarchar(3000) NOT NULL,
+        [Status] int NOT NULL,
+        [SubmittedAt] datetime2 NULL,
+        [ApprovedAt] datetime2 NULL,
+        [DecisionNote] nvarchar(500) NULL,
+        [RemindedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_excursions] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE TABLE [medical_conditions] (
+        [Id] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Kind] int NOT NULL,
+        [Name] nvarchar(200) NOT NULL,
+        [Severity] int NOT NULL,
+        [Symptoms] nvarchar(1000) NULL,
+        [CarePlan] nvarchar(2000) NULL,
+        [Notes] nvarchar(1000) NULL,
+        [FromParent] bit NOT NULL,
+        [Checked] bit NOT NULL,
+        [UpdatedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_medical_conditions] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE TABLE [medical_profiles] (
+        [Id] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [DoctorName] nvarchar(200) NULL,
+        [DoctorPhone] nvarchar(40) NULL,
+        [Notes] nvarchar(2000) NULL,
+        [UpdatedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_medical_profiles] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE TABLE [sick_bay_visits] (
+        [Id] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [VisitedAt] datetime2 NOT NULL,
+        [Complaint] nvarchar(500) NOT NULL,
+        [Treatment] nvarchar(1000) NULL,
+        [Outcome] int NOT NULL,
+        [RecordedByUserId] uniqueidentifier NOT NULL,
+        [ParentsTold] int NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sick_bay_visits] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE TABLE [student_medications] (
+        [Id] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(200) NOT NULL,
+        [Dosage] nvarchar(200) NULL,
+        [Instructions] nvarchar(1000) NULL,
+        [HeldAtSchool] bit NOT NULL,
+        [ExpiresOn] datetime2 NULL,
+        [FromParent] bit NOT NULL,
+        [Checked] bit NOT NULL,
+        [UpdatedByUserId] uniqueidentifier NOT NULL,
+        [ExpiryNotifiedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_student_medications] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_excursion_approvals_excursion_order] ON [excursion_approvals] ([ExcursionId], [Order]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_excursion_permissions_excursion_student] ON [excursion_permissions] ([ExcursionId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE INDEX [IX_excursion_permissions_student] ON [excursion_permissions] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_excursions_event] ON [excursions] ([EventId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE INDEX [IX_excursions_tenant_status] ON [excursions] ([TenantId], [Status]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE INDEX [IX_medical_conditions_student] ON [medical_conditions] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_medical_profiles_student] ON [medical_profiles] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE INDEX [IX_sick_bay_visits_student_time] ON [sick_bay_visits] ([StudentProfileId], [VisitedAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE INDEX [IX_student_medications_expiry] ON [student_medications] ([HeldAtSchool], [ExpiresOn]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    CREATE INDEX [IX_student_medications_student] ON [student_medications] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202022928_MedicalRecordsAndExcursions'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202022928_MedicalRecordsAndExcursions', N'8.0.8');
+END;
+GO
+
+COMMIT;
+GO
+
