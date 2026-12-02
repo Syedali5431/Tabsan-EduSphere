@@ -8,6 +8,7 @@ public sealed class MessagesPageModel
     public bool IsConnected { get; set; }
     public string? Message { get; set; }
     public bool Archived { get; set; }
+    public bool IsStaff { get; set; }
     public List<ConversationSummaryDto> Conversations { get; set; } = [];
 }
 
@@ -27,6 +28,11 @@ public sealed class NewMessagePageModel
     public string? Search { get; set; }
     public List<MessageContactDto> Contacts { get; set; } = [];
     public HashSet<Guid> Selected { get; set; } = [];
+    /// <summary>Staff: templates, groups, and whether the server sends emails and SMS (Plan M19.11).</summary>
+    public MessageToolsDto? Tools { get; set; }
+    public HashSet<Guid> Groups { get; set; } = [];
+    public bool Email { get; set; }
+    public bool Sms { get; set; }
     public string? Subject { get; set; }
     public string? Body { get; set; }
 }

@@ -366,6 +366,27 @@ SCORM 2004 packages with **sequencing** rules set their own order: the package d
 - While the school plans next year's classes, ask in **Class Requests** for two students you teach to be in the same class, or not, with the reason. Tick **This must be kept** when it is more than a wish. Only the admins see it, and you can remove it until the classes are published.
 - Once the classes are published, the page shows which class your students are in.
 
+## 10.13g Rooms & Equipment (Plan M19.10)
+
+- **Rooms & Equipment** shows a day with the timetable's lessons and the bookings. Click a free time in a room's row, say what it is for and click **Book it**; choose **Every week until** for a club. Weeks that are taken are left out, and you are told.
+- For equipment choose how many you need; you see how many are free. Some bookings wait for an admin (the time is held for you). Cancel under **My bookings**. In the app: **School › Rooms and equipment**.
+
+## 10.13h Templates and groups for messages (Plan M19.11)
+
+- **Messages › Templates and groups**: save texts you use again. **{name}** becomes the reader's name, **{student}** their child (for a parent) or their own name.
+- A group follows one of your courses (its parents, students or both) or holds people you choose. On **New message** tick groups, choose a template, and tick **by email** or **by SMS** for urgent messages if your school has set them up. The app has groups, templates and email too.
+
+## 10.13i Sports: coaching a team (Plan M19.12)
+
+- If an admin made you a team's coach, open it in **Sports**: add students (search a name, a number or "Class 9"), set captains and positions, add matches and training, and enter results. Tick **Ask who is coming** and read the answers under the fixture.
+- The team's families are told of new, changed and cancelled fixtures and results, and have them in their calendar. Only they see the members, the training and your notes; a match, its result and your report are for the whole school.
+
+## 10.13j Sign-in Cards (Plan M19.14)
+
+- **Sign-in Cards**: print cards with a QR code for a course whose students are too young for passwords. At the start of the lesson click **Open for 10 minutes**: the cards work only then.
+- The codes are shown once: print them at once. Stop a lost card. **Code for now** gives one student a code that works once within ten minutes, also when they forgot their password.
+- Students' notebooks are private: teachers cannot read them.
+
 ## 10.13e AI use: where students may use the assistant (Plan M19.8)
 
 - **AI Use** (or **AI use** on a course's LMS page): turn the AI Assistant **On** or **Off** for a course, and set each assignment, quiz and activity to **As in the course**, **On** or **Off**. Students see it on the page and the assistant does not answer them there. During an unfinished attempt at a quiz where it is off, it does not answer them on any page. New quizzes follow the course, so set a test to **Off** before it starts.

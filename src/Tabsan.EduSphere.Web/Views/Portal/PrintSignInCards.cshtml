@@ -1,0 +1,41 @@
+@model Tabsan.EduSphere.Web.Models.Portal.PrintSignInCardsPageModel
+@{
+    ViewData["Title"] = T.Text("Sign-in Cards");
+    ViewData["ActivePage"] = "sign_in_cards";
+}
+
+<div class="no-print mb-3">
+    <p class="mb-2"><a asp-action="SignInCards" asp-route-id="@Model.OfferingId">&larr; @T["Back to the course"]</a></p>
+    @if (Model.Now)
+    {
+        <h2 class="h3">@T.Format("Code for {0}", Model.Cards[0].Card.Name)</h2>
+        <p>@T["It works once, within ten minutes. Let the student scan it from your screen, or type the code on the sign-in page under Sign in with a card."]</p>
+    }
+    else
+    {
+        <h2 class="h3">@T.Format("{0} cards for {1}", Model.Cards.Count, Model.Course)</h2>
+        <p class="mb-2">@T["Print them now: the codes are shown only once and are not kept. If you lose this page, make new cards."]</p>
+        @if (Model.Skipped > 0) { <p class="small text-muted">@T.Format("{0} students sign in with an authenticator code, so they have no card.", Model.Skipped)</p> }
+        <button type="button" class="btn btn-primary" data-print>@T["Print"]</button>
+    }
+</div>
+
+<div class="sign-in-cards" data-sign-in-cards>
+    @foreach (var (card, svg) in Model.Cards)
+    {
+        <div class="sign-in-card" data-card="@card.Name">
+            <div class="sign-in-card-qr" role="img" aria-label="@T["QR code to sign in"]">@Html.Raw(svg)</div>
+            <div class="sign-in-card-text">
+                <div class="fw-bold fs-5" dir="auto">@card.Name</div>
+                @if (!Model.Now) { <div class="small">@Model.Course</div> }
+                <div class="sign-in-card-code" dir="ltr" data-code>@card.Code</div>
+                <div class="small">@T["Scan me to sign in to EduSphere"]</div>
+                @if (!Model.Now) { <div class="small text-muted">@T["Until"] @card.ExpiresAt.ToString("dd MMM yyyy") · @(card.LessonsOnly ? T["in lessons"] : T["at any time"])</div> }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/school-life.js" asp-append-version="true" defer></script>
+}

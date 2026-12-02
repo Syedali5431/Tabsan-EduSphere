@@ -26,11 +26,17 @@ public sealed record ConversationDto(Guid Id, string Subject, Guid? CourseOfferi
 /// A new message to one or more people. Each student or parent among them gets a conversation of their own (with the staff
 /// recipients), so pupils and families never see each other's messages; staff alone share one conversation.
 /// </summary>
-public sealed record StartConversationRequest(List<Guid> RecipientIds, string Subject, string Body, Guid? CourseOfferingId = null);
+/// <param name="GroupIds">Staff: also everyone of these groups (Plan M19.11) whom they may write to.</param>
+/// <param name="Email">Staff: also send the whole text by email (people with an email summary get it at once too).</param>
+/// <param name="Sms">Staff: also send it as a text message.</param>
+public sealed record StartConversationRequest(List<Guid> RecipientIds, string Subject, string Body, Guid? CourseOfferingId = null, List<Guid>? GroupIds = null,
+    bool Email = false, bool Sms = false);
 
 public sealed record ReplyRequest(string Body);
 
-public sealed record StartConversationResult(IReadOnlyList<Guid> ConversationIds);
+/// <param name="Emails">How many people it also goes to by email.</param>
+/// <param name="Phones">How many people it also goes to by SMS.</param>
+public sealed record StartConversationResult(IReadOnlyList<Guid> ConversationIds, int Emails = 0, int Phones = 0);
 
 public sealed record UnreadMessagesDto(int Conversations);
 

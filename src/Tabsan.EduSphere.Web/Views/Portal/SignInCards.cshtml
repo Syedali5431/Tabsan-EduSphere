@@ -1,0 +1,104 @@
+@model Tabsan.EduSphere.Web.Models.Portal.SignInCardsPageModel
+@{
+    ViewData["Title"] = T.Text("Sign-in Cards");
+    ViewData["ActivePage"] = "sign_in_cards";
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime d, string format = "short") => Html.Raw($"<time datetime=\"{DateTime.SpecifyKind(d, DateTimeKind.Utc):o}\" data-local-time=\"{format}\">{d:dd MMM yyyy HH:mm} UTC</time>");
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-cards-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (Model.Course is not { } d)
+{
+    <h2 class="h3 mb-1">@T["Sign-in Cards"]</h2>
+    <p class="text-muted">@T["Students too young for passwords sign in with the QR code on a card. Print cards for a course, and open signing in with them for your lesson."]</p>
+    @if (Model.Courses.Count == 0) { <div class="border rounded p-3 bg-light" role="status">@T["There are no courses you can make cards for."]</div> }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle" data-card-courses>
+            <thead><tr><th scope="col">@T["Course"]</th><th scope="col" class="text-nowrap">@T["With a card"]</th><th scope="col">@T["Signing in"]</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Courses)
+                {
+                    <tr><th scope="row" class="fw-normal" style="min-width: 12rem"><a class="fw-semibold" asp-action="SignInCards" asp-route-id="@c.Id">@c.Name</a></th><td dir="ltr">@c.WithCard / @c.Students</td>
+                        <td>@if (c.OpenUntil is { } until) { <span class="badge text-bg-success">@T["Open until"] @When(until, "time")</span> } else { <span class="text-muted">@T["Closed"]</span> }</td></tr>
+                }
+            </tbody>
+        </table></div>
+    }
+}
+else
+{
+    var c = d.Course;
+    <p class="mb-2"><a asp-action="SignInCards">&larr; @T["Sign-in Cards"]</a></p>
+    <h2 class="h3 mb-3">@c.Name</h2>
+
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body" data-card-window>
+        <h3 class="h5">@T["Signing in with cards"]</h3>
+        @if (c.OpenUntil is { } until)
+        {
+            <p class="mb-2"><span class="badge text-bg-success fs-6">@T["Open until"] @When(until, "time")</span></p>
+            <form method="post" asp-action="OpenCardSignIn">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.Id" /><button name="minutes" value="0" class="btn btn-outline-danger btn-sm">@T["Close it now"]</button></form>
+        }
+        else
+        {
+            <p class="mb-2">@T["It is closed: the cards do not work. Open it when your lesson starts."]</p>
+            <form method="post" asp-action="OpenCardSignIn" class="d-flex flex-wrap gap-2">
+                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.Id" />
+                @foreach (var m in new[] { 10, 30, 60, 240 }) { <button name="minutes" value="@m" class="btn btn-sm @(m == 10 ? "btn-primary" : "btn-outline-primary")">@T.Format("Open for {0} minutes", m)</button> }
+            </form>
+        }
+        <p class="small text-muted mt-2 mb-0">@T["The students scan their card with the camera of a phone or tablet, or type the code under the picture on the sign-in page (Sign in with a card)."]</p>
+    </div></div>
+
+    <form method="post" asp-action="MakeSignInCards" class="card border-0 shadow-sm" data-make-cards>
+        <div class="card-body">
+            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.Id" />
+            <h3 class="h5">@T["Students"]</h3>
+            <div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th scope="col"><span class="visually-hidden">@T["Choose"]</span></th><th scope="col">@T["Student"]</th><th scope="col">@T["Card"]</th><th scope="col" class="text-nowrap">@T["Last used"]</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var s in d.Students)
+                    {
+                        <tr data-card-student="@s.Name">
+                            <td><input type="checkbox" class="form-check-input" name="studentProfileIds" value="@s.StudentProfileId" disabled="@s.TwoFactor" aria-label="@s.Name" /></td>
+                            <th scope="row" class="fw-normal text-nowrap">@s.Name <span class="small text-muted d-block">@s.RegistrationNumber</span></th>
+                            <td>
+                                @if (s.TwoFactor) { <span class="small text-muted">@T["Uses an authenticator code, so no card"]</span> }
+                                else if (s.HasCard) { <span class="badge text-bg-success">@T["Has a card"]</span> <span class="small text-muted">@T["until"] @When(s.ExpiresAt!.Value, "date")@if (!s.LessonsOnly) { <text> · @T["works at any time"]</text> }</span> }
+                                else { <span class="text-muted">@T["No card"]</span> }
+                            </td>
+                            <td>@if (s.LastUsedAt is { } used) { @When(used) } else { <span class="text-muted">—</span> }</td>
+                            <td class="text-end text-nowrap">
+                                @if (!s.TwoFactor) { <button class="btn btn-sm btn-outline-primary" formaction="@Url.Action("SignInCodeNow", new { studentProfileId = s.StudentProfileId })" formnovalidate aria-label="@T["Code for now"]: @s.Name">@T["Code for now"]</button> }
+                                @if (s.HasCard) { <button class="btn btn-sm btn-outline-danger" formaction="@Url.Action("StopSignInCard", new { studentProfileId = s.StudentProfileId })" formnovalidate data-confirm-button="@T["Stop this card? It will not work any more."]" aria-label="@T["Stop the card"]: @s.Name">@T["Stop the card"]</button> }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+            <h3 class="h6 mt-2">@T["Make new cards"]</h3>
+            <p class="small text-muted">@T["Choose students, or nobody for the whole course. A new card replaces the student's earlier one, and the family is told."]</p>
+            <div class="d-flex flex-wrap align-items-end gap-3">
+                <div><label class="form-label small mb-1" for="mc-days">@T["They work for"]</label><select id="mc-days" name="days" class="form-select form-select-sm"><option value="30">@T["a month"]</option><option value="120" selected>@T["a term (4 months)"]</option><option value="365">@T["a year"]</option></select></div>
+                @if (d.MayWorkAnyTime) { <div class="form-check"><input type="checkbox" class="form-check-input" id="mc-any" name="anyTime" value="true" /><label class="form-check-label" for="mc-any">@T["Also outside lessons (less safe: a lost card works until it is stopped)"]</label></div> }
+                <button class="btn btn-primary" disabled="@(d.Students.Count == 0)">@T["Make the cards and print them"]</button>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-life.js" asp-append-version="true" defer></script>
+}

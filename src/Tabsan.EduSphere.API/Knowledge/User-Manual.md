@@ -1963,6 +1963,116 @@ Tip: **Download the lists (CSV)** gives the class lists for printing or other pr
 
 Tip: Support plans marked confidential are not shown or counted.
 
+### Rooms & Equipment: booking
+
+For: Admin, Faculty and Finance (booking); Admin (what can be booked, approving).
+
+**Rooms & Equipment** shows one day: every room with the lessons of the timetable (grey) and everybody's bookings, so you see at once what is free. Equipment, such as a trolley of 30 laptops, shows how many are taken at each time.
+
+Nothing can be booked over a lesson, over another booking, or over more than there is. Times are the school's own, as in the timetable.
+
+Admins choose what can be booked: **Add these rooms** adds all rooms of the timetable at once; equipment and other places (a sports hall, a minibus) are added with a name and how many there are. With **An admin approves each booking**, a teacher's booking waits for an admin; the time is held meanwhile, and the teacher is told the answer.
+
+1. Open **Rooms & Equipment** and choose the day. To see only what is free for a certain time, enter **From** and **To** and tick **Only what is free then**.
+2. Click a free time in a room's row (or the room's name), say what it is for, and check the times.
+3. For every week, choose the last day under **Every week until**. Weeks in which it is taken are left out, and you are told how many.
+4. Click **Book it**. Your bookings are under **My bookings**, where you can cancel one, or one and the later weeks.
+5. Admins: bookings that wait are under **To approve**.
+
+Tip: In the app, teachers book under **School › Rooms and equipment**.
+
+Tip: Bookings do not change the timetable, and a lesson moved in the timetable later does not cancel a booking: the day then shows both.
+
+### Message templates and groups; messages by email and SMS
+
+For: Admin, Faculty, Finance.
+
+**Messages › Templates and groups** keeps the texts you use again and the people you write to often.
+
+In a template, **{name}** becomes the name of the person who reads it and **{student}** the student it is about: for a parent, their child. Every family reads its own names. You can type {name} and {student} in any message, also without a template.
+
+A **group** follows a course (or, for admins, a class or semester): the parents, the students or both, whoever is in it at the time you write. Or it holds people you choose one by one. A group never reaches anybody you could not write to yourself.
+
+Admins can share templates and groups with all staff of the school.
+
+Besides EduSphere, the whole text can go **by email** and **by SMS** at once. This is for urgent messages: people who get an email summary receive it at once too. SMS cost the school money. The two ticks can only be used when the server has been set up for them.
+
+1. Open **Messages › New message**. Tick one or more **Groups**, or people in the list.
+2. Choose a template under **Start from a template**, or write your text.
+3. Tick **by email** or **by SMS** if the text should also go that way, and click **Send**. Each family gets a conversation of its own.
+
+Tip: Teachers write to up to 300 people at once, admins to up to 2000.
+
+Tip: An SMS holds at most three text messages' worth of text; the rest is left out. Phone numbers need the country code (+92…).
+
+### Sports: teams, fixtures, results and choosing a sport
+
+For: Admin, Faculty (coaches), Student, Parent.
+
+**Sports** shows the school's teams (also a debating or chess club), the matches to come and the results. Everybody in the school sees these. **Who is in a team, its training and its notes are only for the team's families, its coaches and the admins.**
+
+An admin makes a team and gives it one or two coaches from the teachers. The coach adds students (search by name, number or class, for example "Class 9"), names captains, plans matches and training, and enters the results.
+
+The team and their parents are told of new fixtures, changes, cancellations and results. Fixtures are in their calendar, also in a calendar linked to a phone. When the coach asks **who is coming**, students or parents answer in the portal or the app, and the coach sees the list.
+
+**Choosing a sport.** For a season an admin can let the students of some classes choose a sport: they name some, best first, until a closing time. **Give out the places** gives everybody's first choice before anybody's second; where more students want a sport than there are places, a lot decides. The admin can change any place by hand, publishes the result, and makes a team of each sport with one click.
+
+1. Admin: in **Sports**, fill in **New team** and choose the coach.
+2. Coach: open the team. Find students and add them. Fill in **Add a fixture**; leave **Ask who is coming** ticked to get answers.
+3. Coach: after the match, enter the score and, if you like, a short report under **Enter the result**.
+4. Student: open the team, and click **I am coming** or **I cannot come**.
+5. Admin: for a choice of sports click **New choice**, enter the classes, the sports with their places and when choosing closes. Click **Let students choose**; when it has closed, **Give out the places**, change what you want, **Publish**, and **Make a team of each sport**.
+
+Tip: Close a team at the end of the season by taking away **The team is active**: its results stay.
+
+Tip: A student without any choice gets no sport; put them in one by hand.
+
+Tip: A match report is read by the whole school: do not write about injuries or behaviour there.
+
+### My Notebook
+
+For: Student.
+
+Students keep their own notes in **My Notebook**. **Nobody else can read them**: not teachers, not parents, not admins.
+
+On the pages of a course the **Notes** button opens the notes next to what you read. A note you write there remembers the course and the page, so you find the way back.
+
+In **My Notebook** you find all notes, by course or by words in them; you can change them, keep important ones at the top, delete them and download them as a text file.
+
+1. Open a page of a course and click **Notes** at the bottom.
+2. Write your note (a title is optional) and click **Save note**.
+3. Open **My Notebook** in the menu to see all notes.
+
+Tip: In the app: **Courses › My notebook**, or **Notes** on a course.
+
+Tip: The Notes button is not shown while you take a quiz.
+
+Tip: If you changed the same note on another device, EduSphere tells you instead of overwriting it.
+
+### Sign-in Cards for young students
+
+For: Admin, Faculty (making cards); Student (signing in).
+
+Children who are too young for passwords sign in with a **card**: they hold the camera of a phone or tablet over the QR code, and tap **Sign in**. On a computer they click **Sign in with a card** on the sign-in page and type the code under the picture.
+
+**A card works only while a teacher of one of the student's courses has opened signing in with cards**, so a lost card is of no use at home. Admins can also make cards that work at any time; that is less safe.
+
+Codes are shown **once**, when the cards are made. EduSphere keeps only a fingerprint of them, so nobody can look a code up later. A new card replaces the old one. The student and their parents are told when a card is made, and every use is in the login activity.
+
+A student who forgot their password (of any age) can get a **code for now**: it works once, within ten minutes.
+
+1. Open **Sign-in Cards** and the course.
+2. Tick the students who need a card (nobody = the whole course), choose how long the cards work, and click **Make the cards and print them**. Print the page and cut the cards out.
+3. When your lesson starts, open the course here and click **Open for 10 minutes** (or longer).
+4. If a card is lost, click **Stop the card**, or make a new one.
+5. For a forgotten password click **Code for now** next to the student, and let them scan the code from your screen.
+
+Tip: Cards are only for students' accounts, and not for accounts that use an authenticator code or where the school requires single sign-on.
+
+Tip: Keep the cards at school, for example in the students' trays.
+
+Tip: After scanning, **Open in the EduSphere app** signs the student in to the app on that phone or tablet.
+
 ### House points
 
 For: Admin (houses); Faculty (points); Student, Parent (see).

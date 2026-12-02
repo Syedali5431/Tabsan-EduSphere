@@ -522,6 +522,28 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - Balancing looks at size, averages, support plans (not confidential ones), groups you set and friends. Lock a student (**Change** on the card) to keep them where they are.
 - Publishing tells each family its class; it does not promote students or change courses. Then **Enrol a class in its courses** enrols all its students at once (tick **Do not check for timetable clashes** while this year's courses still run).
 
+## Rooms & Equipment (Plan M19.10)
+
+- **Rooms & Equipment › What can be booked**: **Add these rooms** makes the timetable's rooms bookable (of all your campuses or one); add equipment with how many there are, or other places. Choose for each whether an admin approves bookings; switch off what should not be booked.
+- **To approve** lists bookings that wait (the time is held). A weekly booking is approved or declined for all its weeks. You can cancel anybody's booking; they are told, with your note.
+- Nothing is booked over a lesson of a published timetable while its semester runs. Moving a lesson later does not cancel bookings.
+
+## Message templates and groups (Plan M19.11)
+
+- **Messages › Templates and groups**: tick **All staff of the school may use it** to share a template or group. A shared group reaches, for each person, only the people they may write to.
+- Groups can follow a class or semester of your departments (its parents, students or both). Admins write to up to 2000 people at once.
+- **Also send the whole text by email / by SMS** works when the server is set up for it (SuperAdmin-Guide 9.24).
+
+## Sports (Plan M19.12)
+
+- **Sports**: make teams, choose their coaches (teachers) and close teams at the end of the season. Coaches keep members, fixtures and results; you can do all of that too.
+- **New choice** lets students of some classes choose a sport for a season: enter the sports and places, open it, give out the places (first choices first, then a lot), change places by hand, publish, and make the teams.
+
+## Sign-in Cards (Plan M19.14)
+
+- **Sign-in Cards**: cards with a QR code for the courses of your departments. They work only while a teacher (or you) has opened signing in for a course of the student; tick **Also outside lessons** only where you must.
+- Codes are shown once. Stop a lost card, or make a new one (the old one stops). **Code for now** helps a student who forgot their password: once, within ten minutes.
+
 ## AI use (Plan M19.8)
 
 - **AI Use** shows the log of every use of AI in your departments: when, who, the feature (AI Assistant, quiz questions, rubric, lesson plan, rewriting), the course and item, the result (answered, refused, no answer) and tokens — never the questions or answers. Choose a course to see only its log and to set where its students may use the assistant, as its teacher does.

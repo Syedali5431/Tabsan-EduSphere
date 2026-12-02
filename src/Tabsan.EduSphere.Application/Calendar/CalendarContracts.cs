@@ -13,6 +13,8 @@ public static class CalendarKinds
     public const string KeyDate = "KeyDate";
     /// <summary>A school event (news, events and forms) whose audience includes the person.</summary>
     public const string Event = "Event";
+    /// <summary>A match, training or other meeting of a team the person is in or coaches (Plan M19.12).</summary>
+    public const string Sport = "Sport";
 }
 
 /// <summary>An entry's state for the person looking at it.</summary>

@@ -26,6 +26,12 @@ public interface INotificationService
         IReadOnlyList<Guid> recipientUserIds, CancellationToken ct = default);
 
     /// <summary>
+    /// As <see cref="SendSystemAsync"/>, without its email and/or SMS: the text was sent that way already (Plan M19.11).
+    /// </summary>
+    Task<Guid> SendWithoutAsync(string title, string body, NotificationType type, IReadOnlyList<Guid> recipientUserIds, bool noEmail, bool noSms, CancellationToken ct = default)
+        => SendSystemAsync(title, body, type, recipientUserIds, ct);
+
+    /// <summary>
     /// Deactivates a notification, hiding it from all user inboxes.
     /// Returns false when not found.
     /// </summary>

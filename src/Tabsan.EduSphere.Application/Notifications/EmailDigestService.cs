@@ -249,7 +249,7 @@ public sealed class EmailDigestService
         NotificationType.Message => 3,
         NotificationType.Excursions => 4,
         NotificationType.DueReminder => 5,
-        NotificationType.Classes => 5,
+        NotificationType.Classes or NotificationType.Sports or NotificationType.Facilities => 5,
         NotificationType.Assignment => 6,
         NotificationType.Result => 7,
         _ => 10

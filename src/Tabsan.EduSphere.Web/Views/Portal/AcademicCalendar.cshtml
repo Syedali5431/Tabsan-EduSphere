@@ -18,7 +18,8 @@
         (Kind: CalendarKinds.Quiz, Label: T.Text("Quizzes")),
         (Kind: CalendarKinds.LiveClass, Label: T.Text("Live classes")),
         (Kind: CalendarKinds.KeyDate, Label: T.Text("Key dates")),
-        (Kind: CalendarKinds.Event, Label: T.Text("Events"))
+        (Kind: CalendarKinds.Event, Label: T.Text("Events")),
+        (Kind: CalendarKinds.Sport, Label: T.Text("Sports"))
     };
     string KindClass(string kind) => "calendar-" + kind.ToLowerInvariant();
     string Prefix(CalendarEventDto e) => e.Kind switch
@@ -27,6 +28,7 @@
         CalendarKinds.Quiz => T.Text("Quiz closes"),
         CalendarKinds.LiveClass => T.Text("Live class"),
         CalendarKinds.Event => T.Text("Event"),
+        CalendarKinds.Sport => T.Text("Sport"),
         _ => T.Text("Key date")
     };
     string? StatusLabel(CalendarEventDto e) => e.Status switch

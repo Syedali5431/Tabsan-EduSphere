@@ -218,6 +218,15 @@ public sealed class EduSphereClient
         };
     }
 
+    /// <summary>Plan M19.14: a student signs in with the code of their card (or a code for right now).</summary>
+    public async Task<SignInResult> SignInWithCardAsync(string code, string? deviceInfo = null, CancellationToken ct = default)
+    {
+        using var request = Request(HttpMethod.Post, "api/v1/auth/card", new { code, deviceInfo }, anonymous: true);
+        using var response = await TransportAsync(request, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+        return response.IsSuccessStatusCode ? new SignInResult(SignInStatus.Success, Session: await SaveSessionAsync(body)) : new SignInResult(SignInStatus.Failed, ReadError(body).Message);
+    }
+
     /// <summary>
     /// The portal page that runs single sign-on for the app in the system browser. The portal returns
     /// <c>{AppRedirectUri}?code=…</c>; the app then calls <see cref="CompleteSingleSignOnAsync"/> with the same PKCE pair.
@@ -376,8 +385,55 @@ public sealed class EduSphereClient
         => GetAsync<ConversationDetail>($"api/v1/messages/conversations/{id}", ct);
 
     /// <summary>Sends a new message; each student or parent written to gets a conversation of their own.</summary>
-    public async Task<List<Guid>> StartConversationAsync(IReadOnlyCollection<Guid> recipientIds, string subject, string body, CancellationToken ct = default)
-        => (await SendAsync<StartedConversations>(HttpMethod.Post, "api/v1/messages/conversations", new { recipientIds, subject, body }, false, ct))?.ConversationIds ?? [];
+    /// <param name="groupIds">Staff (Plan M19.11): also everybody of these groups.</param>
+    /// <param name="email">Staff: also the whole text by email.</param>
+    public async Task<List<Guid>> StartConversationAsync(IReadOnlyCollection<Guid> recipientIds, string subject, string body, CancellationToken ct = default,
+        IReadOnlyCollection<Guid>? groupIds = null, bool email = false, bool sms = false)
+        => (await SendAsync<StartedConversations>(HttpMethod.Post, "api/v1/messages/conversations", new { recipientIds, subject, body, groupIds, email, sms }, false, ct))?.ConversationIds ?? [];
+
+    /// <summary>Plan M19.11: a staff member's message templates and groups.</summary>
+    public Task<MessageTools?> GetMessageToolsAsync(CancellationToken ct = default) => GetAsync<MessageTools>("api/v1/messages/tools", ct);
+
+    // ── Rooms and equipment (Plan M19.10) ──
+
+    public async Task<FacilityDayItem> GetFacilityDayAsync(DateOnly date, CancellationToken ct = default)
+        => await GetAsync<FacilityDayItem>($"api/v1/facilities/day?date={date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}", ct) ?? new();
+
+    public async Task<List<RoomBookingItem>> GetMyRoomBookingsAsync(CancellationToken ct = default) => await GetAsync<List<RoomBookingItem>>("api/v1/facilities/bookings/mine", ct) ?? [];
+
+    public Task BookRoomAsync(Guid resourceId, DateOnly date, TimeOnly start, TimeOnly end, int quantity, string purpose, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, "api/v1/facilities/bookings", new { resourceId, date, start, end, quantity, purpose }, false, ct);
+
+    public Task CancelRoomBookingAsync(Guid id, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, $"api/v1/facilities/bookings/{id}/cancel", new { following = false }, false, ct);
+
+    // ── Sports (Plan M19.12) ──
+
+    public async Task<SportsOverview> GetSportsAsync(CancellationToken ct = default) => await GetAsync<SportsOverview>("api/v1/sports", ct) ?? new();
+    public Task<TeamDetail?> GetTeamAsync(Guid id, CancellationToken ct = default) => GetAsync<TeamDetail>($"api/v1/sports/teams/{id}", ct);
+
+    public Task<TeamDetail?> ReplyFixtureAsync(Guid fixtureId, Guid studentProfileId, bool coming, string? note, CancellationToken ct = default)
+        => SendAsync<TeamDetail>(HttpMethod.Post, $"api/v1/sports/fixtures/{fixtureId}/reply", new { studentProfileId, coming, note }, false, ct);
+
+    public Task<TeamDetail?> RecordFixtureAsync(Guid fixtureId, int? ourScore, int? theirScore, string? report, CancellationToken ct = default)
+        => SendAsync<TeamDetail>(HttpMethod.Post, $"api/v1/sports/fixtures/{fixtureId}/result", new { ourScore, theirScore, report, tell = true }, false, ct);
+
+    public async Task<List<SportRoundItem>> GetMySportRoundsAsync(CancellationToken ct = default) => await GetAsync<List<SportRoundItem>>("api/v1/sports/choices/mine", ct) ?? [];
+
+    public async Task<List<SportRoundItem>> ChooseSportsAsync(Guid roundId, Guid studentProfileId, IReadOnlyList<Guid> optionIds, CancellationToken ct = default)
+        => await SendAsync<List<SportRoundItem>>(HttpMethod.Post, $"api/v1/sports/choices/{roundId}/choose", new { studentProfileId, optionIds }, false, ct) ?? [];
+
+    // ── The notebook (Plan M19.13) ──
+
+    public async Task<NotebookData> GetNotebookAsync(Guid? offeringId = null, string? search = null, CancellationToken ct = default)
+    {
+        var q = string.Join('&', new[] { offeringId is { } o ? $"offeringId={o}" : null, string.IsNullOrWhiteSpace(search) ? null : "search=" + Uri.EscapeDataString(search.Trim()) }.Where(x => x is not null));
+        return await GetAsync<NotebookData>("api/v1/notebook" + (q.Length == 0 ? "" : "?" + q), ct) ?? new();
+    }
+
+    public Task SaveNoteAsync(Guid? id, Guid? courseOfferingId, string? title, string? body, bool isPinned, DateTime? lastSeen, CancellationToken ct = default)
+        => SendAsync<object>(id is null ? HttpMethod.Post : HttpMethod.Put, id is null ? "api/v1/notebook" : $"api/v1/notebook/{id}", new { courseOfferingId, title, body, isPinned, lastSeen }, false, ct);
+
+    public Task DeleteNoteAsync(Guid id, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Delete, $"api/v1/notebook/{id}", null, false, ct);
 
     public Task SendMessageAsync(Guid conversationId, string body, CancellationToken ct = default)
         => SendAsync<object>(HttpMethod.Post, $"api/v1/messages/conversations/{conversationId}/messages", new { body }, false, ct);

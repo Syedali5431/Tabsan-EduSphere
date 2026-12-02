@@ -65,6 +65,15 @@ public sealed class SignInPage : ContentPage
 		signIn.Margin = new Thickness(0, 6, 0, 0);
 		signIn.SetBinding(Button.CommandProperty, nameof(SignInViewModel.SignInCommand));
 
+		// Plan M19.14: students with a card type its code (the QR code opens the portal, which hands it to the app).
+		var card = Ui.Secondary(Ui.T("SignInWithCard"));
+		card.AutomationId = "signin-card";
+		card.Clicked += async (_, _) =>
+		{
+			var code = await DisplayPromptAsync(Ui.T("SignInWithCard"), Ui.T("CardCodeHint"), Ui.T("SignIn"), Ui.T("Cancel"), "XXXX-XXXX-XXXX", 20);
+			if (!string.IsNullOrWhiteSpace(code)) await vm.SignInWithCardAsync(code);
+		};
+
 		// The institution's single sign-on buttons, under an "or" line when there are any.
 		var or = Ui.Small(Ui.T("Or"));
 		or.HorizontalTextAlignment = TextAlignment.Center;
@@ -100,7 +109,7 @@ public sealed class SignInPage : ContentPage
 			Children =
 			{
 				Ui.Title(Ui.T("SignInTitle"), 20), Ui.Small(Ui.T("SignInHint")), Ui.Busy(), Ui.Status(vm), Ui.Notice(),
-				Ui.Field(username), Ui.Field(password), demoField, mfaField, newPasswordField, confirmField, signIn, or, providers, update, server
+				Ui.Field(username), Ui.Field(password), demoField, mfaField, newPasswordField, confirmField, signIn, card, or, providers, update, server
 			}
 		}, padding: 20);
 		form.Margin = new Thickness(18, -48, 18, 0);
@@ -108,6 +117,9 @@ public sealed class SignInPage : ContentPage
 		Content = new ScrollView { Content = new VerticalStackLayout { Children = { header, form, Ui.Footer(label.AppVersion) } } };
 		Ui.ApplyDirection(this);
 	}
+
+	/// <summary>A code the portal handed to the app (the card's QR code was scanned with the phone's camera).</summary>
+	public Task SignInWithCardAsync(string code) => _vm.SignInWithCardAsync(code);
 
 	protected override async void OnAppearing()
 	{
@@ -657,8 +669,51 @@ public sealed class NewMessagePage : ContentPage
 		var send = Ui.Primary(Ui.T("Send"));
 		send.AutomationId = "send-message";
 		send.Command = vm.SendCommand;
-		var top = new VerticalStackLayout { Padding = new Thickness(16, 10, 16, 4), Spacing = 6, Children = { Ui.Field(search), hint, chosen } };
-		var bottom = new VerticalStackLayout { Padding = new Thickness(16, 6, 16, 12), Spacing = 8, Children = { Ui.Field(subject), Ui.Field(body), send } };
+		// Plan M19.11 (staff): whole groups, a template for the text, and the whole text by email too.
+		var groups = Ui.Secondary(Ui.T("Groups"));
+		groups.AutomationId = "message-groups";
+		groups.IsVisible = false;
+		groups.Clicked += async (_, _) =>
+		{
+			var names = vm.Tools!.Groups.Select(g => (vm.GroupIds.Contains(g.Id) ? "✓ " : "") + g.Label).ToArray();
+			var picked = Array.IndexOf(names, await DisplayActionSheet(Ui.T("Groups"), Ui.T("Cancel"), null, names));
+			if (picked < 0) return;
+			var group = vm.Tools.Groups[picked];
+			if (!vm.GroupIds.Remove(group.Id)) vm.GroupIds.Add(group.Id);
+			groups.Text = vm.GroupIds.Count == 0 ? Ui.T("Groups") : string.Join(", ", vm.Tools.Groups.Where(g => vm.GroupIds.Contains(g.Id)).Select(g => "✓ " + g.Label));
+		};
+		var templates = Ui.Secondary(Ui.T("UseTemplate"));
+		templates.AutomationId = "message-templates";
+		templates.IsVisible = false;
+		templates.Clicked += async (_, _) =>
+		{
+			var names = vm.Tools!.Templates.Select(t => t.Name).ToArray();
+			var picked = Array.IndexOf(names, await DisplayActionSheet(Ui.T("UseTemplate"), Ui.T("Cancel"), null, names));
+			if (picked >= 0) vm.Use(vm.Tools.Templates[picked]);
+		};
+		var email = new CheckBox { AutomationId = "message-email" };
+		email.CheckedChanged += (_, e) => vm.Email = e.Value;
+		var emailTick = MedicalTicks.Tick(email, Ui.T("AlsoByEmail"));
+		emailTick.IsVisible = false;
+		vm.PropertyChanged += (_, e) =>
+		{
+			if (e.PropertyName != nameof(NewMessageViewModel.Tools) || vm.Tools is null) return;
+			groups.IsVisible = vm.Tools.Groups.Count > 0;
+			templates.IsVisible = vm.Tools.Templates.Count > 0;
+			emailTick.IsVisible = vm.Tools.Email;
+			hint.IsVisible = !groups.IsVisible && !templates.IsVisible; // room for the people
+		};
+		var tools = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) } };
+		foreach (var (button, column) in new[] { (groups, 0), (templates, 1) })
+		{
+			button.FontSize = 13;
+			button.Padding = new Thickness(6, 8);
+			button.LineBreakMode = LineBreakMode.TailTruncation;
+			tools.Add(button, column);
+		}
+		body.MaximumHeightRequest = 120; // the text scrolls: the people stay in view
+		var top = new VerticalStackLayout { Padding = new Thickness(16, 10, 16, 4), Spacing = 6, Children = { tools, Ui.Field(search), hint, chosen } };
+		var bottom = new VerticalStackLayout { Padding = new Thickness(16, 6, 16, 12), Spacing = 8, Children = { Ui.Field(subject), Ui.Field(body), emailTick, send } };
 		var grid = new Grid
 		{
 			RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star), new RowDefinition(GridLength.Auto) },
@@ -695,6 +750,13 @@ public sealed class CoursesPage : ContentPage
 		_vm = vm;
 		BindingContext = vm;
 		Title = Ui.T("Courses");
+		// Plan M19.13: all the student's notes.
+		if (client.Session?.Role == "Student")
+		{
+			var notebook = new ToolbarItem { Text = Ui.T("MyNotebook"), AutomationId = "my-notebook" };
+			notebook.Clicked += async (_, _) => await Navigation.PushAsync(new NotebookPage(new NotebookViewModel(client), client));
+			ToolbarItems.Add(notebook);
+		}
 		var list = new CollectionView
 		{
 			ItemsSource = vm.Courses,
@@ -801,6 +863,8 @@ public sealed class CoursePage : ContentPage
 		}
 		var parent = _vm.ChildId is not null;
 		if (!parent) Action(Ui.Secondary(Ui.T("Discussions")), () => Navigation.PushAsync(new DiscussionsPage(new DiscussionsViewModel(_client), _offeringId, _client)));
+		// Plan M19.13: the student's own notes about the course.
+		if (!parent && _client.Session?.Role == "Student") Action(Ui.Secondary(Ui.T("Notes")), () => Navigation.PushAsync(new NotebookPage(new NotebookViewModel(_client, _offeringId), _client)));
 		// Plan M19.7: the course's polls.
 		Action(Ui.Secondary(Ui.T("Polls")), () => Navigation.PushAsync(new PollsPage(new PollsViewModel(_client, offeringId: _offeringId), d.Course.Title)));
 		if (actions.Children.Count > 0) _body.Add(actions);

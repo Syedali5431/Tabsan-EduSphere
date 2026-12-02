@@ -22,6 +22,7 @@ public partial class PortalController
         ViewData["Title"] = "Messages";
         var model = new MessagesPageModel { IsConnected = _api.IsConnected(), Archived = archived, Message = TempData["PortalMessage"]?.ToString() };
         if (!model.IsConnected) return View(model);
+        model.IsStaff = WritesAsStaff();
         try
         {
             var raw = await _api.MessagesSendAsync(HttpMethod.Get, $"conversations?archived={(archived ? "true" : "false")}", null, ct);
@@ -69,31 +70,33 @@ public partial class PortalController
 
     /// <summary>?search= narrows the people; ?to= ticks someone (a link from another page).</summary>
     [HttpGet]
-    public async Task<IActionResult> NewMessage(string? search, Guid? to, CancellationToken ct)
+    public async Task<IActionResult> NewMessage(string? search, Guid? to, Guid? group, CancellationToken ct)
     {
         ViewData["Title"] = "New message";
         var model = new NewMessagePageModel { IsConnected = _api.IsConnected(), Search = search, Message = TempData["PortalMessage"]?.ToString() };
         if (to is { } person) model.Selected.Add(person);
+        if (group is { } g) model.Groups.Add(g);
         if (!model.IsConnected) return View(model);
         await LoadContactsAsync(model, ct);
         return View(model);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> SendMessage(List<Guid>? recipientIds, string? subject, string? body, string? search, CancellationToken ct)
+    public async Task<IActionResult> SendMessage(List<Guid>? recipientIds, List<Guid>? groupIds, string? subject, string? body, bool email, bool sms, string? search, CancellationToken ct)
     {
         var recipients = recipientIds ?? [];
-        var raw = await _api.MessagesSendAsync(HttpMethod.Post, "conversations", new StartConversationRequest(recipients, subject ?? "", body ?? ""), ct);
+        var raw = await _api.MessagesSendAsync(HttpMethod.Post, "conversations", new StartConversationRequest(recipients, subject ?? "", body ?? "", GroupIds: groupIds, Email: email, Sms: sms), ct);
         if (raw.Ok && ReadMessages<StartConversationResult>(raw) is { } sent)
         {
-            if (sent.ConversationIds.Count == 1) return RedirectToAction(nameof(MessageThread), new { id = sent.ConversationIds[0] });
-            TempData["PortalMessage"] = $"Sent: {sent.ConversationIds.Count} conversations, one for each student or parent.";
+            if (sent.ConversationIds.Count == 1 && sent.Emails + sent.Phones == 0) return RedirectToAction(nameof(MessageThread), new { id = sent.ConversationIds[0] });
+            TempData["PortalMessage"] = $"Sent: {sent.ConversationIds.Count} conversations, one for each student or parent."
+                + (sent.Emails > 0 ? $" Also by email to {sent.Emails} people." : "") + (sent.Phones > 0 ? $" Also by SMS to {sent.Phones} people." : "");
             return RedirectToAction(nameof(Messages));
         }
         // Keep what was written so nothing is lost.
         var model = new NewMessagePageModel
         {
-            IsConnected = true, Search = search, Subject = subject, Body = body, Selected = recipients.ToHashSet(),
+            IsConnected = true, Search = search, Subject = subject, Body = body, Selected = recipients.ToHashSet(), Groups = (groupIds ?? []).ToHashSet(), Email = email, Sms = sms,
             Message = raw.Message ?? "The message could not be sent."
         };
         ViewData["Title"] = "New message";
@@ -105,6 +108,8 @@ public partial class PortalController
     {
         try
         {
+            // A message can be written without templates and groups.
+            if (WritesAsStaff() && ReadMessages<MessageToolsDto>(await _api.MessagesSendAsync(HttpMethod.Get, "tools", null, ct)) is { Templates: not null, Groups: not null } tools) model.Tools = tools;
             var path = string.IsNullOrWhiteSpace(model.Search) ? "contacts" : $"contacts?search={Uri.EscapeDataString(model.Search.Trim())}";
             var raw = await _api.MessagesSendAsync(HttpMethod.Get, path, null, ct);
             if (raw.Ok) model.Contacts = ReadMessages<List<MessageContactDto>>(raw) ?? [];

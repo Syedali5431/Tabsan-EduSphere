@@ -60,6 +60,7 @@
             case 'Quiz': return t('Quiz closes');
             case 'LiveClass': return t('Live class');
             case 'Event': return t('Event');
+            case 'Sport': return t('Sport');
             default: return t('Key date');
         }
     }

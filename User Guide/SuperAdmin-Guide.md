@@ -318,6 +318,30 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - Tables `class_plans`, `planned_classes`, `class_plan_students` and `class_requests` (migration `ClassPlans`). Requests may hold sensitive notes about children: they are deleted with the plan, and a plan can be deleted while it is a draft. Publishing, reopening and deleting are in the audit log (`ClassPlanPublished`, `ClassPlanReopened`, `ClassPlanDeleted`).
 - New notification type `Classes` (requests opened; a student's class).
 
+### 9.23 Rooms & Equipment (Plan M19.10, December 2026)
+
+- Menu **Rooms & Equipment** (Admin, Faculty, Finance) under the `attendance` licence, as the timetable (`/api/v1/facilities`). Admins manage the campuses of their departments; staff see their campus and what belongs to the whole school. Tables `bookable_resources` and `resource_bookings`. Two people booking the same thing at the same moment: one waits and is told it is taken.
+
+### 9.24 Message templates, groups, email and SMS (Plan M19.11, December 2026)
+
+- `/api/v1/messages/tools`, `/templates`, `/groups` (staff). Tables `message_templates`, `message_groups`, `message_group_members`.
+- **By email** needs the mail server: `Email:SmtpHost` with `Email:Username` and `Email:Password` (or a relay without sign-in: `Email:EnableSsl` false). **By SMS** needs a Twilio account: the environment variables `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_PHONE_NUMBER` (each SMS costs money; numbers with country code). Without them the ticks are greyed out. Both are sent in the background, one address after the other; addresses that fail are in the log. A restart of the API loses what has not been sent yet; the messages in EduSphere itself are not affected.
+
+### 9.25 Sports (Plan M19.12, December 2026)
+
+- Menu **Sports** (Admin, Faculty, Student; parents in the app) under the `notifications` licence (`/api/v1/sports`). Tables `sport_teams`, `sport_team_members`, `sport_fixtures`, `sport_fixture_replies`, `sport_choice_rounds`, `sport_options`, `sport_choices`. New notification types `Sports` and `Facilities`.
+
+### 9.26 My Notebook (Plan M19.13, December 2026)
+
+- Menu **My Notebook** (Student) under the `courses` licence (`/api/v1/notebook`). Notes are in `student_notes`; no role can read another person's notes through EduSphere. They are in the database and its backups as plain text, so treat those as confidential.
+
+### 9.27 Sign-in Cards (Plan M19.14, December 2026)
+
+- Menu **Sign-in Cards** (Admin, Faculty) under the `sis` licence (`/api/v1/sign-in-cards`); signing in is `POST /api/v1/auth/card` (no sign-in needed) and the portal's `/Login/Card`. Switch the feature off for the whole installation with `CardSignIn:Enabled` = false.
+- Codes have 12 random characters (59 bits); only SHA-256 hashes are kept (`sign_in_cards`). Cards work only while a course of the student is open (`card_sign_in_windows`), unless an admin made them for any time. Never for accounts that are not students', that use two-factor sign-in, or where single sign-on is required. Making and stopping cards is in the audit log (`SignInCardsMade`, `SignInCodeMade`, `SignInCardStopped`); signing in with one is in the login activity with the method `card`.
+- The QR codes hold the portal's address. Behind a proxy that does not forward the address, set `Sso:PublicBaseUrl` to the public address of the portal.
+- All tables of 9.23–9.27 are in the migration `SchoolLife` (and `Scripts/01-Schema-Current.sql`).
+
 ### 9.21 AI use: rules and log (Plan M19.8, December 2026)
 
 - Menu **AI Use** (Admin, Faculty) under the `ai_chat` licence (`/api/v1/ai/courses/{id}/rules`, `/api/v1/ai/log`, `/api/v1/ai/allowed`). The API applies the rules: a student's question from a page where the assistant is off is refused before it reaches the AI provider. Teachers see their own courses, admins their departments, SuperAdmins their school (or every school).

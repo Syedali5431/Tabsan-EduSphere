@@ -151,6 +151,21 @@ Some packages set their own order ("This package sets the order" above the conte
 - **In the app:** the School page (news, events, forms, wellbeing, bookings, your house), quizzes (the time left counts down, answers are saved every minute, and you see your score straight away when the quiz marks itself), handing in with a document link, and reporting a message by tapping it.
 
 
+## 5.9 My Notebook (Plan M19.13)
+
+- On the pages of a course click **Notes**: write while you read, and find the note again on the same page. **My Notebook** has all your notes by course; search them, keep important ones at the top and download them as text. In the app: **Courses › My notebook**.
+- Only you can read your notes: no teacher, parent or admin can.
+
+## 5.10 Sports (Plan M19.12)
+
+- **Sports** shows the teams, the matches to come and the results. Open your team to see its training and notes, and say whether you are coming. Your fixtures are also in the calendar.
+- When the school lets you choose a sport, name the ones you want, best first, before choosing closes. You can change your choices until then. Later the page shows your sport.
+
+## 5.11 Signing in with a card (Plan M19.14)
+
+- If your teacher gave you a card, hold the camera of a phone or tablet over the picture and tap **Sign in**. On a computer click **Sign in with a card** on the sign-in page and type the code under the picture. The card works when your teacher has opened it for the lesson.
+- Tell your teacher at once when you lose the card. If you forgot your password, your teacher can give you a code that works once.
+
 ## 6. Quizzes
 
 Path: Sidebar > Quizzes

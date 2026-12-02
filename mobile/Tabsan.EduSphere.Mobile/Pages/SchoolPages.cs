@@ -102,6 +102,28 @@ public sealed class SchoolPage : ContentPage
 			if (e.PropertyName == nameof(SchoolViewModel.ClassesButtonText)) classesButton.Text = vm.ClassesButtonText;
 			if (e.PropertyName == nameof(SchoolViewModel.ShowsClasses)) classesButton.IsVisible = vm.ShowsClasses;
 		};
+		// Plan M19.12: teams, fixtures to answer and the sport to choose.
+		var sportsButton = Ui.Secondary(vm.SportsButtonText);
+		sportsButton.AutomationId = "school-sports";
+		sportsButton.Clicked += async (_, _) => await Navigation.PushAsync(new SportsPage(new SportsViewModel(client), client));
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SchoolViewModel.SportsButtonText)) sportsButton.Text = vm.SportsButtonText; };
+		// Plan M19.10: rooms and equipment (staff).
+		var roomsButton = Ui.Secondary(Ui.T("RoomsEquipment"));
+		roomsButton.AutomationId = "school-rooms";
+		roomsButton.IsVisible = vm.ShowsRooms;
+		roomsButton.Clicked += async (_, _) => await Navigation.PushAsync(new RoomsPage(new RoomsViewModel(client)));
+		// Two in a row: six rows of buttons would leave no room for the news.
+		var buttons = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap, Margin = new Thickness(12, 4, 12, 0) };
+		foreach (var b in new[] { bookingsButton, excursionsButton, classesButton, sportsButton, pollsButton, roomsButton })
+		{
+			b.Margin = new Thickness(4);
+			b.FontSize = 13;
+			b.Padding = new Thickness(6, 8);
+			b.LineBreakMode = LineBreakMode.WordWrap;
+			FlexLayout.SetBasis(b, new Microsoft.Maui.Layouts.FlexBasis(0.46f, true));
+			FlexLayout.SetGrow(b, 1);
+			buttons.Add(b);
+		}
 		// The house and its points (a parent: each child's).
 		var houses = Ui.Small();
 		houses.Margin = new Thickness(16, 6, 16, 0);
@@ -133,7 +155,7 @@ public sealed class SchoolPage : ContentPage
 		var lists = new Grid { Children = { news, events, forms, wellbeing } };
 		var refresh = new RefreshView { Content = lists, Command = vm.LoadCommand };
 		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));
-		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, bookingsButton, excursionsButton, classesButton, pollsButton, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
+		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, buttons, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
 		Ui.ApplyDirection(this);
 	}
 

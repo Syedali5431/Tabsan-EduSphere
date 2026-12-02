@@ -7,6 +7,7 @@ import fs from 'fs';
 const BASE = process.env.EDUSPHERE_WEB ?? 'http://localhost:5063';
 const API = process.env.EDUSPHERE_API ?? 'http://localhost:5181/api/v1';
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'EduSphere147';
+const ROOM_DAY = process.env.ROOM_DAY ?? '2026-12-07';
 const only = process.argv[2] || 'all';
 
 // Ids of the demo items, looked up through the API by their titles (made by 05-School-Life-Demo.mjs).
@@ -55,6 +56,11 @@ const ids = {};
   // The class builder (Plan M19.9): Gulberg's Class 9 for next year (class-published needs it published, the others a draft).
   const plans = await get('demo.admin', 'class-plans') ?? [];
   ids.classPlan = plans.find(c => c.name === 'Class 10 for 2027')?.id;
+  // Plan M19.10–M19.14: the cricket team, the choice of sports and the course whose students have cards.
+  const sports = await get('demo.admin', 'sports') ?? { teams: [] };
+  ids.team = sports.teams.find(t => t.name === 'Under 15 Cricket')?.id;
+  ids.sportRound = (await get('demo.admin', 'sports/choices') ?? []).find(r => r.name === 'Spring sport 2027')?.id;
+  ids.cardCourse = (await get('tmsgul.maths', 'sign-in-cards') ?? []).find(c => c.name.endsWith('Mathematics (Class 1)'))?.id;
   console.log('ids', ids);
 }
 
@@ -189,6 +195,30 @@ const flows = [
   ]),
   flow('class-published', 'demo.admin', [
     { do: [go(i => `/Portal/ClassBuilder/${i.classPlan}`), top('Enrol a class in its courses')], shot: 'class-enrol', caption: 'Published classes: enrolling a class in next year\'s courses.' },
+  ]),
+  // Plan M19.10–M19.14: rooms, messages, sports, the notebook and sign-in cards. ROOM_DAY is a school day with bookings.
+  flow('life-teacher', 'tmsgul.maths', [
+    { do: [go(() => `/Portal/RoomBookings?date=${ROOM_DAY}`)], shot: 'rooms', caption: 'Rooms & Equipment: a day with the timetable\'s lessons and the bookings.', full: true },
+    { do: [async p => { const l = p.locator('[data-room="Room 2"] [data-line]'), b = await l.boundingBox(); await l.click({ position: { x: b.width * 0.66, y: 20 } }); await p.waitForTimeout(600); await p.fill('#bk-purpose', 'Parents of Class 9'); }],
+      shot: 'book-room', caption: 'Booking a free time, once or every week.' },
+    { do: [go('/Portal/MessageTools')], shot: 'message-tools', caption: 'Templates and groups for messages.', full: true },
+    { do: [go('/Portal/NewMessage'), p => p.locator('[name=groupIds]').first().check(), p => p.selectOption('[data-message-template]', { label: 'Homework missing' })], shot: 'message-group', caption: 'A message to a group, started from a template.', full: true },
+    { do: [go(i => `/Portal/SportsTeam/${i.team}`)], shot: 'team-coach', caption: 'A team as its coach sees it: fixtures, results, members and a new fixture.', full: true },
+  ]),
+  flow('life-admin', 'demo.admin', [
+    { do: [go('/Portal/RoomBookings?tab=manage')], shot: 'rooms-manage', caption: 'What can be booked: rooms of the timetable, other places and equipment.' },
+    { do: [go(i => `/Portal/SportChoice/${i.sportRound}`)], shot: 'sport-choice', caption: 'A choice of sports: the students\' choices and the places given out.' },
+  ]),
+  flow('life-student', 'tmsgul.c9s1', [
+    { do: [go('/Portal/Sports')], shot: 'sports', caption: 'Sports: choosing a sport, the matches to come, results and teams.', full: true },
+    { do: [go(i => `/Portal/CourseLms?offeringId=${i.offering}`), p => p.click('[data-notebook-open]'), p => p.waitForSelector('.note-card'), p => p.click('.note-card summary')], shot: 'notes-panel', caption: 'The Notes button opens the student\'s notes next to the course.' },
+    { do: [go('/Portal/Notebook'), p => p.click('.note-card summary')], shot: 'notebook', caption: 'My Notebook: all notes, by course or by words.' },
+  ]),
+  flow('life-cards', 'tmsgul.maths', [
+    { do: [go(i => `/Portal/SignInCards/${i.cardCourse}`)], shot: 'cards-course', caption: 'A course\'s cards: opening signing in for a lesson, and who has a card.', full: true },
+    // Makes new cards: take it on a copy of the demo data only.
+    { do: [p => Promise.all([p.waitForNavigation(), p.click('[data-make-cards] .btn-primary')])], shot: 'cards-print', caption: 'The cards to print; the codes are shown only once.' },
+    { do: [async p => { const code = (await p.locator('[data-code]').first().textContent()).trim(); await p.goto(BASE + '/Login/Card#' + code); await p.waitForTimeout(400); }], shot: 'card-scanned', caption: 'After scanning the card: one tap signs the student in.' },
   ]),
   flow('school-student', 'tmsgul.c9s1', [
     { do: [go('/Portal/CourseCatalog')], shot: 'catalogue', caption: 'The Course Catalogue: courses open for enrolment, and joining with a code.' },

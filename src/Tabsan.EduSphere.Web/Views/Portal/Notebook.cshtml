@@ -1,0 +1,80 @@
+@model Tabsan.EduSphere.Web.Models.Portal.NotebookPageModel
+@using Tabsan.EduSphere.Application.Lms
+@{
+    ViewData["Title"] = T.Text("My Notebook");
+    ViewData["ActivePage"] = "notebook";
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-notebook-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected || Model.Notebook is not { } nb)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h2 class="h3 mb-1">@T["My Notebook"]</h2>
+        <p class="text-muted mb-0">@T["Only you see your notes."] @T["On a course's pages, the Notes button opens them next to what you read."]</p>
+    </div>
+    @if (nb.Total > 0) { <a class="btn btn-sm btn-outline-secondary" asp-action="ExportNotebook" asp-route-offeringId="@Model.OfferingId">@T["Download as text"]</a> }
+</div>
+
+<form method="get" asp-action="Notebook" class="row g-2 align-items-end mb-3" role="search">
+    <div class="col-sm-5 col-lg-4"><label class="form-label small mb-1" for="nb-course">@T["Course"]</label><select id="nb-course" name="offeringId" class="form-select form-select-sm"><option value="">@T["All notes"] (@nb.Total)</option>@foreach (var c in nb.Courses) { <option value="@c.Id" selected="@(c.Id == Model.OfferingId)">@c.Name (@c.Notes)</option> }</select></div>
+    <div class="col-sm-5 col-lg-4"><label class="form-label small mb-1" for="nb-search">@T["Find"]</label><input id="nb-search" name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@T["Words in your notes"]" /></div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-primary">@T["Show"]</button></div>
+</form>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <form method="post" asp-action="SaveNote" class="card border-0 shadow-sm" data-new-note>
+            <div class="card-body">
+                @Html.AntiForgeryToken()<input type="hidden" name="filter" value="@Model.OfferingId" />
+                <h3 class="h5">@T["New note"]</h3>
+                <div class="mb-2"><label class="form-label" for="nn-title">@T["Title (optional)"]</label><input id="nn-title" name="title" class="form-control" maxlength="150" dir="auto" /></div>
+                <div class="mb-2"><label class="form-label" for="nn-body">@T["Note"]</label><textarea id="nn-body" name="body" class="form-control" rows="8" maxlength="20000" required dir="auto"></textarea></div>
+                <div class="mb-3"><label class="form-label" for="nn-course">@T["Course"]</label><select id="nn-course" name="courseOfferingId" class="form-select"><option value="">@T["No course"]</option>@foreach (var c in nb.Courses) { <option value="@c.Id" selected="@(c.Id == Model.OfferingId)">@c.Name</option> }</select></div>
+                <button class="btn btn-primary">@T["Save note"]</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-7">
+        @if (nb.Notes.Count == 0)
+        {
+            <div class="border rounded p-3 bg-light" role="status">@(nb.Total == 0 ? T["You have no notes yet."] : T["No note fits."])</div>
+        }
+        @foreach (var n in nb.Notes)
+        {
+            <details class="note-card mb-2" id="note-@n.Id" data-note="@n.Title" open="@(n.Id == Model.NoteId)">
+                <summary>
+                    <span class="fw-semibold" dir="auto">@(n.IsPinned ? "📌 " : "")@n.Title</span>
+                    <span class="d-block small text-muted">@(n.Course ?? T.Text("No course")) · <time datetime="@DateTime.SpecifyKind(n.UpdatedAt, DateTimeKind.Utc).ToString("o")" data-local-time="short">@n.UpdatedAt.ToString("dd MMM yyyy HH:mm") UTC</time></span>
+                </summary>
+                @if (n.PagePath is not null) { <p class="small mb-1 mt-2">@T["Written on"] <a href="@n.PagePath">@(n.PageTitle ?? T.Text("the page"))</a></p> }
+                <form method="post" asp-action="SaveNote" class="mt-2">
+                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@n.Id" /><input type="hidden" name="filter" value="@Model.OfferingId" /><input type="hidden" name="lastSeen" value="@n.UpdatedAt.ToString("o")" />
+                    <input name="title" value="@n.Title" class="form-control form-control-sm mb-2" maxlength="150" dir="auto" aria-label="@T["Title"]" />
+                    <textarea name="body" class="form-control" rows="@Math.Clamp(n.Body.Split('\n').Length + n.Body.Length / 80, 4, 20)" maxlength="20000" dir="auto" aria-label="@T["Note"]">@n.Body</textarea>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                        <select name="courseOfferingId" class="form-select form-select-sm" style="max-width: 16rem" aria-label="@T["Course"]"><option value="">@T["No course"]</option>@foreach (var c in nb.Courses) { <option value="@c.Id" selected="@(c.Id == n.CourseOfferingId)">@c.Name</option> }</select>
+                        <div class="form-check"><input type="checkbox" class="form-check-input" id="pin-@n.Id" name="isPinned" value="true" checked="@n.IsPinned" /><label class="form-check-label small" for="pin-@n.Id">@T["Keep at the top"]</label></div>
+                        <button class="btn btn-sm btn-primary">@T["Save"]</button>
+                        <button class="btn btn-sm btn-outline-danger ms-auto" formaction="@Url.Action("DeleteNote")" formnovalidate data-confirm-button="@T["Delete this note?"]">@T["Delete"]</button>
+                    </div>
+                </form>
+            </details>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-life.js" asp-append-version="true" defer></script>
+}

@@ -56,6 +56,8 @@ public class Phase31Stage2SecurityHardeningTests
         {
             "AnalyticsController.GetPaymentStatus",
             "AuthController.Login",
+            // Plan M19.14: a student signs in with the code of their card (random, stored hashed; in lessons only).
+            "AuthController.Card",
             "AuthController.Refresh",
             "AuthController.SecurityProfile",
             "PortalSettingsController.GetLogoFile",

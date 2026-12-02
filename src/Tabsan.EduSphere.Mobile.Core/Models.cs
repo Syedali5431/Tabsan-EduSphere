@@ -416,6 +416,7 @@ public sealed class CalendarEntry
                 "Quiz" => AppText.Get("QuizCloses"),
                 "LiveClass" => AppText.Get("LiveClass"),
                 "Event" => AppText.Get("SchoolEvent"),
+                "Sport" => AppText.Get("Sport"),
                 _ => AppText.Get("KeyDate")
             };
             var text = $"{prefix}: {Title}";

@@ -28,6 +28,12 @@ const strips = [
   ['ai-rules', ['app-ai-items.png', 'app-ai-course.png']],
   // Next year's class: a student's friends, a parent's request, and the published class.
   ['next-class', ['app-class-friends.png', 'app-class-parent.png', 'app-class-result.png']],
+  // Plan M19.10–M19.14: rooms, a message to a group, sports, the notebook, and signing in with a card.
+  ['rooms', ['app-rooms.png', 'app-room-book.png', 'app-room-done.png']],
+  ['message-group', ['app-message-groups.png', 'app-message.png']],
+  ['sports', ['app-sports.png', 'app-team.png', 'app-team-answer.png']],
+  ['notebook', ['app-notebook.png', 'app-note.png']],
+  ['card', ['app-signin-card.png', 'app-card-code.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

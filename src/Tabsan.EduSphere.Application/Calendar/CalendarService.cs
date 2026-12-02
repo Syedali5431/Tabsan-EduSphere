@@ -32,12 +32,14 @@ public sealed partial class CalendarService
     private readonly INotificationService? _notifications;
     private readonly ILogger<CalendarService> _logger;
     private readonly Community.CommunityService? _community;
+    private readonly Sports.SportsService? _sports;
 
     public CalendarService(ICalendarQueries queries, IEncryptionService encryption, IOptions<CalendarOptions> options,
         IModuleEntitlementResolver? modules = null, INotificationService? notifications = null, ILogger<CalendarService>? logger = null,
-        Community.CommunityService? community = null)
+        Community.CommunityService? community = null, Sports.SportsService? sports = null)
     {
         _community = community;
+        _sports = sports;
         _queries = queries;
         _encryption = encryption;
         _options = options.Value;
@@ -68,9 +70,15 @@ public sealed partial class CalendarService
     private async Task<IEnumerable<CalendarEventDto>> SchoolEventsAsync(Guid userId, string role, Guid? childId, DateTime from, DateTime to, CancellationToken ct)
     {
         if (_community is null || await _community.MemberAsync(userId, role, ct) is not { } member) return [];
-        return (await _community.CalendarEventsAsync(member, childId, from, to, ct)).Select(e => new CalendarEventDto($"event:{e.Id}", CalendarKinds.Event,
+        var events = (await _community.CalendarEventsAsync(member, childId, from, to, ct)).Select(e => new CalendarEventDto($"event:{e.Id}", CalendarKinds.Event,
             e.Title, e.StartsAt, e.AllDay ? (e.EndsAt.Date > e.StartsAt.Date ? e.EndsAt : null) : e.EndsAt, e.AllDay, e.Id, e.CourseOfferingId, null, null, null,
             e.Location, $"/Portal/SchoolEvents#event-{e.Id}"));
+        if (_sports is null) return events;
+        // Fixtures of the person's (or their children's) teams.
+        return events.Concat((await _sports.CalendarAsync(member, childId, from, to, ct)).Select(f => new CalendarEventDto($"sport:{f.Id}", CalendarKinds.Sport,
+            f.Kind == "Match" ? $"{f.Team} v {f.Title}" : $"{f.Team}: {f.Title ?? "Training"}", f.StartsAt, f.EndsAt, false, f.Id, null, null, null,
+            f.Status == "Cancelled" ? CalendarStatuses.Cancelled : null, f.Place, $"/Portal/SportsTeam/{f.TeamId}#fixture-{f.Id}",
+            f.MyAnswers.Count == 1 && member.IsParent ? f.MyAnswers[0].StudentProfileId : null, member.IsParent ? string.Join(", ", f.MyAnswers.Select(a => a.Student)) : null)));
     }
 
     public static IReadOnlyList<CalendarEventDto> Order(IEnumerable<CalendarEventDto> events)

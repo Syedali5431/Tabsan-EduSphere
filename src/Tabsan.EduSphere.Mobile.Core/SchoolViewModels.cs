@@ -83,6 +83,24 @@ public sealed class SchoolViewModel : PageViewModel
     public int PollsWaiting { get => _pollsWaiting; private set { if (Set(ref _pollsWaiting, value)) OnPropertyChanged(nameof(PollsButtonText)); } }
     public string PollsButtonText => PollsWaiting > 0 ? $"{AppText.Get("Polls")} ({PollsWaiting})" : AppText.Get("Polls");
 
+    private int _sportsWaiting;
+    /// <summary>Plan M19.12: sports to choose and fixtures to answer.</summary>
+    public int SportsWaiting { get => _sportsWaiting; private set { if (Set(ref _sportsWaiting, value)) OnPropertyChanged(nameof(SportsButtonText)); } }
+    public string SportsButtonText => SportsWaiting > 0 ? $"{AppText.Get("Sports")} ({SportsWaiting})" : AppText.Get("Sports");
+    /// <summary>Plan M19.10: staff book rooms and equipment.</summary>
+    public bool ShowsRooms => _client.Session?.Role is "Admin" or "SuperAdmin" or "Faculty" or "Finance";
+
+    private async Task LoadSportsAsync()
+    {
+        if (_client.Session?.Role is not ("Student" or "Parent")) return;
+        try
+        {
+            var now = DateTime.UtcNow;
+            SportsWaiting = (await _client.GetMySportRoundsAsync()).Count(r => r.Waiting) + (await _client.GetSportsAsync()).Upcoming.Count(f => f.Waiting(now));
+        }
+        catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { SportsWaiting = 0; }
+    }
+
     private int _classPlans;
     private int _classPlansWaiting;
     /// <summary>Plan M19.9: the school asks for friends, or the class is known (the button is hidden otherwise).</summary>
@@ -133,6 +151,7 @@ public sealed class SchoolViewModel : PageViewModel
         try { PollsWaiting = (await _client.GetPollsAsync()).Count(p => p.Waiting); }
         catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { PollsWaiting = 0; }
         await LoadClassPlansAsync();
+        await LoadSportsAsync();
         if (ShowsExcursions)
         {
             try { ExcursionsWaiting = (await _client.GetFamilyExcursionsAsync()).Count(x => x.Waiting); }

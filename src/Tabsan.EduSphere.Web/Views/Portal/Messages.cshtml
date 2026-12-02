@@ -30,6 +30,7 @@ else
                 {
                     <a class="btn btn-sm btn-outline-secondary" asp-action="Messages" asp-route-archived="true">@T["Archived"]</a>
                 }
+                @if (Model.IsStaff) { <a class="btn btn-sm btn-outline-secondary" asp-action="MessageTools">@T["Templates and groups"]</a> }
                 <a class="btn btn-sm btn-primary" asp-action="NewMessage" data-new-message>@T["New message"]</a>
             </div>
 

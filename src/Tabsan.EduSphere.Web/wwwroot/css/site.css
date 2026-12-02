@@ -2980,6 +2980,8 @@ html:is([data-theme="midnight_dark"], [data-theme="deep_navy"], [data-theme="gra
   --calendar-keydate-soft: #fdf0dc;
   --calendar-event: #0e6378;
   --calendar-event-soft: #dff3f8;
+  --calendar-sport: #9d2b5c;
+  --calendar-sport-soft: #fbe6ef;
   --calendar-today: #fff7d6;
 }
 html:is([data-theme="midnight_dark"], [data-theme="deep_navy"], [data-theme="graphite_pro"], [data-theme="slate_grey"]) {
@@ -2993,6 +2995,8 @@ html:is([data-theme="midnight_dark"], [data-theme="deep_navy"], [data-theme="gra
   --calendar-keydate-soft: rgba(251, 191, 36, 0.14);
   --calendar-event: #67e8f9;
   --calendar-event-soft: rgba(34, 211, 238, 0.14);
+  --calendar-sport: #f9a8d4;
+  --calendar-sport-soft: rgba(244, 114, 182, 0.14);
   --calendar-today: rgba(250, 204, 21, 0.10);
 }
 .calendar-assignment { --calendar-color: var(--calendar-assignment); --calendar-soft: var(--calendar-assignment-soft); }
@@ -3000,6 +3004,7 @@ html:is([data-theme="midnight_dark"], [data-theme="deep_navy"], [data-theme="gra
 .calendar-liveclass { --calendar-color: var(--calendar-liveclass); --calendar-soft: var(--calendar-liveclass-soft); }
 .calendar-keydate { --calendar-color: var(--calendar-keydate); --calendar-soft: var(--calendar-keydate-soft); }
 .calendar-event { --calendar-color: var(--calendar-event); --calendar-soft: var(--calendar-event-soft); }
+.calendar-sport { --calendar-color: var(--calendar-sport); --calendar-soft: var(--calendar-sport-soft); }
 /* School news and events */
 .news-thumb { width: 96px; height: 72px; object-fit: cover; }
 .news-hero { max-height: 320px; object-fit: cover; }
@@ -3174,3 +3179,45 @@ a.calendar-chip:hover {
 .class-card-dragged { opacity: .4; }
 .class-card-locked { border-inline-start: 4px solid var(--bs-primary, #0d6efd); }
 .class-courses { max-height: 24rem; overflow-y: auto; }
+
+/* Plan M19.10: a day of rooms or equipment, with lessons and bookings as bars. */
+.room-day { --room-name: 14rem; overflow-x: auto; background: var(--surface-2); border: 1px solid var(--surface-border-strong); border-radius: .75rem; }
+.room-row { display: grid; grid-template-columns: var(--room-name) minmax(40rem, 1fr); border-top: 1px solid var(--surface-border-strong); min-height: 3.25rem; }
+.room-row:first-child { border-top: 0; }
+.room-name { position: sticky; left: 0; z-index: 2; background: var(--surface-2); padding: .4rem .6rem; border-right: 1px solid var(--surface-border-strong); line-height: 1.25; }
+.room-name .btn { white-space: normal; line-height: 1.25; }
+.room-line { position: relative; cursor: pointer; }
+.room-line i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--surface-border-strong); pointer-events: none; }
+.room-hours { min-height: 1.75rem; }
+.room-hours .room-line { cursor: default; }
+.room-hours .room-line span { position: absolute; padding-left: .25rem; font-size: .75rem; opacity: .75; }
+.room-use { position: absolute; top: .25rem; bottom: .25rem; overflow: hidden; border-radius: .35rem; padding: .1rem .35rem; font-size: .75rem; line-height: 1.25; cursor: default; }
+.room-key { display: inline-block; width: .9rem; height: .9rem; border-radius: .2rem; vertical-align: -.1rem; }
+.room-lesson { background: #64748b; color: #fff; }
+.room-booking { background: #1d5fa8; color: #fff; }
+.room-mine { background: #13704f; color: #fff; }
+.room-waiting { background: #fcd34d; color: #3b2a02; }
+.room-striped { background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, .35) 6px 12px); }
+@media (max-width: 575.98px) { .room-day { --room-name: 8rem; } }
+
+/* Plan M19.13: the notebook. */
+.notebook-fab { position: fixed; inset-inline-start: 50%; transform: translateX(-50%); bottom: 1.5rem; z-index: 990; display: inline-flex; align-items: center; gap: .4rem; border: 0; border-radius: 2rem; padding: .6rem 1.1rem; background: #8a4b08; color: #fff; font-weight: 600; box-shadow: 0 8px 20px rgba(12, 23, 38, .25); }
+.notebook-fab svg { width: 1.1rem; height: 1.1rem; }
+.notebook-fab:hover { background: #6f3c06; }
+#notebook-pane { box-shadow: 0 0 40px rgba(12, 23, 38, .25); }
+#notebook-pane .offcanvas-body { padding-bottom: 7rem; }
+[dir="rtl"] .notebook-fab { transform: translateX(50%); }
+.note-card { background: var(--surface-2); border: 1px solid var(--surface-border-strong); border-radius: .6rem; padding: .6rem .8rem; }
+@media (max-width: 991.98px) { .notebook-fab { inset-inline-start: 1rem; transform: none; bottom: 5.5rem; } [dir="rtl"] .notebook-fab { transform: none; } }
+
+/* Plan M19.14: sign-in cards, eight on a page. */
+.sign-in-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1rem; }
+.sign-in-card { display: flex; align-items: center; gap: .75rem; border: 1px dashed #64748b; border-radius: .6rem; padding: .6rem; background: #fff; color: #111827; break-inside: avoid; }
+.sign-in-card .text-muted { color: #4b5563 !important; }
+.sign-in-card-qr { flex: none; width: 8.5rem; height: 8.5rem; }
+.sign-in-card-qr svg { width: 100%; height: 100%; display: block; }
+.sign-in-card-code { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+@media print {
+  body:has(.sign-in-cards) .app-sidebar, body:has(.sign-in-cards) .no-print, body:has(.sign-in-cards) header, body:has(.sign-in-cards) footer, body:has(.sign-in-cards) .topbar, body:has(.sign-in-cards) .ai-chat-widget { display: none !important; }
+  .sign-in-cards { grid-template-columns: 1fr 1fr; gap: .4cm; }
+}

@@ -64,6 +64,37 @@ public sealed class MessagesController : ControllerBase
     private IActionResult Answer<T>(MessagingResult<T> result)
         => result.Ok ? Ok(result.Value) : StatusCode(result.Status, new { message = result.Error });
 
+    // ── Templates and groups (staff; Plan M19.11) ──
+
+    [HttpGet("tools")]
+    public async Task<IActionResult> Tools([FromServices] MessageToolsService tools, CancellationToken ct) => Answer(await tools.GetAsync(UserId(), Role(), ct));
+
+    /// <summary>The courses and classes a group can follow.</summary>
+    [HttpGet("groups/options")]
+    public async Task<IActionResult> GroupOptions([FromServices] MessageToolsService tools, CancellationToken ct) => Answer(await tools.OptionsAsync(UserId(), Role(), ct));
+
+    [HttpPost("templates")]
+    public async Task<IActionResult> AddTemplate([FromServices] MessageToolsService tools, [FromBody] SaveMessageTemplateRequest request, CancellationToken ct)
+        => Answer(await tools.SaveTemplateAsync(UserId(), Role(), null, request, ct));
+
+    [HttpPut("templates/{id:guid}")]
+    public async Task<IActionResult> SaveTemplate([FromServices] MessageToolsService tools, Guid id, [FromBody] SaveMessageTemplateRequest request, CancellationToken ct)
+        => Answer(await tools.SaveTemplateAsync(UserId(), Role(), id, request, ct));
+
+    [HttpDelete("templates/{id:guid}")]
+    public async Task<IActionResult> DeleteTemplate([FromServices] MessageToolsService tools, Guid id, CancellationToken ct) => Answer(await tools.DeleteTemplateAsync(UserId(), Role(), id, ct));
+
+    [HttpPost("groups")]
+    public async Task<IActionResult> AddGroup([FromServices] MessageToolsService tools, [FromBody] SaveMessageGroupRequest request, CancellationToken ct)
+        => Answer(await tools.SaveGroupAsync(UserId(), Role(), null, request, ct));
+
+    [HttpPut("groups/{id:guid}")]
+    public async Task<IActionResult> SaveGroup([FromServices] MessageToolsService tools, Guid id, [FromBody] SaveMessageGroupRequest request, CancellationToken ct)
+        => Answer(await tools.SaveGroupAsync(UserId(), Role(), id, request, ct));
+
+    [HttpDelete("groups/{id:guid}")]
+    public async Task<IActionResult> DeleteGroup([FromServices] MessageToolsService tools, Guid id, CancellationToken ct) => Answer(await tools.DeleteGroupAsync(UserId(), Role(), id, ct));
+
     private Guid UserId()
         => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"), out var id) ? id : Guid.Empty;
 

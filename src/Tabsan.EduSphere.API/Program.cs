@@ -745,6 +745,24 @@ builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.MedicineExpiryWo
 // Plan M19.9: the class builder (friendship and separation requests, balanced classes).
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Classes.IClassPlanStore, Tabsan.EduSphere.Infrastructure.Classes.ClassPlanStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Classes.ClassPlanService>();
+// Plan M19.10: booking rooms and equipment (with the timetable's lessons).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Facilities.IFacilityStore, Tabsan.EduSphere.Infrastructure.Facilities.FacilityStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Facilities.FacilityService>();
+// Plan M19.11: message templates and groups; messages also by email and SMS (sent in the background).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.IMessageToolsStore, Tabsan.EduSphere.Infrastructure.Messaging.MessageToolsStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.MessageToolsService>();
+builder.Services.AddSingleton<Tabsan.EduSphere.API.Services.DirectMessageSender>();
+builder.Services.AddSingleton<Tabsan.EduSphere.Application.Messaging.IDirectMessageSender>(sp => sp.GetRequiredService<Tabsan.EduSphere.API.Services.DirectMessageSender>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Tabsan.EduSphere.API.Services.DirectMessageSender>());
+// Plan M19.12: sports teams, fixtures and results, and choosing a sport.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Sports.ISportsStore, Tabsan.EduSphere.Infrastructure.Sports.SportsStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Sports.SportsService>();
+// Plan M19.13: students' notebooks.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.INotebookStore, Tabsan.EduSphere.Infrastructure.Lms.NotebookStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.NotebookService>();
+// Plan M19.14: signing in with a QR card.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Auth.ICardSignInStore, Tabsan.EduSphere.Infrastructure.Auth.CardSignInStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Auth.CardSignInService>();
 // Plan M19.5: excursions (approval steps, consent and payment in one step, the roll with medical alerts).
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IExcursionStore, Tabsan.EduSphere.Infrastructure.Community.ExcursionStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.ExcursionService>();

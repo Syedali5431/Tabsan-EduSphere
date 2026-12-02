@@ -364,6 +364,26 @@ public class ApplicationDbContext : DbContext
     public DbSet<Tabsan.EduSphere.Domain.Classes.PlannedClass> PlannedClasses => Set<Tabsan.EduSphere.Domain.Classes.PlannedClass>();
     public DbSet<Tabsan.EduSphere.Domain.Classes.ClassPlanStudent> ClassPlanStudents => Set<Tabsan.EduSphere.Domain.Classes.ClassPlanStudent>();
     public DbSet<Tabsan.EduSphere.Domain.Classes.ClassRequest> ClassRequests => Set<Tabsan.EduSphere.Domain.Classes.ClassRequest>();
+    // Plan M19.10: booking rooms and equipment.
+    public DbSet<Tabsan.EduSphere.Domain.Facilities.BookableResource> BookableResources => Set<Tabsan.EduSphere.Domain.Facilities.BookableResource>();
+    public DbSet<Tabsan.EduSphere.Domain.Facilities.ResourceBooking> ResourceBookings => Set<Tabsan.EduSphere.Domain.Facilities.ResourceBooking>();
+    // Plan M19.11: message templates and groups.
+    public DbSet<Tabsan.EduSphere.Domain.Messaging.MessageTemplate> MessageTemplates => Set<Tabsan.EduSphere.Domain.Messaging.MessageTemplate>();
+    public DbSet<Tabsan.EduSphere.Domain.Messaging.MessageGroup> MessageGroups => Set<Tabsan.EduSphere.Domain.Messaging.MessageGroup>();
+    public DbSet<Tabsan.EduSphere.Domain.Messaging.MessageGroupMember> MessageGroupMembers => Set<Tabsan.EduSphere.Domain.Messaging.MessageGroupMember>();
+    // Plan M19.12: sports teams, fixtures and choosing a sport.
+    public DbSet<Tabsan.EduSphere.Domain.Sports.Team> Teams => Set<Tabsan.EduSphere.Domain.Sports.Team>();
+    public DbSet<Tabsan.EduSphere.Domain.Sports.TeamMember> TeamMembers => Set<Tabsan.EduSphere.Domain.Sports.TeamMember>();
+    public DbSet<Tabsan.EduSphere.Domain.Sports.Fixture> Fixtures => Set<Tabsan.EduSphere.Domain.Sports.Fixture>();
+    public DbSet<Tabsan.EduSphere.Domain.Sports.FixtureReply> FixtureReplies => Set<Tabsan.EduSphere.Domain.Sports.FixtureReply>();
+    public DbSet<Tabsan.EduSphere.Domain.Sports.SportChoiceRound> SportChoiceRounds => Set<Tabsan.EduSphere.Domain.Sports.SportChoiceRound>();
+    public DbSet<Tabsan.EduSphere.Domain.Sports.SportOption> SportOptions => Set<Tabsan.EduSphere.Domain.Sports.SportOption>();
+    public DbSet<Tabsan.EduSphere.Domain.Sports.SportChoice> SportChoices => Set<Tabsan.EduSphere.Domain.Sports.SportChoice>();
+    // Plan M19.13: students' notebooks (read by nobody but the student).
+    public DbSet<Tabsan.EduSphere.Domain.Lms.StudentNote> StudentNotes => Set<Tabsan.EduSphere.Domain.Lms.StudentNote>();
+    // Plan M19.14: sign-in cards.
+    public DbSet<Tabsan.EduSphere.Domain.Identity.SignInCard> SignInCards => Set<Tabsan.EduSphere.Domain.Identity.SignInCard>();
+    public DbSet<Tabsan.EduSphere.Domain.Identity.CardSignInWindow> CardSignInWindows => Set<Tabsan.EduSphere.Domain.Identity.CardSignInWindow>();
 
     /// <summary>Individual message turns (user and assistant) within a chat conversation.</summary>
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();

@@ -61,7 +61,7 @@ Positioning target after Plan M:
 | M15 | Course Copy & Templates | P1 | 1 dw | M7, M8 | ✅ M15.1 (Common Cartridge import/export, template sync and SCORM copy open) |
 | M16 | School News, Events & Online Forms (Schoolbox-style community) | P1 | 2 dw | M12 | ✅ M16.1–M16.3 (image upload, comments on news and event reminders open) |
 | M17 | Pastoral Care & Wellbeing (Schoolbox-style) | P1 | 2 dw | M16 | ✅ M17.1–M17.4 (points / house points, bulk notes from the app and a wellbeing trends report open) |
-| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 15 dw done, ~8 dw open | M18 | ✅ M19.1–M19.9 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries, polls, AI rules and log, class builder); M19.10–M19.14 open |
+| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 23 dw done | M18 | ✅ M19.1–M19.14 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries, polls, AI rules and log, class builder, rooms and equipment, message templates and groups, sports, notebook, sign-in cards) |
 
 **Totals:** P1 ≈ 20–24 dw · P2 ≈ 11 dw · P3/P4 ≈ 18–21 dw · Overall ≈ 9–12 months for 1 dev, ~5–6 months for 2.
 
@@ -1004,13 +1004,13 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 | Parent–teacher interviews, office hours | ✅ | ✅ | — | — | ✅ (M18) |
 | **Medical: conditions, allergies, medications, sick bay** | ✅ | — | — | — | ✅ **M19.4** |
 | **Class builder (next year's classes from friendships, balance)** | ✅ | — | — | — | ✅ **M19.9** |
-| Sport selection | ✅ | 🟡 (fixtures) | — | — | ❌ |
-| Bulk email/SMS to parent groups with templates | ✅ | ✅ | 🟡 | 🟡 | 🟡 (announcements, notifications, SMS provider; no saved templates) |
-| Room and equipment booking | ✅ | ✅ | — | — | 🟡 (rooms in the timetable; resources cannot be booked) |
-| Extracurricular teams, fixtures, results | — | ✅ | — | — | ❌ |
+| Sport selection | ✅ | 🟡 (fixtures) | — | — | ✅ **M19.12** |
+| Bulk email/SMS to parent groups with templates | ✅ | ✅ | 🟡 | 🟡 | ✅ **M19.11** |
+| Room and equipment booking | ✅ | ✅ | — | — | ✅ **M19.10** |
+| Extracurricular teams, fixtures, results | — | ✅ | — | — | ✅ **M19.12** |
 | **Polls** / social stream | — | ✅ | 🟡 | ✅ | ✅ **M19.7** polls (discussions for the stream) |
 | **Email digests** | — | ✅ | ✅ | ✅ | ✅ **M19.6** |
-| QR-code sign-in for young students | — | ✅ | — | — | ❌ |
+| QR-code sign-in for young students | — | ✅ | — | — | ✅ **M19.14** |
 | LMS: modules, quizzes, rubrics, grading workspace, outcomes, SCORM, LTI | — | ✅ | ✅ | ✅ | ✅ (M2–M13) |
 | Course templates, Common Cartridge, Moodle backup import | — | ✅ | ✅ | ✅ | ✅ (M15, M18) |
 | Wikis, glossaries, databases, branching lessons | — | 🟡 | 🟡 | ✅ | ✅ (M18) |
@@ -1019,7 +1019,7 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 | **AI lesson planner** | — | ✅ | 🟡 | — | ✅ **M19.3** |
 | **AI help assistant that knows the product's own guides** | — | ✅ | ✅ (IgniteAI) | 🟡 | ✅ **M19.1** |
 | **AI on/off per course (teacher control)** | — | ✅ (governance) | ✅ | ✅ (5.1) | ✅ **M19.8** |
-| Student notebook (private notes per course) | — | 🟡 (journals) | ✅ (2026) | — | ❌ |
+| Student notebook (private notes per course) | — | 🟡 (journals) | ✅ (2026) | — | ✅ **M19.13** |
 | Native app for students, parents, teachers, admins | ✅ (parents) | ✅ | ✅ | ✅ | ✅ (M12) |
 | Urdu/Arabic with right-to-left | — | — | 🟡 | ✅ | ✅ (M11) |
 | Licensing, multi-campus, multi-tenant, helpdesk, FYP, degree audit | — | — | — | — | ✅ (EduSphere only) |
@@ -1084,14 +1084,31 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 - [x] App: School › Next year's class for students and parents.
 - New: tables `class_plans`, `planned_classes`, `class_plan_students`, `class_requests` (migration `ClassPlans`); `/api/v1/class-plans`; menus `class_builder` (Admin) and `class_requests` (Faculty, Student); notification type `Classes`.
 
-### Remaining gaps (roadmap, in order of value to schools)
-| # | Feature | From | Effort | Notes |
-|---|---|---|---|---|
-| M19.10 | Room and equipment booking with a timetable overlay | Schoolbox, SchoolBytes | 2 dw | Rooms already exist in the timetable |
-| M19.11 | Saved message templates and parent groups for bulk email/SMS | SchoolBytes | 1 dw | |
-| M19.12 | Extracurricular teams, fixtures and results; sport selection | Schoolbox, SchoolBytes | 3 dw | |
-| M19.13 | Student notebook (private notes per course and page) | Canvas | 1 dw | |
-| M19.14 | QR-code sign-in for young students | Schoolbox | 1 dw | Printable class cards; short-lived codes |
+### Stage M19.10 - Room and equipment booking (Schoolbox, SchoolBytes) ✅ (2026-12-03)
+- [x] **Rooms & Equipment**: a day with the timetable's lessons and everybody's bookings; booking what is free, once or every week; equipment counted by what is in use at once; own bookings and cancelling.
+- [x] Admins: the timetable's rooms in one step, other places and equipment; approval where wanted (the time is held). App: School › Rooms and equipment.
+- New: tables `bookable_resources`, `resource_bookings`; `/api/v1/facilities`; menu `room_bookings`; notification type `Facilities`.
+
+### Stage M19.11 - Message templates and parent groups (SchoolBytes) ✅ (2026-12-03)
+- [x] Templates with {name} and {student} filled in for each family; groups that follow a course or class (parents, students, both) or hold chosen people; shared by admins.
+- [x] The whole text also by email and SMS, in the background. App: groups, templates and email on New message.
+- New: tables `message_templates`, `message_groups`, `message_group_members`; `/api/v1/messages/tools`, `templates`, `groups`.
+
+### Stage M19.12 - Sports: teams, fixtures, results, sport selection (Schoolbox, SchoolBytes) ✅ (2026-12-03)
+- [x] Teams with coaches, members and captains; matches and training; who is coming; results and reports; notifications and the calendar. Members and training are for the team only.
+- [x] Choosing a sport: preferences, places given out (first choices first, then a lot), changes by hand, publishing and making the teams. App: School › Sports.
+- New: tables `sport_teams`, `sport_team_members`, `sport_fixtures`, `sport_fixture_replies`, `sport_choice_rounds`, `sport_options`, `sport_choices`; `/api/v1/sports`; menu `sports`; notification type `Sports`.
+
+### Stage M19.13 - Student notebook (Canvas) ✅ (2026-12-03)
+- [x] Private notes per course and page, with a Notes button on the course's pages; search, pinning, download; the app.
+- New: table `student_notes`; `/api/v1/notebook`; menu `notebook` (Student).
+
+### Stage M19.14 - QR-code sign-in for young students (Schoolbox) ✅ (2026-12-03)
+- [x] Printable class cards that work while a lesson is open; a code for right now that works once; typing the code; handing it to the app; only hashes kept.
+- New: tables `sign_in_cards`, `card_sign_in_windows`; `/api/v1/sign-in-cards`, `POST /api/v1/auth/card`; menu `sign_in_cards`; setting `CardSignIn:Enabled`. All tables of M19.10–M19.14: migration `SchoolLife`.
+
+### Remaining gaps
+None of the M19 roadmap is open. Not built because they need something outside EduSphere: card payments (a payment provider), real emails and SMS on an installation (its mail server and a Twilio account).
 
 ## Out of Scope (EduSphere already ahead — protect, don't rebuild)
 SIS & academic structure, results/GPA calculation, degree audit & graduation, transcripts/certificates, timetable/rooms, attendance, fees/payments, FYP, parent portal, AI chat & study planner, helpdesk, incidents, compliance/ISO modules, licensing & multi-tenancy, theming/sidebar customisation.

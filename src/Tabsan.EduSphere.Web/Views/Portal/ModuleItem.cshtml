@@ -3,6 +3,7 @@
 @{
     var item = Model.Item;
     ViewData["Title"] = item?.Title ?? "Module item";
+    ViewData["NotebookOffering"] = item?.CourseOfferingId;
     bool SafeEmbed(string? url) => Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps;
     bool SafeLink(string? url) => !string.IsNullOrWhiteSpace(url) && ((Uri.TryCreate(url, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)) || (url.StartsWith('/') && !url.StartsWith("//")));
 }

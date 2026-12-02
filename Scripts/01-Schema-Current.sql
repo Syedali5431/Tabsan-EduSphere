@@ -12834,6 +12834,565 @@ END;
 GO
 
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [bookable_resources] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [CampusId] uniqueidentifier NULL,
+        [Kind] tinyint NOT NULL,
+        [RoomId] uniqueidentifier NULL,
+        [Name] nvarchar(120) NOT NULL,
+        [Details] nvarchar(500) NULL,
+        [Quantity] int NOT NULL,
+        [NeedsApproval] bit NOT NULL,
+        [IsActive] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_bookable_resources] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [card_sign_in_windows] (
+        [Id] uniqueidentifier NOT NULL,
+        [CourseOfferingId] uniqueidentifier NOT NULL,
+        [OpenedByUserId] uniqueidentifier NOT NULL,
+        [OpenUntil] datetime2 NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_card_sign_in_windows] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [message_groups] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [OwnerUserId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Kind] tinyint NOT NULL,
+        [Who] tinyint NOT NULL,
+        [CourseOfferingId] uniqueidentifier NULL,
+        [ProgramId] uniqueidentifier NULL,
+        [Level] int NULL,
+        [IsShared] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_message_groups] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [message_templates] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [OwnerUserId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Subject] nvarchar(200) NOT NULL,
+        [Body] nvarchar(4000) NOT NULL,
+        [IsShared] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_message_templates] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [sign_in_cards] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [CodeHash] nvarchar(64) NOT NULL,
+        [OneTime] bit NOT NULL,
+        [LessonsOnly] bit NOT NULL,
+        [ExpiresAt] datetime2 NOT NULL,
+        [IssuedByUserId] uniqueidentifier NOT NULL,
+        [LastUsedAt] datetime2 NULL,
+        [TimesUsed] int NOT NULL,
+        [RevokedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sign_in_cards] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [sport_choice_rounds] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [CampusId] uniqueidentifier NULL,
+        [Name] nvarchar(120) NOT NULL,
+        [Details] nvarchar(1000) NULL,
+        [LevelFrom] int NOT NULL,
+        [LevelTo] int NOT NULL,
+        [ChoicesEach] int NOT NULL,
+        [ClosesAt] datetime2 NOT NULL,
+        [Status] tinyint NOT NULL,
+        [CreatedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sport_choice_rounds] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [sport_teams] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [CampusId] uniqueidentifier NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Sport] nvarchar(60) NOT NULL,
+        [Season] nvarchar(60) NULL,
+        [Details] nvarchar(1000) NULL,
+        [CoachUserId] uniqueidentifier NULL,
+        [AssistantUserId] uniqueidentifier NULL,
+        [IsActive] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sport_teams] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [student_notes] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [CourseOfferingId] uniqueidentifier NULL,
+        [Title] nvarchar(150) NOT NULL,
+        [Body] nvarchar(max) NOT NULL,
+        [PageTitle] nvarchar(200) NULL,
+        [PagePath] nvarchar(400) NULL,
+        [IsPinned] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_student_notes] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [resource_bookings] (
+        [Id] uniqueidentifier NOT NULL,
+        [ResourceId] uniqueidentifier NOT NULL,
+        [ByUserId] uniqueidentifier NOT NULL,
+        [Date] date NOT NULL,
+        [StartTime] time NOT NULL,
+        [EndTime] time NOT NULL,
+        [Quantity] int NOT NULL,
+        [Purpose] nvarchar(200) NOT NULL,
+        [SeriesId] uniqueidentifier NULL,
+        [Status] tinyint NOT NULL,
+        [DecidedByUserId] uniqueidentifier NULL,
+        [DecisionNote] nvarchar(500) NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_resource_bookings] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_resource_bookings_bookable_resources_ResourceId] FOREIGN KEY ([ResourceId]) REFERENCES [bookable_resources] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [message_group_members] (
+        [Id] uniqueidentifier NOT NULL,
+        [GroupId] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_message_group_members] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_message_group_members_message_groups_GroupId] FOREIGN KEY ([GroupId]) REFERENCES [message_groups] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [sport_choices] (
+        [Id] uniqueidentifier NOT NULL,
+        [RoundId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Choices] nvarchar(200) NOT NULL,
+        [GivenOptionId] uniqueidentifier NULL,
+        [ChosenAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sport_choices] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_sport_choices_sport_choice_rounds_RoundId] FOREIGN KEY ([RoundId]) REFERENCES [sport_choice_rounds] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [sport_options] (
+        [Id] uniqueidentifier NOT NULL,
+        [RoundId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(60) NOT NULL,
+        [Details] nvarchar(300) NULL,
+        [Places] int NULL,
+        [Position] int NOT NULL,
+        [TeamId] uniqueidentifier NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sport_options] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_sport_options_sport_choice_rounds_RoundId] FOREIGN KEY ([RoundId]) REFERENCES [sport_choice_rounds] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [sport_fixtures] (
+        [Id] uniqueidentifier NOT NULL,
+        [TeamId] uniqueidentifier NOT NULL,
+        [Kind] tinyint NOT NULL,
+        [Title] nvarchar(120) NULL,
+        [IsHome] bit NOT NULL,
+        [StartsAt] datetime2 NOT NULL,
+        [EndsAt] datetime2 NOT NULL,
+        [Place] nvarchar(160) NULL,
+        [Notes] nvarchar(1000) NULL,
+        [AsksWhoIsComing] bit NOT NULL,
+        [Status] tinyint NOT NULL,
+        [CancelReason] nvarchar(1000) NULL,
+        [OurScore] int NULL,
+        [TheirScore] int NULL,
+        [Report] nvarchar(4000) NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sport_fixtures] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_sport_fixtures_sport_teams_TeamId] FOREIGN KEY ([TeamId]) REFERENCES [sport_teams] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [sport_team_members] (
+        [Id] uniqueidentifier NOT NULL,
+        [TeamId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Position] nvarchar(60) NULL,
+        [IsCaptain] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sport_team_members] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_sport_team_members_sport_teams_TeamId] FOREIGN KEY ([TeamId]) REFERENCES [sport_teams] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE TABLE [sport_fixture_replies] (
+        [Id] uniqueidentifier NOT NULL,
+        [FixtureId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Answer] tinyint NOT NULL,
+        [Note] nvarchar(300) NULL,
+        [ByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_sport_fixture_replies] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_sport_fixture_replies_sport_fixtures_FixtureId] FOREIGN KEY ([FixtureId]) REFERENCES [sport_fixtures] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_bookable_resources_room] ON [bookable_resources] ([RoomId]) WHERE [RoomId] IS NOT NULL');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_bookable_resources_tenant] ON [bookable_resources] ([TenantId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_card_sign_in_windows_course] ON [card_sign_in_windows] ([CourseOfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_message_group_members_group_user] ON [message_group_members] ([GroupId], [UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_message_groups_owner] ON [message_groups] ([OwnerUserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_message_groups_shared] ON [message_groups] ([TenantId], [IsShared]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_message_templates_owner] ON [message_templates] ([OwnerUserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_message_templates_shared] ON [message_templates] ([TenantId], [IsShared]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_resource_bookings_resource_date] ON [resource_bookings] ([ResourceId], [Date]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_resource_bookings_series] ON [resource_bookings] ([SeriesId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_resource_bookings_user_date] ON [resource_bookings] ([ByUserId], [Date]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_sign_in_cards_hash] ON [sign_in_cards] ([CodeHash]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_sign_in_cards_user] ON [sign_in_cards] ([UserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_sport_choice_rounds_tenant] ON [sport_choice_rounds] ([TenantId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_sport_choices_round_student] ON [sport_choices] ([RoundId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_sport_choices_student] ON [sport_choices] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_sport_fixture_replies_fixture_student] ON [sport_fixture_replies] ([FixtureId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_sport_fixtures_team_start] ON [sport_fixtures] ([TeamId], [StartsAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_sport_options_round] ON [sport_options] ([RoundId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_sport_team_members_student] ON [sport_team_members] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_sport_team_members_team_student] ON [sport_team_members] ([TeamId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_sport_teams_tenant] ON [sport_teams] ([TenantId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    CREATE INDEX [IX_student_notes_user_course] ON [student_notes] ([UserId], [CourseOfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202131424_SchoolLife'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202131424_SchoolLife', N'8.0.8');
+END;
+GO
+
+
 COMMIT;
 GO
 

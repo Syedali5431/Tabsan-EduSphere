@@ -228,7 +228,7 @@ public class AuthService : IAuthService
         }
 
         return await CompleteLoginAsync(user, user.Username, mfaCode, mfaSatisfiedExternally,
-            ipAddress, deviceInfo, loginMethod: "sso:" + provider, ct);
+            ipAddress, deviceInfo, loginMethod: provider == "Card" ? "card" : "sso:" + provider, ct);
     }
 
     /// <summary>

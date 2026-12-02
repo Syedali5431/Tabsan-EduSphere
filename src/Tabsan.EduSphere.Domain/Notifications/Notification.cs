@@ -54,7 +54,13 @@ public enum NotificationType
     Excursions = 15,
 
     /// <summary>Classes: naming friends for next year's classes, and the class a student is in.</summary>
-    Classes = 16
+    Classes = 16,
+
+    /// <summary>Facilities: bookings of rooms and equipment to approve, and what was decided.</summary>
+    Facilities = 17,
+
+    /// <summary>Sports: a team's fixtures and results, choosing a sport and the sport a student is in.</summary>
+    Sports = 18
 }
 
 /// <summary>

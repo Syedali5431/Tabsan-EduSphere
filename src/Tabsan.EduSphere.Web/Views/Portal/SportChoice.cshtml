@@ -1,0 +1,146 @@
+@model Tabsan.EduSphere.Web.Models.Portal.SportChoicePageModel
+@using Tabsan.EduSphere.Application.Sports
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("Choice of sports");
+    ViewData["ActivePage"] = "sports";
+    var d = Model.Round;
+    var r = d?.Round;
+    var published = r?.Status == "Published";
+    var rows = (d?.Options ?? []).Select(o => ((Guid?)o.Id, o.Name, o.Details, o.Places)).ToList();
+    if (d is null) { rows = [(null, "", null, null), (null, "", null, null), (null, "", null, null), (null, "", null, null)]; }
+    else if (!published) { rows.Add((null, "", null, null)); }
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime x) => Html.Raw($"<time datetime=\"{DateTime.SpecifyKind(x, DateTimeKind.Utc):o}\" data-local-time=\"short\">{x:dd MMM yyyy HH:mm} UTC</time>");
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-sports-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+<p class="mb-2"><a asp-action="Sports">&larr; @T["Sports"]</a></p>
+<h2 class="h3 mb-1">@(r?.Name ?? T.Text("New choice of sports"))</h2>
+
+@if (r is not null)
+{
+    <p class="text-muted">@T.Format("{0} of {1} students chose", r.Chose, r.Students) · @T["Closes"] @When(r.ClosesAt) · @(published ? T["Published"] : r.TakesChoices ? T["Open"] : r.Status == "Draft" ? T["Draft"] : T["Closed"])</p>
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body d-flex flex-wrap align-items-center gap-3" data-round-steps>
+        @if (r.Status == "Draft")
+        {
+            <form method="post" asp-action="OpenSportChoice" class="d-flex flex-wrap align-items-center gap-2">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                <button class="btn btn-primary">@T["Let students choose"]</button>
+                <div class="form-check"><input type="checkbox" class="form-check-input" id="op-tell" name="tell" value="true" checked /><label class="form-check-label" for="op-tell">@T["Tell the students and their parents"]</label></div>
+            </form>
+        }
+        else if (!published)
+        {
+            <form method="post" asp-action="AllocateSports" class="d-flex flex-wrap align-items-center gap-2" data-allocate>@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                <button class="btn btn-primary">@T["Give out the places"]</button>
+                <div class="form-check"><input type="checkbox" class="form-check-input" id="al-keep" name="keepGiven" value="true" checked /><label class="form-check-label" for="al-keep">@T["Keep the places given so far"]</label></div>
+            </form>
+            <form method="post" asp-action="PublishSportChoice" class="d-flex flex-wrap align-items-center gap-2" data-confirm="@T["Publish? Each student then sees their sport."]" data-publish-sports>@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                <button class="btn btn-success">@T["Publish"]</button>
+                <div class="form-check"><input type="checkbox" class="form-check-input" id="pb-tell" name="tell" value="true" checked /><label class="form-check-label" for="pb-tell">@T["Tell the students and their parents"]</label></div>
+            </form>
+        }
+        else if (d!.Options.Any(o => o.Given > 0 && o.TeamId is null))
+        {
+            <form method="post" asp-action="MakeSportTeams" class="d-flex flex-wrap align-items-center gap-2" data-make-teams>@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                <input name="season" maxlength="60" class="form-control" style="max-width: 14rem" placeholder="@T["Season (optional)"]" aria-label="@T["Season (optional)"]" />
+                <button class="btn btn-primary">@T["Make a team of each sport"]</button>
+            </form>
+        }
+        else { <span>@T["The teams are made. Open one to give it a coach and fixtures."]</span> }
+    </div></div>
+
+    <div class="row g-2 mb-3" data-sport-options>
+        @foreach (var o in d!.Options)
+        {
+            <div class="col-sm-6 col-lg-3"><div class="border rounded p-2 h-100" data-option="@o.Name">
+                <div class="fw-semibold">@o.Name @if (o.TeamId is { } team) { <a class="small fw-normal" asp-action="SportsTeam" asp-route-id="@team">@T["Team"]</a> }</div>
+                <div class="small @(o.Places is { } p && o.Given > p ? "text-danger fw-semibold" : "text-muted")">@T["In it"]: <span dir="ltr">@o.Given@(o.Places is { } q ? " / " + q : "")</span> · @T["First choice of"] @o.FirstChoices</div>
+            </div></div>
+        }
+        @if (r.Status != "Draft") { <div class="col-sm-6 col-lg-3"><div class="border rounded p-2 h-100" style="border-style: dashed !important"><div class="fw-semibold">@T["Without a sport"]</div><div class="small text-muted">@r.WithoutSport</div></div></div> }
+    </div>
+}
+
+@if (!published)
+{
+    <details class="card border-0 shadow-sm mb-3" open="@(r is null || r.Status == "Draft")" data-round-details>
+        <summary class="card-body h5 mb-0">@T["The choice and its sports"]</summary>
+        <form method="post" asp-action="SaveSportChoice" class="card-body pt-0" data-community-form data-round-form>
+            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r?.Id" /><input type="hidden" name="closesAt" value="@CommunityFormat.Iso(r?.ClosesAt)" />
+            <div class="row g-2">
+                <div class="col-md-6"><label class="form-label" for="sc-name">@T["Name"]</label><input id="sc-name" name="name" class="form-control" maxlength="120" required value="@r?.Name" placeholder="@T["e.g. Winter sport 2027"]" /></div>
+                @if (r is null)
+                {
+                    <div class="col-md-6"><label class="form-label" for="sc-campus">@T["Campus"]</label><select id="sc-campus" name="campusId" class="form-select">@if (Model.WholeSchool) { <option value="">@T["Whole school"]</option> }@foreach (var c in Model.Campuses) { <option value="@c.Id">@c.Name</option> }</select></div>
+                }
+                <div class="col-6 col-md-3"><label class="form-label" for="sc-from">@T["From class or semester"]</label><input id="sc-from" name="levelFrom" type="number" min="1" max="20" required class="form-control" value="@(r?.LevelFrom ?? 7)" /></div>
+                <div class="col-6 col-md-3"><label class="form-label" for="sc-to">@T["To"]</label><input id="sc-to" name="levelTo" type="number" min="1" max="20" required class="form-control" value="@(r?.LevelTo ?? 10)" /></div>
+                <div class="col-6 col-md-3"><label class="form-label" for="sc-each">@T["Choices each"]</label><input id="sc-each" name="choicesEach" type="number" min="1" max="5" required class="form-control" value="@(r?.ChoicesEach ?? 3)" /></div>
+                <div class="col-6 col-md-3"><label class="form-label" for="sc-closes">@T["Choosing closes"]</label><input id="sc-closes" type="datetime-local" required class="form-control" data-utc-for="closesAt" /></div>
+                <div class="col-12"><label class="form-label" for="sc-details">@T["Details (optional)"]</label><textarea id="sc-details" name="details" rows="2" maxlength="1000" class="form-control">@d?.Details</textarea></div>
+            </div>
+            <h3 class="h6 mt-3">@T["Sports"]</h3>
+            <div class="table-responsive"><table class="table table-sm align-middle" data-rows>
+                <thead><tr><th scope="col">@T["Sport"]</th><th scope="col" style="width: 8rem">@T["Places"]</th><th scope="col">@T["Details (when, where, cost)"]</th></tr></thead>
+                <tbody>
+                    @foreach (var (id, name, details, places) in rows)
+                    {
+                        <tr>
+                            <td style="min-width: 10rem"><input type="hidden" name="optionIds" value="@id" /><input name="optionNames" value="@name" maxlength="60" class="form-control form-control-sm" aria-label="@T["Sport"]" /></td>
+                            <td><input name="optionPlaces" value="@places" type="number" min="1" max="2000" class="form-control form-control-sm" aria-label="@T["Places"]" placeholder="@T["No limit"]" /></td>
+                            <td style="min-width: 12rem"><input name="optionDetails" value="@details" maxlength="300" class="form-control form-control-sm" aria-label="@T["Details (when, where, cost)"]" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-add-row>@T["Another sport"]</button>
+            <div class="mt-3"><button class="btn btn-primary">@T["Save"]</button></div>
+        </form>
+        @if (r is not null)
+        {
+            <form method="post" asp-action="DeleteSportChoice" class="card-body pt-0" data-confirm="@T["Delete this choice with everything the students chose?"]">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">@T["Delete"]</button></form>
+        }
+    </details>
+}
+
+@if (d is not null && r!.Status != "Draft")
+{
+    <section class="card border-0 shadow-sm"><div class="card-body">
+        <h3 class="h5">@T["Students"]</h3>
+        <div class="table-responsive"><table class="table table-sm align-middle" data-sport-students>
+            <thead><tr><th scope="col">@T["Student"]</th><th scope="col">@T["Class"]</th><th scope="col" style="min-width: 12rem">@T["Chosen, best first"]</th><th scope="col">@T["In the sport"]</th></tr></thead>
+            <tbody>
+                @foreach (var s in d.Students)
+                {
+                    <tr data-student="@s.Name">
+                        <th scope="row" class="fw-normal text-nowrap">@s.Name</th><td class="text-nowrap">@s.ClassName</td>
+                        <td>@if (s.Choices.Count == 0) { <span class="text-muted">@T["Nothing yet"]</span> } else { @string.Join(", ", s.Choices.Select((c, i) => $"{i + 1}. {c}")) }</td>
+                        <td>
+                            @if (published) { @(d.Options.FirstOrDefault(o => o.Id == s.GivenOptionId)?.Name ?? "—") }
+                            else
+                            {
+                                <form method="post" asp-action="GiveSport" class="d-flex gap-1" data-give-sport>
+                                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="studentProfileId" value="@s.StudentProfileId" />
+                                    <select name="optionId" class="form-select form-select-sm" style="max-width: 12rem; min-width: 9rem" aria-label="@T["In the sport"]: @s.Name" data-submit-on-change><option value="">—</option>@foreach (var o in d.Options) { <option value="@o.Id" selected="@(o.Id == s.GivenOptionId)">@o.Name</option> }</select>
+                                    <noscript><button class="btn btn-sm btn-outline-primary">@T["Save"]</button></noscript>
+                                </form>
+                            }
+                            @if (s.GivenChoice is { } n) { <span class="badge @(n == 1 ? "text-bg-success" : "text-bg-light border")">@T.Format("Choice {0}", n)</span> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </div></section>
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-life.js" asp-append-version="true" defer></script>
+}

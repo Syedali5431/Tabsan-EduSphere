@@ -149,6 +149,29 @@ public sealed class SignInViewModel : PageViewModel
         if (result is not null) Handle(result);
     }
 
+    /// <summary>
+    /// Plan M19.14: signing in with a card — its code typed, or handed over by the portal page the QR code opens
+    /// (edusphere://card?code=…). The address printed in the QR code also works when it is pasted.
+    /// </summary>
+    public async Task SignInWithCardAsync(string? text)
+    {
+        if (VersionState == VersionPolicy.State.UpdateRequired) { Error = AppText.Get("UpdateRequired"); return; }
+        var code = CardCode(text);
+        if (code is null) { Error = AppText.Get("CardCodeWrong"); return; }
+        SignInResult? result = null;
+        await RunAsync(async () => result = await _client.SignInWithCardAsync(code, $"EduSphere {_settings.Platform} {_settings.AppVersion}"));
+        if (result is not null) Handle(result);
+    }
+
+    /// <summary>The twelve letters and digits of a card, from what was typed or from an address ("…/Login/Card#ABCD-…"); null when it is something else.</summary>
+    public static string? CardCode(string? text)
+    {
+        var t = text ?? "";
+        var at = t.LastIndexOfAny(['#', '=']);
+        var code = new string(t[(at + 1)..].ToUpperInvariant().Where(char.IsAsciiLetterOrDigit).ToArray());
+        return code.Length == 12 ? code : null;
+    }
+
     private void Handle(SignInResult result)
     {
         switch (result.Status)
@@ -486,6 +509,18 @@ public sealed class NewMessageViewModel : PageViewModel
     public string Search { get => _search; set => Set(ref _search, value); }
     public string Subject { get => _subject; set => Set(ref _subject, value); }
     public string Body { get => _body; set => Set(ref _body, value); }
+    /// <summary>Staff (Plan M19.11): templates and groups; null for students and parents.</summary>
+    public MessageTools? Tools { get; private set; }
+    public HashSet<Guid> GroupIds { get; } = [];
+    public bool Email { get; set; }
+
+    /// <summary>Fills the subject and the text from a template.</summary>
+    public void Use(MessageTemplateItem template)
+    {
+        Subject = template.Subject;
+        Body = template.Body;
+    }
+
     public int SelectedCount => _chosen.Count;
     public IReadOnlyCollection<Guid> SelectedIds => _chosen.Keys;
     public AsyncCommand SearchCommand { get; }
@@ -495,6 +530,13 @@ public sealed class NewMessageViewModel : PageViewModel
 
     public Task LoadAsync() => RunAsync(async () =>
     {
+        if (Tools is null && _client.Session?.Role is "Admin" or "SuperAdmin" or "Faculty" or "Finance")
+        {
+            // The message can be written without them.
+            try { Tools = await _client.GetMessageToolsAsync(); }
+            catch (ApiException) { }
+            OnPropertyChanged(nameof(Tools));
+        }
         var rows = await _client.GetMessageContactsAsync(Search);
         foreach (var c in Contacts) c.PropertyChanged -= Ticked;
         Contacts.Clear();
@@ -515,11 +557,11 @@ public sealed class NewMessageViewModel : PageViewModel
 
     public async Task SendAsync()
     {
-        if (_chosen.Count == 0) { Error = AppText.Get("ChooseRecipients"); return; }
+        if (_chosen.Count == 0 && GroupIds.Count == 0) { Error = AppText.Get("ChooseRecipients"); return; }
         if (string.IsNullOrWhiteSpace(Subject)) { Error = AppText.Get("EnterSubject"); return; }
         if (string.IsNullOrWhiteSpace(Body)) { Error = AppText.Get("WriteMessage"); return; }
         List<Guid> ids = [];
-        if (await RunAsync(async () => ids = await _client.StartConversationAsync(_chosen.Keys.ToList(), Subject.Trim(), Body.Trim())))
+        if (await RunAsync(async () => ids = await _client.StartConversationAsync(_chosen.Keys.ToList(), Subject.Trim(), Body.Trim(), groupIds: GroupIds.ToList(), email: Email)))
         {
             if (ids.Count > 1) Notice = string.Format(AppText.Get("MessageSentTo"), ids.Count);
             Sent?.Invoke(this, ids);

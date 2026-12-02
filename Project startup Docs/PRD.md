@@ -1,5 +1,9 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-03 — Product Requirements Synchronization (rooms, message tools, sports, notebook, sign-in cards)
+- **Added** §28a.16–28a.21 (Plans M19.10–M19.14): booking rooms and equipment next to the timetable; message templates and groups, with messages also by email and SMS; sports teams, fixtures, results and choosing a sport; the student's private notebook; signing in with a card (QR code) for young students. This completes the M19 roadmap.
+- **User Manual 2.5** with screenshots of the portal and the app; all role guides updated.
+
 ### 2026-12-02 — Product Requirements Synchronization (Class Builder)
 - **Added** §28a.14–28a.15 (Plan M19.9): admins plan next year's classes of a year level from families' and teachers' requests; balancing by size, averages, support plans, groups and friends; changes by drag and drop; publishing to families; enrolling a class in its courses.
 - **User Manual 2.4** with screenshots of Class Builder, Class Requests and the app.
@@ -6726,6 +6730,43 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 ### 28a.15 Acceptance evidence for M19.9 (2 December 2026)
 - Unit tests (11): balancing (evenness, "must" requests, locked students, limits, repeatability, students without grades), who may plan, what families may send and learn, linking and setting aside, teachers' requests, changes by hand, students joining and leaving, publishing and telling families once, and the app's counts. Portal tests (3): the plan and board, enrolment and class lists, and the request page for students and teachers.
 - On a copy of the demo database: twelve students divided into 10A and 10B with every friend request met (4 of 4) and the teacher's "must" kept; a student dragged into the wrong class was reported and publishing refused until corrected; a class enrolled in a Class 10 course; the student, parent and teacher saw the published class, and each family was told once. In the app (emulator): a student added a friend, the parent saw only their own request, and the class was shown after publishing.
+
+### 28a.16 Rooms and equipment (M19.10)
+- **FR-M19.40** Admins (their campuses) say what staff can book: rooms of the timetable (all of them in one step, each once), other places, and equipment with how many there are; each with or without an admin's approval; what is switched off cannot be booked.
+- **FR-M19.41** Staff (admins, teachers, finance) see a day with, for each room, the lessons of published timetables while their semester runs and all bookings, and for equipment who has how many. They can ask for only what is free for a whole time.
+- **FR-M19.42** A booking has a day, a time, a purpose and (equipment) a number; it can be repeated every week until a date. It is refused over a lesson, over another booking, or when more would be in use at once than there are; weekly bookings may leave out the weeks that are taken. Two bookings made at the same moment cannot both take the last one.
+- **FR-M19.43** Bookings that need approval hold the time; admins of the campus are told, approve or decline (all weeks of a series together) with a note, and the person is told. The person, or an admin, cancels one booking or it and the later ones. Admins' own bookings need no approval.
+- **Limits:** times are the school's own, as in the timetable (no time zones); at most a year ahead and 60 weeks; a lesson added to the timetable later does not cancel a booking.
+
+### 28a.17 Message templates and groups (M19.11)
+- **FR-M19.44** Staff keep message templates (name, subject, text) and groups; admins may share them with the school's staff. {name} and {student} in a message are replaced for each person: for a parent, {student} is their children whom the sender may write to.
+- **FR-M19.45** A group is chosen people, or follows a course (one's own; admins: their departments') or, for admins, a class or semester: its parents, students or both at the time of sending. A group never reaches people the sender may not write to, whoever made it.
+- **FR-M19.46** The whole text can also be sent by email and by SMS, where the server is set up for it; the notification then does not send its own email or SMS. The sender sees how many people have an address. Students and parents do not have these functions.
+- **Limits:** up to 100 templates and 100 groups each; 300 people for a teacher's message, 2000 for an admin's; an SMS holds 459 characters; deliveries waiting when the API restarts are lost (the messages themselves are not).
+
+### 28a.18 Sports (M19.12)
+- **FR-M19.47** Admins make teams (sport or activity, season, campus, one or two coaches from the teachers) and close them. Coaches and admins add students of the team's campus (by name, number or class), set positions and captains, and plan matches, training and other meetings with time, place and notes.
+- **FR-M19.48** Everyone in the school (and campus) sees the teams, matches, results and reports. Members, training, notes and answers are seen only by the team's families, coaches and admins.
+- **FR-M19.49** The team's students, parents and coaches are told (if the coach wishes) of new and moved fixtures and results, and always of cancellations; fixtures are in their calendar and calendar link. Where asked, a student or parent says whether the student is coming, until it starts; the coach sees each answer.
+- **FR-M19.50** The coach enters a result (both scores and/or a report) once the fixture has started; a team's wins, draws and losses are counted.
+- **FR-M19.51** For a season an admin lets the students of a campus and some levels choose 1–5 of up to 30 sports, best first, until a closing time (parents can choose for a child). Places are given out by preference (all first choices before any second), by a fixed lot where there are too many; the admin changes places by hand, publishes (each family is told) and makes a team of each sport with its students.
+- **Limits:** no league tables or draws between schools, no officials, no payments for sports.
+
+### 28a.19 The student's notebook (M19.13)
+- **FR-M19.52** A student writes notes about a course, about the page they were written on (a Notes button on the course's pages, not while taking a quiz) or about nothing in particular; finds them by course, page or words; keeps some at the top; changes, deletes and downloads them as text. The app has the notebook too.
+- **FR-M19.53** Notes are only ever given to the student who wrote them, whatever the reader's role. A note keeps only addresses inside the portal. A note changed on another device is not overwritten.
+- **Limits:** plain text, up to 20 000 characters a note and 2000 notes; the app needs a connection.
+
+### 28a.20 Sign-in cards (M19.14)
+- **FR-M19.54** Teachers (their courses) and admins (their departments) make cards with a QR code for students. Codes are random, shown once and stored only as hashes; a new card stops the earlier one; a card can be stopped; it ends after at most 400 days. The student and the parents are told when a card is made.
+- **FR-M19.55** A card works only while a course of the student has been opened for signing in with cards (up to 8 hours, closed at any time); admins may make cards that work at any time.
+- **FR-M19.56** A code for right now works once, within ten minutes, for a student who cannot sign in.
+- **FR-M19.57** The QR code opens the portal's card page with the code after "#", so that it is not sent to a server or written to a log by opening the address; the student then taps Sign in, there or in the app. The code can also be typed.
+- **FR-M19.58** Cards never open accounts that are not students', accounts with two-factor sign-in, or accounts for which the school requires single sign-on, and they are subject to the same checks as other sign-ins (active account, lockout, licence limit, session risk). Making, stopping and using them is recorded. The installation can switch the feature off.
+
+### 28a.21 Acceptance evidence for M19.10–M19.14 (3 December 2026)
+- Unit tests (22): bookings next to lessons, weekly bookings, equipment in use at once, approval and campuses; groups that follow a course, names filled in for each family, who may use and change templates, email and SMS; who sees what of a team, answers, results, the choice of sports and its lot; whose notes are whose; cards in lessons, replaced, stopped, once only, only for students; and the app's wording. Portal tests (6): each page against a fake API, including that opening a card's address signs nobody in. Integration tests updated for the new menus and the one new address that works without signing in.
+- On a copy of the demo database: 36 rooms of the timetable made bookable; a booking over a lesson refused; of two bookings for 20 of 30 laptops sent at the same moment one succeeded; a parent read the child's name in a message sent to a group; a cricket team with results, answers from a student and a parent, and the fixtures in their calendars; 18 students' choices given out within the places; a note written next to a course; cards printed, refused while the lesson was closed, accepted while it was open; a code used twice at the same moment worked once. In the app (emulator): booking a room, writing to a group from a template, answering for a match, writing a note, and signing in through the card's link.
 
 ## 29. Approval
 

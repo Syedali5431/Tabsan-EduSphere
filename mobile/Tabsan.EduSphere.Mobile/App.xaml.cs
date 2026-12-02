@@ -56,6 +56,26 @@ public partial class App : Application
 		if (Current is App app && app.Windows.Count > 0 && app.Windows[0].Page is AppShell) MainThread.BeginInvokeOnMainThread(() => _ = GoToPendingAsync());
 	}
 
+	private static string? _pendingCard;
+
+	/// <summary>
+	/// Plan M19.14: the portal page a card's QR code opened handed its code to the app ({scheme}://card?code=…). It signs in on
+	/// the sign-in page; somebody who is signed in signs out first, so a link never changes who is signed in by itself.
+	/// </summary>
+	public static void SignInWithCard(string code)
+	{
+		if (Current is App { _window.Page: AppShell }) return; // somebody is signed in
+		_pendingCard = code;
+		if (Current is App app && app._window?.Page is NavigationPage { CurrentPage: SignInPage page }) MainThread.BeginInvokeOnMainThread(() => _ = UseCardAsync(page));
+	}
+
+	private static async Task UseCardAsync(SignInPage page)
+	{
+		if (_pendingCard is not { } code) return;
+		_pendingCard = null;
+		await page.SignInWithCardAsync(code);
+	}
+
 	private static async Task GoToPendingAsync()
 	{
 		if (_pendingScreen is not { } screen || Shell.Current is not AppShell shell) return;
@@ -130,11 +150,13 @@ public partial class App : Application
 		page.SignedIn += (_, _) => ShowApp();
 		page.ChangeServer += async (_, _) => await navigation.PushAsync(NewServerPage(canGoBack: true));
 		SetRoot(navigation);
+		if (_pendingCard is not null && !openServer) MainThread.BeginInvokeOnMainThread(() => _ = UseCardAsync(page));
 		if (openServer) _ = navigation.PushAsync(NewServerPage(canGoBack: true), animated: false);
 	}
 
 	public void ShowApp()
 	{
+		_pendingCard = null;
 		SetRoot(new AppShell(_services));
 		_ = AfterSignInAsync();
 		if (_pendingScreen is not null) MainThread.BeginInvokeOnMainThread(() => _ = GoToPendingAsync());

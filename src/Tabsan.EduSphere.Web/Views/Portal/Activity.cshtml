@@ -6,6 +6,7 @@
     var d = Model.Detail;
     var a = d?.Activity;
     ViewData["ActivePage"] = a?.CanManage == true ? "lms_manage" : "course_content";
+    ViewData["NotebookOffering"] = a?.OfferingId;
     string KindLabel(string kind) => kind switch { "Wiki" => T.Text("Wiki"), "Glossary" => T.Text("Glossary"), "Database" => T.Text("Database"), _ => T.Text("Lesson") };
     string FieldTypeLabel(string t) => t switch
     {
