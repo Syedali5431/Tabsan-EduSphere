@@ -996,12 +996,14 @@ public sealed class ReportCardsViewModel : PageViewModel
     public ReportCardsViewModel(EduSphereClient client) => _client = client;
 
     public ObservableCollection<ReportCard> Cards { get; } = [];
+    public bool Any => Cards.Count > 0;
 
     public Task LoadAsync(Guid? childProfileId = null) => RunAsync(async () =>
     {
         var cards = await _client.GetReportCardsAsync(childProfileId);
         Cards.Clear();
         foreach (var c in cards) Cards.Add(c);
+        OnPropertyChanged(nameof(Any));
     });
 }
 
@@ -1094,6 +1096,7 @@ public sealed class ChildViewModel(EduSphereClient client) : PageViewModel
     public ResultsViewModel Results { get; } = new(client);
     public AttendanceViewModel Attendance { get; } = new(client);
     public ReportCardsViewModel ReportCards { get; } = new(client);
+    public SchoolReportsViewModel SchoolReports { get; } = new(client);
     public ObservableCollection<AnnouncementItem> Announcements { get; } = [];
 
     public async Task LoadAsync(ChildSummary child)
@@ -1101,7 +1104,7 @@ public sealed class ChildViewModel(EduSphereClient client) : PageViewModel
         Child = child;
         OnPropertyChanged(nameof(Child));
         await Task.WhenAll(Results.LoadAsync(child.StudentProfileId), Attendance.LoadAsync(child.StudentProfileId),
-            ReportCards.LoadAsync(child.StudentProfileId),
+            ReportCards.LoadAsync(child.StudentProfileId), SchoolReports.LoadAsync(child.StudentProfileId),
             RunAsync(async () =>
             {
                 var items = await client.GetChildAnnouncementsAsync(child.StudentProfileId);

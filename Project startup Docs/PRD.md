@@ -1864,10 +1864,10 @@
 # Product Requirements Document (PRD)
 ## University Portal (License-Based, Department-Oriented System)
 
-**Version:** 1.76 (Plans K–M, School installations, Parent Links and the mobile app for every institute)  
+**Version:** 1.77 (Plans K–M, School installations, Parent Links, the mobile app for every institute, and school reports)  
 **Status:** Approved  
 **Prepared By:** Product Team  
-**Last Updated:** 8 November 2026  
+**Last Updated:** 3 December 2026  
 
 ## Institute Parity Stage Documentation Rule (2026-05-13)
 
@@ -6767,6 +6767,32 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 ### 28a.21 Acceptance evidence for M19.10–M19.14 (3 December 2026)
 - Unit tests (22): bookings next to lessons, weekly bookings, equipment in use at once, approval and campuses; groups that follow a course, names filled in for each family, who may use and change templates, email and SMS; who sees what of a team, answers, results, the choice of sports and its lot; whose notes are whose; cards in lessons, replaced, stopped, once only, only for students; and the app's wording. Portal tests (6): each page against a fake API, including that opening a card's address signs nobody in. Integration tests updated for the new menus and the one new address that works without signing in.
 - On a copy of the demo database: 36 rooms of the timetable made bookable; a booking over a lesson refused; of two bookings for 20 of 30 laptops sent at the same moment one succeeded; a parent read the child's name in a message sent to a group; a cricket team with results, answers from a student and a parent, and the fixtures in their calendars; 18 students' choices given out within the places; a note written next to a course; cards printed, refused while the lesson was closed, accepted while it was open; a code used twice at the same moment worked once. In the app (emulator): booking a room, writing to a group from a template, answering for a match, writing a note, and signing in through the card's link.
+
+### 28a.22 School reports (M20.1)
+- **FR-M20.1** An admin sets up the reports of a campus (or the whole school), a kind of institution and a range of classes or semesters for a period: name, when comments are due, the kinds of results shown (none chosen = every published result), whether attendance, learning outcomes and ratings (effort and behaviour: excellent, good, satisfactory, needs improvement) are included, and a message for every report. Up to 3,000 students. Teachers see it only when the admin opens the writing; they are then told.
+- **FR-M20.2** The teacher of each course that runs in the period writes a comment (up to 1,000 characters) and the ratings for each student in it, with the student's marks, attendance in the course and their last report in view. Saving keeps what there is; a course is handed in only when every student is finished, and can then be changed by the teacher only after the school sends it back.
+- **FR-M20.3** An admin may name a class teacher for each class (the students of a department in one level), who writes a general comment (up to 2,000 characters) per student, with what the other teachers wrote in view. Admins may write or change any comment before publishing.
+- **FR-M20.4** Admins approve a course or send it back with what to change (the teacher is told), approve everything handed in at once, and remind the teachers who have not finished. The admin who set up the reports is told when every course is handed in.
+- **FR-M20.5** Publishing needs every course approved and the general comments of the classes with a class teacher, or the admin's explicit choice to publish all the same. Comments and ratings of courses that were not handed in are left out; their marks are shown. Students without a course in the period and without a general comment get no report. Students and linked parents are told, unless the admin chooses not to.
+- **FR-M20.6** A published report is kept as it was: later marks, promotions and name changes do not alter it, and published reports cannot be deleted. An admin can correct one; it then shows the new words with the marks and attendance of that day, is marked as corrected, and the family is told (unless chosen otherwise).
+- **FR-M20.7** An admin can hold back a student's report, before or after publishing, with a reason the family does not see; when it is released the family is told.
+- **FR-M20.8** A student sees only their own published reports, a parent those of linked children. The school sees when a parent first opened each report (the student, where no parent is linked).
+- **FR-M20.9** A report can be downloaded as a PDF in the reader's language (English, Urdu or Arabic, right to left where needed), and a class's reports in one file for printing (admins and the class teacher; held-back ones are left out). Grade letters come from the course's or the institution's grade bands.
+- **FR-M20.10** Teachers keep up to 100 sentences of their own to use again, with {name} for the student's first name. Where AI is set up, it can tidy a comment without being given the student's first name; the teacher decides whether to keep the result.
+- **FR-M20.11** Report cards and completion certificates contain no made-up values: subjects, percentages, attendance, passed classes and years come from the student's records, missing ones are shown as "—", remarks are the general comment of the latest published report, and no names are printed under the signature lines.
+
+### 28a.23 Acceptance evidence for M20.1 (3 December 2026)
+- Unit tests (15 for the reports, 985 in all): who starts and sees a set of reports, writing only in one's own course, handing in, sending back, general comments, reminders, publishing without unfinished words, holding back, a published report that stays as it was, correcting, chosen results, grade bands, sentences, the PDF, the app, and report cards and certificates without made-up values. Portal tests: 193, integration tests: 449 (1 skipped before as well), contract test: 1; all passed.
+- On a copy of the demo database: reports set up for Class 7 to 9 (18 students, 16 courses); a teacher refused in another teacher's course and while students were unfinished; a course sent back with a note and handed in again; approval, publishing and a correction; a student refused another student's report and a draft; the parent's app (Android emulator) showing the report and opening its PDF. Pages checked at phone width and in Urdu; the PDF in English and Urdu. The local AI corrected the grammar of a comment without adding to it.
+- A report card and a completion certificate were made again: percentages, attendance and the years of admission and completion came from the records, with blank signature lines.
+- Not checked: a real iPhone, printing on paper, and a school with thousands of students in one set of reports.
+
+### 28a.24 Database scripts for M20.1 (3 December 2026)
+- **FR-M20.12** `Scripts/01-Schema-Current.sql` creates the six tables of the school reports (`report_rounds`, `report_courses`, `subject_reports`, `student_reports`, `report_class_teachers`, `report_phrases`); it can be run on a new or an existing database, and the API's own migration finds nothing left to do.
+- **FR-M20.13** `07-Fix-Sidebar-Role-Visibility.sql` gives every role all menus made for it up to M20.1, and lists the menus only SuperAdmins see. Before, it hid every menu added since Plan M1 from everyone else.
+- **FR-M20.14** `05-PostDeployment-Checks.sql` checks the tables and the menu of the school reports, and no longer reports errors for roles, menus and the Default school that the API creates at its first start.
+- **FR-M20.15** `School-Demo-Data/06-School-Reports-Demo.mjs` adds a published and an unfinished set of reports to the demo school, without notifying anybody, and can be run again safely.
+- Evidence: scripts 01, 02, 03, 04, 05 and 07 ran without errors on a new database (237 tables, 113 migrations), the API started on it, and all checks passed; script 06 was run twice on the copy of the demo database.
 
 ## 29. Approval
 

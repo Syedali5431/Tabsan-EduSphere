@@ -605,8 +605,8 @@ public class CertificateGenerationController : ControllerBase
                 ProgramName = student.Program?.Name ?? "",
                 ClassName = className,
                 FinalPercentage = finalPct,
-                EnrollmentYear = "2016",
-                CompletionYear = "2026",
+                EnrollmentYear = student.AdmissionDate.Year.ToString(),
+                CompletionYear = (student.GraduatedDate?.Year ?? await LastClassYearAsync(completionRows, ct)).ToString(),
                 IssueDate = issueDate,
                 SerialNumber = serialNumber
             });
@@ -614,9 +614,13 @@ public class CertificateGenerationController : ControllerBase
         else
         {
             certTypeName = "ReportCard";
-            var classRows = BuildClasswiseRows(reportRows);
+            var passMark = await _db.InstitutionGradingProfiles.AsNoTracking().Where(p => p.InstitutionType == student.Department.InstitutionType && p.IsActive)
+                .Select(p => (decimal?)p.PassThreshold).FirstOrDefaultAsync(ct) ?? 40m;
+            var classRows = BuildClasswiseRows(reportRows, await GetAttendanceBySemesterAsync(studentProfileId, ct), passMark);
+            // What the school wrote in the student's latest published report; nothing is made up from the marks.
+            var remarks = await _db.StudentReports.AsNoTracking().Where(r => r.StudentProfileId == studentProfileId && r.PublishedAt != null && !r.Held && r.GeneralComment != null)
+                .OrderByDescending(r => r.PublishedAt).Select(r => r.GeneralComment).FirstOrDefaultAsync(ct);
             var attendancePct = await GetAttendancePercentAsync(studentProfileId, ct);
-            var (strengths, remarks) = BuildStrengthsAndRemarks(finalPct);
 
             htmlContent = _html.GenerateReportCard(new HtmlCertificateService.ReportCardData
             {
@@ -627,9 +631,8 @@ public class CertificateGenerationController : ControllerBase
                 ClassName = className,
                 FinalPercentage = finalPct,
                 ClassesCompleted = classRows.Count,
-                SubjectsPassed = classRows.Count * 5,
+                SubjectsPassed = classRows.Sum(r => r.Subjects.Values.Count(p => p >= passMark)),
                 AttendancePercent = attendancePct,
-                Strengths = strengths,
                 Remarks = remarks,
                 ClassRows = classRows,
                 IssueDate = issueDate,
@@ -1454,44 +1457,52 @@ public class CertificateGenerationController : ControllerBase
         return Guid.TryParse(raw, out var id) ? id : Guid.Empty;
     }
 
-    private static List<HtmlCertificateService.ClasswiseRow> BuildClasswiseRows(List<TranscriptResultProjection> reportRows)
-    {
-        // Group by semester name, extract numeric class number for proper sorting
-        var byClass = reportRows
-            .GroupBy(r => r.SemesterName)
-            .Select(g => new { Group = g, Name = g.Key, Num = ExtractClassNumber(g.Key) })
-            .Where(x => x.Num > 0) // Only include class-like names
-            .OrderBy(x => x.Num)
-            .ToList();
-
-        var result = new List<HtmlCertificateService.ClasswiseRow>();
-        foreach (var item in byClass)
-        {
-            var marks = item.Group.ToList();
-            var displayName = $"Class {item.Num}";
-            var eng = (int)marks.Where(m => m.CourseTitle.Contains("English", StringComparison.OrdinalIgnoreCase)).Sum(m => m.MarksObtained);
-            var math = (int)marks.Where(m => m.CourseTitle.Contains("Math", StringComparison.OrdinalIgnoreCase)).Sum(m => m.MarksObtained);
-            var sci = (int)marks.Where(m => m.CourseTitle.Contains("Science", StringComparison.OrdinalIgnoreCase)).Sum(m => m.MarksObtained);
-            var ss = (int)marks.Where(m => m.CourseTitle.Contains("Social", StringComparison.OrdinalIgnoreCase)).Sum(m => m.MarksObtained);
-            var urdu = (int)marks.Where(m => m.CourseTitle.Contains("Urdu", StringComparison.OrdinalIgnoreCase)).Sum(m => m.MarksObtained);
-            var avg = marks.Count > 0 ? marks.Average(m => m.Percentage) : 0m;
-            var grade = ResolveGrade(avg);
-
-            result.Add(new HtmlCertificateService.ClasswiseRow
+    /// <summary>One row per class with the percentage of each subject it has results for. Subjects and attendance without data stay empty.</summary>
+    private static List<HtmlCertificateService.ClasswiseRow> BuildClasswiseRows(List<TranscriptResultProjection> reportRows, IReadOnlyDictionary<Guid, int> attendance, decimal passMark)
+        => reportRows.GroupBy(r => r.SemesterName).Select(g => new { Rows = g.Where(r => r.MaxMarks > 0).ToList(), Num = ExtractClassNumber(g.Key) })
+            .Where(x => x.Num > 0 && x.Rows.Count > 0).OrderBy(x => x.Num).Select(x =>
             {
-                ClassName = displayName,
-                English = eng > 0 ? eng : 75 + (item.Num * 2),
-                Math = math > 0 ? math : 75 + (item.Num * 2),
-                Science = sci > 0 ? sci : 80 + (item.Num),
-                SocialStudies = ss > 0 ? ss : 78 + (item.Num),
-                Urdu = urdu > 0 ? urdu : 82 + (item.Num),
-                Average = avg > 0 ? avg : 80m + item.Num,
-                Grade = grade,
-                Attendance = 88 + (item.Num % 6)
-            });
-        }
-        return result;
+                var average = PercentOf(x.Rows);
+                return new HtmlCertificateService.ClasswiseRow
+                {
+                    ClassName = $"Class {x.Num}",
+                    Subjects = x.Rows.GroupBy(r => SubjectName(r.CourseTitle), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => PercentOf(g.ToList()), StringComparer.OrdinalIgnoreCase),
+                    Average = average,
+                    Grade = ResolveGrade(average),
+                    Passed = average >= passMark,
+                    Attendance = x.Rows.Select(r => attendance.TryGetValue(r.SemesterId, out var a) ? (int?)a : null).FirstOrDefault(a => a is not null)
+                };
+            }).ToList();
+
+    /// <summary>Marks over the most there were. A "Total" repeats its parts, so it counts only where a course has nothing else.</summary>
+    private static decimal PercentOf(IReadOnlyCollection<TranscriptResultProjection> rows)
+    {
+        var counted = rows.GroupBy(r => r.CourseOfferingId).SelectMany(g => g.Any(r => !IsTotal(r)) ? g.Where(r => !IsTotal(r)) : g).ToList();
+        var max = counted.Sum(r => r.MaxMarks);
+        return max <= 0 ? 0m : 100m * counted.Sum(r => r.MarksObtained) / max;
+
+        static bool IsTotal(TranscriptResultProjection r) => string.Equals(r.ResultType, "Total", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>"Mathematics 9" and "Mathematics (Class 10)" are the same subject in different classes.</summary>
+    private static string SubjectName(string title)
+    {
+        var name = System.Text.RegularExpressions.Regex.Replace(title, @"[\s\-–(]*((class|grade)\s*)?(?<!\d)\d{1,2}\s*\)?\s*$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+        return name.Length == 0 ? title.Trim() : name;
+    }
+
+    /// <summary>The year in which the student's last class ended.</summary>
+    private async Task<int> LastClassYearAsync(IReadOnlyCollection<TranscriptResultProjection> rows, CancellationToken ct)
+    {
+        var ids = rows.Select(r => r.SemesterId).Distinct().ToList();
+        var ends = await _db.Semesters.AsNoTracking().Where(s => ids.Contains(s.Id)).Select(s => (DateTime?)s.EndDate).MaxAsync(ct);
+        return (ends is { } end && end < DateTime.UtcNow ? end : DateTime.UtcNow).Year;
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, int>> GetAttendanceBySemesterAsync(Guid studentProfileId, CancellationToken ct)
+        => await _db.AttendanceRecords.AsNoTracking().Where(a => a.StudentProfileId == studentProfileId)
+            .Join(_db.CourseOfferings.AsNoTracking(), a => a.CourseOfferingId, o => o.Id, (a, o) => new { o.SemesterId, Came = a.Status == AttendanceStatus.Present || a.Status == AttendanceStatus.Late })
+            .GroupBy(x => x.SemesterId).Select(g => new { g.Key, Percent = 100 * g.Count(x => x.Came) / g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Percent, ct);
 
     private static string ResolveGrade(decimal percentage)
     {
@@ -1542,50 +1553,14 @@ public class CertificateGenerationController : ControllerBase
         return totalMax > 0 ? ((totalObtained / totalMax) * 100m).ToString("0.##") : "0";
     }
 
-    private async Task<string> GetAttendancePercentAsync(Guid studentProfileId, CancellationToken ct)
+    /// <summary>Lessons the student came to (late counts as there, as on the attendance pages); null without attendance.</summary>
+    private async Task<string?> GetAttendancePercentAsync(Guid studentProfileId, CancellationToken ct)
     {
-        var total = await _db.AttendanceRecords
-            .AsNoTracking()
-            .CountAsync(a => a.StudentProfileId == studentProfileId, ct);
-        if (total == 0) return "88";
-        var present = await _db.AttendanceRecords
-            .AsNoTracking()
-            .CountAsync(a => a.StudentProfileId == studentProfileId && a.Status == AttendanceStatus.Present, ct);
-        return ((int)((double)present / total * 100)).ToString();
-    }
-
-    private static (string strengths, string remarks) BuildStrengthsAndRemarks(string finalPct)
-    {
-        if (!decimal.TryParse(finalPct, out var pct)) pct = 0;
-
-        string strengths, remarks;
-        if (pct >= 90)
-        {
-            strengths = "• Exceptional academic achievement<br>• Outstanding grasp of all core subjects<br>• Consistently top-tier performance<br>• Certificate of Completion with Distinction";
-            remarks = "• Demonstrates excellent analytical ability, consistency, and academic discipline<br>• Highly recommended for advanced academic and enrichment opportunities<br>• Ready for the most competitive higher education pathways<br>• A model student with bright prospects";
-        }
-        else if (pct >= 80)
-        {
-            strengths = "• Strong academic performance<br>• Very good grasp of subject matter<br>• Reliable and consistent results<br>• All classes completed with good standing";
-            remarks = "• Shows solid understanding of concepts and reliable performance<br>• Well-suited for academically rigorous pathways<br>• Continue building on this strong foundation<br>• Recommended for science and technology streams";
-        }
-        else if (pct >= 70)
-        {
-            strengths = "• Satisfactory performance<br>• Consistent progress across classes<br>• All classes completed successfully<br>• Steady academic development";
-            remarks = "• Displays steady development with room for growth<br>• With focused effort, can further strengthen understanding and achieve higher outcomes<br>• Consider additional practice in challenging subjects<br>• Good potential with continued dedication";
-        }
-        else if (pct >= 60)
-        {
-            strengths = "• Basic proficiency achieved<br>• Demonstrates genuine effort<br>• All classes passed<br>• Perseverance through challenges";
-            remarks = "• Meets minimum academic expectations<br>• Continued practice needed to reinforce core concepts and improve consistency<br>• Focus on strengthening Math and English fundamentals<br>• Consider remedial support for targeted improvement";
-        }
-        else
-        {
-            strengths = "• Developing understanding<br>• Shows perseverance and determination<br>• All classes attempted<br>• Willingness to learn and improve";
-            remarks = "• Requires additional support to build foundational knowledge<br>• Targeted improvement strategies recommended<br>• Focus on core Math and English skills<br>• Consider vocational or skills-based educational pathways";
-        }
-
-        return (strengths, remarks);
+        var total = await _db.AttendanceRecords.AsNoTracking().CountAsync(a => a.StudentProfileId == studentProfileId, ct);
+        if (total == 0) return null;
+        var came = await _db.AttendanceRecords.AsNoTracking()
+            .CountAsync(a => a.StudentProfileId == studentProfileId && (a.Status == AttendanceStatus.Present || a.Status == AttendanceStatus.Late), ct);
+        return (100 * came / total).ToString();
     }
 
     private int? GetInstitutionTypeFromClaims()

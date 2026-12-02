@@ -164,7 +164,7 @@ public sealed record MobileReportCardLine(string Label, string Value, bool IsHea
 public interface IMobileQueries
 {
     /// <summary>Report cards of the student (or of a parent's linked child), newest first; null when not allowed.</summary>
-    Task<IReadOnlyList<MobileReportCard>?> ReportCardsAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default);
+    Task<IReadOnlyList<MobileReportCard>?> ReportCardsAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default, bool schoolReports = true);
 
     /// <summary>Published results of the student (or of a parent's linked child); null when not allowed.</summary>
     Task<IReadOnlyList<MobileResult>?> ResultsAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default);

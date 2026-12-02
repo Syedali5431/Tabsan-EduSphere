@@ -1,0 +1,185 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ReportRoundPageModel
+@using Tabsan.EduSphere.Application.SchoolReports
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("School Reports");
+    ViewData["ActivePage"] = "school_reports";
+    var b = Model.Board;
+    var r = b.Round;
+    var writing = r.Status == "Writing";
+    var published = r.Status == "Published";
+    var waiting = b.Courses.Count(c => c.Status != "Approved");
+    var general = b.Classes.Where(c => c.TeacherUserId is not null).Sum(c => c.Students - c.Written);
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime x, string format = "date") => Html.Raw($"<time datetime=\"{DateTime.SpecifyKind(x, DateTimeKind.Utc):o}\" data-local-time=\"{format}\">{x:dd MMM yyyy}</time>");
+    string Key(ReportClassDto c) => $"{c.DepartmentId}|{c.Level}";
+    string Badge(string status) => status switch { "HandedIn" => "text-bg-warning", "SentBack" => "text-bg-danger", "Approved" => "text-bg-success", _ => "text-bg-light border" };
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-reports-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+<p class="mb-2"><a asp-action="SchoolReports">&larr; @T["School Reports"]</a></p>
+<h2 class="h3 mb-1">@r.Name</h2>
+<p class="text-muted">@r.Levels@(r.Campus is null ? "" : " · " + r.Campus) · @r.PeriodFrom.ToString("d MMM yyyy") – @r.PeriodTo.ToString("d MMM yyyy")
+    @if (published) { <span>· @T["Published"] @When(r.PublishedAt!.Value)</span> } else { <span>· @T["Comments due"] @When(r.DueAt, "short")</span> }</p>
+
+@if (b.CanManage)
+{
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body" data-round-steps>
+        @if (r.Status == "Draft")
+        {
+            <p class="mb-2">@T.Format("{0} students, {1} courses. Choose the class teachers below if you want general comments, then let the teachers write.", r.Students, r.Courses)</p>
+            <form method="post" asp-action="OpenReportRound" class="d-flex flex-wrap align-items-center gap-3">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                <button class="btn btn-primary">@T["Let the teachers write"]</button>
+                <div class="form-check"><input type="checkbox" class="form-check-input" id="op-tell" name="tell" value="true" checked /><label class="form-check-label" for="op-tell">@T["Tell the teachers"]</label></div>
+            </form>
+        }
+        else if (writing)
+        {
+            <div class="d-flex flex-wrap gap-4 mb-3">
+                <div><div class="h4 mb-0" dir="ltr">@(r.HandedIn + r.Approved) / @r.Courses</div><div class="small text-muted">@T["Courses handed in"]</div></div>
+                <div><div class="h4 mb-0" dir="ltr">@r.Approved / @r.Courses</div><div class="small text-muted">@T["Courses approved"]</div></div>
+                <div><div class="h4 mb-0" dir="ltr">@b.Classes.Sum(c => c.Written) / @r.Students</div><div class="small text-muted">@T["General comments"]</div></div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                @if (r.HandedIn > 0) { <form method="post" asp-action="ApproveReports" data-confirm="@T["Approve every course that was handed in?"]">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-outline-primary">@T["Approve all handed in"]</button></form> }
+                @if (r.HandedIn + r.Approved < r.Courses || general > 0) { <form method="post" asp-action="RemindReportTeachers">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-outline-primary">@T["Remind who has not finished"]</button></form> }
+                <form method="post" asp-action="PublishReports" class="d-flex flex-wrap align-items-center gap-3" data-publish-reports data-confirm="@T["Publish? Every family can then read its report."]">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" />
+                    <button class="btn btn-success">@T["Publish to families"]</button>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="pb-tell" name="tell" value="true" checked /><label class="form-check-label" for="pb-tell">@T["Tell the students and their parents"]</label></div>
+                    @if (waiting + general > 0) { <div class="form-check"><input type="checkbox" class="form-check-input" id="pb-missing" name="acceptMissing" value="true" /><label class="form-check-label" for="pb-missing">@T["Publish even if something is missing"]</label></div> }
+                </form>
+            </div>
+            @if (waiting + general > 0) { <p class="small text-muted mt-2 mb-0">@T.Format("Not finished: {0} courses without approval, {1} general comments. Courses that were not handed in show the marks without the teacher's words.", waiting, general)</p> }
+        }
+        else { <p class="mb-0">@T.Format("{0} of {1} families have read their report.", r.Seen, r.Students) @T["Open a student's report to correct it; the family then gets the corrected one."]</p> }
+    </div></div>
+}
+
+@if (b.Courses.Count > 0)
+{
+    <section class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h3 class="h5">@(b.CanManage ? T["Courses"] : T["Your courses"])</h3>
+        @if (b.CanManage && !published)
+        {
+            <ul class="nav nav-pills mb-2 gap-1" data-course-filter>
+                @foreach (var (key, label) in new[] { ("HandedIn", "To check"), ("Open", "Being written"), ("Approved", "Approved") })
+                {
+                    <li class="nav-item"><a class="nav-link py-1 @(Model.Show == key ? "active" : "")" aria-current="@(Model.Show == key ? "page" : null)" asp-action="ReportRound" asp-route-id="@r.Id" asp-route-show="@key">@T[label] <span class="badge @(Model.Show == key ? "text-bg-light" : "text-bg-secondary")">@b.Courses.Count(c => ReportRoundPageModel.ShowOf(c) == key)</span></a></li>
+                }
+            </ul>
+        }
+        @{ var courses = b.CanManage && !published ? Model.Courses : b.Courses; }
+        @if (courses.Count == 0) { <p class="text-muted mb-0">@T["None."]</p> }
+        else
+        {
+            <div class="table-responsive" style="max-height: 30rem"><table class="table align-middle mb-0" data-report-courses>
+                <thead><tr><th scope="col">@T["Course"]</th>@if (b.CanManage) { <th scope="col" class="text-nowrap">@T["Teacher"]</th> }<th scope="col" class="text-nowrap">@T["Written"]</th><th scope="col">@T["Status"]</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var c in courses)
+                    {
+                        <tr data-course="@c.Course">
+                            <th scope="row" class="fw-normal" style="min-width: 11rem"><span class="fw-semibold">@c.Course</span><span class="small text-muted d-block">@c.ClassName@(c.Campus is null ? "" : " · " + c.Campus)</span></th>
+                            @if (b.CanManage) { <td class="text-nowrap">@(c.Teacher ?? T.Text("No teacher"))</td> }
+                            <td class="text-nowrap" dir="ltr">@c.Written / @c.Students</td>
+                            <td><span class="badge @Badge(c.Status)">@T[ReportWords.Of(c.Status)]</span>@if (c.Note is not null && c.Mine) { <div class="small mt-1">@c.Note</div> }</td>
+                            <td class="text-end"><a class="btn btn-sm @(c.Mine && c.Status is "Writing" or "SentBack" || b.CanManage && c.Status == "HandedIn" ? "btn-primary" : "btn-outline-primary") text-nowrap" asp-action="ReportCourse" asp-route-id="@r.Id" asp-route-offeringId="@c.OfferingId" aria-label="@(c.Mine && writing && c.Status is "Writing" or "SentBack" ? T["Write"] : T["Open"]): @c.Course, @c.ClassName">@(c.Mine && writing && c.Status is "Writing" or "SentBack" ? T["Write"] : T["Open"])</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </div></section>
+}
+
+@if (b.Classes.Count > 0)
+{
+    <section class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h3 class="h5">@(b.CanManage ? T["Classes"] : T["General comments"])</h3>
+        <p class="small text-muted">@(b.CanManage ? T["The class teacher adds a general comment to every report. Without one, the reports have none unless you write them."] : T["You write the general comment of every student in these classes."])</p>
+        <div class="table-responsive" style="max-height: 30rem"><table class="table align-middle mb-0" data-report-classes>
+            <thead><tr><th scope="col">@T["Class"]</th>@if (b.CanManage) { <th scope="col" class="text-nowrap">@T["Class teacher"]</th> }<th scope="col" class="text-nowrap">@T["General comments"]</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var c in b.Classes)
+                {
+                    <tr data-class="@c.Name">
+                        <th scope="row" class="fw-normal" style="min-width: 10rem">@c.Name</th>
+                        @if (b.CanManage)
+                        {
+                            <td>
+                                @if (published) { <span class="text-nowrap">@(c.Teacher ?? "—")</span> }
+                                else
+                                {
+                                    <form method="post" asp-action="SetReportClassTeacher">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="class" value="@Key(c)" />
+                                        <select name="teacherUserId" class="form-select form-select-sm" style="min-width: 11rem; max-width: 16rem" aria-label="@T["Class teacher"]: @c.Name" data-submit-on-change><option value="">@T["Nobody"]</option>@foreach (var t in b.Teachers) { <option value="@t.UserId" selected="@(t.UserId == c.TeacherUserId)">@t.Name</option> }</select>
+                                        <noscript><button class="btn btn-sm btn-outline-primary mt-1">@T["Save"]</button></noscript>
+                                    </form>
+                                }
+                            </td>
+                        }
+                        <td class="text-nowrap" dir="ltr">@c.Written / @c.Students</td>
+                        <td class="text-end"><div class="d-flex flex-wrap justify-content-end gap-1">
+                            @if (!(b.CanManage && r.Status == "Draft")) { <a class="btn btn-sm @(c.Mine && writing ? "btn-primary" : "btn-outline-primary") text-nowrap" asp-action="ReportClass" asp-route-id="@r.Id" asp-route-departmentId="@c.DepartmentId" asp-route-level="@c.Level" aria-label="@T["General comments"]: @c.Name">@(writing ? T["Write"] : T["Comments"])</a> }
+                            @if (b.CanManage) { <a class="btn btn-sm btn-outline-primary text-nowrap" asp-action="ReportRound" asp-route-id="@r.Id" asp-route-show="@Model.Show" asp-route-class="@Key(c)" asp-fragment="students" aria-label="@T["Students"]: @c.Name">@T["Students"]</a> }
+                            <a class="btn btn-sm btn-outline-primary text-nowrap" asp-action="DownloadClassReports" asp-route-id="@r.Id" asp-route-class="@Key(c)" aria-label="@T["PDF"]: @c.Name">@T["PDF"]</a>
+                        </div></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </div></section>
+}
+
+@if (b.CanManage && Model.Class is { } chosen)
+{
+    <section class="card border-0 shadow-sm mb-3" id="students"><div class="card-body">
+        <h3 class="h5">@T["Students"]: @chosen.Name</h3>
+        <div class="table-responsive"><table class="table align-middle mb-0" data-report-students>
+            <thead><tr><th scope="col">@T["Student"]</th><th scope="col" class="text-nowrap">@T["Subjects written"]</th><th scope="col" class="text-nowrap">@T["General comment"]</th><th scope="col" style="min-width: 9rem">@T["Family"]</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var s in Model.Students)
+                {
+                    <tr data-student="@s.Name">
+                        <th scope="row" class="fw-normal" style="min-width: 10rem"><a class="fw-semibold" asp-action="StudentReport" asp-route-id="@r.Id" asp-route-studentProfileId="@s.StudentProfileId">@s.Name</a><span class="small text-muted d-block">@s.RegistrationNumber</span></th>
+                        <td class="text-nowrap" dir="ltr">@(s.Subjects - s.Missing) / @s.Subjects</td>
+                        <td>@(s.General ? T["Yes"] : T["No"])</td>
+                        <td>@if (s.Held) { <span class="badge text-bg-warning">@T["Held back"]</span> @if (s.HeldReason is not null) { <span class="small d-block">@s.HeldReason</span> } }
+                            else if (s.SeenAt is { } seen) { <span>@T["Read"] @When(seen)</span> }
+                            else if (s.PublishedAt is not null) { <span class="text-muted">@T["Not read yet"]</span> }
+                            else { <span class="text-muted">—</span> }
+                            @if (s.CorrectedAt is { } corrected) { <span class="small text-muted d-block">@T["Corrected"] @When(corrected)</span> }</td>
+                        <td class="text-end">
+                            <form method="post" asp-action="HoldReport" class="d-flex justify-content-end gap-1">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="studentProfileId" value="@s.StudentProfileId" /><input type="hidden" name="class" value="@Key(chosen)" />
+                                @if (s.Held) { <button name="held" value="false" class="btn btn-sm btn-outline-primary text-nowrap" aria-label="@T["Give it to the family"]: @s.Name">@T["Give it to the family"]</button> }
+                                else { <input name="reason" maxlength="300" class="form-control form-control-sm" style="max-width: 10rem" placeholder="@T["Reason (optional)"]" aria-label="@T["Reason (optional)"]: @s.Name" /><button name="held" value="true" class="btn btn-sm btn-outline-secondary text-nowrap" aria-label="@T["Hold back"]: @s.Name">@T["Hold back"]</button> }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+        <p class="small text-muted mt-2 mb-0">@T["A report that is held back is not shown to the student or the parents. They do not see the reason."]</p>
+    </div></section>
+}
+
+@if (b.CanManage && !published)
+{
+    <details class="card border-0 shadow-sm" data-round-settings>
+        <summary class="card-body h5 mb-0">@T["Settings"]</summary>
+        <form method="post" asp-action="SaveReportRound" class="card-body pt-0" data-community-form>
+            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="campusId" value="@r.CampusId" /><input type="hidden" name="institutionType" value="@b.InstitutionType" /><input type="hidden" name="levelFrom" value="@b.LevelFrom" /><input type="hidden" name="levelTo" value="@b.LevelTo" />
+            <partial name="_ReportSettings" model="@(new ReportSettingsModel(r.Name, r.PeriodFrom, r.PeriodTo, r.DueAt, b.ShownTypes, b.AsksRatings, b.ShowsAttendance, b.ShowsOutcomes, b.Message, b.ResultTypes.Union(b.ShownTypes, StringComparer.OrdinalIgnoreCase).ToList()))" />
+            <button class="btn btn-primary mt-3">@T["Save"]</button>
+        </form>
+        <form method="post" asp-action="DeleteReportRound" class="card-body pt-0" data-confirm="@T["Delete these reports with everything the teachers wrote?"]">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">@T["Delete"]</button></form>
+    </details>
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-life.js" asp-append-version="true" defer></script>
+}

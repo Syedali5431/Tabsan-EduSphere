@@ -177,7 +177,7 @@ module.exports = [
       {
         title: 'Generate Certificates', roles: 'SuperAdmin, Admin, Faculty', index: ['Certificates'],
         intro: [
-          'Generate Certificates produces official documents for students: degree certificates and transcripts for University graduates, and completion certificates and report cards for School and College students. Files are named with the registration number and document type.',
+          'Generate Certificates produces official documents for students: degree certificates and transcripts for University graduates, and completion certificates and report cards for School and College students. A report card lists the percentage of each subject for every class with results; what is not recorded stays empty, and the remarks are the general comment of the latest published school report. Signatures are left blank for you to sign. Files are named with the registration number and document type.',
         ],
         steps: [
           'Open **Generate Certificates** and filter by institution, department, course and class; use **Search Students** to find a student, then click **Apply**.',

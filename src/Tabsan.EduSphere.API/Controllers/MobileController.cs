@@ -115,8 +115,8 @@ public sealed class MobileController : ControllerBase
 
     /// <summary>Report cards, newest first (students: own; parents: ?studentProfileId= of a linked child).</summary>
     [HttpGet("report-cards")]
-    public async Task<IActionResult> ReportCards([FromQuery] Guid? studentProfileId, CancellationToken ct)
-        => await _queries.ReportCardsAsync(UserId(), Role(), studentProfileId, ct) is { } rows ? Ok(rows) : StatusCode(StatusCodes.Status403Forbidden, new { message = "You cannot see this student's report cards." });
+    public async Task<IActionResult> ReportCards([FromQuery] Guid? studentProfileId, CancellationToken ct, [FromQuery] bool schoolReports = true)
+        => await _queries.ReportCardsAsync(UserId(), Role(), studentProfileId, ct, schoolReports) is { } rows ? Ok(rows) : StatusCode(StatusCodes.Status403Forbidden, new { message = "You cannot see this student's report cards." });
 
     /// <summary>Announcements of the student's courses, newest first (students: own; parents: ?studentProfileId= of a linked child).</summary>
     [HttpGet("announcements")]

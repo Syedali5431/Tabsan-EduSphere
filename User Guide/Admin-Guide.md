@@ -522,6 +522,15 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - Balancing looks at size, averages, support plans (not confidential ones), groups you set and friends. Lock a student (**Change** on the card) to keep them where they are.
 - Publishing tells each family its class; it does not promote students or change courses. Then **Enrol a class in its courses** enrols all its students at once (tick **Do not check for timetable clashes** while this year's courses still run).
 
+## School Reports (Plan M20.1)
+
+- **School Reports › New reports**: choose the campus, the classes, the part of the year, when the comments are due, which results to show (for example only the midterm) and whether attendance, learning outcomes and ratings for effort and behaviour are on the reports. Choose a class teacher for each class that gets general comments, then click **Let the teachers write**.
+- Check the courses under **To check**: **Approve**, or **Send back** with what to change. **Remind who has not finished** tells the teachers who are late. You can also write or change comments yourself.
+- **Publish to families** gives every student and parent the report (portal, app, PDF). Courses that were not handed in show the marks without the teacher's words. **Hold back** keeps one student's report from the family.
+- A published report does not change by itself. To correct one: **Students** next to the class, the student, **Correct this report**. The family is told.
+- Letter grades come from the grade bands in Grading Configuration.
+- **Generate Certificates**: report cards now show only what is recorded. Completion certificates show the student's own years of admission and completion. Certificates made before 3 December 2026 can have wrong years, marks or names of signatories: make them again.
+
 ## Rooms & Equipment (Plan M19.10)
 
 - **Rooms & Equipment › What can be booked**: **Add these rooms** makes the timetable's rooms bookable (of all your campuses or one); add equipment with how many there are, or other places. Choose for each whether an admin approves bookings; switch off what should not be booked.

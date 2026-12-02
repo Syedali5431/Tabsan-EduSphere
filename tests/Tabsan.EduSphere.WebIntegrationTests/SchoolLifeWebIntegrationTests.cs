@@ -11,6 +11,7 @@ using Tabsan.EduSphere.Application.Auth;
 using Tabsan.EduSphere.Application.Facilities;
 using Tabsan.EduSphere.Application.Lms;
 using Tabsan.EduSphere.Application.Messaging;
+using Tabsan.EduSphere.Application.SchoolReports;
 using Tabsan.EduSphere.Application.Sports;
 using Tabsan.EduSphere.Web;
 
@@ -67,6 +68,71 @@ public class SchoolLifeWebIntegrationTests : IClassFixture<WebApplicationFactory
         var group = api.Sent<SaveMessageGroupRequest>("POST", "/api/v1/messages/groups");
         Assert.Equal((Course, 9, "Level"), (group.ProgramId, group.Level, group.Kind));
     }
+
+    // ── Plan M20.1: school reports ──
+
+    [Fact]
+    public async Task ATeacher_WritesReports_AndHandsTheCourseIn()
+    {
+        var api = new FakeApi("Faculty");
+        using var client = await SignedInClientAsync(api);
+        Assert.Contains("1 still to finish", await PageAsync(client, "/Portal/SchoolReports"));
+        var board = await PageAsync(client, $"/Portal/ReportRound/{Round}");
+        Assert.DoesNotContain("Publish to families", board);
+        Assert.DoesNotContain("data-report-students", board);
+        var page = await PageAsync(client, $"/Portal/ReportCourse/{Round}?offeringId={Course}");
+        Assert.Contains("Midterm 40/50", page);
+        Assert.Contains("What <b>was</b> written", page);
+        Assert.DoesNotContain("data-decide", page);
+        var done = await client.PostAsync("/Portal/WriteReportCourse", new FormUrlEncodedContent([.. Pairs(page), new("id", Round.ToString()), new("offeringId", Course.ToString()),
+            new("studentIds", Student.ToString()), new("comments", ""), new("efforts", ""), new("behaviours", ""), new("studentIds", Person.ToString()), new("comments", "Good"), new("efforts", "Excellent"), new("behaviours", "Good"), new("handIn", "true")]));
+        Assert.Contains("ReportCourse", done.Headers.Location!.ToString());
+        var sent = api.Sent<WriteSubjectReportsRequest>("PUT", $"/api/v1/school-reports/{Round}/courses/{Course}");
+        Assert.True(sent.HandIn);
+        // An empty row in front does not move the second student's words.
+        Assert.Equal([new(Student, null, null, null), new(Person, "Good", "Excellent", "Good")], sent.Students!);
+        var phrase = await client.PostAsync("/Portal/SaveReportPhrase", Form(page, ("text", "{name} reads a lot.")));
+        Assert.Contains("{name} asks", await phrase.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task AnAdmin_SetsUpChecksPublishesAndCorrects_AndAStudentReads()
+    {
+        var api = new FakeApi("Admin");
+        using var client = await SignedInClientAsync(api);
+        var page = await PageAsync(client, "/Portal/SchoolReports");
+        await client.PostAsync("/Portal/SaveReportRound", Form(page, ("campusId", Campus.ToString()), ("institutionType", "1"), ("levelFrom", "8"), ("levelTo", "9"), ("name", "Mid-year"), ("periodFrom", "2026-08-01"), ("periodTo", "2026-12-01"),
+            ("dueAt", "2026-12-10T06:00:00Z"), ("resultTypes", "Midterm"), ("asksRatings", "true")));
+        var made = api.Sent<SaveReportRoundRequest>("POST", "/api/v1/school-reports");
+        Assert.Equal((Campus, 8, 9, new DateOnly(2026, 8, 1), new DateTime(2026, 12, 10, 6, 0, 0, DateTimeKind.Utc), true, false), (made.CampusId!.Value, made.LevelFrom, made.LevelTo, made.PeriodFrom, made.DueAt, made.AsksRatings, made.ShowsAttendance));
+        var board = await PageAsync(client, $"/Portal/ReportRound/{Round}?class={Campus}|9");
+        Assert.Contains("Publish to families", board);
+        Assert.Contains("Talk <first>", board);
+        Assert.DoesNotContain("Talk <first>", await client.GetStringAsync($"/Portal/ReportRound/{Round}?class={Campus}|9")); // encoded
+        await client.PostAsync("/Portal/SetReportClassTeacher", Form(board, ("id", Round.ToString()), ("class", $"{Campus}|9"), ("teacherUserId", Person.ToString())));
+        Assert.Equal(new SetClassTeacherRequest(Campus, 9, Person), api.Sent<SetClassTeacherRequest>("PUT", $"/api/v1/school-reports/{Round}/class-teacher"));
+        await client.PostAsync("/Portal/DecideReportCourse", Form(board, ("id", Round.ToString()), ("offeringId", Course.ToString()), ("approve", "false"), ("note", "More")));
+        Assert.Equal(new DecideReportCourseRequest(false, "More"), api.Sent<DecideReportCourseRequest>("POST", $"/api/v1/school-reports/{Round}/courses/{Course}/decide"));
+        await client.PostAsync("/Portal/PublishReports", Form(board, ("id", Round.ToString()), ("tell", "true")));
+        Assert.Equal(new PublishReportsRequest(true, false), api.Sent<PublishReportsRequest>("POST", $"/api/v1/school-reports/{Round}/publish"));
+        var one = await PageAsync(client, $"/Portal/StudentReport/{Round}?studentProfileId={Student}");
+        Assert.Contains("Correct this report", one);
+        await client.PostAsync("/Portal/CorrectReport", Form(one, ("id", Round.ToString()), ("studentProfileId", Student.ToString()), ("offeringIds", Course.ToString()), ("comments", "Better"), ("efforts", "Good"), ("behaviours", "Good"), ("generalComment", "Well done"), ("tell", "true")));
+        Assert.Equal(("Well done", "Better", true), (api.Sent<CorrectReportRequest>("PUT", $"/api/v1/school-reports/{Round}/students/{Student}") is var c ? (c.GeneralComment, c.Subjects![0].Comment, c.Tell) : default));
+
+        var family = new FakeApi("Student");
+        using var student = await SignedInClientAsync(family);
+        Assert.Contains("Read the report", await PageAsync(student, "/Portal/SchoolReports"));
+        var read = await PageAsync(student, $"/Portal/StudentReport/{Round}?studentProfileId={Student}");
+        Assert.Contains("A good <i>half-year</i>.", read);
+        Assert.Contains("Needs improvement", read);
+        Assert.DoesNotContain("data-correct-report", read);
+        var file = await student.GetAsync($"/Portal/DownloadReport/{Round}?studentProfileId={Student}");
+        Assert.Equal(("application/pdf", "report.pdf"), (file.Content.Headers.ContentType!.MediaType, file.Content.Headers.ContentDisposition!.FileName));
+    }
+
+    private static IEnumerable<KeyValuePair<string, string>> Pairs(string page)
+        => [new("__RequestVerificationToken", Regex.Match(page, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value)];
 
     [Fact]
     public async Task AStudent_ChoosesASport_AndSaysTheyAreComing()
@@ -215,6 +281,12 @@ public class SchoolLifeWebIntegrationTests : IClassFixture<WebApplicationFactory
         private static readonly SportRoundDto Board = new(new(Round, "Winter", "Gulberg", 8, 10, 2, DateTime.UtcNow.AddDays(3), "Open", true, 1, 1, 1), Campus, null, [new(Cricket, "Cricket", null, 15, 0, 0, null), new(Chess, "Chess", null, 8, 1, 0, null)],
             [new(Student, "Ali Raza", "Class 9", ["Chess", "Cricket"], null, null)]);
         private static ResourceBookingDto Booked(int day) => new(Booking, Room, "Room 1", "Room", new(2026, 12, day), new(12, 0), new(13, 30), 1, "Parents", "Booked", "tester", true, null, true, true);
+        private static readonly ReportRoundDto Reports = new(Round, "Mid-year", Campus, "Gulberg", "Class 8–9", new(2026, 8, 1), new(2026, 12, 1), DateTime.UtcNow.AddDays(5), "Writing", null, 1, 1, 0, 1, 0, 1);
+        private static readonly ReportCourseDto Taught = new(Course, "Maths", "M9", "Class 9", "Gulberg", Person, "Mr Siddiqui", 2, 1, "HandedIn", null, null, true);
+        private static readonly ReportContent Report = new("tester", "R-1", "Class 9", "Matric", "Gulberg", "Model School", "Mid-year", new(2026, 8, 1), new(2026, 12, 1), null,
+            [new(Course, "Maths", "M9", "Mr Siddiqui", [new("Midterm", 40, 50)], 80, "A", "NeedsImprovement", "Good", "Works <well>.", [])], 80, "A", null, "A good <i>half-year</i>.", "The head");
+        private ReportBoardDto ReportBoard => new(Reports, 1, 8, 9, [], true, true, true, null, role == "Admin", [Taught], [new(Campus, 9, "Class 9", null, null, 1, 0, false)],
+            role == "Admin" ? [new(Student, "Ali Raza", "R-1", Campus, 9, "Class 9", 1, 0, false, true, "Talk <first>", null, null, null)] : [], [new(Person, "Mr Siddiqui")], ["Midterm"]);
         private static readonly NotebookDto Notebook = new([new(Note, Course, "Maths", "Pythagoras", "<b>a²</b> + b²", "Geometry", $"/Portal/CourseLms?offeringId={Course}", false, DateTime.UtcNow)], [new(Course, "Maths", 1)], 1);
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -226,7 +298,7 @@ public class SchoolLifeWebIntegrationTests : IClassFixture<WebApplicationFactory
             return path switch
             {
                 "/api/v1/auth/login" or "/api/v1/auth/card" => Json(Session()),
-                "/api/v1/sidebar-menu/my-visible" => Json(new[] { "dashboard", "room_bookings", "messages", "sports", "notebook", "sign_in_cards", "course_content", "lms" }.Select(Menu)),
+                "/api/v1/sidebar-menu/my-visible" => Json(new[] { "dashboard", "room_bookings", "messages", "sports", "notebook", "sign_in_cards", "school_reports", "course_content", "lms" }.Select(Menu)),
                 "/api/v1/facilities/day" => Json(new FacilityDayDto(new(2026, 12, 7), [new(new(Room, "Room", "Room 1", null, 1, 35, false, true, Campus, "Gulberg", Guid.NewGuid(), false),
                     [new("Lesson", new(8, 0), new(8, 40), "English", "Ms Khan", 1, false, null, false), new("Booking", new(15, 0), new(16, 0), "<Chess> club", "Mr Iqbal", 1, true, Guid.NewGuid(), false)])], false)),
                 "/api/v1/facilities/bookings/mine" => Json(new[] { Booked(7) }),
@@ -234,6 +306,14 @@ public class SchoolLifeWebIntegrationTests : IClassFixture<WebApplicationFactory
                 "/api/v1/messages/tools" => Json(new MessageToolsDto([new(Template, "Missing", "Homework of {student}", "Dear {name}", false, true)], [new(Group, "Parents of Class 9", "Course", "Parents", Course, null, null, "Maths", false, true, 12, [])], true, false, false)),
                 "/api/v1/messages/groups/options" => Json(new MessageGroupOptionsDto([new(Course, "Maths")], [])),
                 "/api/v1/messages/contacts" => Json(new[] { new MessageContactDto(Person, "Nadia Raza", "Parent", "Ali Raza", "Maths") }),
+                "/api/v1/school-reports" when get => Json(new ReportRoundsDto([Reports], role == "Admin", true, [new(Campus, "Gulberg", null)], ["Midterm"])),
+                "/api/v1/school-reports/mine" => Json(new[] { new MyReportDto(Round, Student, "tester", "Mid-year", "Class 9", DateTime.UtcNow, null, 80, "A", true) }),
+                "/api/v1/school-reports/phrases" => Json(new[] { new ReportPhraseDto(Note, "{name} asks good questions.") }),
+                _ when path.EndsWith("/pdf") => new(HttpStatusCode.OK) { Content = new ByteArrayContent("%PDF"u8.ToArray()) },
+                _ when path == $"/api/v1/school-reports/{Round}/courses/{Course}" => Json(new SubjectReportsDto(Round, "Mid-year", "Writing", DateTime.UtcNow.AddDays(5), true, Taught, role == "Faculty", role == "Admin",
+                    [new(Student, "Ali Raza", "R-1", [new("Midterm", 40, 50)], 80, "A", 95, null, null, null, "What <b>was</b> written")], [])),
+                _ when path == $"/api/v1/school-reports/{Round}/students/{Student}" => Json(new StudentReportDto(Round, Student, true, role == "Admin", false, null, DateTime.UtcNow, null, null, Report)),
+                _ when path.StartsWith("/api/v1/school-reports") => Json(ReportBoard),
                 "/api/v1/messages/conversations" when !get => Json(new StartConversationResult([Guid.NewGuid()], 12, 0)),
                 "/api/v1/sports" => Json(new SportsOverviewDto([Summary], [Fixture], [], role == "Admin", [new(Campus, "Gulberg")], [], true)),
                 "/api/v1/sports/choices/mine" => Json(new[] { new MySportRoundDto(Round, Student, "tester", "Winter", null, 2, DateTime.UtcNow.AddDays(3), true, false, [new(Cricket, "Cricket", null, 15), new(Chess, "Chess", null, 8)], [], null, null) }),

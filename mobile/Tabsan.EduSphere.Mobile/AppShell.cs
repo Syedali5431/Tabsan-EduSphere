@@ -38,7 +38,7 @@ public sealed class AppShell : Shell
 			tabs.Items.Add(Tab("Attendance", new AttendancePage(new AttendanceScreenViewModel(client, selection), selection, client)));
 		}
 		if (state.IsStudent || state.IsParent)
-			tabs.Items.Add(Tab("Results", new ResultsPage(new ResultsViewModel(client, selection), new ReportCardsViewModel(client), selection)));
+			tabs.Items.Add(Tab("Results", new ResultsPage(new ResultsViewModel(client, selection), new ReportCardsViewModel(client), selection, new SchoolReportsViewModel(client), client)));
 		tabs.Items.Add(Tab("School", new SchoolPage(new SchoolViewModel(client), client)));
 		tabs.Items.Add(Tab("Messages", new MessagesPage(new MessagesViewModel(client), client)));
 		tabs.Items.Add(Tab("Notifications", new NotificationsPage(new NotificationsViewModel(client))));

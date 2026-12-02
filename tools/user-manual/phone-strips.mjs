@@ -34,6 +34,8 @@ const strips = [
   ['sports', ['app-sports.png', 'app-team.png', 'app-team-answer.png']],
   ['notebook', ['app-notebook.png', 'app-note.png']],
   ['card', ['app-signin-card.png', 'app-card-code.png']],
+  // A school report: at the top of Results, and the report.
+  ['school-report', ['app-results.png', 'app-report.png', 'app-report2.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

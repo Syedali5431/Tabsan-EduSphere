@@ -1380,18 +1380,24 @@ public sealed class ResultsPage : ContentPage
 {
 	private readonly ResultsViewModel _results;
 	private readonly ReportCardsViewModel _reportCards;
+	private readonly SchoolReportsViewModel _schoolReports;
 	private readonly Selection _selection;
 
-	/// <summary>The Results tab: results of the class in view, then report cards (attendance has its own tab).</summary>
-	public ResultsPage(ResultsViewModel results, ReportCardsViewModel reportCards, Selection selection)
+	/// <summary>The Results tab: school reports, results of the class in view, then report cards (attendance has its own tab).</summary>
+	public ResultsPage(ResultsViewModel results, ReportCardsViewModel reportCards, Selection selection, SchoolReportsViewModel schoolReports, EduSphereClient client)
 	{
+		_schoolReports = schoolReports;
 		_results = results;
 		_reportCards = reportCards;
 		_selection = selection;
 		BindingContext = results;
 		Title = Ui.T("Results");
-		Content = new ScrollView { Content = new VerticalStackLayout { Children = { Ui.ScopeBar(selection), Build(results, null, reportCards) } } };
-		selection.Changed += (_, _) => _ = reportCards.LoadAsync(selection.IsParent ? selection.ChildId : null);
+		Content = new ScrollView { Content = new VerticalStackLayout { Children = { Ui.ScopeBar(selection), new ContentView { Padding = new Thickness(16, 4, 16, 0), Content = SchoolReportViews.List(schoolReports, client) }, Build(results, null, reportCards) } } };
+		selection.Changed += (_, _) =>
+		{
+			_ = reportCards.LoadAsync(selection.IsParent ? selection.ChildId : null);
+			_ = schoolReports.LoadAsync(selection.IsParent ? selection.ChildId : null);
+		};
 		Ui.ApplyDirection(this);
 	}
 
@@ -1400,7 +1406,6 @@ public sealed class ResultsPage : ContentPage
 	{
 		var cards = new VerticalStackLayout { Spacing = 0, BindingContext = vm };
 		BindableLayout.SetItemsSource(cards, vm.Cards);
-		BindableLayout.SetEmptyView(cards, Ui.Empty(Ui.T("NoReportCards"), vm));
 		BindableLayout.SetItemTemplate(cards, new DataTemplate(() =>
 		{
 			var period = Ui.Title();
@@ -1424,7 +1429,10 @@ public sealed class ResultsPage : ContentPage
 			}));
 			return Ui.Card(new VerticalStackLayout { Spacing = 6, Children = { Ui.Row(null, period, generated), lines } });
 		}));
-		return new VerticalStackLayout { Spacing = 4, Children = { Ui.Status(vm), Ui.Heading(Ui.T("ReportCards")), cards } };
+		// Report cards of before the school reports: only where there are some.
+		var section = new VerticalStackLayout { Spacing = 4, BindingContext = vm, Children = { Ui.Heading(Ui.T("ReportCards")), cards } };
+		section.SetBinding(VisualElement.IsVisibleProperty, nameof(ReportCardsViewModel.Any));
+		return new VerticalStackLayout { Spacing = 4, Children = { Ui.Status(vm), section } };
 	}
 
 	/// <summary>A course with a figure and a progress bar coloured by the percentage (results and attendance).</summary>
@@ -1498,7 +1506,7 @@ public sealed class ResultsPage : ContentPage
 		base.OnAppearing();
 		var child = _selection.IsParent ? _selection.ChildId : null;
 		if (_selection.IsParent && child is null) return;
-		await Task.WhenAll(_results.LoadAsync(child), _reportCards.LoadAsync(child));
+		await Task.WhenAll(_results.LoadAsync(child), _reportCards.LoadAsync(child), _schoolReports.LoadAsync(child));
 	}
 }
 
@@ -1839,6 +1847,7 @@ public sealed class ChildPage : ContentPage
 				Children =
 				{
 					new VerticalStackLayout { Padding = new Thickness(16, 12, 16, 0), Spacing = 8, Children = { banner, stats, actions } },
+					new ContentView { Padding = new Thickness(16, 8, 16, 0), Content = SchoolReportViews.List(vm.SchoolReports, client) },
 					ResultsPage.Build(vm.Results, vm.Attendance, vm.ReportCards),
 					new VerticalStackLayout { Padding = new Thickness(16, 0, 16, 24), Children = { Ui.Heading(Ui.T("Announcements")), announcements } }
 				}

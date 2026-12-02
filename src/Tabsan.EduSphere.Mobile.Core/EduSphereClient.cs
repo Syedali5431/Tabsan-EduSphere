@@ -635,9 +635,22 @@ public sealed class EduSphereClient
     public async Task<List<AttendanceCourse>> GetAttendanceAsync(Guid? childProfileId = null, CancellationToken ct = default)
         => await GetAsync<List<AttendanceCourse>>("api/v1/mobile/attendance" + Child(childProfileId), ct) ?? [];
 
-    /// <summary>Report cards, newest first (own, or a linked child's for parents).</summary>
+    /// <summary>Report cards, newest first (own, or a linked child's for parents), without the school reports, which have their own page.</summary>
     public async Task<List<ReportCard>> GetReportCardsAsync(Guid? childProfileId = null, CancellationToken ct = default)
-        => await GetAsync<List<ReportCard>>("api/v1/mobile/report-cards" + Child(childProfileId), ct) ?? [];
+        => await GetAsync<List<ReportCard>>("api/v1/mobile/report-cards?schoolReports=false" + Child(childProfileId).Replace('?', '&'), ct) ?? [];
+
+    /// <summary>Plan M20.1: published school reports, newest first (own, or a linked child's for parents).</summary>
+    public async Task<List<SchoolReportItem>> GetSchoolReportsAsync(Guid? childProfileId = null, CancellationToken ct = default)
+        => await GetAsync<List<SchoolReportItem>>("api/v1/school-reports/mine" + Child(childProfileId), ct) ?? [];
+
+    public Task<SchoolReportDetail?> GetSchoolReportAsync(Guid roundId, Guid studentProfileId, CancellationToken ct = default)
+        => GetAsync<SchoolReportDetail>($"api/v1/school-reports/{roundId}/students/{studentProfileId}", ct);
+
+    public async Task<byte[]> GetSchoolReportPdfAsync(Guid roundId, Guid studentProfileId, CancellationToken ct = default)
+    {
+        using var response = await SendRawAsync(() => Task.FromResult(Request(HttpMethod.Get, $"api/v1/school-reports/{roundId}/students/{studentProfileId}/pdf", null, false)), ct);
+        return await response.Content.ReadAsByteArrayAsync(ct);
+    }
 
     private static string Child(Guid? id) => id is { } v ? $"?studentProfileId={v}" : "";
 

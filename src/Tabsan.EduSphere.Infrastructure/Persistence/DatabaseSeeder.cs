@@ -468,6 +468,7 @@ public static class DatabaseSeeder
         var sportsMenu       = await Upsert("sports",            "Sports",             "Teams with their fixtures and results, who is coming, and choosing a sport for the season", 71);
         var notebookMenu     = await Upsert("notebook",          "My Notebook",        "Your own notes about your courses and the pages you read; nobody else sees them", 72);
         var signInCards      = await Upsert("sign_in_cards",     "Sign-in Cards",      "Cards with a QR code for students too young for passwords, and codes for a student who forgot theirs", 73);
+        var schoolReports    = await Upsert("school_reports",    "School Reports",     "Reports about each student: teachers' comments and ratings with marks and attendance, approval, and publishing to families", 74);
         var medicalRecords   = await Upsert("medical_records",   "Medical Records",    "Students' conditions, allergies and care plans, medicines with expiry dates, the family doctor and sick-bay visits", 63);
         var medicalAlerts    = await Upsert("medical_alerts",    "Medical Alerts",     "Allergies, conditions and medicines kept at school for the students you teach, with what to do", 64);
         var pollsMenu        = await Upsert("polls",             "Polls",              "Questions to vote on for the school, a campus, a year level or a class (also under news posts), with the results", 66);
@@ -765,6 +766,8 @@ public static class DatabaseSeeder
         foreach (var role in new[] { "Admin", "Faculty", "Student" }) EnsureRoleAccess(sportsMenu.Id, role, isAllowed: true);
         EnsureRoleAccess(notebookMenu.Id, "Student", isAllowed: true);
         foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(signInCards.Id, role, isAllowed: true);
+        // School reports: admins and teachers write, students read (parents in the app).
+        foreach (var role in new[] { "Admin", "Faculty", "Student" }) EnsureRoleAccess(schoolReports.Id, role, isAllowed: true);
         // Excursions: teachers plan, admins approve; families give consent and pay in the app.
         foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(excursionsMenu.Id, role, isAllowed: true);
 

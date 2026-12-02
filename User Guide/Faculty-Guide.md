@@ -387,6 +387,13 @@ SCORM 2004 packages with **sequencing** rules set their own order: the package d
 - The codes are shown once: print them at once. Stop a lost card. **Code for now** gives one student a code that works once within ten minutes, also when they forgot their password.
 - Students' notebooks are private: teachers cannot read them.
 
+## 10.13k School Reports (Plan M20.1)
+
+- When the school asks for reports you get a notification. Open **School Reports**, the reports, and **Write** next to your course. Choose effort and behaviour and write a comment for each student; the marks and attendance are there already. **Save** keeps what you have; **Save and hand in** gives the course to the school, once every student is finished.
+- **Sentences to use again**: keep sentences with **{name}** and put one in under a comment. **Tidy with AI** corrects spelling and style when your school has set up AI; the student's first name is not sent. Read the result before you save.
+- If the school sends a course back, the page says what to change.
+- As a class teacher you also write the general comment of each student: **Write** next to the class.
+
 ## 10.13e AI use: where students may use the assistant (Plan M19.8)
 
 - **AI Use** (or **AI use** on a course's LMS page): turn the AI Assistant **On** or **Off** for a course, and set each assignment, quiz and activity to **As in the course**, **On** or **Off**. Students see it on the page and the assistant does not answer them there. During an unfinished attempt at a quiz where it is off, it does not answer them on any page. New quizzes follow the course, so set a test to **Off** before it starts.

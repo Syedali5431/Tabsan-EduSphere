@@ -11,7 +11,7 @@
 | 4 | `04-Maintenance-Indexes-And-Views.sql` | Performance indexes and summary views |
 | 5 | `05-PostDeployment-Checks.sql` | Validates data integrity after deployment |
 | 6 *(optional)* | `06-Create-SuperAdmin-User.sql` | Creates additional SuperAdmin (`superadmin2`) |
-| 7 *(optional)* | `07-Fix-Sidebar-Role-Visibility.sql` | Resets sidebar menu visibility per role |
+| 7 *(optional)* | `07-Fix-Sidebar-Role-Visibility.sql` | Resets sidebar menu visibility per role, including the menus added up to Plan M20 (School Reports). Run it after the API has started once, because the API creates the menus |
 | 8 *(optional)* | `student-journey-class1-10.sql` | Certificate-demo student lifecycle: Class 1-10 with results, attendance, assignments for `col11s6`, under its own isolated department |
 | 9 *(optional)* | `08-Create-Test-Admin-User.sql` | Creates testing account `testadmin` (Admin in University tenant, all its departments, no SuperAdmin rights) |
 | 10 *(recommended)* | `09-Institution-Dummy-Data.sql` | Balanced School / College / University demo data (new departments, programs, courses, offerings, teachers, 120 students with enrollments, results, attendance and fee receipts, plus 30 newly admitted students not yet enrolled for trying bulk enrollment) plus institution consistency fixes and re-opening of the demo terms so enrollment works. Re-runnable |

@@ -41,7 +41,8 @@ public sealed class PushNotificationService : IPushNotificationService
         (NotificationType.Excursions, "Excursions", "/Portal/Excursions"),
         (NotificationType.Classes, "Next year's classes", "/Portal/ClassRequests"),
         (NotificationType.Facilities, "Room and equipment bookings", "/Portal/RoomBookings"),
-        (NotificationType.Sports, "Sports", "/Portal/Sports")
+        (NotificationType.Sports, "Sports", "/Portal/Sports"),
+        (NotificationType.Reports, "School reports", "/Portal/SchoolReports")
     ];
 
     /// <summary>The label people see for a kind of notification and the portal page it opens.</summary>

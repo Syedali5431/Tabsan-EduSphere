@@ -13393,6 +13393,229 @@ END;
 GO
 
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE TABLE [report_phrases] (
+        [Id] uniqueidentifier NOT NULL,
+        [OwnerUserId] uniqueidentifier NOT NULL,
+        [Text] nvarchar(500) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_report_phrases] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE TABLE [report_rounds] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [CampusId] uniqueidentifier NULL,
+        [InstitutionType] int NOT NULL,
+        [Name] nvarchar(120) NOT NULL,
+        [LevelFrom] int NOT NULL,
+        [LevelTo] int NOT NULL,
+        [PeriodFrom] date NOT NULL,
+        [PeriodTo] date NOT NULL,
+        [DueAt] datetime2 NOT NULL,
+        [ResultTypes] nvarchar(1000) NULL,
+        [ShowsAttendance] bit NOT NULL,
+        [ShowsOutcomes] bit NOT NULL,
+        [AsksRatings] bit NOT NULL,
+        [Message] nvarchar(1000) NULL,
+        [Status] tinyint NOT NULL,
+        [PublishedAt] datetime2 NULL,
+        [CreatedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_report_rounds] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE TABLE [report_class_teachers] (
+        [Id] uniqueidentifier NOT NULL,
+        [RoundId] uniqueidentifier NOT NULL,
+        [DepartmentId] uniqueidentifier NOT NULL,
+        [Level] int NOT NULL,
+        [TeacherUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_report_class_teachers] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_report_class_teachers_report_rounds_RoundId] FOREIGN KEY ([RoundId]) REFERENCES [report_rounds] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE TABLE [report_courses] (
+        [Id] uniqueidentifier NOT NULL,
+        [RoundId] uniqueidentifier NOT NULL,
+        [CourseOfferingId] uniqueidentifier NOT NULL,
+        [Status] tinyint NOT NULL,
+        [HandedInAt] datetime2 NULL,
+        [Note] nvarchar(1000) NULL,
+        [DecidedByUserId] uniqueidentifier NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_report_courses] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_report_courses_report_rounds_RoundId] FOREIGN KEY ([RoundId]) REFERENCES [report_rounds] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE TABLE [student_reports] (
+        [Id] uniqueidentifier NOT NULL,
+        [RoundId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [GeneralComment] nvarchar(2000) NULL,
+        [GeneralByUserId] uniqueidentifier NULL,
+        [Held] bit NOT NULL,
+        [HeldReason] nvarchar(300) NULL,
+        [ContentJson] nvarchar(max) NULL,
+        [PublishedAt] datetime2 NULL,
+        [CorrectedAt] datetime2 NULL,
+        [SeenAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_student_reports] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_student_reports_report_rounds_RoundId] FOREIGN KEY ([RoundId]) REFERENCES [report_rounds] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE TABLE [subject_reports] (
+        [Id] uniqueidentifier NOT NULL,
+        [RoundId] uniqueidentifier NOT NULL,
+        [CourseOfferingId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [Comment] nvarchar(1000) NULL,
+        [Effort] tinyint NULL,
+        [Behaviour] tinyint NULL,
+        [WrittenByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_subject_reports] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_subject_reports_report_rounds_RoundId] FOREIGN KEY ([RoundId]) REFERENCES [report_rounds] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_report_class_teachers_class] ON [report_class_teachers] ([RoundId], [DepartmentId], [Level]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_report_courses_round_course] ON [report_courses] ([RoundId], [CourseOfferingId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE INDEX [IX_report_phrases_owner] ON [report_phrases] ([OwnerUserId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE INDEX [IX_report_rounds_tenant_period] ON [report_rounds] ([TenantId], [PeriodTo]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_student_reports_round_student] ON [student_reports] ([RoundId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE INDEX [IX_student_reports_student_published] ON [student_reports] ([StudentProfileId], [PublishedAt]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_subject_reports_round_course_student] ON [subject_reports] ([RoundId], [CourseOfferingId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    CREATE INDEX [IX_subject_reports_student] ON [subject_reports] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202192050_SchoolReports'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202192050_SchoolReports', N'8.0.8');
+END;
+GO
+
+
 COMMIT;
 GO
 

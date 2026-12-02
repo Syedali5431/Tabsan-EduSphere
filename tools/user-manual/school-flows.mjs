@@ -56,6 +56,14 @@ const ids = {};
   // The class builder (Plan M19.9): Gulberg's Class 9 for next year (class-published needs it published, the others a draft).
   const plans = await get('demo.admin', 'class-plans') ?? [];
   ids.classPlan = plans.find(c => c.name === 'Class 10 for 2027')?.id;
+  // Plan M20.1: reports being written (End-of-term) and published ones (Mid-year).
+  const rounds = (await get('demo.admin', 'school-reports'))?.rounds ?? [];
+  ids.reportsWriting = rounds.find(r => r.status === 'Writing')?.id;
+  ids.reportsPublished = rounds.find(r => r.status === 'Published')?.id;
+  const board = ids.reportsWriting ? await get('demo.admin', `school-reports/${ids.reportsWriting}`) : null;
+  ids.reportCourse = board?.courses.find(c => c.course === 'Mathematics (Class 7)')?.offeringId;
+  ids.reportCheck = board?.courses.find(c => c.course === 'Science (Class 7)')?.offeringId;
+  ids.reportClass = board?.classes.find(c => c.level === 9);
   // Plan M19.10–M19.14: the cricket team, the choice of sports and the course whose students have cards.
   const sports = await get('demo.admin', 'sports') ?? { teams: [] };
   ids.team = sports.teams.find(t => t.name === 'Under 15 Cricket')?.id;
@@ -208,6 +216,18 @@ const flows = [
   flow('life-admin', 'demo.admin', [
     { do: [go('/Portal/RoomBookings?tab=manage')], shot: 'rooms-manage', caption: 'What can be booked: rooms of the timetable, other places and equipment.' },
     { do: [go(i => `/Portal/SportChoice/${i.sportRound}`)], shot: 'sport-choice', caption: 'A choice of sports: the students\' choices and the places given out.' },
+  ]),
+  flow('reports-admin', 'demo.admin', [
+    { do: [go('/Portal/SchoolReports'), p => p.click('[data-new-round] summary'), p => p.fill('#rs-name', 'End-of-year report 2027')], shot: 'reports', caption: 'School Reports: what is being written, and setting up new reports.', full: true },
+    { do: [go(i => `/Portal/ReportRound/${i.reportsWriting}`)], shot: 'round', caption: 'A set of reports: what is handed in, approving, reminding and publishing.', full: true },
+    { do: [go(i => `/Portal/ReportCourse/${i.reportsWriting}?offeringId=${i.reportCheck}`)], shot: 'check', caption: 'Checking a course: approve it, or send it back with what to change.', full: true },
+  ]),
+  flow('reports-teacher', 'tmsgul.maths', [
+    { do: [go(i => `/Portal/ReportCourse/${i.reportsWriting}?offeringId=${i.reportCourse}`), p => p.click('[data-phrases] summary')], shot: 'write', caption: 'Writing about each student, with the marks and attendance in view.', full: true },
+    { do: [go(i => `/Portal/ReportClass/${i.reportsWriting}?departmentId=${i.reportClass.departmentId}&level=9`), p => p.locator('summary:has-text("What the teachers wrote")').first().click()], shot: 'general', caption: 'General comments: what the teachers wrote, and the class teacher\'s comment.', full: true },
+  ]),
+  flow('reports-student', 'tmsgul.c9s1', [
+    { do: [go('/Portal/SchoolReports'), async p => { await p.click('[data-my-reports] .btn-primary'); await p.waitForSelector('[data-school-report]'); }], shot: 'report', caption: 'A school report in the portal.', full: true },
   ]),
   flow('life-student', 'tmsgul.c9s1', [
     { do: [go('/Portal/Sports')], shot: 'sports', caption: 'Sports: choosing a sport, the matches to come, results and teams.', full: true },

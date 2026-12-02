@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tabsan.EduSphere.Application.Mobile;
+using Tabsan.EduSphere.Application.SchoolReports;
 using Tabsan.EduSphere.Domain.Academic;
 using Tabsan.EduSphere.Domain.Assignments;
 using Tabsan.EduSphere.Domain.Attendance;
@@ -198,7 +199,9 @@ public sealed class MobileQueries : IMobileQueries
             .OrderByDescending(r => r.PublishedAt).ThenBy(r => r.CourseCode, StringComparer.Ordinal).ToList();
     }
 
-    public async Task<IReadOnlyList<MobileReportCard>?> ReportCardsAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default)
+    private static readonly System.Text.Json.JsonSerializerOptions ReportJson = new(System.Text.Json.JsonSerializerDefaults.Web);
+
+    public async Task<IReadOnlyList<MobileReportCard>?> ReportCardsAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default, bool schoolReports = true)
     {
         if (await AllowedStudentAsync(userId, role, studentProfileId, ct) is not { } profileId) return null;
         var cards = await _db.StudentReportCards.AsNoTracking()
@@ -206,7 +209,13 @@ public sealed class MobileQueries : IMobileQueries
             .OrderByDescending(c => c.GeneratedAt).Take(20)
             .Select(c => new { c.Id, c.PeriodLabel, c.GeneratedAt, c.PayloadJson })
             .ToListAsync(ct);
-        return cards.Select(c => new MobileReportCard(c.Id, c.PeriodLabel, c.GeneratedAt, ReportCardLines.From(c.PayloadJson))).ToList();
+        // Plan M20.1: the published school reports too, as lines (apps that do not know them show these; newer ones open the report itself).
+        var reports = !schoolReports ? [] : await _db.StudentReports.AsNoTracking().Where(r => r.StudentProfileId == profileId && r.PublishedAt != null && !r.Held && r.ContentJson != null)
+            .OrderByDescending(r => r.PublishedAt).Take(20).Select(r => new { r.Id, r.PublishedAt, r.CorrectedAt, r.ContentJson }).ToListAsync(ct);
+        return cards.Select(c => new MobileReportCard(c.Id, c.PeriodLabel, c.GeneratedAt, ReportCardLines.From(c.PayloadJson)))
+            .Concat(reports.Select(r => System.Text.Json.JsonSerializer.Deserialize<ReportContent>(r.ContentJson!, ReportJson) is { } content
+                ? new MobileReportCard(r.Id, content.Round, r.CorrectedAt ?? r.PublishedAt!.Value, ReportCardLines.FromReport(content)) : null).OfType<MobileReportCard>())
+            .OrderByDescending(c => c.GeneratedAt).ToList();
     }
 
     public async Task<IReadOnlyList<MobileAttendanceCourse>?> AttendanceAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default)

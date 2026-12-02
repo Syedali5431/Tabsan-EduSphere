@@ -27,8 +27,8 @@ PRINT '';
 PRINT '--- Roles ---';
 SELECT [Name], [Description] FROM [roles] ORDER BY [Id];
 DECLARE @RoleCount INT = (SELECT COUNT(*) FROM [roles]);
-PRINT CONCAT('Total roles: ', @RoleCount, ' (expected: 5)');
-IF @RoleCount != 5 SET @Errors += 1;
+PRINT CONCAT('Total roles: ', @RoleCount, ' (expected: at least 5; the API adds the others, such as Parent, at its first start)');
+IF @RoleCount < 5 SET @Errors += 1;
 
 -- ═══════ TENANT & CAMPUS COUNTS ═══════
 PRINT '';
@@ -36,8 +36,8 @@ PRINT '--- Tenants & Campuses ---';
 SELECT t.[Code] AS TenantCode, t.[Name] AS TenantName, c.[Code] AS CampusCode, c.[Name] AS CampusName
 FROM [tenants] t LEFT JOIN [campuses] c ON c.[TenantId]=t.[Id] ORDER BY t.[Code];
 DECLARE @TenantCount INT = (SELECT COUNT(*) FROM [tenants]);
-PRINT CONCAT('Total tenants: ', @TenantCount, ' (expected: 4 — Default + University + College + School)');
-IF @TenantCount != 4 SET @Errors += 1;
+PRINT CONCAT('Total tenants: ', @TenantCount, ' (expected: at least 3 — University + College + School; the API adds Default at its first start)');
+IF @TenantCount < 3 SET @Errors += 1;
 
 -- ═══════ DEPARTMENT COUNTS ═══════
 PRINT '';
@@ -218,12 +218,36 @@ IF @PayCount < 50 SET @Errors += 1;
 PRINT '';
 PRINT '--- Sidebar Certificate Menu ---';
 DECLARE @CertMenuCount INT = (SELECT COUNT(*) FROM sidebar_menu_items WHERE [Key] = 'generate_certificates');
-IF @CertMenuCount = 1
+IF NOT EXISTS (SELECT 1 FROM sidebar_menu_items)
+    PRINT N'- No menus yet: the API creates them at its first start.';
+ELSE IF @CertMenuCount = 1
     PRINT N'✓ Exactly 1 generate_certificates sidebar menu item.';
 ELSE
 BEGIN
     PRINT CONCAT('✗ ', @CertMenuCount, ' generate_certificates menu items found (expected: 1).');
     SET @Errors += 1;
+END
+
+-- ═══════ SCHOOL REPORTS (PLAN M20.1) ═══════
+PRINT '';
+PRINT '--- School Reports ---';
+DECLARE @ReportTables INT = (SELECT COUNT(*) FROM sys.tables WHERE [name] IN
+    (N'report_rounds', N'report_courses', N'subject_reports', N'student_reports', N'report_class_teachers', N'report_phrases'));
+IF @ReportTables = 6
+    PRINT N'✓ The 6 tables of the school reports exist.';
+ELSE
+BEGIN
+    PRINT CONCAT(N'✗ ', @ReportTables, N' of the 6 tables of the school reports exist: run 01-Schema-Current.sql again, or start the API.');
+    SET @Errors += 1;
+END
+IF EXISTS (SELECT 1 FROM sidebar_menu_items)
+BEGIN
+    DECLARE @ReportMenuRoles INT = (SELECT COUNT(*) FROM sidebar_menu_items smi JOIN sidebar_menu_role_accesses ra ON ra.SidebarMenuItemId = smi.Id
+        WHERE smi.[Key] = N'school_reports' AND smi.IsDeleted = 0 AND ra.IsAllowed = 1 AND ra.RoleName IN (N'Admin', N'Faculty', N'Student'));
+    IF @ReportMenuRoles = 3
+        PRINT N'✓ School Reports is in the menu of admins, teachers and students.';
+    ELSE
+        PRINT N'- School Reports is not in the menu of every role it is made for (Sidebar Settings, or 07-Fix-Sidebar-Role-Visibility.sql).';
 END
 
 -- ═══════ 2026-07-12 PHASE 5 MARKER ═══════

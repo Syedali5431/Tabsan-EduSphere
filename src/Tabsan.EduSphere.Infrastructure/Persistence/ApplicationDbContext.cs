@@ -383,6 +383,14 @@ public class ApplicationDbContext : DbContext
     public DbSet<Tabsan.EduSphere.Domain.Lms.StudentNote> StudentNotes => Set<Tabsan.EduSphere.Domain.Lms.StudentNote>();
     // Plan M19.14: sign-in cards.
     public DbSet<Tabsan.EduSphere.Domain.Identity.SignInCard> SignInCards => Set<Tabsan.EduSphere.Domain.Identity.SignInCard>();
+
+    // Plan M20.1: school reports.
+    public DbSet<Tabsan.EduSphere.Domain.SchoolReports.ReportRound> ReportRounds => Set<Tabsan.EduSphere.Domain.SchoolReports.ReportRound>();
+    public DbSet<Tabsan.EduSphere.Domain.SchoolReports.ReportCourse> ReportCourses => Set<Tabsan.EduSphere.Domain.SchoolReports.ReportCourse>();
+    public DbSet<Tabsan.EduSphere.Domain.SchoolReports.SubjectReport> SubjectReports => Set<Tabsan.EduSphere.Domain.SchoolReports.SubjectReport>();
+    public DbSet<Tabsan.EduSphere.Domain.SchoolReports.StudentReport> StudentReports => Set<Tabsan.EduSphere.Domain.SchoolReports.StudentReport>();
+    public DbSet<Tabsan.EduSphere.Domain.SchoolReports.ReportClassTeacher> ReportClassTeachers => Set<Tabsan.EduSphere.Domain.SchoolReports.ReportClassTeacher>();
+    public DbSet<Tabsan.EduSphere.Domain.SchoolReports.ReportPhrase> ReportPhrases => Set<Tabsan.EduSphere.Domain.SchoolReports.ReportPhrase>();
     public DbSet<Tabsan.EduSphere.Domain.Identity.CardSignInWindow> CardSignInWindows => Set<Tabsan.EduSphere.Domain.Identity.CardSignInWindow>();
 
     /// <summary>Individual message turns (user and assistant) within a chat conversation.</summary>

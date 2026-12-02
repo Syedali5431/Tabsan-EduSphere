@@ -3221,3 +3221,6 @@ a.calendar-chip:hover {
   body:has(.sign-in-cards) .app-sidebar, body:has(.sign-in-cards) .no-print, body:has(.sign-in-cards) header, body:has(.sign-in-cards) footer, body:has(.sign-in-cards) .topbar, body:has(.sign-in-cards) .ai-chat-widget { display: none !important; }
   .sign-in-cards { grid-template-columns: 1fr 1fr; gap: .4cm; }
 }
+
+/* Plan M20.1: the save bar stays in view while a teacher writes about a class. */
+.report-save { position: sticky; bottom: .75rem; z-index: 980; width: fit-content; max-width: 100%; background: var(--surface-1, #fff); backdrop-filter: blur(14px); }

@@ -1,0 +1,111 @@
+@model Tabsan.EduSphere.Web.Models.Portal.SchoolReportsPageModel
+@using Tabsan.EduSphere.Application.SchoolReports
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("School Reports");
+    ViewData["ActivePage"] = "school_reports";
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime x, string format = "date") => Html.Raw($"<time datetime=\"{DateTime.SpecifyKind(x, DateTimeKind.Utc):o}\" data-local-time=\"{format}\">{x:dd MMM yyyy}</time>");
+    var rounds = Model.Rounds;
+    var active = rounds?.Rounds.Where(r => r.Status != "Published").ToList() ?? [];
+    var done = rounds?.Rounds.Where(r => r.Status == "Published").ToList() ?? [];
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-reports-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<h2 class="h3 mb-1">@T["School Reports"]</h2>
+
+@if (Model.Mine is { } mine)
+{
+    <p class="text-muted">@T["What your teachers wrote about your work, with your marks and attendance."]</p>
+    @if (mine.Count == 0) { <div class="border rounded p-3 bg-light" role="status">@T["You have no reports yet. You are told when one is ready."]</div> }
+    <div class="row g-3" data-my-reports>
+        @foreach (var r in mine)
+        {
+            <div class="col-md-6 col-xl-4"><div class="card border-0 shadow-sm h-100"><div class="card-body d-flex flex-column">
+                <h3 class="h5 mb-1">@r.Name @if (r.CorrectedAt is not null) { <span class="badge text-bg-light border">@T["Corrected"]</span> }</h3>
+                <p class="text-muted mb-2">@r.ClassName · @When(r.CorrectedAt ?? r.PublishedAt)</p>
+                @if (r.Average is not null) { <p class="mb-3">@T["Average"]: <strong dir="ltr">@ReportWords.Number(r.Average)%@(r.Grade is null ? "" : $" ({r.Grade})")</strong></p> }
+                <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary btn-sm" asp-action="StudentReport" asp-route-id="@r.RoundId" asp-route-studentProfileId="@r.StudentProfileId">@T["Read the report"]</a>
+                    <a class="btn btn-outline-primary btn-sm" asp-action="DownloadReport" asp-route-id="@r.RoundId" asp-route-studentProfileId="@r.StudentProfileId">@T["Download as PDF"]</a>
+                </div>
+            </div></div></div>
+        }
+    </div>
+}
+else if (rounds is not null)
+{
+    <p class="text-muted">@(rounds.CanManage ? T["Set up the reports of a term, let the teachers write about each student, check them and give them to the families."]
+        : T["Write about the students you teach. The school checks the reports before families get them."])</p>
+
+    @if (active.Count == 0) { <div class="border rounded p-3 bg-light mb-3" role="status">@(rounds.CanManage ? T["No reports are being prepared."] : T["There are no reports to write now. You are told when there are."])</div> }
+    <div class="row g-3 mb-3" data-report-rounds>
+        @foreach (var r in active)
+        {
+            var finished = r.HandedIn + r.Approved;
+            <div class="col-md-6 col-xl-4"><div class="card border-0 shadow-sm h-100" data-round="@r.Name"><div class="card-body d-flex flex-column">
+                <h3 class="h5 mb-1">@r.Name</h3>
+                <p class="text-muted mb-2">@r.Levels@(r.Campus is null ? "" : " · " + r.Campus)</p>
+                @if (r.Status == "Draft") { <p class="mb-2"><span class="badge text-bg-secondary">@T["Draft"]</span> @T["Teachers do not see it yet."]</p> }
+                else
+                {
+                    <p class="mb-2"><span class="badge text-bg-primary">@T["Being written"]</span> @T["Due"] @When(r.DueAt)</p>
+                    @if (rounds.CanManage)
+                    {
+                        <div class="progress mb-1" role="progressbar" aria-label="@T["Courses handed in"]" aria-valuenow="@finished" aria-valuemin="0" aria-valuemax="@Math.Max(1, r.Courses)" style="height: .6rem"><div class="progress-bar" style="width: @(r.Courses == 0 ? 0 : 100 * finished / r.Courses)%"></div></div>
+                        <p class="small text-muted mb-2">@T.Format("{0} of {1} courses handed in", finished, r.Courses)</p>
+                    }
+                    else if (r.Mine > 0) { <p class="mb-2 fw-semibold">@T.Format("{0} still to finish", r.Mine)</p> }
+                    else { <p class="mb-2">@T["You have finished."]</p> }
+                }
+                <div class="mt-auto"><a class="btn btn-primary btn-sm" asp-action="ReportRound" asp-route-id="@r.Id">@T["Open"]<span class="visually-hidden">: @r.Name</span></a></div>
+            </div></div></div>
+        }
+    </div>
+
+    @if (done.Count > 0)
+    {
+        <h3 class="h5">@T["Published"]</h3>
+        <div class="table-responsive mb-3"><table class="table align-middle" data-published-rounds>
+            <thead><tr><th scope="col">@T["Reports"]</th><th scope="col">@T["Classes"]</th><th scope="col" class="text-nowrap">@T["Published"]</th>@if (rounds.CanManage) { <th scope="col" class="text-nowrap">@T["Read by families"]</th> }</tr></thead>
+            <tbody>
+                @foreach (var r in done)
+                {
+                    <tr><th scope="row" class="fw-normal" style="min-width: 10rem"><a class="fw-semibold" asp-action="ReportRound" asp-route-id="@r.Id">@r.Name</a></th><td style="min-width: 9rem">@r.Levels@(r.Campus is null ? "" : " · " + r.Campus)</td><td class="text-nowrap">@When(r.PublishedAt!.Value)</td>@if (rounds.CanManage) { <td class="text-nowrap" dir="ltr">@r.Seen / @r.Students</td> }</tr>
+                }
+            </tbody>
+        </table></div>
+    }
+
+    @if (rounds.CanManage)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        <details class="card border-0 shadow-sm" open="@(rounds.Rounds.Count == 0)" data-new-round>
+            <summary class="card-body h5 mb-0">@T["New reports"]</summary>
+            <form method="post" asp-action="SaveReportRound" class="card-body pt-0" data-community-form>
+                @Html.AntiForgeryToken()
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6"><label class="form-label" for="rr-campus">@T["Campus"]</label><select id="rr-campus" name="campusId" class="form-select">@if (rounds.WholeSchool) { <option value="">@T["Whole school"]</option> }@foreach (var c in rounds.Campuses) { <option value="@c.Id">@c.Name</option> }</select></div>
+                    <div class="col-12 col-md-2"><label class="form-label" for="rr-kind">@T["Kind of school"]</label><select id="rr-kind" name="institutionType" class="form-select"><option value="1" selected>@T["School"]</option><option value="2">@T["College"]</option><option value="0">@T["University"]</option></select></div>
+                    <div class="col-6 col-md-2"><label class="form-label" for="rr-from">@T["From class or semester"]</label><input id="rr-from" name="levelFrom" type="number" min="1" max="20" required class="form-control" value="1" /></div>
+                    <div class="col-6 col-md-2"><label class="form-label" for="rr-to">@T["To"]</label><input id="rr-to" name="levelTo" type="number" min="1" max="20" required class="form-control" value="10" /></div>
+                </div>
+                <partial name="_ReportSettings" model="@(new ReportSettingsModel(null, today.AddMonths(-4), today, DateTime.UtcNow.AddDays(14), [], true, true, true, null, rounds.ResultTypes))" />
+                <button class="btn btn-primary mt-3">@T["Set up the reports"]</button>
+            </form>
+        </details>
+    }
+}
+
+@section Scripts { <script src="~/js/community.js" asp-append-version="true" defer></script> }

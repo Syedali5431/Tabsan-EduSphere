@@ -342,6 +342,10 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - The QR codes hold the portal's address. Behind a proxy that does not forward the address, set `Sso:PublicBaseUrl` to the public address of the portal.
 - All tables of 9.23–9.27 are in the migration `SchoolLife` (and `Scripts/01-Schema-Current.sql`).
 
+### 9.28 School Reports (Plan M20.1, December 2026)
+
+- The menu **School Reports** is switched on for Admin, Faculty and Student under Sidebar Settings (licence module: sis). A SuperAdmin manages the reports of every school; choose a campus when setting up reports.
+
 ### 9.21 AI use: rules and log (Plan M19.8, December 2026)
 
 - Menu **AI Use** (Admin, Faculty) under the `ai_chat` licence (`/api/v1/ai/courses/{id}/rules`, `/api/v1/ai/log`, `/api/v1/ai/allowed`). The API applies the rules: a student's question from a page where the assistant is off is refused before it reaches the AI provider. Teachers see their own courses, admins their departments, SuperAdmins their school (or every school).

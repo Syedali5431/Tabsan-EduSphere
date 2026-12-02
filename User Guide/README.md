@@ -18,6 +18,7 @@ Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1
 - v1.6: SCORM packages that set their own order (SCORM 2004 sequencing: locked parts, Next decided by the package, end of package), SCORM 1.2 prerequisites, older packages read again automatically; new screenshot of a sequenced package and the updated SCORM card on Manage Course Content; two new troubleshooting rows.
 - v1.7: chapters 17–20 for Plans M15–M18 (course building, school life and pastoral care, insights, the mobile app).
 - v1.8 (2 December 2026): new screenshots for the content editor, video captions and questions (teacher and student), Google and Microsoft documents (starting document and handing in), and the app's sign-in and home pages; the mobile app sections now match the app (quizzes in the app, School page, admins' tabs, English only, what Settings holds).
+- v2.6 (3 December 2026): School Reports (teachers' comments and ratings, approval, publishing to families, correcting, PDF); report cards and completion certificates show only what is recorded.
 - v2.5 (3 December 2026): booking rooms and equipment; message templates and groups, messages also by email and SMS; sports teams, fixtures, results and choosing a sport; the student's notebook; signing in with a card (QR code).
 - v2.4 (2 December 2026): Class Builder — next year's classes from friendship and separation requests, balanced, changed by drag and drop and published to families.
 - v2.3 (2 December 2026): AI use — teachers turn the AI assistant on or off for a course and for each assignment, quiz and activity, and the log of every use of AI.
@@ -85,7 +86,7 @@ Repository Sync Note (15 May 2026):
 - [LTI-Tool-Setup-Guide.md](LTI-Tool-Setup-Guide.md) — external tools such as H5P, Zoom, Turnitin (Plan M5)
 - [Training Manual.md](Training Manual.md)
 - [User Guide.md](User Guide.md)
-- **Tabsan-EduSphere-User-Manual.docx / .pdf** — the illustrated manual for every role (version 2.5, 237 pages: chapters 17–20 cover Plans M15–M19 and the mobile app)
+- **Tabsan-EduSphere-User-Manual.docx / .pdf** — the illustrated manual for every role (version 2.6, 245 pages: chapters 17–20 cover Plans M15–M19 and the mobile app)
 - **Tabsan-EduSphere-Mobile-App-Connection-Guide.docx / .pdf** — connecting the phone app to your server
 
 ## Who Should Read What
@@ -153,7 +154,7 @@ Repository Sync Note (15 May 2026):
 ## Plan M15–M18 Update (2026-11-29)
 
 - New features: course copy, templates and Common Cartridge/Moodle import and export; the content editor with AI help and AI drafts of quiz questions and rubrics; wikis, glossaries, databases and branching lessons; video captions and in-video questions; Google and Microsoft documents in assignments; badges, certificates and portfolios; the course catalogue and join codes; school news (pictures and comments), events and forms; bookings for parent–teacher interviews and office hours; house points; pastoral care and wellbeing; message safeguarding; Students at Risk; the Report Builder; and in the mobile app the School page, bookings, quizzes, pastoral notes, document links and reporting messages.
-- Where to read: **Tabsan-EduSphere-User-Manual** (.docx/.pdf, version 2.5) chapters 17–20; Faculty-Guide §10.11–10.14; Student-Guide §5.7–5.11; Admin-Guide *Course building, school life and insights*; SuperAdmin-Guide §9.16.
+- Where to read: **Tabsan-EduSphere-User-Manual** (.docx/.pdf, version 2.6) chapters 17–20; Faculty-Guide §10.11–10.14; Student-Guide §5.7–5.12; Admin-Guide *Course building, school life and insights*; SuperAdmin-Guide §9.16.
 - Demo data: `Scripts/School-Demo-Data/05-School-Life-Demo.mjs` (run by `Run-School-Demo-Data.ps1`).
 
 

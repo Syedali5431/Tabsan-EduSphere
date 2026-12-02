@@ -60,7 +60,10 @@ public enum NotificationType
     Facilities = 17,
 
     /// <summary>Sports: a team's fixtures and results, choosing a sport and the sport a student is in.</summary>
-    Sports = 18
+    Sports = 18,
+
+    /// <summary>Reports: school reports to write or change (teachers), and a report that is ready (families).</summary>
+    Reports = 19
 }
 
 /// <summary>

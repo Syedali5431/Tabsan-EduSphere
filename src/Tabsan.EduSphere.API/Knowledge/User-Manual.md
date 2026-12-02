@@ -1234,7 +1234,7 @@ Application statuses:
 
 For: SuperAdmin, Admin, Faculty.
 
-Generate Certificates produces official documents for students: degree certificates and transcripts for University graduates, and completion certificates and report cards for School and College students. Files are named with the registration number and document type.
+Generate Certificates produces official documents for students: degree certificates and transcripts for University graduates, and completion certificates and report cards for School and College students. A report card lists the percentage of each subject for every class with results; what is not recorded stays empty, and the remarks are the general comment of the latest published school report. Signatures are left blank for you to sign. Files are named with the registration number and document type.
 
 1. Open **Generate Certificates** and filter by institution, department, course and class; use **Search Students** to find a student, then click **Apply**.
 2. In the student's row, choose the document type and click **Generate**. The generated files are listed under Certificates for download.
@@ -1928,6 +1928,37 @@ In the app, a student's course page says when the assistant is off in the course
 Tip: On pages that are not part of the course (such as the dashboard) the assistant still answers students, except during a quiz where it is off. EduSphere cannot limit AI outside EduSphere.
 
 Tip: A new quiz follows its course: for a test, set the quiz to Off before students start.
+
+### School Reports: teachers' comments, approval and reports for families
+
+For: Admin (setting up, checking, publishing); Faculty (writing); Student, Parent (reading).
+
+**School Reports** are the reports a school gives its families once or twice a year. Each teacher writes about every student they teach; the marks, the attendance and the learning outcomes are filled in by EduSphere. The school checks the comments, and **publishing gives every family its report** in the portal and the app, also as a PDF to print.
+
+An admin sets up the reports of some classes for one part of the year and chooses what is shown: which results (for example only the midterm), attendance, learning outcomes, ratings for effort and behaviour, and a message on every report. Teachers do not see anything until you click **Let the teachers write**.
+
+A **class teacher** adds a general comment to every student of a class. Choose one for each class if your school has general comments.
+
+A published report stays as it was, even when marks change later. If something is wrong, correct it: the family gets the corrected report and is told.
+
+1. Admin: in **School Reports** open **New reports**, choose the campus, the classes, the period and when the comments are due, and click **Set up the reports**. Choose the class teachers, then click **Let the teachers write**.
+2. Teacher: open the reports and click **Write** next to a course. Choose effort and behaviour and write a comment for each student; what you wrote last time is under **Last report**. Click **Save** as often as you like, and **Save and hand in** when all are finished.
+3. Teacher: under **Sentences to use again** keep sentences with **{name}** for the student's first name, and put one in with the list under a comment. **Tidy with AI** (when your school has set up AI) corrects spelling and style; read the result before you save.
+4. Class teacher: click **Write** next to the class, open **What the teachers wrote** and add the general comment.
+5. Admin: open each course under **To check**. Click **Approve**, or write what should change and click **Send back**. **Approve all handed in** approves the rest. **Remind who has not finished** tells the teachers who are late.
+6. Admin: click **Publish to families**. The students and their parents are told.
+7. Student: open **School Reports**, then **Read the report** or **Download as PDF**. Parents: in the app open **Results**; the report is at the top.
+8. Admin: to correct a published report, click **Students** next to the class, then the student, and open **Correct this report**.
+
+Tip: **Hold back** next to a student keeps one report from the family for now, for example when you want to talk first. They do not see the reason.
+
+Tip: You can publish although something is missing. Courses that were not handed in then show the marks without the teacher's words.
+
+Tip: Letters such as A or B next to the percentages come from the grade bands in **Grading Configuration**. Without bands only the percentage is shown.
+
+Tip: The list of students shows when the parents first opened the report. For a student without a linked parent it is when the student did.
+
+Tip: Only published results are in a report: publish the marks before you publish the reports.
 
 ### Class Builder: next year's classes
 

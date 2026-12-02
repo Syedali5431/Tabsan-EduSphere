@@ -251,7 +251,7 @@ public sealed class EmailDigestService
         NotificationType.DueReminder => 5,
         NotificationType.Classes or NotificationType.Sports or NotificationType.Facilities => 5,
         NotificationType.Assignment => 6,
-        NotificationType.Result => 7,
+        NotificationType.Result or NotificationType.Reports => 7,
         _ => 10
     };
 

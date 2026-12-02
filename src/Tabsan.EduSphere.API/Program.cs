@@ -763,6 +763,10 @@ builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.NotebookService>();
 // Plan M19.14: signing in with a QR card.
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Auth.ICardSignInStore, Tabsan.EduSphere.Infrastructure.Auth.CardSignInStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Auth.CardSignInService>();
+// Plan M20.1: school reports (teachers' comments, approval, publishing to families, PDF).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.SchoolReports.ISchoolReportStore, Tabsan.EduSphere.Infrastructure.SchoolReports.SchoolReportStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.SchoolReports.SchoolReportService>();
+builder.Services.AddSingleton<Tabsan.EduSphere.Application.SchoolReports.ISchoolReportPdf, Tabsan.EduSphere.Infrastructure.SchoolReports.SchoolReportPdf>();
 // Plan M19.5: excursions (approval steps, consent and payment in one step, the roll with medical alerts).
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IExcursionStore, Tabsan.EduSphere.Infrastructure.Community.ExcursionStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.ExcursionService>();

@@ -338,6 +338,7 @@ public sealed class TeacherAiService
     {
         ["simplify"] = "Rewrite it in simpler words for younger readers, keeping every fact.",
         ["summarise"] = "Summarise it in a short paragraph and up to five bullet points.",
+        ["report-comment"] = "It is a teacher's comment for a student's school report, read by the family. Correct spelling and grammar and make it read well, in the same language. Keep the meaning, the names and about the same length. Add no facts and no praise that is not there.",
         ["translate-en"] = "Translate it into English.",
         ["translate-ur"] = "Translate it into Urdu.",
         ["translate-ar"] = "Translate it into Arabic.",

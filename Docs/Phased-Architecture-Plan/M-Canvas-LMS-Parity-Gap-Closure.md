@@ -1110,6 +1110,19 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 ### Remaining gaps
 None of the M19 roadmap is open. Not built because they need something outside EduSphere: card payments (a payment provider), real emails and SMS on an installation (its mail server and a Twilio account).
 
+## Phase M20 - Fourth comparison: what would make EduSphere better
+Reason: a comparison on 3 December 2026 with School Bytes, Schoolbox 26.1, Canvas (IgniteAI) and Moodle 5.2/5.3, each gap checked in the code.
+
+### Stage M20.1 - School reports (School Bytes, Schoolbox) ✅ (2026-12-03)
+- [x] Reports per campus, classes and period; teachers' comments and ratings with marks, attendance and outcomes filled in; handing in, approval, sending back and reminders; class teachers' general comments; publishing to students and parents (portal, app, PDF in English, Urdu and Arabic); holding back and correcting a report; sentences to use again and AI tidying.
+- New: tables `report_rounds`, `report_courses`, `subject_reports`, `student_reports`, `report_class_teachers`, `report_phrases` (migration `SchoolReports`); `/api/v1/school-reports`; menu `school_reports`; notification type `Reports`.
+- Fixed with it: completion certificates always showed 2016 and 2026; report cards invented marks and attendance that were not recorded, stock remarks, and the names of people who sign; the app's report cards were empty because nothing in the portal made them.
+
+### Open gaps (not started)
+- **Next:** online fee payment (needs a payment provider), AI study tools for students (flashcards, practice quizzes, summaries), AI feedback drafts for marking, planned absences with late arrival and early leaving.
+- **Then:** AI discussion activities, classroom photos and notes for parents, translating messages and news, form approvals and public forms, staff meetings and tasks, suspension records, built-in H5P, averaging several markers, an accessibility checker.
+- **Beyond the four:** online admissions, an automatic timetable with cover teachers, exam timetables, staff leave and payroll, transport and canteen, an app that works offline.
+
 ## Out of Scope (EduSphere already ahead — protect, don't rebuild)
 SIS & academic structure, results/GPA calculation, degree audit & graduation, transcripts/certificates, timetable/rooms, attendance, fees/payments, FYP, parent portal, AI chat & study planner, helpdesk, incidents, compliance/ISO modules, licensing & multi-tenancy, theming/sidebar customisation.
 

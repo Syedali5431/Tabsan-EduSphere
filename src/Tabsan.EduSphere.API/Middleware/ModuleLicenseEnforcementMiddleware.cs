@@ -48,6 +48,7 @@ public sealed class ModuleLicenseEnforcementMiddleware
         ("/api/v1/pastoral", "sis"),
         ("/api/v1/medical", "sis"),
         ("/api/v1/class-plans", "sis"),
+        ("/api/v1/school-reports", "sis"),
         ("/api/v1/sign-in-cards", "sis"),
         ("/api/v1/notebook", "courses"),
         ("/api/v1/department", "departments"),

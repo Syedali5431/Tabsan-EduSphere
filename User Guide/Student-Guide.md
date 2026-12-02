@@ -166,6 +166,10 @@ Some packages set their own order ("This package sets the order" above the conte
 - If your teacher gave you a card, hold the camera of a phone or tablet over the picture and tap **Sign in**. On a computer click **Sign in with a card** on the sign-in page and type the code under the picture. The card works when your teacher has opened it for the lesson.
 - Tell your teacher at once when you lose the card. If you forgot your password, your teacher can give you a code that works once.
 
+## 5.12 School reports (Plan M20.1)
+
+- When your report is ready you and your parents are told. Open **School Reports**, then **Read the report** or **Download as PDF**. In the app: **Results**; the report is at the top, and **Open as PDF** opens it to print or share.
+
 ## 6. Quizzes
 
 Path: Sidebar > Quizzes

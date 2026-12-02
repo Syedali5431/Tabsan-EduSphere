@@ -319,7 +319,40 @@ public class MobileAppTests
         await vm.LoadAsync(child);
         Assert.Equal("Term 1", vm.Cards.Single().PeriodLabel);
         Assert.Equal(("GPA", "3.4"), (vm.Cards[0].Lines[0].Label, vm.Cards[0].Lines[0].Value));
+        Assert.Equal($"?schoolReports=false&studentProfileId={child}", api.Calls.Last().Request.RequestUri!.Query);
+    }
+
+    [Fact]
+    public async Task SchoolReports_AreListed_Read_AndFetchedAsPdf()
+    {
+        var (client, api, _) = Client();
+        api.On("POST /api/v1/auth/login", HttpStatusCode.OK, Login(role: "Parent"));
+        await client.SignInAsync("ann", "pw");
+        Guid child = Guid.NewGuid(), round = Guid.NewGuid();
+        api.On("GET /api/v1/school-reports/mine", HttpStatusCode.OK, JsonSerializer.Serialize(new[] { new { roundId = round, studentProfileId = child, student = "Ali", name = "Mid-year: 1/2", className = "Class 9", publishedAt = DateTime.UtcNow, average = 80.5, isNew = true } }));
+        var list = new SchoolReportsViewModel(client);
+        Assert.False(list.Any);
+        await list.LoadAsync(child);
+        Assert.True(list.Any);
+        Assert.StartsWith("Class 9 · Average 80.5% · ", list.Reports.Single().Line);
         Assert.Equal($"?studentProfileId={child}", api.Calls.Last().Request.RequestUri!.Query);
+
+        api.On($"GET /api/v1/school-reports/{round}/students/{child}", HttpStatusCode.OK, JsonSerializer.Serialize(new
+        {
+            report = new { student = "Ali", from = "2026-08-01", to = "2026-12-01", subjects = new[] { new { course = "Maths", marks = new[] { new { type = "Quiz", obtained = 14.0, max = 20.0 } }, effort = "NeedsImprovement", behaviour = "Good", outcomes = new[] { new { title = "Counts", status = "near" } } } } }
+        }));
+        var one = new SchoolReportViewModel(client, list.Reports[0]);
+        await one.LoadAsync();
+        var subject = one.Report!.Subjects.Single();
+        Assert.Equal(("Quiz: 14/20", "Effort: Needs improvement · Behaviour: Good", "Counts: Nearly there"), (subject.MarksLine, subject.RatingsLine, subject.Outcomes[0].Line));
+
+        api.On($"GET /api/v1/school-reports/{round}/students/{child}/pdf", HttpStatusCode.OK, "%PDF");
+        Assert.Equal(("Mid-year- 1-2 - Ali.pdf", 4), ((await one.PdfAsync())!.Value.Name, (await one.PdfAsync())!.Value.Content.Length));
+        var gone = Guid.NewGuid();
+        api.On($"GET /api/v1/school-reports/{round}/students/{gone}/pdf", HttpStatusCode.NotFound, "{\"message\":\"Report not found.\"}");
+        var none = new SchoolReportViewModel(client, new SchoolReportItem { RoundId = round, StudentProfileId = gone });
+        Assert.Null(await none.PdfAsync());
+        Assert.Equal("Report not found.", none.Error);
     }
 
     [Fact]
