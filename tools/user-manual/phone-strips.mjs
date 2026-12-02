@@ -24,6 +24,8 @@ const strips = [
   ['email-summary', ['app-settings-summary.png', 'app-email-summary.png', 'app-email-summary-saved.png']],
   // Polls: the School tab's Polls button, the polls, and the results after voting.
   ['polls', ['app-school-polls.png', 'app-polls.png', 'app-poll-results.png']],
+  // The teacher's rule on the AI assistant: for one assignment, and for the whole course.
+  ['ai-rules', ['app-ai-items.png', 'app-ai-course.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

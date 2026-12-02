@@ -168,6 +168,8 @@ public partial class PortalController : Controller
         [nameof(Absences)] = "absences",
         [nameof(ReviewAbsence)] = "absences",
         [nameof(LessonPlanner)] = "lesson_planner",
+        [nameof(AiUse)] = "ai_use",
+        [nameof(SaveAiRules)] = "ai_use",
         [nameof(MedicalRecords)] = "medical_records",
         [nameof(SaveMedicalProfile)] = "medical_records",
         [nameof(SaveMedicalCondition)] = "medical_records",
@@ -7966,7 +7968,8 @@ public partial class PortalController : Controller
         var model = new AiChatPageModel
         {
             IsConnected          = _api.IsConnected(),
-            ActiveConversationId = conversationId
+            ActiveConversationId = conversationId,
+            Message              = TempData["PortalMessage"]?.ToString()
         };
         if (!model.IsConnected) return View(model);
         try
@@ -7989,12 +7992,12 @@ public partial class PortalController : Controller
             var reply = await _api.SendChatMessageAsync(conversationId, message, ct);
             conversationId = reply?.ConversationId ?? conversationId;
         }
-        catch { /* errors handled gracefully — just reload */ }
+        catch (Exception ex) when (ex is not OperationCanceledException) { TempData["PortalMessage"] = ex.Message; }
         return RedirectToAction(nameof(AiChat), new { conversationId });
     }
 
     [HttpGet]
-    public async Task<IActionResult> AiChatWidgetState(Guid? conversationId, CancellationToken ct)
+    public async Task<IActionResult> AiChatWidgetState(Guid? conversationId, string? placeKind, Guid? placeId, CancellationToken ct)
     {
         if (!_api.IsConnected())
         {
@@ -8009,6 +8012,12 @@ public partial class PortalController : Controller
 
         try
         {
+            // Plan M19.8: whether the assistant is off here for this student (the API refuses the question anyway).
+            string? blocked = null;
+            var rule = await _api.SendV1Async(HttpMethod.Get, "ai/allowed" + (placeKind is not null && placeId is { } place ? $"?kind={Uri.EscapeDataString(placeKind)}&id={place}" : ""), null, ct);
+            if (rule.Ok && ReadJson<ViewComponents.AiNoticeViewComponent.Answer>(rule.Body) is { Allowed: false } off)
+                blocked = off.Why(HttpContext.RequestServices.GetRequiredService<Tabsan.EduSphere.Web.Localization.IPortalText>());
+
             var conversations = await _api.GetChatConversationsAsync(ct);
             var messages = conversationId.HasValue
                 ? await _api.GetChatMessagesAsync(conversationId.Value, ct)
@@ -8017,6 +8026,7 @@ public partial class PortalController : Controller
             return Json(new
             {
                 isConnected = true,
+                blocked,
                 activeConversationId = conversationId,
                 messages,
                 conversations = conversations
@@ -8044,7 +8054,7 @@ public partial class PortalController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> AiChatWidgetSend(Guid? conversationId, string message, CancellationToken ct)
+    public async Task<IActionResult> AiChatWidgetSend(Guid? conversationId, string message, string? placeKind, Guid? placeId, CancellationToken ct)
     {
         if (!_api.IsConnected())
             return Json(new { success = false, error = "Not connected." });
@@ -8054,7 +8064,7 @@ public partial class PortalController : Controller
 
         try
         {
-            var reply = await _api.SendChatMessageAsync(conversationId, message.Trim(), ct);
+            var reply = await _api.SendChatMessageAsync(conversationId, message.Trim(), ct, placeKind, placeId);
             if (reply is null)
                 return Json(new { success = false, error = "AI assistant is currently unavailable." });
 

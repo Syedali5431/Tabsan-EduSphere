@@ -574,9 +574,26 @@ public sealed class CourseViewModel : PageViewModel
     public AsyncCommand OpenMaterialCommand { get; }
     public AsyncCommand OpenQuizCommand { get; }
 
+    /// <summary>Plan M19.8: where the teacher allows the AI assistant (students; null when unknown).</summary>
+    public AiCourseRule? AiRules { get; private set; }
+
+    /// <summary>The line for the whole course when the assistant is off in it.</summary>
+    public string? AiCourseNote => AiRules is { CourseAllowed: false } ? AppText.Get("AiOffInCourse") : null;
+
+    /// <summary>The line for an assignment or quiz whose rule differs from the course's.</summary>
+    public string? AiItemNote(string kind, Guid id)
+        => AiRules?.Items.FirstOrDefault(i => i.Kind == kind && i.TargetId == id) is { } item ? AppText.Get(item.Allowed ? "AiOnHere" : "AiOffHere") : null;
+
     public Task LoadAsync(Guid offeringId) => RunAsync(async () =>
     {
         OfferingId = offeringId;
+        AiRules = null;
+        if (_client.Session?.Role == "Student")
+        {
+            // Only a note: the course opens without it (an older server, or a school without the AI licence).
+            try { AiRules = await _client.GetMyAiRulesAsync(offeringId); }
+            catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { AiRules = null; }
+        }
         Detail = await _client.GetCourseAsync(offeringId, ChildId);
     });
 

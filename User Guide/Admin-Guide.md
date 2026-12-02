@@ -515,6 +515,10 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - **Lesson Planner** and the AI buttons need an AI provider; a free local model works (see the SuperAdmin Guide, 9.17).
 - The **AI Assistant** answers questions about using EduSphere from these guides; admins get the admin and teacher guides as well as the general ones.
 
+## AI use (Plan M19.8)
+
+- **AI Use** shows the log of every use of AI in your departments: when, who, the feature (AI Assistant, quiz questions, rubric, lesson plan, rewriting), the course and item, the result (answered, refused, no answer) and tokens — never the questions or answers. Choose a course to see only its log and to set where its students may use the assistant, as its teacher does.
+
 ## Polls (Plan M19.7)
 
 - **Polls › New poll:** a question with 2 to 10 answers for the whole school, a campus, a year level or a class (students, parents and/or staff), or **Add a poll** under one of your news posts (then for the post's audience). Choose one or several answers, anonymous or not, who sees the results (after voting, after closing, or only you) and an optional closing time. **Polls I manage** shows the counts, who voted for what (unless anonymous) and how many of those asked have voted; **Close the poll** or **Open again**. Answers are fixed once votes come in.

@@ -466,6 +466,12 @@ public sealed class EduSphereClient
     public Task<MedicalRecordItem?> AddMedicationAsync(Guid studentProfileId, string name, string? dosage, string? instructions, bool heldAtSchool, DateTime? expiresOn, CancellationToken ct = default)
         => SendAsync<MedicalRecordItem>(HttpMethod.Post, $"api/v1/medical/students/{studentProfileId}/medications", new { name, dosage, instructions, heldAtSchool, expiresOn }, false, ct);
 
+    // ── AI rules (Plan M19.8) ──
+
+    /// <summary>A student's course: whether the AI assistant is on, and the items that differ.</summary>
+    public Task<AiCourseRule?> GetMyAiRulesAsync(Guid offeringId, CancellationToken ct = default)
+        => GetAsync<AiCourseRule>($"api/v1/ai/courses/{offeringId}/mine", ct);
+
     // ── Polls (Plan M19.7) ─────────────────────────────────────────────────────────────────
 
     /// <summary>Polls for the person; only one course's or one news post's when given.</summary>

@@ -12598,6 +12598,91 @@ END;
 GO
 
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202082113_AiGovernance'
+)
+BEGIN
+    CREATE TABLE [ai_rules] (
+        [Id] uniqueidentifier NOT NULL,
+        [CourseOfferingId] uniqueidentifier NOT NULL,
+        [Kind] tinyint NOT NULL,
+        [TargetId] uniqueidentifier NOT NULL,
+        [Allowed] bit NOT NULL,
+        [SetByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_ai_rules] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_ai_rules_course_offerings_CourseOfferingId] FOREIGN KEY ([CourseOfferingId]) REFERENCES [course_offerings] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202082113_AiGovernance'
+)
+BEGIN
+    CREATE TABLE [ai_uses] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [Role] nvarchar(32) NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [DepartmentId] uniqueidentifier NULL,
+        [Feature] tinyint NOT NULL,
+        [Outcome] tinyint NOT NULL,
+        [CourseOfferingId] uniqueidentifier NULL,
+        [Kind] tinyint NULL,
+        [TargetId] uniqueidentifier NULL,
+        [Tokens] int NOT NULL,
+        [At] datetime2 NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_ai_uses] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202082113_AiGovernance'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_ai_rules_place] ON [ai_rules] ([CourseOfferingId], [Kind], [TargetId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202082113_AiGovernance'
+)
+BEGIN
+    CREATE INDEX [IX_ai_uses_offering_at] ON [ai_uses] ([CourseOfferingId], [At]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202082113_AiGovernance'
+)
+BEGIN
+    CREATE INDEX [IX_ai_uses_tenant_at] ON [ai_uses] ([TenantId], [At]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202082113_AiGovernance'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202082113_AiGovernance', N'8.0.8');
+END;
+GO
+
+
 COMMIT;
 GO
 

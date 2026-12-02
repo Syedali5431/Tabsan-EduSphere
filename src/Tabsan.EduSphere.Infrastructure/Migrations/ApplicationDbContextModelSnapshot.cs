@@ -1804,6 +1804,108 @@ namespace Tabsan.EduSphere.Infrastructure.Migrations
                     b.ToTable("login_activity_logs", (string)null);
                 });
 
+            modelBuilder.Entity("Tabsan.EduSphere.Domain.AiChat.AiRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Allowed")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("CourseOfferingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("SetByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseOfferingId", "Kind", "TargetId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ai_rules_place");
+
+                    b.ToTable("ai_rules", (string)null);
+                });
+
+            modelBuilder.Entity("Tabsan.EduSphere.Domain.AiChat.AiUse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CourseOfferingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Feature")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte?>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("Outcome")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Tokens")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseOfferingId", "At")
+                        .HasDatabaseName("IX_ai_uses_offering_at");
+
+                    b.HasIndex("TenantId", "At")
+                        .HasDatabaseName("IX_ai_uses_tenant_at");
+
+                    b.ToTable("ai_uses", (string)null);
+                });
+
             modelBuilder.Entity("Tabsan.EduSphere.Domain.AiChat.ChatConversation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -11864,6 +11966,15 @@ namespace Tabsan.EduSphere.Infrastructure.Migrations
                     b.HasOne("Tabsan.EduSphere.Domain.Achievements.Portfolio", null)
                         .WithMany()
                         .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Tabsan.EduSphere.Domain.AiChat.AiRule", b =>
+                {
+                    b.HasOne("Tabsan.EduSphere.Domain.Academic.CourseOffering", null)
+                        .WithMany()
+                        .HasForeignKey("CourseOfferingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -639,6 +639,9 @@ builder.Services.AddSingleton(sp =>
 });
 // Teacher AI tools (Plan: question drafts, rubric drafts, rewriting lesson text) use the same client.
 builder.Services.AddScoped<Tabsan.EduSphere.Application.AiTools.TeacherAiService>();
+// Plan M19.8: where students may use the assistant, and the AI use log.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.AiTools.IAiGovernanceStore, Tabsan.EduSphere.Infrastructure.AiTools.AiGovernanceStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.AiTools.AiGovernanceService>();
 
 // ── Phase 8: Student Lifecycle & Account Security ───────────────────────
 builder.Services.AddScoped<IStudentLifecycleRepository, StudentLifecycleRepository>();

@@ -155,6 +155,48 @@ public class TeacherAiWebIntegrationTests : IClassFixture<WebApplicationFactory<
     private static FormUrlEncodedContent Form(string token, params (string Key, string Value)[] fields)
         => new(new[] { new KeyValuePair<string, string>("__RequestVerificationToken", token) }.Concat(fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))));
 
+    // Plan M19.8: a course's AI settings and its log.
+    [Fact]
+    public async Task Teacher_SetsWhereStudentsMayUseAi_AndSeesTheLog()
+    {
+        var api = new FakeApi("Faculty");
+        using var client = await SignedInClientAsync(api);
+        var choose = WebUtility.HtmlDecode(await client.GetStringAsync("/Portal/AiUse"));
+        Assert.Contains("Choose one of your courses to set where students may use the AI assistant", choose);
+        Assert.DoesNotContain("data-ai-log", choose);
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync($"/Portal/AiUse?offeringId={OfferingId}"));
+        Assert.Contains("data-ai-item=\"Term exam\"", page);
+        Assert.Contains("3 uses by 2 people: 2 answered, 1 refused, 0 without an answer. 1,200 tokens.", page);
+        Assert.Contains("Quiz: Term exam", page);
+
+        var saved = await client.PostAsync("/Portal/SaveAiRules", Form(TokenOf(page), ("offeringId", OfferingId), ("courseAllowed", "false"), ($"rules[Quiz:{QuizId}]", "Off"), ($"rules[Assignment:{AssignmentId}]", "On")));
+        Assert.Equal($"/Portal/AiUse?offeringId={OfferingId}", saved.Headers.Location!.ToString());
+        using var sent = JsonDocument.Parse(api.Body("PUT", $"/api/v1/ai/courses/{OfferingId}/rules"));
+        Assert.False(sent.RootElement.GetProperty("courseAllowed").GetBoolean());
+        Assert.Equal([("Quiz", QuizId, "Off"), ("Assignment", AssignmentId, "On")], sent.RootElement.GetProperty("items").EnumerateArray()
+            .Select(i => (i.GetProperty("kind").GetString()!, i.GetProperty("targetId").GetString()!, i.GetProperty("rule").GetString()!)));
+    }
+
+    // Plan M19.8: the assistant tells a student it is off on this page, and sends the page with the question.
+    [Fact]
+    public async Task Student_IsToldTheAssistantIsOffHere()
+    {
+        var api = new FakeApi("Student");
+        using var client = await SignedInClientAsync(api);
+        var state = await client.GetStringAsync($"/Portal/AiChatWidgetState?placeKind=Quiz&placeId={QuizId}");
+        using (var json = JsonDocument.Parse(state))
+            Assert.Equal("Your teacher has turned the AI assistant off for \"Term exam\".", json.RootElement.GetProperty("blocked").GetString());
+        using (var elsewhere = JsonDocument.Parse(await client.GetStringAsync("/Portal/AiChatWidgetState")))
+            Assert.False(elsewhere.RootElement.TryGetProperty("blocked", out var blocked) && blocked.ValueKind != JsonValueKind.Null);
+
+        var course = await client.GetStringAsync($"/Portal/TakeQuiz?quizId={QuizId}");
+        Assert.Contains("data-place-kind=\"Quiz\"", course);
+        Assert.Contains($"data-place-id=\"{QuizId}\"", course);
+        await client.PostAsync("/Portal/AiChatWidgetSend", Form(TokenOf(course), ("message", "Help"), ("placeKind", "Quiz"), ("placeId", QuizId)));
+        Assert.Contains($"\"placeId\":\"{QuizId}\"", api.Body("POST", "/api/v1/ai/message"));
+    }
+
     private async Task<HttpClient> SignedInClientAsync(FakeApi api)
     {
         var factory = _baseFactory.WithWebHostBuilder(b =>
@@ -226,9 +268,19 @@ public class TeacherAiWebIntegrationTests : IClassFixture<WebApplicationFactory<
             if (path == "/api/v1/sidebar-menu/my-visible")
                 return Json("""
                     [{"id":"00000000-0000-0000-0000-0000000000b1","key":"quizzes","name":"Quizzes","purpose":"","parentId":null,"displayOrder":3,"isActive":true,"isSystemMenu":true,"roleAccesses":[],"subMenus":[]},
+                     {"id":"00000000-0000-0000-0000-0000000000b3","key":"ai_use","name":"AI Use","purpose":"","parentId":null,"displayOrder":67,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},
+                     {"id":"00000000-0000-0000-0000-0000000000b4","key":"ai_chat","name":"AI Assistant","purpose":"","parentId":null,"displayOrder":68,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},
                      {"id":"00000000-0000-0000-0000-0000000000b2","key":"rubric_manage","name":"Rubrics","purpose":"","parentId":null,"displayOrder":4,"isActive":true,"isSystemMenu":false,"roleAccesses":[],"subMenus":[]},
                      {"id":"00000000-0000-0000-0000-0000000000e3","key":"dashboard","name":"Dashboard","purpose":"","parentId":null,"displayOrder":1,"isActive":true,"isSystemMenu":true,"roleAccesses":[],"subMenus":[]}]
                     """);
+
+            if (path == "/api/v1/ai/allowed")
+                return Json(request.RequestUri.Query.Contains(QuizId) ? """{"allowed":false,"message":"off","reason":"Item","title":"Term exam"}""" : """{"allowed":true}""");
+            if (path == "/api/v1/ai/conversations") return Json("[]");
+            if (path == $"/api/v1/ai/courses/{OfferingId}/rules")
+                return Json($$"""{"offeringId":"{{OfferingId}}","course":"GEO07 — Geography","courseAllowed":true,"items":[{"kind":"Quiz","targetId":"{{QuizId}}","title":"Term exam","rule":"Off","allowed":false},{"kind":"Assignment","targetId":"{{AssignmentId}}","title":"River essay","rule":"Course","allowed":true}]}""");
+            if (path == "/api/v1/ai/log")
+                return Json("""{"days":30,"total":3,"answered":2,"refused":1,"failed":0,"people":2,"tokens":1200,"page":1,"pages":1,"rows":[{"at":"2026-12-02T09:00:00","person":"Ali Raza","role":"Student","feature":"Assistant","outcome":"Refused","course":"GEO07 — Geography","place":"Term exam","placeKind":"Quiz","tokens":0}]}""");
 
             if (path == "/api/v1/ai/teacher/status") return Json(Available ? """{"available":true,"provider":"Anthropic"}""" : """{"available":false,"provider":null}""");
             if (path.StartsWith("/api/v1/ai/teacher/", StringComparison.Ordinal) && Refuse)

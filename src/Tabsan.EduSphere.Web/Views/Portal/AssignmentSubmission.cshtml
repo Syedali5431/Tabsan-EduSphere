@@ -21,6 +21,7 @@
 }
 else
 {
+    @await Component.InvokeAsync("AiNotice")
     <div id="submission-page"
          data-file-url="@Url.Action("SubmissionFile", new { fileId = "__id__" })"
          data-annotated-url="@Url.Action("SubmissionFileAnnotated", new { fileId = "__id__" })"

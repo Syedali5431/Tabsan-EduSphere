@@ -63,7 +63,7 @@ public partial class PortalController
         if (RequireQuizStaff() is { } denied) return denied;
         try
         {
-            var raw = await _api.TeacherAiSendAsync(HttpMethod.Post, "questions",
+            var raw = await _api.TeacherAiSendAsync(HttpMethod.Post, $"questions?kind=Quiz&id={quizId}",
                 new DraftQuestionsRequest(topic, source, count <= 0 ? 5 : count, types, level, language), ct);
             if (!raw.Ok) return BackToBuilder(quizId, raw.Message ?? "The AI did not give an answer that could be used. Try again.", anchor: "ai-questions");
             var drafts = ReadJson<List<DraftQuestionDto>>(raw.Body) ?? [];
@@ -142,7 +142,7 @@ public partial class PortalController
                 TempData["Message"] = "Choose an assignment first.";
                 return RedirectToAction(nameof(RubricManage), new { offeringId });
             }
-            var raw = await _api.TeacherAiSendAsync(HttpMethod.Post, "rubric",
+            var raw = await _api.TeacherAiSendAsync(HttpMethod.Post, $"rubric?kind=Assignment&id={assignmentId}",
                 new DraftRubricRequest(assignment.Title, assignment.Description, assignment.TotalMarks, criteria <= 0 ? 4 : criteria, level, language), ct);
             if (raw.Ok && ReadJson<DraftRubricDto>(raw.Body) is { } draft)
             {

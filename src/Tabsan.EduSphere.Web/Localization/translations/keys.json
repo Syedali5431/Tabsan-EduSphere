@@ -363,7 +363,8 @@
  ],
  "AI Assistant": [
   "Views/Shared/ChatPanel.cshtml",
-  "Views/Shared/FloatingChatButton.cshtml"
+  "Views/Shared/FloatingChatButton.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "AI Chat": [
   "Sidebar",
@@ -373,7 +374,11 @@
   "wwwroot/js/site.js"
  ],
  "AI assistant": [
-  "Views/Shared/ChatPanel.cshtml"
+  "Views/Shared/ChatPanel.cshtml",
+  "Views/Portal/AiUse.cshtml"
+ ],
+ "AI assistant for students": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "AI assistant is currently unavailable.": [
   "Controllers",
@@ -390,6 +395,16 @@
  ],
  "AI is not set up on this installation. A SuperAdmin can connect a free local model or an AI service (see AI settings in the Installation Guide).": [
   "Views/Portal/LessonPlanner.cshtml"
+ ],
+ "AI settings saved.": [
+  "Views/Portal/AiUse.cshtml"
+ ],
+ "AI use": [
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/LmsManage.cshtml"
+ ],
+ "AI use log": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "API Base URL": [
   "Views/Portal/Dashboard.cshtml"
@@ -672,7 +687,8 @@
  "Activity": [
   "Views (inline expressions)",
   "Views/Portal/Activity.cshtml",
-  "Views/Portal/XapiSettings.cshtml"
+  "Views/Portal/XapiSettings.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Actor": [
   "Views/Portal/XapiSettings.cshtml"
@@ -922,7 +938,8 @@
   "Views (inline expressions)",
   "Views/Portal/PortalCapabilityMatrix.cshtml",
   "Views/Portal/SidebarSettings.cshtml",
-  "Views/Portal/UserImport.cshtml"
+  "Views/Portal/UserImport.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Admin Department Assignments": [
   "Views/Portal/Departments.cshtml"
@@ -1010,7 +1027,8 @@
   "Views/Portal/Search.cshtml",
   "Views/Portal/StudentLifecycle.cshtml",
   "Views/Portal/Students.cshtml",
-  "Views/Portal/Absences.cshtml"
+  "Views/Portal/Absences.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "All (no filter)": [
   "Views/Portal/ResultCalculation.cshtml"
@@ -1410,7 +1428,8 @@
  "Answered": [
   "Views/Portal/FillForm.cshtml",
   "Views/Portal/FormResponses.cshtml",
-  "Views/Portal/SchoolForms.cshtml"
+  "Views/Portal/SchoolForms.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Answered by": [
   "Views/Portal/FormResponses.cshtml"
@@ -1556,6 +1575,9 @@
  "Arial": [
   "Views/Portal/DashboardSettings.cshtml"
  ],
+ "As in the course": [
+  "Views/Portal/AiUse.cshtml"
+ ],
  "As soon as they are saved": [
   "Views/Portal/_AssignmentSettingsForm.cshtml"
  ],
@@ -1601,7 +1623,8 @@
   "Views/Portal/HelpdeskDetail.cshtml",
   "Views/Portal/ReportAssignments.cshtml",
   "Views/Portal/Results.cshtml",
-  "Views/Portal/RubricManage.cshtml"
+  "Views/Portal/RubricManage.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Assignment Summary": [
   "Views/Portal/ReportAssignments.cshtml"
@@ -1626,6 +1649,9 @@
  ],
  "Assignment work": [
   "Views (inline expressions)"
+ ],
+ "Assignment, quiz or activity": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Assignments": [
   "Sidebar",
@@ -2591,6 +2617,9 @@
  "Choose one answer.": [
   "Views/Portal/Polls.cshtml"
  ],
+ "Choose one of your courses to set where students may use the AI assistant and to see its log.": [
+  "Views/Portal/AiUse.cshtml"
+ ],
  "Choose one or more": [
   "Views/Portal/_PollCard.cshtml"
  ],
@@ -2630,7 +2659,8 @@
   "Views/Portal/CourseLms.cshtml",
   "Views/Portal/ParentLinks.cshtml",
   "Views/Portal/QuizBuilder.cshtml",
-  "Views/Portal/TakeQuizAttempt.cshtml"
+  "Views/Portal/TakeQuizAttempt.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Choosing another time moves your booking.": [
   "Views/Portal/BookingSchedule.cshtml"
@@ -2770,7 +2800,8 @@
   "Views/Portal/LessonPlanner.cshtml",
   "Views/Portal/MedicalRecords.cshtml",
   "Views/Portal/Excursions.cshtml",
-  "Views/Portal/Polls.cshtml"
+  "Views/Portal/Polls.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Close AI assistant": [
   "Views/Shared/ChatPanel.cshtml",
@@ -3022,7 +3053,8 @@
   "Views/Portal/MedicalRecords.cshtml",
   "Views/Portal/MedicalAlerts.cshtml",
   "Views/Portal/Excursions.cshtml",
-  "Views/Portal/Polls.cshtml"
+  "Views/Portal/Polls.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Configure API connection on Dashboard first.": [
   "Controllers"
@@ -3250,7 +3282,8 @@
   "Views/Portal/StudyPlanDetail.cshtml",
   "Views/Portal/StudyPlanRecommendations.cshtml",
   "Views/Portal/UserSettings.cshtml",
-  "Views/Portal/LessonPlanner.cshtml"
+  "Views/Portal/LessonPlanner.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Course '{0}' created.": [
   "Controllers"
@@ -3707,6 +3740,9 @@
  ],
  "Deadlines": [
   "Views/Portal/AcademicDeadlines.cshtml"
+ ],
+ "Decide where students may use the AI assistant, and see how AI is used. Teachers and admins are never limited by these settings.": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Decided by {0}": [
   "Views/Portal/Absences.cshtml"
@@ -4661,6 +4697,9 @@
  "Every class": [
   "Views/Portal/_AudiencePicker.cshtml"
  ],
+ "Every course": [
+  "Views/Portal/AiUse.cshtml"
+ ],
  "Every course of the institution": [
   "Views/Portal/SimilaritySettings.cshtml"
  ],
@@ -4979,6 +5018,9 @@
  "Father Name": [
   "Views/Portal/UserSettings.cshtml"
  ],
+ "Feature": [
+  "Views/Portal/AiUse.cshtml"
+ ],
  "Feature Modules": [
   "Views/Portal/ModuleSettings.cshtml"
  ],
@@ -5223,6 +5265,9 @@
  ],
  "For school and college, saving grading applies the same configuration to all subjects in the selected scope.": [
   "Views/Portal/GradingConfig.cshtml"
+ ],
+ "For students now": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "For tools that support LTI Dynamic Registration: paste the registration URL from the tool's set-up instructions. The tool reads EduSphere's details and registers itself; it is added switched off for you to review.": [
   "Views/Portal/LtiTools.cshtml"
@@ -6202,7 +6247,8 @@
  "Kind": [
   "Views/Portal/Activities.cshtml",
   "Views/Portal/Activity.cshtml",
-  "Views/Portal/EditForm.cshtml"
+  "Views/Portal/EditForm.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Kind of event": [
   "Views/Portal/EditEvent.cshtml"
@@ -6313,6 +6359,9 @@
  ],
  "Last used": [
   "Views/Portal/XapiSettings.cshtml"
+ ],
+ "Last {0} days": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Late": [
   "Views (inline expressions)",
@@ -6431,6 +6480,9 @@
  ],
  "Lesson Planner": [
   "Views/Portal/LessonPlanner.cshtml"
+ ],
+ "Lesson plan": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Lesson planner": [
   "Views/Portal/LessonPlanner.cshtml"
@@ -7525,7 +7577,8 @@
   "Views/Portal/GraduationApply.cshtml",
   "Views/Portal/Helpdesk.cshtml",
   "Views/Portal/Payments.cshtml",
-  "Views/Portal/ScormPlay.cshtml"
+  "Views/Portal/ScormPlay.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Next is not used in this part of the package; choose from the contents.": [
   "wwwroot/js/scorm-page.js"
@@ -7557,6 +7610,9 @@
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Portal/Rooms.cshtml",
   "Views/Portal/_ReportResults.cshtml"
+ ],
+ "No AI use in this period.": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "No FYP projects found.": [
   "Views/Portal/Fyp.cshtml"
@@ -7596,6 +7652,9 @@
  ],
  "No announcements for the selected scope.": [
   "Views/Portal/Announcements.cshtml"
+ ],
+ "No answer": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "No answer yet": [
   "Views/Portal/Excursions.cshtml"
@@ -8273,7 +8332,8 @@
   "Views/Portal/MedicalAlerts.cshtml",
   "Views/Portal/Excursions.cshtml",
   "Views/Portal/Polls.cshtml",
-  "Views/Portal/EditPoll.cshtml"
+  "Views/Portal/EditPoll.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Not connected. Open the Dashboard and configure the API connection first.": [
   "Views/Portal/UserSettings.cshtml"
@@ -8472,7 +8532,11 @@
   "Views/Portal/LtiTools.cshtml",
   "Views/Portal/ModuleComposition.cshtml",
   "Views/Portal/Outcomes.cshtml",
-  "Views/Portal/Notifications.cshtml"
+  "Views/Portal/Notifications.cshtml",
+  "Views/Portal/AiUse.cshtml"
+ ],
+ "Off in this course": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Offer new times": [
   "Views/Portal/Bookings.cshtml"
@@ -8512,10 +8576,14 @@
  ],
  "On": [
   "Views/Portal/LtiTools.cshtml",
-  "Views/Portal/ModuleComposition.cshtml"
+  "Views/Portal/ModuleComposition.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "On iPhone and iPad, first add EduSphere to your Home Screen (Share › Add to Home Screen), then open it from there to turn on notifications.": [
   "wwwroot/js/pwa.js"
+ ],
+ "On in this course": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Once you move to the next question your answer is final and cannot be changed.": [
   "Views/Portal/TakeQuizAttempt.cshtml"
@@ -8714,7 +8782,8 @@
   "Views/Portal/QuizGrading.cshtml",
   "Views/Portal/SchoolForms.cshtml",
   "Views/Shared/Components/ExternalTools/Default.cshtml",
-  "Views/Portal/_PollCard.cshtml"
+  "Views/Portal/_PollCard.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Open AI assistant": [
   "Views/Shared/FloatingChatButton.cshtml"
@@ -9004,7 +9073,8 @@
   "Views/Portal/GraduationApplications.cshtml",
   "Views/Portal/GraduationApply.cshtml",
   "Views/Portal/Helpdesk.cshtml",
-  "Views/Portal/Payments.cshtml"
+  "Views/Portal/Payments.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Pages": [
   "Views/Portal/Activity.cshtml",
@@ -9029,7 +9099,8 @@
   "Sidebar",
   "Views (inline expressions)",
   "Views/Portal/EventReplies.cshtml",
-  "Views/Portal/FormResponses.cshtml"
+  "Views/Portal/FormResponses.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Parent Links": [
   "Sidebar",
@@ -9241,13 +9312,17 @@
  ],
  "Period": [
   "Views/Portal/ModuleComposition.cshtml",
-  "Views/Portal/Pastoral.cshtml"
+  "Views/Portal/Pastoral.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Permanent": [
   "Views/Portal/LicenseUpdate.cshtml"
  ],
  "Permission was not given, so notifications stay off.": [
   "wwwroot/js/pwa.js"
+ ],
+ "Person": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Personal Note": [
   "Views/Portal/GraduationApply.cshtml"
@@ -9510,7 +9585,8 @@
   "Views/Portal/GraduationApply.cshtml",
   "Views/Portal/Helpdesk.cshtml",
   "Views/Portal/Payments.cshtml",
-  "Views/Portal/ScormPlay.cshtml"
+  "Views/Portal/ScormPlay.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Previous month": [
   "Views/Portal/AcademicCalendar.cshtml"
@@ -9856,7 +9932,8 @@
   "Views (inline expressions)",
   "Views/Portal/Quizzes.cshtml",
   "Views/Portal/ReportQuizzes.cshtml",
-  "Views/Portal/Results.cshtml"
+  "Views/Portal/Results.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Quiz Name": [
   "Views/Portal/ViewQuizzes.cshtml"
@@ -9894,6 +9971,9 @@
  ],
  "Quiz marked as submitted successfully.": [
   "Controllers"
+ ],
+ "Quiz questions": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Quiz review": [
   "Controllers (page titles)"
@@ -10046,6 +10126,9 @@
  ],
  "Refuse sign-in when the identity provider's role does not match the EduSphere account": [
   "Views/Portal/SsoSettings.cshtml"
+ ],
+ "Refused": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Reg #": [
   "Views/Portal/Gradebook.cshtml"
@@ -10463,7 +10546,8 @@
   "Views/Portal/MedicalRecords.cshtml"
  ],
  "Result": [
-  "Views/Portal/Fyp.cshtml"
+  "Views/Portal/Fyp.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Result CSV import completed successfully. Imported rows: {0}.": [
   "Controllers"
@@ -10597,6 +10681,9 @@
  ],
  "Revoked": [
   "Views/Portal/ApiTokens.cshtml"
+ ],
+ "Rewriting text": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Right": [
   "Views/Portal/Activity.cshtml",
@@ -10761,6 +10848,9 @@
  "Rows that were skipped": [
   "Views/Portal/QuestionBanks.cshtml"
  ],
+ "Rubric": [
+  "Views/Portal/AiUse.cshtml"
+ ],
  "Rubric Grade": [
   "Views/Portal/RubricView.cshtml"
  ],
@@ -10860,7 +10950,8 @@
   "Views/Portal/WikiPage.cshtml",
   "Views/Portal/_PortfolioEntries.cshtml",
   "Views/Portal/MedicalRecords.cshtml",
-  "Views/Portal/Notifications.cshtml"
+  "Views/Portal/Notifications.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Save Assignments": [
   "Views/Portal/Departments.cshtml"
@@ -11711,7 +11802,8 @@
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Portal/QuestionBanks.cshtml",
-  "Views/Portal/Absences.cshtml"
+  "Views/Portal/Absences.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Show all {0} department students": [
   "Views/Portal/Enrollments.cshtml"
@@ -12156,7 +12248,8 @@
   "Views/Portal/StudyPlan.cshtml",
   "Views/Portal/UserImport.cshtml",
   "Views/Portal/Absences.cshtml",
-  "Views/Portal/Excursions.cshtml"
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Student (Optional)": [
   "Views/Portal/Attendance.cshtml"
@@ -12721,7 +12814,8 @@
   "Views/Portal/PastoralNote.cshtml",
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Portal/TimetableAdmin.cshtml",
-  "Views/Portal/TimetableStudent.cshtml"
+  "Views/Portal/TimetableStudent.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "Teacher Timetable": [
   "Sidebar",
@@ -12913,6 +13007,9 @@
  "That part is not in this package.": [
   "wwwroot/js/scorm-page.js"
  ],
+ "The AI assistant is off until you finish the quiz \"{0}\".": [
+  "Views/Portal/AiUse.cshtml"
+ ],
  "The AI can make mistakes: read the plan before you use it.": [
   "Views/Portal/LessonPlanner.cshtml"
  ],
@@ -12934,6 +13031,15 @@
  ],
  "The AI reads the assignment's title and instructions and fills the form below. Nothing is saved until you check it and save it.": [
   "Views/Portal/RubricManage.cshtml"
+ ],
+ "The AI settings could not be loaded.": [
+  "Views/Portal/AiUse.cshtml"
+ ],
+ "The AI settings could not be saved.": [
+  "Views/Portal/AiUse.cshtml"
+ ],
+ "The AI use log could not be loaded.": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "The AI writes drafts from a topic or from text you paste. Nothing is added until you choose; check every question before students see it.": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -14306,6 +14412,9 @@
  "Token revoked.": [
   "Controllers/PortalController.ApiTokens.cs"
  ],
+ "Tokens": [
+  "Views/Portal/AiUse.cshtml"
+ ],
  "Tokens could not be loaded.": [
   "Controllers/PortalController.ApiTokens.cs"
  ],
@@ -15139,7 +15248,8 @@
   "Views/Portal/EditNews.cshtml",
   "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/XapiSettings.cshtml",
-  "Views/Portal/MedicalRecords.cshtml"
+  "Views/Portal/MedicalRecords.cshtml",
+  "Views/Portal/AiUse.cshtml"
  ],
  "When (your time)": [
   "Views/Portal/PastoralNote.cshtml"
@@ -15170,6 +15280,12 @@
  ],
  "When this is off, students can only reply to messages that staff start.": [
   "Views/Portal/MessageSafeguarding.cshtml"
+ ],
+ "Where": [
+  "Views/Portal/AiUse.cshtml"
+ ],
+ "Where it is off, the assistant does not answer students on those pages. While a student has an unfinished attempt at a quiz where it is off, it does not answer them on any page. On pages that are not part of the course it still answers, and EduSphere cannot limit AI outside EduSphere.": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Where {0} can be used": [
   "Views/Portal/LtiTools.cshtml"
@@ -15214,6 +15330,9 @@
  ],
  "Who should follow it up?": [
   "Views/Portal/PastoralNote.cshtml"
+ ],
+ "Who used AI, where, when and how it went. The questions and answers are not in the log.": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Whole course": [
   "Views/Portal/Discussion.cshtml"
@@ -15673,6 +15792,12 @@
  ],
  "Your teacher gave a document to start from. Open it, choose File, then Save a copy, work in your copy, then hand in its link below.": [
   "Views/Portal/AssignmentSubmission.cshtml"
+ ],
+ "Your teacher has turned the AI assistant off for \"{0}\".": [
+  "Views/Portal/AiUse.cshtml"
+ ],
+ "Your teacher has turned the AI assistant off in this course.": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "Your teacher shares the code in class or in an announcement.": [
   "Views/Portal/CourseCatalog.cshtml"
@@ -16363,6 +16488,9 @@
  ],
  "{0} unread waiting for the next summary.": [
   "Views/Portal/Notifications.cshtml"
+ ],
+ "{0} uses by {1} people: {2} answered, {3} refused, {4} without an answer. {5} tokens.": [
+  "Views/Portal/AiUse.cshtml"
  ],
  "{0} voted": [
   "Views/Portal/_PollCard.cshtml"

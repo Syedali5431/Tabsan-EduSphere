@@ -1,8 +1,11 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Tabsan.EduSphere.Application.AiChat;
+using Tabsan.EduSphere.Application.AiTools;
 using Tabsan.EduSphere.Application.DTOs.AiChat;
 using Tabsan.EduSphere.Application.Interfaces;
+using Tabsan.EduSphere.Domain.AiChat;
 
 namespace Tabsan.EduSphere.API.Controllers;
 
@@ -17,13 +20,21 @@ namespace Tabsan.EduSphere.API.Controllers;
 public sealed class AiChatController : ControllerBase
 {
     private readonly IAiChatService _chatService;
+    private readonly AiGovernanceService _governance;
+    private readonly IAccessScopeResolver _scope;
 
-    /// <summary>Initialises the controller with the AI chat service.</summary>
-    public AiChatController(IAiChatService chatService) => _chatService = chatService;
+    /// <summary>Initialises the controller with the AI chat service and the rules on where students may use it.</summary>
+    public AiChatController(IAiChatService chatService, AiGovernanceService governance, IAccessScopeResolver scope)
+    {
+        _chatService = chatService;
+        _governance = governance;
+        _scope = scope;
+    }
 
     /// <summary>
     /// Sends a message to the AI assistant; creates a new conversation if none is specified.
-    /// Returns 503 when the AI module is inactive or the LLM provider is unavailable.
+    /// Returns 503 when the AI module is inactive, and 403 with the reason where a teacher has turned the assistant off
+    /// for students (Plan M19.8). Every question is logged, without its words.
     /// </summary>
     [HttpPost("message")]
     public async Task<IActionResult> SendMessage(
@@ -34,10 +45,23 @@ public sealed class AiChatController : ControllerBase
         var userRole     = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
         var departmentId = GetDepartmentId();
 
-        var result = await _chatService.SendMessageAsync(userId, userRole, departmentId, request, ct);
+        var actor = await _governance.ActorOfAsync(User, _scope, ct);
+        var decision = await _governance.DecideAsync(actor, request.PlaceKind, request.PlaceId, DateTime.UtcNow, ct);
+        if (!decision.Allowed)
+        {
+            await _governance.RecordAsync(actor, AiFeature.Assistant, AiOutcome.Refused, decision.Place, 0, DateTime.UtcNow, ct);
+            return StatusCode(403, new { message = decision.Message });
+        }
+
+        SendMessageResponse? result;
+        try { result = await _chatService.SendMessageAsync(userId, userRole, departmentId, request, ct); }
+        catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }
         if (result is null)
             return StatusCode(503, "The AI Chatbot module is currently inactive.");
 
+        var answered = result.AssistantMessage.Content != AiChatService.NoAnswerReply;
+        await _governance.RecordAsync(actor, AiFeature.Assistant, answered ? AiOutcome.Answered : AiOutcome.Failed, decision.Place,
+            result.AssistantMessage.TokensUsed, DateTime.UtcNow, ct);
         return Ok(result);
     }
 
@@ -50,7 +74,7 @@ public sealed class AiChatController : ControllerBase
     [HttpGet("conversations/{conversationId:guid}")]
     public async Task<IActionResult> GetConversation(Guid conversationId, CancellationToken ct)
     {
-        var result = await _chatService.GetConversationAsync(conversationId, ct);
+        var result = await _chatService.GetConversationAsync(GetCurrentUserId(), conversationId, ct);
         return result is null ? NotFound() : Ok(result);
     }
 

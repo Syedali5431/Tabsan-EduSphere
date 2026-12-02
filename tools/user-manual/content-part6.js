@@ -213,6 +213,23 @@ module.exports = [
         tips: ['The answers can change until the first vote; after that, close the poll and make a new one. A poll nobody voted in can be removed.', 'Polls are part of the notifications licence, like news, events and forms.'],
       },
       {
+        title: 'AI use: where students may use AI, and the log', roles: 'Faculty (their courses); Admin (their departments); Student (sees the rule)', index: ['AI use', 'AI assistant, turning off', 'AI use log'],
+        intro: [
+          'Teachers decide where students may use the **AI Assistant**. A course is **On** (as it starts) or **Off**, and each of its assignments, quizzes and activities is **As in the course**, **On** or **Off** — for example, off for one piece of homework, or on only for a practice quiz.',
+          'Where it is off, students read it on the page and the assistant does not answer them there. While a student has an **unfinished attempt at a quiz** where it is off, the assistant does not answer them on any page; it answers again when they hand the quiz in or its time is up.',
+          'Teachers and admins are never limited, and keep their AI tools (quiz questions, rubrics, lesson plans, rewriting).',
+          'The **AI use log** shows each use of AI: when, who, which feature, in which course and for what, whether it was **Answered**, **Refused** or got **No answer**, and the tokens used. The questions and answers are not in the log. Teachers see what students did in their own courses and their own use; admins see their departments; filter by feature, result and period.',
+          'In the app, a student\'s course page says when the assistant is off in the course, and each assignment or quiz with its own rule says **AI assistant: on** or **off**.',
+        ],
+        steps: [
+          'Open **AI Use** and choose the course (or click **AI use** on the course\'s LMS page).',
+          'Choose **On in this course** or **Off in this course**, and change the rule of any assignment, quiz or activity that should differ.',
+          'Click **Save**. The last column shows what it comes to for students.',
+        ],
+        figs: [['flow:ai-teacher/1', 'A course\'s AI settings and its log'], ['flow:ai-student/1', 'Homework where the teacher turned the assistant off'], ['flow:ai-admin/1', 'The AI use log for an admin'], ['flow:school-app/11', 'In the app: one assignment with the assistant off, and a whole course with it off']],
+        tips: ['On pages that are not part of the course (such as the dashboard) the assistant still answers students, except during a quiz where it is off. EduSphere cannot limit AI outside EduSphere.', 'A new quiz follows its course: for a test, set the quiz to Off before students start.'],
+      },
+      {
         title: 'House points', roles: 'Admin (houses); Faculty (points); Student, Parent (see)', index: ['House points', 'Houses'],
         intro: [
           'Admins add the school\'s houses (name, colour, motto) with **Add the house** and put students in them, by registration number or with **Sort the students without a house evenly**. Staff give or take points with a reason, to students of a class or to a whole house. The page shows the leaderboard and the latest points; a teacher can remove points they gave.',

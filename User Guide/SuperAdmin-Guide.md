@@ -312,6 +312,11 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - **Excursion settings:** `Excursions:ApprovalSteps` — the steps in order, separated by semicolons (default `Head of department;Principal`; up to 5); `Excursions:AllowSameApprover` (false — one person may not decide two steps of the same trip; set true for a school with a single administrator); `Excursions:PaymentInstructions` — what families read about paying (for example the school's bank account). Approvers are the school's active Admins (the SuperAdmins when a school has none).
 - **Payments:** families pay by bank transfer (giving the reference) or at the office, and the office confirms; card payments need a payment provider, which is not built in yet.
 
+### 9.21 AI use: rules and log (Plan M19.8, December 2026)
+
+- Menu **AI Use** (Admin, Faculty) under the `ai_chat` licence (`/api/v1/ai/courses/{id}/rules`, `/api/v1/ai/log`, `/api/v1/ai/allowed`). The API applies the rules: a student's question from a page where the assistant is off is refused before it reaches the AI provider. Teachers see their own courses, admins their departments, SuperAdmins their school (or every school).
+- Tables `ai_rules` and `ai_uses` (migration `AiGovernance`). The log holds no text; entries are kept until you delete them from the table. The assistant's conversations are still stored for each person in `chat_conversations`; only that person can open or continue them. Saving rules is in the audit log (`AiRulesSaved`).
+
 ### 9.20 Polls (Plan M19.7, December 2026)
 
 - Menu **Polls** (Admin, Faculty, Student, Finance; parents vote in the app) under the `notifications` licence (`/api/v1/polls`). Teachers ask their own classes; admins their school (or campus); SuperAdmins any school. Opening a poll tells its audience once (notification type School news). Tables `school_polls`, `poll_options`, `poll_votes` (migration `Polls`); every create, change, open, close and removal is in the audit log.

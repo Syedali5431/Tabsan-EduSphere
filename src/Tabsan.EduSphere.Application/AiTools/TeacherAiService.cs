@@ -59,9 +59,13 @@ public sealed class TeacherAiService
 
     private async Task<string?> AskAsync(string system, string user, CancellationToken ct, bool json = false)
     {
-        var (reply, _) = json ? await _llm.SendJsonAsync(system, [("user", user)], ct) : await _llm.SendAsync(system, [("user", user)], ct);
+        var (reply, tokens) = json ? await _llm.SendJsonAsync(system, [("user", user)], ct) : await _llm.SendAsync(system, [("user", user)], ct);
+        TokensUsed += tokens;
         return string.IsNullOrWhiteSpace(reply) ? null : reply.Trim();
     }
+
+    /// <summary>The tokens the provider counted for this request (a lesson plan may ask more than once).</summary>
+    public int TokensUsed { get; private set; }
 
     /// <summary>The JSON object in a reply (models sometimes wrap it in prose or a code fence).</summary>
     public static JsonElement? JsonOf(string? reply)

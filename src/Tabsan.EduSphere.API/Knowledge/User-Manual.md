@@ -1907,6 +1907,28 @@ Tip: The answers can change until the first vote; after that, close the poll and
 
 Tip: Polls are part of the notifications licence, like news, events and forms.
 
+### AI use: where students may use AI, and the log
+
+For: Faculty (their courses); Admin (their departments); Student (sees the rule).
+
+Teachers decide where students may use the **AI Assistant**. A course is **On** (as it starts) or **Off**, and each of its assignments, quizzes and activities is **As in the course**, **On** or **Off** — for example, off for one piece of homework, or on only for a practice quiz.
+
+Where it is off, students read it on the page and the assistant does not answer them there. While a student has an **unfinished attempt at a quiz** where it is off, the assistant does not answer them on any page; it answers again when they hand the quiz in or its time is up.
+
+Teachers and admins are never limited, and keep their AI tools (quiz questions, rubrics, lesson plans, rewriting).
+
+The **AI use log** shows each use of AI: when, who, which feature, in which course and for what, whether it was **Answered**, **Refused** or got **No answer**, and the tokens used. The questions and answers are not in the log. Teachers see what students did in their own courses and their own use; admins see their departments; filter by feature, result and period.
+
+In the app, a student's course page says when the assistant is off in the course, and each assignment or quiz with its own rule says **AI assistant: on** or **off**.
+
+1. Open **AI Use** and choose the course (or click **AI use** on the course's LMS page).
+2. Choose **On in this course** or **Off in this course**, and change the rule of any assignment, quiz or activity that should differ.
+3. Click **Save**. The last column shows what it comes to for students.
+
+Tip: On pages that are not part of the course (such as the dashboard) the assistant still answers students, except during a quiz where it is off. EduSphere cannot limit AI outside EduSphere.
+
+Tip: A new quiz follows its course: for a test, set the quiz to Off before students start.
+
 ### House points
 
 For: Admin (houses); Faculty (points); Student, Parent (see).

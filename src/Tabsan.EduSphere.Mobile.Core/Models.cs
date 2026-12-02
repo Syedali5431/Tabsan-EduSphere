@@ -534,6 +534,21 @@ public sealed class CourseMaterial
     public bool HasFile { get; set; }
 }
 
+/// <summary>Plan M19.8: whether students may use the AI assistant in a course, and the items that differ.</summary>
+public sealed class AiCourseRule
+{
+    public bool CourseAllowed { get; set; } = true;
+    public List<AiItemRule> Items { get; set; } = [];
+}
+
+public sealed class AiItemRule
+{
+    /// <summary>Assignment, Quiz or Activity.</summary>
+    public string Kind { get; set; } = "";
+    public Guid TargetId { get; set; }
+    public bool Allowed { get; set; }
+}
+
 public sealed class CourseAssignment
 {
     public Guid Id { get; set; }

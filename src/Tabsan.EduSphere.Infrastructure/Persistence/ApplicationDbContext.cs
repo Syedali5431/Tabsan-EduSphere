@@ -355,6 +355,10 @@ public class ApplicationDbContext : DbContext
     // ── Phase 6: AI Chat ──────────────────────────────────────────────────────────
     /// <summary>AI chat conversations initiated by users.</summary>
     public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
+    /// <summary>Plan M19.8: where students may use the AI assistant.</summary>
+    public DbSet<AiRule> AiRules => Set<AiRule>();
+    /// <summary>Plan M19.8: every use of AI (without the words).</summary>
+    public DbSet<AiUse> AiUses => Set<AiUse>();
 
     /// <summary>Individual message turns (user and assistant) within a chat conversation.</summary>
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();

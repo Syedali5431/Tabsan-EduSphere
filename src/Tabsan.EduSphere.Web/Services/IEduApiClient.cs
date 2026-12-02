@@ -394,7 +394,8 @@ public partial interface IEduApiClient
     // AI Chat
     Task<List<AiChatConversationItem>> GetChatConversationsAsync(CancellationToken ct);
     Task<List<AiChatMessageItem>> GetChatMessagesAsync(Guid conversationId, CancellationToken ct);
-    Task<AiChatSendResultItem?> SendChatMessageAsync(Guid? conversationId, string message, CancellationToken ct);
+    /// <param name="placeKind">The kind of page it is asked from (see AiPageContext), for the teacher's AI rules.</param>
+    Task<AiChatSendResultItem?> SendChatMessageAsync(Guid? conversationId, string message, CancellationToken ct, string? placeKind = null, Guid? placeId = null);
 
     // Student Lifecycle
     Task<List<GraduationCandidateItem>> GetGraduationCandidatesAsync(Guid departmentId, Guid? tenantId, Guid? campusId, CancellationToken ct);
@@ -4642,9 +4643,9 @@ public partial class EduApiClient : IEduApiClient
         }).ToList();
     }
 
-    public async Task<AiChatSendResultItem?> SendChatMessageAsync(Guid? conversationId, string message, CancellationToken ct)
+    public async Task<AiChatSendResultItem?> SendChatMessageAsync(Guid? conversationId, string message, CancellationToken ct, string? placeKind = null, Guid? placeId = null)
     {
-        var payload = new { conversationId, message };
+        var payload = new { conversationId, message, placeKind, placeId };
         var raw = await PostAsync<object, SendMessageApiDto>("api/v1/ai/message", payload, ct);
         if (raw is null) return null;
         return new AiChatSendResultItem

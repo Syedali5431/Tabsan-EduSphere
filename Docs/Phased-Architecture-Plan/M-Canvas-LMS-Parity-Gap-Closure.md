@@ -61,7 +61,7 @@ Positioning target after Plan M:
 | M15 | Course Copy & Templates | P1 | 1 dw | M7, M8 | ✅ M15.1 (Common Cartridge import/export, template sync and SCORM copy open) |
 | M16 | School News, Events & Online Forms (Schoolbox-style community) | P1 | 2 dw | M12 | ✅ M16.1–M16.3 (image upload, comments on news and event reminders open) |
 | M17 | Pastoral Care & Wellbeing (Schoolbox-style) | P1 | 2 dw | M16 | ✅ M17.1–M17.4 (points / house points, bulk notes from the app and a wellbeing trends report open) |
-| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 11 dw done, ~12 dw open | M18 | ✅ M19.1–M19.7 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries, polls); M19.8–M19.14 open |
+| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 12 dw done, ~11 dw open | M18 | ✅ M19.1–M19.8 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries, polls, AI rules and log); M19.9–M19.14 open |
 
 **Totals:** P1 ≈ 20–24 dw · P2 ≈ 11 dw · P3/P4 ≈ 18–21 dw · Overall ≈ 9–12 months for 1 dev, ~5–6 months for 2.
 
@@ -1018,7 +1018,7 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 | AI tools for teachers (questions, rubrics, rewriting) | — | ✅ | ✅ | ✅ | ✅ (M18), now with a **free local model** (M19.1) |
 | **AI lesson planner** | — | ✅ | 🟡 | — | ✅ **M19.3** |
 | **AI help assistant that knows the product's own guides** | — | ✅ | ✅ (IgniteAI) | 🟡 | ✅ **M19.1** |
-| AI on/off per course (teacher control) | — | ✅ (governance) | ✅ | ✅ (5.1) | ❌ |
+| **AI on/off per course (teacher control)** | — | ✅ (governance) | ✅ | ✅ (5.1) | ✅ **M19.8** |
 | Student notebook (private notes per course) | — | 🟡 (journals) | ✅ (2026) | — | ❌ |
 | Native app for students, parents, teachers, admins | ✅ (parents) | ✅ | ✅ | ✅ | ✅ (M12) |
 | Urdu/Arabic with right-to-left | — | — | 🟡 | ✅ | ✅ (M11) |
@@ -1069,10 +1069,16 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 - [x] Portal: Polls (for me / I manage), the editor, polls under news posts, Polls buttons on Course Content and LMS pages. App: School › Polls (with how many wait), a course's Polls, polls under news posts.
 - New: tables `school_polls`, `poll_options`, `poll_votes` (migration `Polls`); `/api/v1/polls` (under `notifications`); menu `polls` (Admin, Faculty, Student, Finance).
 
+### Stage M19.8 - AI on/off per course and activity, and an AI use log (Moodle 5.1, Schoolbox) ✅ (2026-12-02)
+- [x] **AI Use**: the assistant on or off for a course's students, and for each assignment, quiz and activity (as in the course, on, off). Applied by the API; shown on the pages, in the assistant and on the app's course page.
+- [x] An unfinished attempt at a quiz where it is off switches the assistant off on every page for that student.
+- [x] The log of every use of AI (assistant and teachers' tools): who, feature, where, result, tokens — never the words; teachers their courses, admins their departments.
+- [x] Fixed: an assistant conversation could be read or continued by any signed-in person who had its id; now only by its owner.
+- New: tables `ai_rules`, `ai_uses` (migration `AiGovernance`); `/api/v1/ai/allowed`, `/api/v1/ai/courses/{id}/rules`, `/mine`, `/api/v1/ai/log`; menu `ai_use` (Admin, Faculty).
+
 ### Remaining gaps (roadmap, in order of value to schools)
 | # | Feature | From | Effort | Notes |
 |---|---|---|---|---|
-| M19.8 | AI on/off per course and activity, and an AI use log | Moodle 5.1, Schoolbox | 1 dw | Teachers decide where students may use the assistant |
 | M19.9 | Class builder for next year (friendship and separation requests, balance, drag and drop) | SchoolBytes | 3 dw | |
 | M19.10 | Room and equipment booking with a timetable overlay | Schoolbox, SchoolBytes | 2 dw | Rooms already exist in the timetable |
 | M19.11 | Saved message templates and parent groups for bulk email/SMS | SchoolBytes | 1 dw | |

@@ -35,6 +35,7 @@
     return;
 }
 
+@await Component.InvokeAsync("AiNotice")
 @if (Model.Progress is { } progress)
 {
     @* Plan M7 — modules as ordered items with progress, requirements and locks. *@

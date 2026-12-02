@@ -7,7 +7,11 @@ public record SendMessageRequest(
     /// <summary>Existing conversation ID; null to start a new conversation.</summary>
     Guid? ConversationId,
     /// <summary>User's message text.</summary>
-    string Message);
+    string Message,
+    /// <summary>The kind of page it was asked from: Course, Assignment, Quiz, Activity, ModuleItem or QuizAttempt (Plan M19.8).</summary>
+    string? PlaceKind = null,
+    /// <summary>The id of that course offering, assignment, quiz, activity, module item or attempt.</summary>
+    Guid? PlaceId = null);
 
 // ── Response records ─────────────────────────────────────────────────────────
 

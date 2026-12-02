@@ -162,8 +162,20 @@
 			isOpen: false,
 			isSending: false,
 			items: [],
-			conversations: []
+			conversations: [],
+			blocked: ''
 		};
+
+		// Plan M19.8: the course, assignment, quiz or activity this page is about (a teacher may have turned the assistant off there).
+		var place = { kind: widget.dataset.placeKind || '', id: widget.dataset.placeId || '' };
+
+		function setBlocked(message) {
+			state.blocked = message || '';
+			input.disabled = !!state.blocked;
+			submit.disabled = !!state.blocked;
+			suggestionButtons.forEach(function (button) { button.disabled = !!state.blocked; });
+			widget.toggleAttribute('data-ai-blocked', !!state.blocked);
+		}
 
 		function setStatus(text) {
 			if (!text) {
@@ -254,10 +266,15 @@
 		}
 
 		function loadConversationState() {
-			var url = widget.dataset.loadUrl;
+			var query = new URLSearchParams();
 			if (state.activeConversationId) {
-				url += '?conversationId=' + encodeURIComponent(state.activeConversationId);
+				query.set('conversationId', state.activeConversationId);
 			}
+			if (place.kind && place.id) {
+				query.set('placeKind', place.kind);
+				query.set('placeId', place.id);
+			}
+			var url = widget.dataset.loadUrl + (query.toString() ? '?' + query.toString() : '');
 
 			setStatus(t('Loading assistant history...'));
 
@@ -283,7 +300,8 @@
 					renderConversations();
 					renderThreadContext();
 					renderMessages();
-					setStatus(payload.message || '');
+					setBlocked(payload.blocked);
+					setStatus(payload.blocked || payload.message || '');
 				})
 				.catch(function (error) {
 					state.initialized = true;
@@ -362,6 +380,10 @@
 			if (state.activeConversationId) {
 				formData.append('conversationId', state.activeConversationId);
 			}
+			if (place.kind && place.id) {
+				formData.append('placeKind', place.kind);
+				formData.append('placeId', place.id);
+			}
 
 			return fetch(widget.dataset.sendUrl, {
 				method: 'POST',
@@ -403,7 +425,7 @@
 				})
 				.finally(function () {
 					state.isSending = false;
-					submit.disabled = false;
+					submit.disabled = !!state.blocked;
 					clearTyping();
 					input.focus();
 				});
@@ -435,7 +457,7 @@
 			renderConversations();
 			renderThreadContext();
 			renderMessages();
-			setStatus(t('New conversation ready.'));
+			setStatus(state.blocked || t('New conversation ready.'));
 			input.focus();
 		});
 
@@ -455,7 +477,7 @@
 
 		form.addEventListener('submit', function (event) {
 			event.preventDefault();
-			if (state.isSending) {
+			if (state.isSending || state.blocked) {
 				return;
 			}
 

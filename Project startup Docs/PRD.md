@@ -1,5 +1,9 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-02 — Product Requirements Synchronization (AI on or off per course and activity; AI use log)
+- **Added** §28a.12–28a.13 (Plan M19.8): teachers decide where students may use the AI assistant (course, assignment, quiz, activity), applied by the API; an unfinished quiz where it is off switches it off everywhere; a log of every use of AI without its words; assistant conversations can be opened and continued only by their owner.
+- **User Manual 2.3** with screenshots of AI Use, the assistant where it is off, the admin's log and the app's course page.
+
 ### 2026-12-02 — Product Requirements Synchronization (polls in news, courses and the app)
 - **Added** §28a.10–28a.11 (Plan M19.7): polls with the community audience (school, campus, year level, class; students, parents, staff), on their own or under a news post; one vote per person, changeable until closing; results after voting, after closing or for staff only; anonymous polls; in the portal (Polls, course pages, news posts) and the app.
 - **User Manual 2.2** with screenshots of a student's polls, a teacher's class polls and the editor, a poll under a news post, and the app's polls.
@@ -6692,6 +6696,18 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 ### 28a.11 Acceptance evidence for M19.7 (2 December 2026)
 - Unit tests (5): a teacher's class poll reaching only that class (and its parents), other students refused; one vote changeable until the closing time, the rules for one or several answers, staff voting only when asked; results after voting, after closing and staff only, names only when not anonymous; answers fixed after the first vote, removal refused, drafts hidden; a poll under a news post taking its audience, and opening again not telling anyone twice.
 - On a copy of the demo database: a teacher asked Class 9 Mathematics (7 people told) which day suits for a test; the student voted, changed the vote, the parent voted, the teacher saw the results with names and could not change the answers; an admin put an anonymous, several-answer poll under "Science fair winners" (214 people told); the parent's and student's votes stayed hidden from them until closing while the admin saw the counts; in the app (emulator) the parent changed their vote.
+
+### 28a.12 AI on or off per course and activity, and the AI use log (M19.8)
+- **FR-M19.28** The course's teacher, staff of its department and its admins set the AI assistant on (the default) or off for the course's students, and each assignment, quiz and activity to "as in the course", on or off. Items of another course are refused, a refused save changes nothing, and saving is audited. Teachers and admins are never limited.
+- **FR-M19.29** The API decides for every question a student asks: refused, before anything reaches the AI provider, when it comes from a page of a course or item where the assistant is off, and from any page while the student has an unfinished attempt (its deadline not passed) at a quiz where it is off. The reason is shown on course, assignment, quiz and activity pages, in the assistant, and on the app's course page. Only courses the student is enrolled in count.
+- **FR-M19.30** Every use of AI is logged — the assistant and the teachers' tools: person, role, feature, result (answered, refused, no answer), course and item when known, tokens and time; never the words. A log that cannot be written does not take the answer away.
+- **FR-M19.31** The log is shown with totals and filters (feature, result, period): teachers one of their courses (students' entries and their own), admins their departments, SuperAdmins their school or every school.
+- **FR-M19.32** An assistant conversation is opened and continued only by the person it belongs to.
+- **Limits:** on pages that are not part of the course the assistant still answers students (except during a quiz where it is off); AI outside EduSphere cannot be limited. Log entries are kept without a time limit.
+
+### 28a.13 Acceptance evidence for M19.8 (2 December 2026)
+- Unit tests (5): course and item rules and what students are shown, an unfinished quiz switching it off everywhere, who may set rules and that staff are not limited, what the log holds and shows each role, and conversations closed to everyone else. Portal tests (2): saving the rules and the log page; the student told the assistant is off and the page sent with the question.
+- On a copy of the demo database with the local model: the student was refused on a homework page and answered on the course page; a classmate with an open practice quiz was refused on every page until handing it in; a teacher could neither read nor continue the student's conversation; the teacher's and admin's logs showed the uses with their results and tokens; the app showed the rules on the course page (emulator).
 
 ## 29. Approval
 

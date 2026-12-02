@@ -33,6 +33,7 @@
     else { <a asp-action="Activities" asp-route-offeringId="@a.OfferingId">&larr; @T["All activities"]</a> }
 </p>
 
+@await Component.InvokeAsync("AiNotice")
 <section class="card border-0 shadow-sm mb-3" data-activity-view="@a.Id" data-kind="@a.Kind">
     <div class="card-body">
         <span class="badge text-bg-light border mb-1">@KindLabel(a.Kind)</span>

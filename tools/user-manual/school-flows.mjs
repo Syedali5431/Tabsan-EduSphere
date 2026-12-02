@@ -161,6 +161,17 @@ const flows = [
   flow('polls-admin', 'demo.admin', [
     { do: [go(i => `/Portal/NewsPost/${i.news}`), top('#polls')], shot: 'news-poll', caption: 'A poll under a news post, with its results for the school (anonymous: counts only).' },
   ]),
+  // AI use (Plan M19.8): a teacher's settings and log, the assistant where it is off, and the school's log.
+  flow('ai-teacher', 'tmsgul.maths', [
+    { do: [go(i => `/Portal/AiUse?offeringId=${i.offering}`)], shot: 'ai-use', caption: 'AI Use for a course: where students may use the assistant, and the log.', full: true },
+  ]),
+  flow('ai-student', 'tmsgul.c9s1', [
+    { do: [go(i => `/Portal/AssignmentSubmission?assignmentId=${i.homework2}`), async p => { await p.click('[data-ai-chat-toggle]'); await p.waitForSelector('[data-ai-blocked]', { timeout: 20000 }); await p.waitForTimeout(600); }],
+      shot: 'ai-off', caption: 'Homework where the teacher turned the assistant off: the note on the page, and the assistant itself.' },
+  ]),
+  flow('ai-admin', 'demo.admin', [
+    { do: [go('/Portal/AiUse')], shot: 'ai-log', caption: 'The AI use log of an admin\'s departments: who used AI, where, when and how it went.' },
+  ]),
   flow('school-student', 'tmsgul.c9s1', [
     { do: [go('/Portal/CourseCatalog')], shot: 'catalogue', caption: 'The Course Catalogue: courses open for enrolment, and joining with a code.' },
     { do: [go('/Portal/Bookings')], shot: 'bookings', caption: 'A student\'s bookings: office hours to book, and the times already booked.' },

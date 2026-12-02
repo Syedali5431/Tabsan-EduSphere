@@ -394,6 +394,10 @@ public static class AppText
         ["SentToSchool"] = ("Sent. The school will check it.", "بھیج دیا گیا۔ اسکول اسے جانچے گا۔", "تم الإرسال. ستراجعه المدرسة."),
         ["EnterTheName"] = ("Enter the name.", "نام درج کریں۔", "أدخل الاسم."),
         ["SayWhatToDo"] = ("Say what staff should do for a severe or life-threatening condition.", "شدید یا جان لیوا بیماری میں عملے کو کیا کرنا چاہیے، بتائیں۔", "اذكر ما يجب أن يفعله الموظفون في الحالة الشديدة أو المهددة للحياة."),
+        // AI rules (Plan M19.8)
+        ["AiOffInCourse"] = ("Your teacher has turned the AI assistant off in this course.", "آپ کے استاد نے اس کورس میں AI اسسٹنٹ بند کر دیا ہے۔", "أوقف معلمك مساعد الذكاء الاصطناعي في هذا المقرر."),
+        ["AiOffHere"] = ("AI assistant: off", "AI اسسٹنٹ: بند", "مساعد الذكاء الاصطناعي: متوقف"),
+        ["AiOnHere"] = ("AI assistant: on", "AI اسسٹنٹ: چالو", "مساعد الذكاء الاصطناعي: مفعّل"),
         // Polls (Plan M19.7)
         ["Polls"] = ("Polls", "پولز", "استطلاعات الرأي"),
         ["NoPolls"] = ("There are no polls for you at the moment.", "اس وقت آپ کے لیے کوئی پول نہیں ہے۔", "لا توجد استطلاعات لك حاليًا."),

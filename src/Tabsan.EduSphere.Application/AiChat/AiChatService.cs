@@ -16,6 +16,9 @@ public sealed class AiChatService : IAiChatService
     /// <summary>The AI assistant's module key.</summary>
     public const string ModuleKey = "ai_chat";
 
+    /// <summary>What the person reads when the AI gave no answer.</summary>
+    public const string NoAnswerReply = "I'm sorry, I wasn't able to process your request right now. Please try again later.";
+
     private readonly IAiChatRepository  _repo;
     private readonly ILlmClient         _llm;
     private readonly IModuleRepository  _modules;
@@ -56,8 +59,10 @@ public sealed class AiChatService : IAiChatService
         ChatConversation conversation;
         if (request.ConversationId.HasValue)
         {
-            conversation = await _repo.GetWithMessagesAsync(request.ConversationId.Value, ct)
-                           ?? throw new InvalidOperationException("Conversation not found.");
+            // Only the person's own: somebody else's conversation must be neither continued nor sent to the model.
+            conversation = await _repo.GetWithMessagesAsync(request.ConversationId.Value, ct) is { } own && own.UserId == userId
+                ? own
+                : throw new KeyNotFoundException("Conversation not found.");
         }
         else
         {
@@ -84,7 +89,7 @@ public sealed class AiChatService : IAiChatService
 
         // Fallback if LLM returns empty (e.g. provider error).
         if (string.IsNullOrWhiteSpace(reply))
-            reply = "I'm sorry, I wasn't able to process your request right now. Please try again later.";
+            reply = NoAnswerReply;
 
         // Persist the assistant reply.
         var assistantMsg = new ChatMessage(conversation.Id, "assistant", reply, tokens);
@@ -109,12 +114,12 @@ public sealed class AiChatService : IAiChatService
         }).ToList();
     }
 
-    /// <summary>Returns full conversation detail with message history.</summary>
+    /// <summary>Returns the user's own conversation with its message history (null when it is not theirs).</summary>
     public async Task<ConversationDetailResponse?> GetConversationAsync(
-        Guid conversationId, CancellationToken ct = default)
+        Guid userId, Guid conversationId, CancellationToken ct = default)
     {
         var c = await _repo.GetWithMessagesAsync(conversationId, ct);
-        if (c is null) return null;
+        if (c is null || c.UserId != userId) return null;
 
         return new ConversationDetailResponse(
             c.Id,

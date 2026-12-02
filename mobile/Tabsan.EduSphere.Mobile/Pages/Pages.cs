@@ -772,6 +772,20 @@ public sealed class CoursePage : ContentPage
 		var sub = string.Join(" · ", new[] { d.Course.CourseCode, d.Course.SemesterName, d.Course.Teacher }.Where(x => !string.IsNullOrWhiteSpace(x)));
 		_body.Add(Ui.Banner(new VerticalStackLayout { Spacing = 4, Children = { Ui.OnBanner(d.Course.CourseTitle, 20, bold: true), Ui.OnBanner(sub, 13, opacity: 0.85) } }));
 
+		// Plan M19.8: the teacher's rule on the AI assistant.
+		if (_vm.AiCourseNote is { } aiNote)
+		{
+			var note = Ui.Small(aiNote);
+			note.TextColor = Ui.Warn;
+			_body.Add(note);
+		}
+		static VerticalStackLayout WithAi(string? note, params View[] lines)
+		{
+			var stack = Ui.Lines(lines);
+			if (note is not null) stack.Add(Ui.Small(note));
+			return stack;
+		}
+
 		var actions = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
 		void Action(Button b, Func<Task> open)
 		{
@@ -797,7 +811,7 @@ public sealed class CoursePage : ContentPage
 			var state = CourseViewModel.AssignmentState(a, d.IsTeacher, parent);
 			var color = d.IsTeacher ? (a.ToGrade is > 0 ? Ui.Warn : Ui.Good)
 				: a.Marks is not null ? Ui.Good : a.Submitted ? Ui.Sky : a.DueDate < DateTime.UtcNow ? Ui.Bad : Ui.Accent;
-			var card = Ui.Card(Ui.Row(null, Ui.Lines(Ui.Title(a.Title), Ui.Small($"{Ui.T("Due")}: {Ui.Date(a.DueDate)}")), Ui.Chip(state, color)));
+			var card = Ui.Card(Ui.Row(null, WithAi(_vm.AiItemNote("Assignment", a.Id), Ui.Title(a.Title), Ui.Small($"{Ui.T("Due")}: {Ui.Date(a.DueDate)}")), Ui.Chip(state, color)));
 			var tap = new TapGestureRecognizer();
 			tap.Tapped += async (_, _) =>
 			{
@@ -825,7 +839,7 @@ public sealed class CoursePage : ContentPage
 			_body.Add(Ui.Small(Ui.T("QuizInPortal")));
 			foreach (var q in d.Quizzes)
 			{
-				var card = Ui.Card(Ui.Row(null, Ui.Title(q.Title), Ui.Chip($"{q.AttemptsUsed}/{q.MaxAttempts}", Ui.Sky)));
+				var card = Ui.Card(Ui.Row(null, WithAi(_vm.AiItemNote("Quiz", q.Id), Ui.Title(q.Title)), Ui.Chip($"{q.AttemptsUsed}/{q.MaxAttempts}", Ui.Sky)));
 				var quizTap = new TapGestureRecognizer();
 				quizTap.Tapped += async (_, _) => await Navigation.PushAsync(new QuizPage(new QuizAttemptViewModel(_client, _vm.OpenAttemptInBrowserAsync), q));
 				card.GestureRecognizers.Add(quizTap);
