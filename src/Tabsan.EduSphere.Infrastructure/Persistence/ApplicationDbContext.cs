@@ -359,6 +359,11 @@ public class ApplicationDbContext : DbContext
     public DbSet<AiRule> AiRules => Set<AiRule>();
     /// <summary>Plan M19.8: every use of AI (without the words).</summary>
     public DbSet<AiUse> AiUses => Set<AiUse>();
+    // Plan M19.9: the class builder.
+    public DbSet<Tabsan.EduSphere.Domain.Classes.ClassPlan> ClassPlans => Set<Tabsan.EduSphere.Domain.Classes.ClassPlan>();
+    public DbSet<Tabsan.EduSphere.Domain.Classes.PlannedClass> PlannedClasses => Set<Tabsan.EduSphere.Domain.Classes.PlannedClass>();
+    public DbSet<Tabsan.EduSphere.Domain.Classes.ClassPlanStudent> ClassPlanStudents => Set<Tabsan.EduSphere.Domain.Classes.ClassPlanStudent>();
+    public DbSet<Tabsan.EduSphere.Domain.Classes.ClassRequest> ClassRequests => Set<Tabsan.EduSphere.Domain.Classes.ClassRequest>();
 
     /// <summary>Individual message turns (user and assistant) within a chat conversation.</summary>
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();

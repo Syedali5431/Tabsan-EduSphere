@@ -91,6 +91,17 @@ public sealed class SchoolPage : ContentPage
 		pollsButton.Margin = new Thickness(16, 4, 16, 0);
 		pollsButton.Clicked += async (_, _) => await Navigation.PushAsync(new PollsPage(new PollsViewModel(client)));
 		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SchoolViewModel.PollsButtonText)) pollsButton.Text = vm.PollsButtonText; };
+		// Plan M19.9: friends to name for next year's class, or the class once the school has published it.
+		var classesButton = Ui.Secondary(vm.ClassesButtonText);
+		classesButton.AutomationId = "school-classes";
+		classesButton.Margin = new Thickness(16, 4, 16, 0);
+		classesButton.IsVisible = vm.ShowsClasses;
+		classesButton.Clicked += async (_, _) => await Navigation.PushAsync(new FamilyClassesPage(new FamilyClassesViewModel(client)));
+		vm.PropertyChanged += (_, e) =>
+		{
+			if (e.PropertyName == nameof(SchoolViewModel.ClassesButtonText)) classesButton.Text = vm.ClassesButtonText;
+			if (e.PropertyName == nameof(SchoolViewModel.ShowsClasses)) classesButton.IsVisible = vm.ShowsClasses;
+		};
 		// The house and its points (a parent: each child's).
 		var houses = Ui.Small();
 		houses.Margin = new Thickness(16, 6, 16, 0);
@@ -122,7 +133,7 @@ public sealed class SchoolPage : ContentPage
 		var lists = new Grid { Children = { news, events, forms, wellbeing } };
 		var refresh = new RefreshView { Content = lists, Command = vm.LoadCommand };
 		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));
-		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, bookingsButton, excursionsButton, pollsButton, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
+		Content = Ui.ListLayout(vm, new VerticalStackLayout { Children = { segments, bookingsButton, excursionsButton, classesButton, pollsButton, houses, new ContentView { Padding = new Thickness(16, 0), Content = Ui.Notice() } } }, refresh);
 		Ui.ApplyDirection(this);
 	}
 

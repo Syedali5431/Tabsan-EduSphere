@@ -475,6 +475,16 @@ public sealed class EduSphereClient
     // ── Polls (Plan M19.7) ─────────────────────────────────────────────────────────────────
 
     /// <summary>Polls for the person; only one course's or one news post's when given.</summary>
+    /// <summary>Plan M19.9: the student's (or each child's) class plans: friends to name, or the published class.</summary>
+    public async Task<List<FamilyClassPlanItem>> GetFamilyClassPlansAsync(CancellationToken ct = default)
+        => await GetAsync<List<FamilyClassPlanItem>>("api/v1/class-plans/family", ct) ?? [];
+
+    public Task AddClassRequestAsync(Guid planId, Guid studentProfileId, string otherName, bool apart, string? note, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, $"api/v1/class-plans/{planId}/requests", new { studentProfileId, otherName, kind = apart ? "Apart" : "Together", note, must = false }, false, ct);
+
+    public Task RemoveClassRequestAsync(Guid planId, Guid requestId, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Delete, $"api/v1/class-plans/{planId}/requests/{requestId}", null, false, ct);
+
     public async Task<List<PollItem>> GetPollsAsync(Guid? offeringId = null, Guid? newsPostId = null, CancellationToken ct = default)
         => await GetAsync<List<PollItem>>("api/v1/polls" + (offeringId is { } o ? $"?offeringId={o}" : newsPostId is { } n ? $"?newsPostId={n}" : ""), ct) ?? [];
 

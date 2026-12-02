@@ -1,5 +1,9 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-02 — Product Requirements Synchronization (Class Builder)
+- **Added** §28a.14–28a.15 (Plan M19.9): admins plan next year's classes of a year level from families' and teachers' requests; balancing by size, averages, support plans, groups and friends; changes by drag and drop; publishing to families; enrolling a class in its courses.
+- **User Manual 2.4** with screenshots of Class Builder, Class Requests and the app.
+
 ### 2026-12-02 — Product Requirements Synchronization (AI on or off per course and activity; AI use log)
 - **Added** §28a.12–28a.13 (Plan M19.8): teachers decide where students may use the AI assistant (course, assignment, quiz, activity), applied by the API; an unfinished quiz where it is off switches it off everywhere; a log of every use of AI without its words; assistant conversations can be opened and continued only by their owner.
 - **User Manual 2.3** with screenshots of AI Use, the assistant where it is off, the admin's log and the app's course page.
@@ -6708,6 +6712,20 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 ### 28a.13 Acceptance evidence for M19.8 (2 December 2026)
 - Unit tests (5): course and item rules and what students are shown, an unfinished quiz switching it off everywhere, who may set rules and that staff are not limited, what the log holds and shows each role, and conversations closed to everyone else. Portal tests (2): saving the rules and the log page; the student told the assistant is off and the page sent with the question.
 - On a copy of the demo database with the local model: the student was refused on a homework page and answered on the course page; a classmate with an open practice quiz was refused on every page until handing it in; a teacher could neither read nor continue the student's conversation; the teacher's and admin's logs showed the uses with their results and tokens; the app showed the rules on the course page (emulator).
+
+### 28a.14 Class Builder (M19.9)
+- **FR-M19.33** Admins (their departments; SuperAdmins their school or every school) plan the classes of the active students of one level of a programme, for the next level or regrouped in the same one: 1–20 named classes, the most students in a class, how many friends each family may name (0–5) and a teacher for each class. Students who join or leave the level are shown and brought in or taken out on request.
+- **FR-M19.34** While requests are open (until a date; families told if the admin wishes) a student names friends, and a parent names friends for a linked child and up to three students to keep the child apart from, by typing the name. Families see only their own requests; they are not told who is in the year, whether a name was found, or what became of a request. A name that fits exactly one student of the plan is linked; otherwise an admin chooses the student.
+- **FR-M19.35** Teachers ask for two students they teach, and admins for any two of the plan, to be together or apart, until the classes are published. Teachers and admins may mark a request as one that must be kept; admins may change that for any request or set it aside.
+- **FR-M19.36** Balancing places all students who are not locked (or only those without a class): no class over its limit, requests that must be kept are kept where possible, and size, averages, students with support plans (not confidential ones) and groups the admin sets are spread evenly, with as many wishes met as possible and, first of all, a friend for everyone who named any. The same input gives the same classes.
+- **FR-M19.37** The admin moves students by drag and drop, or by a menu on each card (keyboard and phone); each change is saved at once and the board shows each class's size, average, support plans and groups, requests met, broken requests, full classes and students without a friend they named.
+- **FR-M19.38** A plan is published only when every student has a class, and with a broken "must" or a class over its limit only when the admin confirms it. Students, parents and teachers then see the class and its teacher, and families are told once (after a change, only those whose class changed). A published plan is changed only after reopening it, which hides the classes. Publishing, reopening and deleting are audited.
+- **FR-M19.39** The students of a published class are enrolled in chosen open courses in one step with the usual checks (the timetable check can be left out while this year's courses run). Class lists are downloaded as CSV.
+- **Limits:** planning does not promote students or create courses. Gender is not recorded in EduSphere; schools that balance it use groups. Events, news and messages cannot be addressed to a planned class; they use courses as before.
+
+### 28a.15 Acceptance evidence for M19.9 (2 December 2026)
+- Unit tests (11): balancing (evenness, "must" requests, locked students, limits, repeatability, students without grades), who may plan, what families may send and learn, linking and setting aside, teachers' requests, changes by hand, students joining and leaving, publishing and telling families once, and the app's counts. Portal tests (3): the plan and board, enrolment and class lists, and the request page for students and teachers.
+- On a copy of the demo database: twelve students divided into 10A and 10B with every friend request met (4 of 4) and the teacher's "must" kept; a student dragged into the wrong class was reported and publishing refused until corrected; a class enrolled in a Class 10 course; the student, parent and teacher saw the published class, and each family was told once. In the app (emulator): a student added a friend, the parent saw only their own request, and the class was shown after publishing.
 
 ## 29. Approval
 

@@ -462,6 +462,8 @@ public static class DatabaseSeeder
         var absencesMenu     = await Upsert("absences",          "Absence Explanations", "Absences parents were told about, the families' explanations, and accepting them (the day then counts as excused)", 61);
         var lessonPlanner    = await Upsert("lesson_planner",    "Lesson Planner",     "The AI drafts a timed lesson plan from a topic and the teacher's notes; saved as a page in a course module", 62);
         var aiUse            = await Upsert("ai_use",            "AI Use",             "Where students may use the AI assistant (per course, assignment, quiz and activity), and the log of every use of AI", 67);
+        var classBuilder     = await Upsert("class_builder",     "Class Builder",      "Next year's classes for a year level: friendship and separation requests, balanced classes, changes by drag and drop, and publishing", 68);
+        var classRequests    = await Upsert("class_requests",    "Class Requests",     "Friends to be in a class with next year (students), requests about students you teach (teachers), and the published classes", 69);
         var medicalRecords   = await Upsert("medical_records",   "Medical Records",    "Students' conditions, allergies and care plans, medicines with expiry dates, the family doctor and sick-bay visits", 63);
         var medicalAlerts    = await Upsert("medical_alerts",    "Medical Alerts",     "Allergies, conditions and medicines kept at school for the students you teach, with what to do", 64);
         var pollsMenu        = await Upsert("polls",             "Polls",              "Questions to vote on for the school, a campus, a year level or a class (also under news posts), with the results", 66);
@@ -748,6 +750,12 @@ public static class DatabaseSeeder
         EnsureRoleAccess(medicalRecords.Id, "Admin", isAllowed: true);
         EnsureRoleAccess(medicalRecords.Id, "Faculty", isAllowed: false);
         foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(medicalAlerts.Id, role, isAllowed: true);
+        // Class builder: admins plan; students name friends and teachers make requests (parents do it in the app).
+        EnsureRoleAccess(classBuilder.Id, "Admin", isAllowed: true);
+        EnsureRoleAccess(classBuilder.Id, "Faculty", isAllowed: false);
+        EnsureRoleAccess(classBuilder.Id, "Student", isAllowed: false);
+        EnsureRoleAccess(classRequests.Id, "Admin", isAllowed: false);
+        foreach (var role in new[] { "Faculty", "Student" }) EnsureRoleAccess(classRequests.Id, role, isAllowed: true);
         // Excursions: teachers plan, admins approve; families give consent and pay in the app.
         foreach (var role in new[] { "Admin", "Faculty" }) EnsureRoleAccess(excursionsMenu.Id, role, isAllowed: true);
 

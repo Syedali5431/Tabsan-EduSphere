@@ -361,6 +361,11 @@ SCORM 2004 packages with **sequencing** rules set their own order: the package d
 - **Absence Explanations:** parents are told the same day when you mark their child absent or late (after 30 minutes, so you can correct a slip first) and explain it in the app. Open **Absence Explanations**, then **Waiting for you**: **Accept** makes the day's absences excused; **Not accepted** keeps them as they are.
 - **AI Assistant** (bottom right): ask how to do something in EduSphere — it answers from the user guides and names the real menus and buttons.
 
+## 10.13f Class Requests (Plan M19.9)
+
+- While the school plans next year's classes, ask in **Class Requests** for two students you teach to be in the same class, or not, with the reason. Tick **This must be kept** when it is more than a wish. Only the admins see it, and you can remove it until the classes are published.
+- Once the classes are published, the page shows which class your students are in.
+
 ## 10.13e AI use: where students may use the assistant (Plan M19.8)
 
 - **AI Use** (or **AI use** on a course's LMS page): turn the AI Assistant **On** or **Off** for a course, and set each assignment, quiz and activity to **As in the course**, **On** or **Off**. Students see it on the page and the assistant does not answer them there. During an unfinished attempt at a quiz where it is off, it does not answer them on any page. New quizzes follow the course, so set a test to **Off** before it starts.

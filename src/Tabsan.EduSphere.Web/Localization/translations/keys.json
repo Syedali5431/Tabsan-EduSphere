@@ -213,6 +213,9 @@
  "1 item added to the course": [
   "Views (inline expressions)"
  ],
+ "1. Ask the families": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "1. Courses in {0}": [
   "Views/Portal/Enrollments.cshtml"
  ],
@@ -221,6 +224,9 @@
  ],
  "1. Where to copy from": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "2. Balance the classes": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "2. Link a student": [
   "Views/Portal/ParentLinks.cshtml"
@@ -231,8 +237,14 @@
  "2. What to copy": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "3. Change them by hand": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "3. Dates and visibility": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "4. Publish": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "6-digit code": [
   "Views/Login/Index.cshtml"
@@ -333,6 +345,9 @@
  ],
  "A reflection": [
   "Views/Portal/Portfolio.cshtml"
+ ],
+ "A request that must be kept is not, or a class is too full. Correct it, or tick that you publish anyway.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "A student attains an outcome when their mastery — combining evidence aligned directly to the program outcome and to the course outcomes mapped to it, using the outcome's calculation method — reaches the mastery points. Attainment is the share of assessed students who attained it.": [
   "Views/Portal/OutcomeAttainment.cshtml"
@@ -817,6 +832,9 @@
  "Add deployment": [
   "Views/Portal/LtiTools.cshtml"
  ],
+ "Add friend": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "Add group": [
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
@@ -846,6 +864,10 @@
  ],
  "Add questions that check understanding": [
   "wwwroot/js/rich-editor.js"
+ ],
+ "Add request": [
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Add the answer options and mark the one correct answer.": [
   "wwwroot/js/quiz-editor.js"
@@ -1237,6 +1259,9 @@
  "All pages": [
   "Views/Portal/WikiPage.cshtml"
  ],
+ "All plans": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "All polls": [
   "Views/Portal/Polls.cshtml"
  ],
@@ -1403,6 +1428,9 @@
  "Anonymous: nobody sees who voted for what": [
   "Views/Portal/EditPoll.cshtml"
  ],
+ "Another class": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Answer": [
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/Lesson.cshtml",
@@ -1467,6 +1495,10 @@
  ],
  "Anything you would like to add?": [
   "Views/Portal/Wellbeing.cshtml"
+ ],
+ "Apart": [
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Appears": [
   "Views/Portal/News.cshtml"
@@ -1583,6 +1615,9 @@
  ],
  "Ask about courses, schedules, results, or portal workflows.": [
   "Views/Shared/ChatPanel.cshtml"
+ ],
+ "Ask for students you teach to be in the same class, or not, next year. The admins see your requests when they build the classes.": [
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Ask its owner for a new link.": [
   "Views/Portal/../Credentials/Portfolio.cshtml"
@@ -1832,7 +1867,8 @@
   "Views/Portal/TimetableAdmin.cshtml"
  ],
  "Average": [
-  "Views/Portal/ReportBuilderEdit.cshtml"
+  "Views/Portal/ReportBuilderEdit.cshtml",
+  "Views/Portal/_ClassBoardColumn.cshtml"
  ],
  "Average CGPA": [
   "Views/Portal/ReportGpa.cshtml"
@@ -1951,6 +1987,9 @@
  ],
  "Badges and certificates you earned. Each one has a link that shows anyone it is genuine, for an application or your CV.": [
   "Views/Portal/MyBadges.cshtml"
+ ],
+ "Balance": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Bank": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -2371,7 +2410,8 @@
   "Views/Portal/SchoolForms.cshtml",
   "Views/Shared/_LanguageSwitcher.cshtml",
   "Views/Portal/MedicalRecords.cshtml",
-  "Views/Portal/_PollCard.cshtml"
+  "Views/Portal/_PollCard.cshtml",
+  "Views/Portal/_ClassBoardColumn.cshtml"
  ],
  "Change Password": [
   "Views/Portal/UserSettings.cshtml"
@@ -2404,6 +2444,9 @@
  "Change support plan": [
   "Controllers",
   "Views/Portal/PastoralPlan.cshtml"
+ ],
+ "Change the classes": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Change the report": [
   "Views (inline expressions)",
@@ -2605,6 +2648,9 @@
  "Choose an offering…": [
   "Views/Portal/Assignments.cshtml"
  ],
+ "Choose at least one course.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Choose content from {0}": [
   "Views/Shared/Components/ExternalTools/Default.cshtml"
  ],
@@ -2639,8 +2685,14 @@
  "Choose the start date and time.": [
   "Controllers"
  ],
+ "Choose the students' present class.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Choose the {0} to see its courses and students.": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "Choose two different students.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Choose when people see the results.": [
   "Views/Portal/Polls.cshtml"
@@ -2660,7 +2712,10 @@
   "Views/Portal/ParentLinks.cshtml",
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/TakeQuizAttempt.cshtml",
-  "Views/Portal/AiUse.cshtml"
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Choosing another time moves your booking.": [
   "Views/Portal/BookingSchedule.cshtml"
@@ -2669,21 +2724,41 @@
   "Views (inline expressions)",
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/Pastoral.cshtml",
-  "Views/Portal/_AudiencePicker.cshtml"
+  "Views/Portal/_AudiencePicker.cshtml",
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/_ClassBoardColumn.cshtml"
  ],
  "Class 1 to 10": [
   "Views/Portal/Dashboard.cshtml"
  ],
+ "Class 10 for 2027": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Class 11 to 12": [
   "Views/Portal/Dashboard.cshtml"
  ],
+ "Class Builder": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Class Requests": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "Class list": [
   "Views (inline expressions)"
+ ],
+ "Class name": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Class or level (optional)": [
   "Views/Portal/QuizBuilder.cshtml",
   "Views/Portal/RubricManage.cshtml",
   "Views/Portal/LessonPlanner.cshtml"
+ ],
+ "Class plan created.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Class plan deleted.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Class {0}": [
   "Views/Portal/ParentLinks.cshtml"
@@ -2696,7 +2771,11 @@
  ],
  "Classes": [
   "Views/Portal/LiveClasses.cshtml",
-  "Views/Portal/Absences.cshtml"
+  "Views/Portal/Absences.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Classes for": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Clean credential entry with stronger visual hierarchy": [
   "Views/Portal/Dashboard.cshtml"
@@ -2801,7 +2880,9 @@
   "Views/Portal/MedicalRecords.cshtml",
   "Views/Portal/Excursions.cshtml",
   "Views/Portal/Polls.cshtml",
-  "Views/Portal/AiUse.cshtml"
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Close AI assistant": [
   "Views/Shared/ChatPanel.cshtml",
@@ -2809,6 +2890,9 @@
  ],
  "Close navigation": [
   "Views/Shared/_Layout.cshtml"
+ ],
+ "Close now": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Close the form": [
   "Views/Portal/FormResponses.cshtml"
@@ -3054,7 +3138,9 @@
   "Views/Portal/MedicalAlerts.cshtml",
   "Views/Portal/Excursions.cshtml",
   "Views/Portal/Polls.cshtml",
-  "Views/Portal/AiUse.cshtml"
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Configure API connection on Dashboard first.": [
   "Controllers"
@@ -3410,7 +3496,8 @@
   "Views (inline expressions)",
   "Views/Portal/AtRisk.cshtml",
   "Views/Portal/Courses.cshtml",
-  "Views/Shared/_Layout.cshtml"
+  "Views/Shared/_Layout.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Courses & Offerings": [
   "Views/Portal/Courses.cshtml"
@@ -3540,6 +3627,9 @@
  ],
  "Create one": [
   "Views/Portal/QuizBuilder.cshtml"
+ ],
+ "Create plan": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Create plans for the selected student.": [
   "Views/Portal/StudyPlan.cshtml"
@@ -3878,6 +3968,9 @@
  "Delete the activity": [
   "Views/Portal/Activity.cshtml"
  ],
+ "Delete the plan": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Delete the portfolio": [
   "Views/Portal/Portfolio.cshtml"
  ],
@@ -3916,6 +4009,9 @@
  ],
  "Delete this offering?": [
   "Views/Portal/Courses.cshtml"
+ ],
+ "Delete this plan with its classes and requests? This cannot be undone.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Delete this plan?": [
   "Views/Portal/StudyPlan.cshtml"
@@ -4142,6 +4238,9 @@
  "Do not approve": [
   "Views/Portal/Excursions.cshtml"
  ],
+ "Do not check for timetable clashes (next year's courses clash with this year's until those end)": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Do not use simple patterns like 123456, password, or qwerty.": [
   "Controllers"
  ],
@@ -4225,6 +4324,9 @@
  "Download its modules, pages, links, assignments, quizzes and pictures as a Common Cartridge file (.imscc), which Canvas, Moodle and most other systems import.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Download the lists (CSV)": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Download the report to get every row.": [
   "Views/Portal/_ReportResults.cshtml"
  ],
@@ -4245,7 +4347,8 @@
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml",
   "Views/Portal/Excursions.cshtml",
-  "Views/Portal/_PollCard.cshtml"
+  "Views/Portal/_PollCard.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Draft a rubric with AI": [
   "Views/Portal/RubricManage.cshtml"
@@ -4264,6 +4367,9 @@
  ],
  "Draft with AI": [
   "Views/Portal/RubricManage.cshtml"
+ ],
+ "Drag a student to another class, or use Change on their card (also to keep them there when you balance, or to give them a group to spread).": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Draw random questions": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -4463,6 +4569,9 @@
  "Embedded videos (YouTube, Vimeo) show their own captions. Questions are listed under the video.": [
   "Views/Portal/_VideoExtras.cshtml"
  ],
+ "Empty a class's name to remove the class; its students are then without one.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Empty: no limit. Guests take places too.": [
   "Views/Portal/EditEvent.cshtml"
  ],
@@ -4518,6 +4627,12 @@
  "Enrol": [
   "Views (inline expressions)",
   "Views/Portal/CourseCatalog.cshtml"
+ ],
+ "Enrol a class in its courses": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Enrol the class": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Enroll": [
   "Views/Portal/Enrollments.cshtml"
@@ -4999,8 +5114,20 @@
  "Families": [
   "Views/Portal/Excursions.cshtml"
  ],
+ "Families are not asked in this plan. To ask them, set how many friends they may name in the settings below.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Families are told the same day when their child is marked absent or late, and explain it in the app. Accepting an explanation makes the day's absences count as excused.": [
   "Views/Portal/Absences.cshtml"
+ ],
+ "Families can send requests until": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Families can send requests.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Families will not see the classes until you publish them again. Go on?": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Family doctor": [
   "Views/Portal/MedicalRecords.cshtml"
@@ -5327,10 +5454,23 @@
  "Friday": [
   "Views/Portal/TimetableAdmin.cshtml"
  ],
+ "Friend requests met: {0} of {1}": [
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
+ "Friends each family may name": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Friends to be in a class with next year, and your class once the school has published it.": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
+ "Friends {0}/{1}": [
+  "Views/Portal/_ClassBoardColumn.cshtml"
+ ],
  "From": [
   "Views/Portal/CourseCopy.cshtml",
   "Views/Portal/GradingConfig.cshtml",
-  "Views/Portal/PastoralStudent.cshtml"
+  "Views/Portal/PastoralStudent.cshtml",
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "From (UTC)": [
   "Views/Portal/AuditLogs.cshtml"
@@ -5657,6 +5797,9 @@
  ],
  "Group sets": [
   "Views/Portal/AssignmentPolicies.cshtml"
+ ],
+ "Group to spread over the classes": [
+  "Views/Portal/_ClassBoardColumn.cshtml"
  ],
  "Group work": [
   "Views/Portal/AssignmentOptions.cshtml"
@@ -6224,6 +6367,9 @@
  "Keep this course up to date with the template": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Keeps the requests marked Must, makes the classes alike in size, averages, support plans and groups, and puts as many friends together as it can.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Kept as changed in the course: {0}": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -6332,6 +6478,9 @@
  ],
  "Last checked": [
   "Views/Portal/AtRisk.cshtml"
+ ],
+ "Last day": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Last enrollment run": [
   "Views/Portal/Enrollments.cshtml"
@@ -7125,7 +7274,8 @@
   "Views/Portal/MessageReport.cshtml"
  ],
  "Met": [
-  "Views/Portal/OutcomeAttainment.cshtml"
+  "Views/Portal/OutcomeAttainment.cshtml",
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "Microsoft Teams (Microsoft Graph)": [
   "Views/Portal/LiveClassSettings.cshtml"
@@ -7315,6 +7465,9 @@
  "Most common": [
   "Views/Portal/Pastoral.cshtml"
  ],
+ "Most students in a class": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Mother": [
   "Models/Portal/ParentLinkPageModels.cs",
   "Views/Portal/ParentLinks.cshtml"
@@ -7350,6 +7503,10 @@
  ],
  "Multiple choice (one answer)": [
   "Views (inline expressions)"
+ ],
+ "Must": [
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "My Applications": [
   "Views/Portal/GraduationApply.cshtml"
@@ -7418,7 +7575,8 @@
   "Views/Portal/SidebarSettings.cshtml",
   "Views/Portal/StudentLifecycle.cshtml",
   "Views/Portal/TenantManagement.cshtml",
-  "Views/Portal/_VideoExtras.cshtml"
+  "Views/Portal/_VideoExtras.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Name (for example asthma, peanut allergy)": [
   "Views/Portal/_MedicalConditionFields.cshtml"
@@ -7540,6 +7698,9 @@
  "New password is required.": [
   "Controllers"
  ],
+ "New plan": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "New poll": [
   "Views/Portal/Polls.cshtml",
   "Views/Portal/EditPoll.cshtml"
@@ -7591,6 +7752,12 @@
  ],
  "Next student (Alt+→)": [
   "Views/Portal/GradingWorkspace.cshtml"
+ ],
+ "Next year (they move up)": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Next year's classes": [
+  "Views (inline expressions)"
  ],
  "Next ›": [
   "Views/Shared/Components/ModuleNav/Default.cshtml"
@@ -7941,6 +8108,9 @@
  "No payment receipts matched the selected filters.": [
   "Views/Portal/ReportPayments.cshtml"
  ],
+ "No plans yet.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "No portfolios have been shared yet.": [
   "Views/Portal/Portfolios.cshtml"
  ],
@@ -7986,6 +8156,9 @@
  ],
  "No reports yet. Start one below.": [
   "Views/Portal/ReportBuilder.cshtml"
+ ],
+ "No requests yet.": [
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "No response from the API.": [
   "Controllers"
@@ -8086,6 +8259,10 @@
  ],
  "No teacher is offering times right now.": [
   "Views/Portal/Bookings.cshtml"
+ ],
+ "No teacher yet": [
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/_ClassBoardColumn.cshtml"
  ],
  "No tenants found.": [
   "Views/Portal/TenantManagement.cshtml"
@@ -8333,7 +8510,9 @@
   "Views/Portal/Excursions.cshtml",
   "Views/Portal/Polls.cshtml",
   "Views/Portal/EditPoll.cshtml",
-  "Views/Portal/AiUse.cshtml"
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Not connected. Open the Dashboard and configure the API connection first.": [
   "Views/Portal/UserSettings.cshtml"
@@ -8374,7 +8553,8 @@
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
  "Not met": [
-  "Views/Portal/OutcomeAttainment.cshtml"
+  "Views/Portal/OutcomeAttainment.cshtml",
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "Not paid": [
   "Views/Portal/Excursions.cshtml"
@@ -8419,7 +8599,8 @@
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/GraduationApplicationDetail.cshtml",
   "Views/Portal/QuizBuilder.cshtml",
-  "Views/Portal/SchoolEvents.cshtml"
+  "Views/Portal/SchoolEvents.cshtml",
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "Note (e.g. learning support plan)": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -8502,6 +8683,9 @@
  ],
  "Notifications on this device": [
   "Views/Portal/Notifications.cshtml"
+ ],
+ "Now": [
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "Number": [
   "Views/Portal/Activity.cshtml",
@@ -8726,6 +8910,9 @@
  "Only image/document/ppt files are allowed (.jpg, .jpeg, .png, .pdf, .doc, .docx, .ppt, .pptx).": [
   "Controllers"
  ],
+ "Only place students without a class": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Only rows that match every filter are shown. Dates are written year-month-day, such as 2026-09-01.": [
   "Views/Portal/ReportBuilderEdit.cshtml"
  ],
@@ -8752,6 +8939,9 @@
  ],
  "Only the people who manage the poll": [
   "Views/Portal/EditPoll.cshtml"
+ ],
+ "Only the school sees your friends' names. If there is somebody you do not want to be with, talk to a teacher you trust.": [
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Only the school's safeguarding staff see your report. If someone is in danger now, tell an adult or call for help straight away.": [
   "Views/Portal/MessageThread.cshtml"
@@ -8859,6 +9049,9 @@
  ],
  "Open report": [
   "wwwroot/js/grading-workspace.js"
+ ],
+ "Open requests": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Open the document": [
   "Views/Portal/AssignmentSubmission.cshtml"
@@ -8985,6 +9178,10 @@
  "Other notes": [
   "Views/Portal/Pastoral.cshtml"
  ],
+ "Other student": [
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "Other teachers can start their courses from this course's content. They copy from it on this page, in their own courses.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -9100,7 +9297,8 @@
   "Views (inline expressions)",
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/FormResponses.cshtml",
-  "Views/Portal/AiUse.cshtml"
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "Parent Links": [
   "Sidebar",
@@ -9371,6 +9569,9 @@
  "Places taken": [
   "Views/Portal/EventReplies.cshtml"
  ],
+ "Plan": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Plan a trip for one of your events, send it through the school's approval steps, and once it is approved families give consent and pay in one step in the app. On the day, take the roll of the students who are cleared, with their medical alerts.": [
   "Views/Portal/Excursions.cshtml"
  ],
@@ -9379,6 +9580,9 @@
  ],
  "Plan endorsed.": [
   "Controllers"
+ ],
+ "Plan next year's classes: ask families which friends to keep together, let the builder balance the classes, change them by drag and drop, and publish them.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Plan rejected.": [
   "Controllers"
@@ -9805,6 +10009,15 @@
  "Publish all results?": [
   "Views/Portal/Gradebook.cshtml"
  ],
+ "Publish even if a request marked Must is not met or a class is too full": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Publish the classes": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Publish the classes first.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Publish what is published in the course you copy from": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -9817,7 +10030,8 @@
   "Views/Portal/ReportResults.cshtml",
   "Views/Portal/ReportTranscript.cshtml",
   "Views/Portal/Results.cshtml",
-  "Views/Portal/SchoolEvents.cshtml"
+  "Views/Portal/SchoolEvents.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Published (students see it)": [
   "Views/Portal/Activity.cshtml"
@@ -10292,7 +10506,9 @@
   "Views/Portal/_PortfolioEntries.cshtml",
   "Views/Portal/_VideoExtras.cshtml",
   "Views/Portal/MedicalRecords.cshtml",
-  "Views/Portal/_PollCard.cshtml"
+  "Views/Portal/_PollCard.cshtml",
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Remove item": [
   "wwwroot/js/quiz-editor.js"
@@ -10459,7 +10675,9 @@
   "Controllers"
  ],
  "Request": [
-  "Views/Portal/Results.cshtml"
+  "Views/Portal/Results.cshtml",
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Request Completion": [
   "Views/Portal/Fyp.cshtml"
@@ -10484,6 +10702,25 @@
  ],
  "Request failed (": [
   "wwwroot/js/submission-viewer.js"
+ ],
+ "Request removed.": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
+ "Request saved.": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
+ "Requests": [
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
+ "Requests are closed.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Requests are closed. You will see your class here when the school publishes it.": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
+ "Requests open": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Require encrypted assertions": [
   "Views/Portal/SsoSettings.cshtml"
@@ -10951,7 +11188,8 @@
   "Views/Portal/_PortfolioEntries.cshtml",
   "Views/Portal/MedicalRecords.cshtml",
   "Views/Portal/Notifications.cshtml",
-  "Views/Portal/AiUse.cshtml"
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Save Assignments": [
   "Views/Portal/Departments.cshtml"
@@ -11677,6 +11915,9 @@
  "Set New Password (optional)": [
   "Views/Portal/AdminUsers.cshtml"
  ],
+ "Set aside": [
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
  "Set the API base URL, a valid JWT access token, and an optional default department for timetable views.": [
   "Views/Portal/Dashboard.cshtml"
  ],
@@ -11702,6 +11943,9 @@
  ],
  "Settings Related": [
   "Sidebar"
+ ],
+ "Settings and teachers": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Settings saved.": [
   "Controllers"
@@ -11952,6 +12196,9 @@
  "Similarity settings saved.": [
   "Controllers"
  ],
+ "Since the plan was made, {0} students joined {1} and {2} left it.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Single Sign-On": [
   "Sidebar",
   "Views/Portal/SsoSettings.cshtml",
@@ -12048,7 +12295,8 @@
   "Views/Portal/EventReplies.cshtml",
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/_AudienceLabel.cshtml",
-  "Views/Portal/_AudiencePicker.cshtml"
+  "Views/Portal/_AudiencePicker.cshtml",
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "Stage": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
@@ -12174,10 +12422,14 @@
   "Views/Portal/TimetableTeacher.cshtml",
   "Views/Portal/ViewQuizzes.cshtml",
   "Views/Portal/Absences.cshtml",
-  "Views/Portal/Excursions.cshtml"
+  "Views/Portal/Excursions.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Status updated for \"{0}\".": [
   "Controllers"
+ ],
+ "Stays in this class when you balance": [
+  "Views/Portal/_ClassBoardColumn.cshtml"
  ],
  "Stop following": [
   "Views/Portal/CourseCopy.cshtml"
@@ -12249,7 +12501,9 @@
   "Views/Portal/UserImport.cshtml",
   "Views/Portal/Absences.cshtml",
   "Views/Portal/Excursions.cshtml",
-  "Views/Portal/AiUse.cshtml"
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Student (Optional)": [
   "Views/Portal/Attendance.cshtml"
@@ -12375,10 +12629,14 @@
   "Views/Portal/Students.cshtml",
   "Views/Portal/_AudienceLabel.cshtml",
   "Views/Portal/_AudiencePicker.cshtml",
-  "Views/Shared/_Layout.cshtml"
+  "Views/Shared/_Layout.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Students add entries": [
   "Views/Portal/Activity.cshtml"
+ ],
+ "Students and parents may each name up to {0} friends; parents may also name students to keep their child apart from.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Students answer from 1 (very low) to 5 (great), can add a note and can ask to talk to someone. Low answers wait on the pastoral page for someone on the team.": [
   "Views/Portal/PastoralSetup.cshtml"
@@ -12471,6 +12729,9 @@
  "Students upload a file that you mark by hand.": [
   "wwwroot/js/quiz-editor.js"
  ],
+ "Students who are now in": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Students who earn it can download a certificate": [
   "Views/Portal/Badges.cshtml"
  ],
@@ -12494,6 +12755,9 @@
  ],
  "Students' results": [
   "Views/Portal/Activity.cshtml"
+ ],
+ "Students, parents and teachers then see the class. The students' present courses do not change.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Study Plan": [
   "Sidebar"
@@ -12688,12 +12952,16 @@
  "Support Tickets": [
   "Views/Portal/Helpdesk.cshtml"
  ],
+ "Support plan": [
+  "Views/Portal/_ClassBoardColumn.cshtml"
+ ],
  "Support plan not found.": [
   "Controllers"
  ],
  "Support plans": [
   "Views/Portal/Pastoral.cshtml",
-  "Views/Portal/PastoralStudent.cshtml"
+  "Views/Portal/PastoralStudent.cshtml",
+  "Views/Portal/_ClassBoardColumn.cshtml"
  ],
  "Support plans are written by the wellbeing team and admins.": [
   "Controllers"
@@ -12815,7 +13083,8 @@
   "Views/Portal/PastoralSetup.cshtml",
   "Views/Portal/TimetableAdmin.cshtml",
   "Views/Portal/TimetableStudent.cshtml",
-  "Views/Portal/AiUse.cshtml"
+  "Views/Portal/AiUse.cshtml",
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Teacher Timetable": [
   "Sidebar",
@@ -12847,6 +13116,12 @@
  ],
  "Teams: required · Zoom: “me”": [
   "Views/Portal/LiveClassSettings.cshtml"
+ ],
+ "Tell each family their class": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Tell the families": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Tell the team when a student has": [
   "Views/Portal/PastoralSetup.cshtml"
@@ -13000,6 +13275,12 @@
  ],
  "That answer is not part of the poll.": [
   "Views/Portal/Polls.cshtml"
+ ],
+ "That could not be saved.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "That could not be saved. Reload the page and try again.": [
+  "wwwroot/js/class-builder.js"
  ],
  "That did not work.": [
   "Controllers"
@@ -13217,6 +13498,15 @@
  ],
  "The class could not be opened.": [
   "Controllers"
+ ],
+ "The classes": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "The classes are balanced.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "The classes are published.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "The closing time has passed: choose a later one or none.": [
   "Views/Portal/Polls.cshtml"
@@ -13609,6 +13899,9 @@
  "The plan could not be saved.": [
   "Controllers/PortalController.LessonPlanner.cs"
  ],
+ "The plan is open for changes. Families do not see the classes until you publish them again.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "The plan's owner is reminded on this day.": [
   "Views/Portal/PastoralPlan.cshtml"
  ],
@@ -13758,14 +14051,23 @@
  "The same assignment": [
   "Views/Portal/SimilaritySettings.cshtml"
  ],
+ "The same level (new groups)": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "The same note is written for each student you choose.": [
   "Views/Portal/PastoralNote.cshtml"
  ],
  "The school has no houses yet.": [
   "Views/Portal/HousePoints.cshtml"
  ],
+ "The school is not asking for requests at the moment.": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "The school keeps a supply": [
   "Views/Portal/_MedicationFields.cshtml"
+ ],
+ "The school tries to keep friends together but cannot promise it.": [
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "The school's badges": [
   "Views/Portal/Badges.cshtml"
@@ -13823,6 +14125,9 @@
  ],
  "The student's teachers, the wellbeing team and the school's admins read every note that is not confidential.": [
   "Views/Portal/PastoralNote.cshtml"
+ ],
+ "The students are up to date.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "The students could not be put in the house.": [
   "Controllers"
@@ -13947,6 +14252,9 @@
  "The {0} was imported. Everything is hidden from students until you publish it.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Their names, with a comma between them.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Theme Settings": [
   "Sidebar",
   "Views/Portal/ThemeSettings.cshtml",
@@ -13955,11 +14263,17 @@
  "Theme updated.": [
   "Controllers"
  ],
+ "There are no classes with students in your departments.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "There are no draft questions to add.": [
   "Controllers"
  ],
  "There are no matching results for the current filter selection.": [
   "Views/Portal/Results.cshtml"
+ ],
+ "There are no open courses in this department.": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "There are no polls for you at the moment.": [
   "Views/Portal/Polls.cshtml"
@@ -13969,6 +14283,9 @@
  ],
  "There is an extra \"{0}\".": [
   "wwwroot/js/rich-editor.js"
+ ],
+ "There is no class plan with students you teach at the moment.": [
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "There is no group with room. Ask your teacher.": [
   "Views/Portal/MyGroups.cshtml"
@@ -14142,6 +14459,9 @@
  "This month": [
   "Views/Portal/AcademicCalendar.cshtml"
  ],
+ "This must be kept": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "This package is not available.": [
   "Controllers/PortalController.Scorm.cs"
  ],
@@ -14311,6 +14631,9 @@
  "Timetable Admin": [
   "Sidebar"
  ],
+ "Timetable clash detected.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "Timetable created successfully.": [
   "Controllers"
  ],
@@ -14402,6 +14725,10 @@
  ],
  "To students in a class": [
   "Views/Portal/HousePoints.cshtml"
+ ],
+ "Together": [
+  "Views/Portal/_ClassBoard.cshtml",
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Token": [
   "Views/Portal/ApiTokens.cshtml"
@@ -14641,6 +14968,9 @@
  "Type the maths in LaTeX, for example {0} or {1}:": [
   "wwwroot/js/rich-editor.js"
  ],
+ "Type the student's first and last name.": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "Type your full name to sign.": [
   "Views/Portal/FillForm.cshtml"
  ],
@@ -14791,6 +15121,9 @@
  ],
  "Update review": [
   "Views (inline expressions)"
+ ],
+ "Update the plan": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Updated": [
   "Views/Portal/CourseMaterial.cshtml"
@@ -15257,6 +15590,9 @@
  "When and how it is given": [
   "Views/Portal/_MedicationFields.cshtml"
  ],
+ "When next year's courses are ready, choose a class and its courses: all its students are enrolled, with the usual checks (seats, prerequisites, timetable clashes).": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "When students can hand in": [
   "Views/Portal/AssignmentOptions.cshtml"
  ],
@@ -15296,6 +15632,9 @@
  "Which settings": [
   "Views/Portal/LiveClassSettings.cshtml",
   "Views/Portal/SimilaritySettings.cshtml"
+ ],
+ "Which student is “{0}”?": [
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "Which students": [
   "Views/Portal/AtRiskCourse.cshtml"
@@ -15352,6 +15691,9 @@
   "Views/Portal/MessageSafeguarding.cshtml",
   "Views/Portal/MedicalRecords.cshtml"
  ],
+ "Why (for the admins)": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "Why (shown after answering, optional)": [
   "Views/Portal/_VideoExtras.cshtml"
  ],
@@ -15383,6 +15725,9 @@
  "Wikis, glossaries, databases and lessons aren't copied yet. Make the activity again in the new course.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "Wishes are met when the classes allow it. Tick Must for those that have to be kept, and Set aside for those you will not use. Families never see what becomes of a request.": [
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
  "With rubrics, submission and grading settings. Students' work and grades stay behind.": [
   "Views/Portal/CourseCopy.cshtml"
  ],
@@ -15391,6 +15736,10 @@
  ],
  "With their questions, and the course's own question banks they draw from.": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Without a class": [
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/_ClassBoardColumn.cshtml"
  ],
  "Word limit (optional)": [
   "Views/Portal/_QuizQuestionEditor.cshtml"
@@ -15539,6 +15888,9 @@
  "You can change the answers until the form closes.": [
   "Views/Portal/FillForm.cshtml"
  ],
+ "You can name up to {0} friends until": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "You can only manage links of students in your assigned departments.": [
   "Controllers/PortalController.ParentLinks.cs"
  ],
@@ -15560,6 +15912,12 @@
  ],
  "You have": [
   "wwwroot/js/take-quiz.js"
+ ],
+ "You have already made a request about these two students.": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
+ "You have already named this student.": [
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "You have no course offerings.": [
   "Views (inline expressions)",
@@ -15673,6 +16031,9 @@
  "Your children's results, attendance, homework, timetable, fees and announcements are in the EduSphere app. Install it on your phone, type the server address your school gave you, and sign in with this username and password.": [
   "Views/Portal/Start.cshtml"
  ],
+ "Your class:": [
+  "Views/Portal/ClassRequests.cshtml"
+ ],
  "Your comment was not saved.": [
   "wwwroot/js/submission-page.js"
  ],
@@ -15699,6 +16060,9 @@
  ],
  "Your follow-up note is added.": [
   "Controllers"
+ ],
+ "Your friend's first and last name": [
+  "Views/Portal/ClassRequests.cshtml"
  ],
  "Your groups for group assignments and group discussions.": [
   "Views/Portal/MyGroups.cshtml"
@@ -15729,6 +16093,9 @@
  ],
  "Your place is saved.": [
   "wwwroot/js/scorm-page.js"
+ ],
+ "Your plans": [
+  "Views/Portal/ClassBuilder.cshtml"
  ],
  "Your points: {0} · your house: {1} (place {2})": [
   "Views/Portal/HousePoints.cshtml"
@@ -16246,6 +16613,12 @@
  "{0} already enrolled": [
   "Views/Portal/Enrollments.cshtml"
  ],
+ "{0} and {1} must be in the same class.": [
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
+ "{0} and {1} must not be in the same class.": [
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
  "{0} assignments": [
   "Views/Portal/Analytics.cshtml"
  ],
@@ -16279,6 +16652,9 @@
  "{0} enrolled": [
   "Views/Portal/Enrollments.cshtml"
  ],
+ "{0} enrolled, {1} waitlisted, {2} already enrolled, {3} skipped.": [
+  "Views/Portal/ClassBuilder.cshtml"
+ ],
  "{0} files · {1} MB": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
  ],
@@ -16297,11 +16673,17 @@
  "{0} has had {1} other message(s) reported.": [
   "Views/Portal/MessageReport.cshtml"
  ],
+ "{0} has more than {1} students.": [
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
  "{0} has no published modules yet.": [
   "Views/Portal/ModuleProgress.cshtml"
  ],
  "{0} high risk": [
   "Views/Portal/AtRiskCourse.cshtml"
+ ],
+ "{0} is in {1} without any of the friends they named.": [
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "{0} item(s)": [
   "Views/Portal/Activities.cshtml",
@@ -16459,6 +16841,13 @@
  "{0} student(s) sorted into houses.": [
   "Controllers"
  ],
+ "{0} students": [
+  "Views/Portal/ClassBuilder.cshtml",
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
+ "{0} students are without any of the friends they named": [
+  "Views/Portal/_ClassBoard.cshtml"
+ ],
  "{0} students in {1} {2}{3}": [
   "Views/Portal/OutcomeAttainment.cshtml"
  ],
@@ -16497,6 +16886,9 @@
  ],
  "{0} waitlisted": [
   "Views/Portal/Enrollments.cshtml"
+ ],
+ "{0} without a class": [
+  "Views/Portal/_ClassBoard.cshtml"
  ],
  "{0} {1}–{2} UTC · {3} {4}": [
   "Views/Portal/LiveClasses.cshtml"

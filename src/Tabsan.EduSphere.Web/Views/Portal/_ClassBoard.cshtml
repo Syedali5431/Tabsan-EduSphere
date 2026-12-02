@@ -1,0 +1,143 @@
+@* Plan M19.9: the class builder's board — how the classes compare, what is wrong, the classes and the requests. class-builder.js replaces it after each change. *@
+@using Tabsan.EduSphere.Application.Classes
+@model ClassPlanBoardDto
+@{
+    var draft = Model.Plan.Status == "Draft";
+    string SourceText(string s) => s switch { "Student" => T.Text("Student"), "Parent" => T.Text("Parent"), _ => T.Text("Staff") };
+    Microsoft.AspNetCore.Html.IHtmlContent Problem(ClassPlanProblemDto p) => p.Kind switch
+    {
+        "Full" => T.Format("{0} has more than {1} students.", p.ClassName ?? "", Model.MaxSize),
+        "Apart" => T.Format("{0} and {1} must not be in the same class.", p.Student ?? "", p.Other ?? ""),
+        "Together" => T.Format("{0} and {1} must be in the same class.", p.Student ?? "", p.Other ?? ""),
+        _ => T.Format("{0} is in {1} without any of the friends they named.", p.Student ?? "", p.ClassName ?? "")
+    };
+    var everyone = Model.WithoutClass.Concat(Model.Classes.SelectMany(c => c.Students)).OrderBy(s => s.Name).ThenBy(s => s.RegistrationNumber).ToList();
+    var labels = everyone.Select(s => s.Label).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(l => l).ToList();
+    var serious = Model.Problems.Where(p => p.Serious).ToList();
+    var wishes = Model.Problems.Where(p => !p.Serious).ToList();
+}
+
+<div class="d-flex flex-wrap gap-2 mb-2 small" data-class-totals>
+    <span class="badge text-bg-light border">@T.Format("{0} students", Model.Plan.Students)</span>
+    <span class="badge @(Model.WithoutClass.Count > 0 ? "text-bg-warning" : "text-bg-light border")">@T.Format("{0} without a class", Model.WithoutClass.Count)</span>
+    <span class="badge text-bg-light border">@T.Format("Friend requests met: {0} of {1}", Model.FriendWishesMet, Model.FriendWishes)</span>
+</div>
+@if (serious.Count > 0)
+{
+    <div class="alert alert-danger py-2 mb-2" data-class-problems>
+        <ul class="mb-0 ps-3">@foreach (var p in serious) { <li>@Problem(p)</li> }</ul>
+    </div>
+}
+@if (wishes.Count > 0)
+{
+    <details class="alert alert-warning py-2 mb-2">
+        <summary>@T.Format("{0} students are without any of the friends they named", wishes.Count)</summary>
+        <ul class="mb-0 mt-2 ps-3">@foreach (var p in wishes) { <li>@Problem(p)</li> }</ul>
+    </details>
+}
+
+<datalist id="class-labels">@foreach (var l in labels) { <option value="@l"></option> }</datalist>
+<div class="class-board mb-4">
+    @if (draft && (Model.WithoutClass.Count > 0 || Model.Classes.All(c => c.Students.Count == 0)))
+    {
+        @await Html.PartialAsync("_ClassBoardColumn", (Model, (PlannedClassDto?)null, Model.WithoutClass))
+    }
+    @foreach (var c in Model.Classes)
+    {
+        @await Html.PartialAsync("_ClassBoardColumn", (Model, (PlannedClassDto?)c, c.Students))
+    }
+</div>
+
+@if (draft || Model.Requests.Count > 0)
+{
+    <section class="card border-0 shadow-sm mb-4" data-class-requests>
+        <div class="card-body">
+            <h3 class="h5">@T["Requests"]</h3>
+            <p class="small text-muted">@T["Wishes are met when the classes allow it. Tick Must for those that have to be kept, and Set aside for those you will not use. Families never see what becomes of a request."]</p>
+            @if (Model.Requests.Count == 0)
+            {
+                <p class="text-muted">@T["No requests yet."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead><tr>
+                            <th scope="col" class="text-nowrap">@T["Student"]</th><th scope="col" class="text-nowrap">@T["Request"]</th><th scope="col" class="text-nowrap">@T["Other student"]</th><th scope="col" class="text-nowrap">@T["From"]</th>
+                            <th scope="col" class="text-nowrap">@T["Must"]</th><th scope="col" class="text-nowrap">@T["Set aside"]</th><th scope="col" class="text-nowrap">@T["Now"]</th><th scope="col" class="text-nowrap"><span class="visually-hidden">@T["Remove"]</span></th>
+                        </tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.Requests)
+                            {
+                                <tr class="@(r.Declined ? "text-muted" : "")" data-class-request="@r.Id">
+                                    <th scope="row" class="fw-normal">@r.Student</th>
+                                    <td><span class="badge @(r.Kind == "Apart" ? "text-bg-danger" : "text-bg-primary")">@(r.Kind == "Apart" ? T["Apart"] : T["Together"])</span></td>
+                                    <td>
+                                        @if (r.OtherStudentProfileId is null && draft)
+                                        {
+                                            <label class="small text-danger d-block" for="other-@r.Id">@T.Format("Which student is “{0}”?", r.Other)</label>
+                                            <select id="other-@r.Id" class="form-select form-select-sm" data-request-other>
+                                                <option value="">@T["Choose…"]</option>
+                                                @foreach (var s in everyone.Where(s => s.StudentProfileId != r.StudentProfileId)) { <option value="@s.StudentProfileId">@s.Name (@s.RegistrationNumber)</option> }
+                                            </select>
+                                        }
+                                        else { @r.Other }
+                                        @if (r.Note is not null) { <span class="small text-muted d-block">@r.Note</span> }
+                                    </td>
+                                    <td>@r.By <span class="small text-muted d-block">@SourceText(r.Source)</span></td>
+                                    <td><input type="checkbox" class="form-check-input" data-request-must checked="@r.Must" disabled="@(!draft)" aria-label="@T["Must"]: @r.Student, @r.Other" /></td>
+                                    <td><input type="checkbox" class="form-check-input" data-request-declined checked="@r.Declined" disabled="@(!draft)" aria-label="@T["Set aside"]: @r.Student, @r.Other" /></td>
+                                    <td>@if (r.Met is { } met) { <span class="badge @(met ? "text-bg-success" : r.Must ? "text-bg-danger" : "text-bg-secondary")">@(met ? T["Met"] : T["Not met"])</span> } else { <span class="text-muted">—</span> }</td>
+                                    <td>
+                                        @if (draft)
+                                        {
+                                            <form method="post" asp-action="RemoveClassRequest">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@Model.Plan.Id" /><input type="hidden" name="requestId" value="@r.Id" /><input type="hidden" name="builder" value="true" />
+                                                <button class="btn btn-sm btn-outline-secondary">@T["Remove"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @if (draft)
+            {
+                <form method="post" asp-action="AddClassRequest" class="row g-2 align-items-end" data-add-class-request>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Plan.Id" /><input type="hidden" name="builder" value="true" />
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1" for="req-a">@T["Student"]</label>
+                        <select id="req-a" name="studentProfileId" class="form-select form-select-sm" required>
+                            <option value="">@T["Choose…"]</option>
+                            @foreach (var s in everyone) { <option value="@s.StudentProfileId">@s.Name (@s.RegistrationNumber)</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small mb-1" for="req-kind">@T["Request"]</label>
+                        <select id="req-kind" name="kind" class="form-select form-select-sm"><option value="Together">@T["Together"]</option><option value="Apart">@T["Apart"]</option></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1" for="req-b">@T["Other student"]</label>
+                        <select id="req-b" name="otherStudentProfileId" class="form-select form-select-sm" required>
+                            <option value="">@T["Choose…"]</option>
+                            @foreach (var s in everyone) { <option value="@s.StudentProfileId">@s.Name (@s.RegistrationNumber)</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small mb-1" for="req-note">@T["Note"]</label>
+                        <input id="req-note" name="note" maxlength="500" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-auto form-check ms-2 mb-1">
+                        <input type="checkbox" class="form-check-input" id="req-must" name="must" value="true" />
+                        <label class="form-check-label" for="req-must">@T["Must"]</label>
+                    </div>
+                    <div class="col-auto"><button class="btn btn-sm btn-outline-primary">@T["Add request"]</button></div>
+                </form>
+            }
+        </div>
+    </section>
+}

@@ -515,6 +515,13 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - **Lesson Planner** and the AI buttons need an AI provider; a free local model works (see the SuperAdmin Guide, 9.17).
 - The **AI Assistant** answers questions about using EduSphere from these guides; admins get the admin and teacher guides as well as the general ones.
 
+## Class Builder (Plan M19.9)
+
+- **Class Builder**: plan next year's classes for a year level of your departments. Create the plan (present class, the new classes' names, most students in a class, friends each family may name), open requests until a date, balance, change the classes by drag and drop, choose the teachers and publish.
+- **Must** = has to be kept; other requests are wishes; **Set aside** = not used. Names families typed that fit no student, or several, ask you which student is meant. Families never see the other students, other requests or what became of theirs.
+- Balancing looks at size, averages, support plans (not confidential ones), groups you set and friends. Lock a student (**Change** on the card) to keep them where they are.
+- Publishing tells each family its class; it does not promote students or change courses. Then **Enrol a class in its courses** enrols all its students at once (tick **Do not check for timetable clashes** while this year's courses still run).
+
 ## AI use (Plan M19.8)
 
 - **AI Use** shows the log of every use of AI in your departments: when, who, the feature (AI Assistant, quiz questions, rubric, lesson plan, rewriting), the course and item, the result (answered, refused, no answer) and tokens — never the questions or answers. Choose a course to see only its log and to set where its students may use the assistant, as its teacher does.

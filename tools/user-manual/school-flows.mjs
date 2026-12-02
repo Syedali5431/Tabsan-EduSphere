@@ -52,6 +52,9 @@ const ids = {};
   // The email summary (Plan M19.6): the signed stop link from the teacher's own preview.
   const preview = await get('tmsgul.maths', 'email-digest/preview');
   ids.stopLink = (preview?.html.match(/href="([^"]*email-summary\/stop[^"]*)"/) || [])[1]?.replace(/&amp;/g, '&').replace(/^https?:\/\/[^/]+/, '');
+  // The class builder (Plan M19.9): Gulberg's Class 9 for next year (class-published needs it published, the others a draft).
+  const plans = await get('demo.admin', 'class-plans') ?? [];
+  ids.classPlan = plans.find(c => c.name === 'Class 10 for 2027')?.id;
   console.log('ids', ids);
 }
 
@@ -171,6 +174,21 @@ const flows = [
   ]),
   flow('ai-admin', 'demo.admin', [
     { do: [go('/Portal/AiUse')], shot: 'ai-log', caption: 'The AI use log of an admin\'s departments: who used AI, where, when and how it went.' },
+  ]),
+  // The class builder (Plan M19.9).
+  flow('class-admin', 'demo.admin', [
+    { do: [go('/Portal/ClassBuilder')], shot: 'class-plans', caption: 'Class Builder: the plans, and a new plan for the students of one class.', full: true },
+    { do: [go(i => `/Portal/ClassBuilder/${i.classPlan}`), p => p.locator('.class-cards').evaluateAll(l => l.forEach(e => { e.style.maxHeight = 'none'; }))],
+      shot: 'class-board', caption: 'A plan: asking the families, balancing, and the classes to change by drag and drop.', full: true },
+  ]),
+  flow('class-teacher', 'tmsgul.maths', [
+    { do: [go('/Portal/ClassRequests')], shot: 'class-teacher', caption: 'A teacher asks for two students to be in different classes.' },
+  ]),
+  flow('class-student', 'tmsgul.c9s1', [
+    { do: [go('/Portal/ClassRequests')], shot: 'class-friends', caption: 'A student names friends to be in a class with.' },
+  ]),
+  flow('class-published', 'demo.admin', [
+    { do: [go(i => `/Portal/ClassBuilder/${i.classPlan}`), top('Enrol a class in its courses')], shot: 'class-enrol', caption: 'Published classes: enrolling a class in next year\'s courses.' },
   ]),
   flow('school-student', 'tmsgul.c9s1', [
     { do: [go('/Portal/CourseCatalog')], shot: 'catalogue', caption: 'The Course Catalogue: courses open for enrolment, and joining with a code.' },

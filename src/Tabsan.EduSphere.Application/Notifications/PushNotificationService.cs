@@ -38,7 +38,8 @@ public sealed class PushNotificationService : IPushNotificationService
         (NotificationType.StudentsAtRisk, "Students at risk", "/Portal/AtRisk"),
         (NotificationType.Bookings, "Interviews and appointments", "/Portal/Bookings"),
         (NotificationType.Health, "Health and sick bay", "/Portal/MedicalRecords"),
-        (NotificationType.Excursions, "Excursions", "/Portal/Excursions")
+        (NotificationType.Excursions, "Excursions", "/Portal/Excursions"),
+        (NotificationType.Classes, "Next year's classes", "/Portal/ClassRequests")
     ];
 
     /// <summary>The label people see for a kind of notification and the portal page it opens.</summary>

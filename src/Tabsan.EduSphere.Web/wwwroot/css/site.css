@@ -3161,3 +3161,16 @@ a.calendar-chip:hover {
 /* Plan M19.8: the assistant where a teacher turned it off. */
 [data-ai-blocked] .ai-chat-composer,
 [data-ai-blocked] .ai-chat-suggestions { opacity: .45; pointer-events: none; }
+
+/* Plan M19.9: the class builder's board. */
+.class-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .75rem; align-items: start; }
+.class-board[aria-busy], [data-class-board][aria-busy] { opacity: .6; }
+.class-column { background: var(--surface-3); border: 1px solid var(--surface-border-strong); border-radius: .75rem; padding: .75rem; min-height: 8rem; }
+.class-column-none { border-style: dashed; }
+.class-column-over { outline: 3px solid var(--bs-primary, #0d6efd); outline-offset: -1px; }
+.class-cards { display: flex; flex-direction: column; gap: .5rem; max-height: 40rem; overflow-y: auto; }
+.class-card { background: var(--surface-2); border: 1px solid var(--surface-border-strong); border-radius: .5rem; padding: .5rem .6rem; }
+.class-card[draggable="true"] { cursor: grab; }
+.class-card-dragged { opacity: .4; }
+.class-card-locked { border-inline-start: 4px solid var(--bs-primary, #0d6efd); }
+.class-courses { max-height: 24rem; overflow-y: auto; }

@@ -742,6 +742,9 @@ builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.AbsenceAlertWork
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Medical.IMedicalStore, Tabsan.EduSphere.Infrastructure.Medical.MedicalStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Medical.MedicalRecordService>();
 builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.MedicineExpiryWorker>();
+// Plan M19.9: the class builder (friendship and separation requests, balanced classes).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Classes.IClassPlanStore, Tabsan.EduSphere.Infrastructure.Classes.ClassPlanStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Classes.ClassPlanService>();
 // Plan M19.5: excursions (approval steps, consent and payment in one step, the roll with medical alerts).
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IExcursionStore, Tabsan.EduSphere.Infrastructure.Community.ExcursionStore>();
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.ExcursionService>();

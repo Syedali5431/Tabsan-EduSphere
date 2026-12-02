@@ -26,6 +26,8 @@ const strips = [
   ['polls', ['app-school-polls.png', 'app-polls.png', 'app-poll-results.png']],
   // The teacher's rule on the AI assistant: for one assignment, and for the whole course.
   ['ai-rules', ['app-ai-items.png', 'app-ai-course.png']],
+  // Next year's class: a student's friends, a parent's request, and the published class.
+  ['next-class', ['app-class-friends.png', 'app-class-parent.png', 'app-class-result.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

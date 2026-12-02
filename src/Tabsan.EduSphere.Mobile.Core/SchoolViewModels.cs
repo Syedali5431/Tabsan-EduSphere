@@ -83,6 +83,25 @@ public sealed class SchoolViewModel : PageViewModel
     public int PollsWaiting { get => _pollsWaiting; private set { if (Set(ref _pollsWaiting, value)) OnPropertyChanged(nameof(PollsButtonText)); } }
     public string PollsButtonText => PollsWaiting > 0 ? $"{AppText.Get("Polls")} ({PollsWaiting})" : AppText.Get("Polls");
 
+    private int _classPlans;
+    private int _classPlansWaiting;
+    /// <summary>Plan M19.9: the school asks for friends, or the class is known (the button is hidden otherwise).</summary>
+    public bool ShowsClasses { get => _classPlans > 0; }
+    public string ClassesButtonText => _classPlansWaiting > 0 ? $"{AppText.Get("NextYearsClass")} ({_classPlansWaiting})" : AppText.Get("NextYearsClass");
+
+    private async Task LoadClassPlansAsync()
+    {
+        if (_client.Session?.Role is not ("Student" or "Parent")) return;
+        try
+        {
+            var plans = await _client.GetFamilyClassPlansAsync();
+            (_classPlans, _classPlansWaiting) = (plans.Count, plans.Count(p => p.Waiting));
+        }
+        catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { (_classPlans, _classPlansWaiting) = (0, 0); }
+        OnPropertyChanged(nameof(ShowsClasses));
+        OnPropertyChanged(nameof(ClassesButtonText));
+    }
+
     /// <summary>News not opened yet.</summary>
     public int NewNews { get => _newNews; private set => Set(ref _newNews, value); }
     /// <summary>Open forms (or children) still to answer.</summary>
@@ -113,6 +132,7 @@ public sealed class SchoolViewModel : PageViewModel
         }
         try { PollsWaiting = (await _client.GetPollsAsync()).Count(p => p.Waiting); }
         catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { PollsWaiting = 0; }
+        await LoadClassPlansAsync();
         if (ShowsExcursions)
         {
             try { ExcursionsWaiting = (await _client.GetFamilyExcursionsAsync()).Count(x => x.Waiting); }

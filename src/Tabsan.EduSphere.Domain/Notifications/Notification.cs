@@ -51,7 +51,10 @@ public enum NotificationType
     Health = 14,
 
     /// <summary>Excursions: approval steps for staff, consent and payment requests and reminders for families.</summary>
-    Excursions = 15
+    Excursions = 15,
+
+    /// <summary>Classes: naming friends for next year's classes, and the class a student is in.</summary>
+    Classes = 16
 }
 
 /// <summary>

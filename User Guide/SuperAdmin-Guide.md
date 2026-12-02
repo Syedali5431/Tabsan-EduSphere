@@ -312,6 +312,12 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - **Excursion settings:** `Excursions:ApprovalSteps` — the steps in order, separated by semicolons (default `Head of department;Principal`; up to 5); `Excursions:AllowSameApprover` (false — one person may not decide two steps of the same trip; set true for a school with a single administrator); `Excursions:PaymentInstructions` — what families read about paying (for example the school's bank account). Approvers are the school's active Admins (the SuperAdmins when a school has none).
 - **Payments:** families pay by bank transfer (giving the reference) or at the office, and the office confirms; card payments need a payment provider, which is not built in yet.
 
+### 9.22 Class Builder (Plan M19.9, December 2026)
+
+- Menus **Class Builder** (Admin) and **Class Requests** (Faculty, Student) under the `sis` licence (`/api/v1/class-plans`); parents use the app. Admins plan the programmes of their departments; SuperAdmins those of their school (or every school). Up to 600 students and 20 classes in a plan.
+- Tables `class_plans`, `planned_classes`, `class_plan_students` and `class_requests` (migration `ClassPlans`). Requests may hold sensitive notes about children: they are deleted with the plan, and a plan can be deleted while it is a draft. Publishing, reopening and deleting are in the audit log (`ClassPlanPublished`, `ClassPlanReopened`, `ClassPlanDeleted`).
+- New notification type `Classes` (requests opened; a student's class).
+
 ### 9.21 AI use: rules and log (Plan M19.8, December 2026)
 
 - Menu **AI Use** (Admin, Faculty) under the `ai_chat` licence (`/api/v1/ai/courses/{id}/rules`, `/api/v1/ai/log`, `/api/v1/ai/allowed`). The API applies the rules: a student's question from a page where the assistant is off is refused before it reaches the AI provider. Teachers see their own courses, admins their departments, SuperAdmins their school (or every school).

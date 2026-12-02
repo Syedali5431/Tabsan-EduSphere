@@ -61,7 +61,7 @@ Positioning target after Plan M:
 | M15 | Course Copy & Templates | P1 | 1 dw | M7, M8 | ✅ M15.1 (Common Cartridge import/export, template sync and SCORM copy open) |
 | M16 | School News, Events & Online Forms (Schoolbox-style community) | P1 | 2 dw | M12 | ✅ M16.1–M16.3 (image upload, comments on news and event reminders open) |
 | M17 | Pastoral Care & Wellbeing (Schoolbox-style) | P1 | 2 dw | M16 | ✅ M17.1–M17.4 (points / house points, bulk notes from the app and a wellbeing trends report open) |
-| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 12 dw done, ~11 dw open | M18 | ✅ M19.1–M19.8 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries, polls, AI rules and log); M19.9–M19.14 open |
+| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 15 dw done, ~8 dw open | M18 | ✅ M19.1–M19.9 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries, polls, AI rules and log, class builder); M19.10–M19.14 open |
 
 **Totals:** P1 ≈ 20–24 dw · P2 ≈ 11 dw · P3/P4 ≈ 18–21 dw · Overall ≈ 9–12 months for 1 dev, ~5–6 months for 2.
 
@@ -1003,7 +1003,7 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 | **Excursion approval workflow and paying with consent** | ✅ | 🟡 | — | — | ✅ **M19.5** (card payments need a payment provider) |
 | Parent–teacher interviews, office hours | ✅ | ✅ | — | — | ✅ (M18) |
 | **Medical: conditions, allergies, medications, sick bay** | ✅ | — | — | — | ✅ **M19.4** |
-| **Class builder (next year's classes from friendships, balance)** | ✅ | — | — | — | ❌ |
+| **Class builder (next year's classes from friendships, balance)** | ✅ | — | — | — | ✅ **M19.9** |
 | Sport selection | ✅ | 🟡 (fixtures) | — | — | ❌ |
 | Bulk email/SMS to parent groups with templates | ✅ | ✅ | 🟡 | 🟡 | 🟡 (announcements, notifications, SMS provider; no saved templates) |
 | Room and equipment booking | ✅ | ✅ | — | — | 🟡 (rooms in the timetable; resources cannot be booked) |
@@ -1076,10 +1076,17 @@ Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school adminis
 - [x] Fixed: an assistant conversation could be read or continued by any signed-in person who had its id; now only by its owner.
 - New: tables `ai_rules`, `ai_uses` (migration `AiGovernance`); `/api/v1/ai/allowed`, `/api/v1/ai/courses/{id}/rules`, `/mine`, `/api/v1/ai/log`; menu `ai_use` (Admin, Faculty).
 
+### Stage M19.9 - Class builder for next year (SchoolBytes) ✅ (2026-12-02)
+- [x] **Class Builder** (admins): a plan for one year level's students, its classes, limits and teachers; students who join or leave are brought in or taken out.
+- [x] Requests: students and parents type friends' names (parents also students to keep apart from) without learning who is in the year; teachers ask about students they teach; wishes or "must"; set aside.
+- [x] Balancing: "must" requests, size, averages, support plans, groups and friends; repeatable; locked students stay.
+- [x] Drag and drop with a keyboard and phone alternative; problems shown on the board; publishing tells each family once; class lists (CSV); enrolling a class in its courses.
+- [x] App: School › Next year's class for students and parents.
+- New: tables `class_plans`, `planned_classes`, `class_plan_students`, `class_requests` (migration `ClassPlans`); `/api/v1/class-plans`; menus `class_builder` (Admin) and `class_requests` (Faculty, Student); notification type `Classes`.
+
 ### Remaining gaps (roadmap, in order of value to schools)
 | # | Feature | From | Effort | Notes |
 |---|---|---|---|---|
-| M19.9 | Class builder for next year (friendship and separation requests, balance, drag and drop) | SchoolBytes | 3 dw | |
 | M19.10 | Room and equipment booking with a timetable overlay | Schoolbox, SchoolBytes | 2 dw | Rooms already exist in the timetable |
 | M19.11 | Saved message templates and parent groups for bulk email/SMS | SchoolBytes | 1 dw | |
 | M19.12 | Extracurricular teams, fixtures and results; sport selection | Schoolbox, SchoolBytes | 3 dw | |

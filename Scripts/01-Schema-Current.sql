@@ -12683,6 +12683,157 @@ END;
 GO
 
 
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE TABLE [class_plans] (
+        [Id] uniqueidentifier NOT NULL,
+        [TenantId] uniqueidentifier NULL,
+        [DepartmentId] uniqueidentifier NOT NULL,
+        [ProgramId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(120) NOT NULL,
+        [Level] int NOT NULL,
+        [TargetLevel] int NOT NULL,
+        [MaxSize] int NOT NULL,
+        [FriendsEach] int NOT NULL,
+        [Status] tinyint NOT NULL,
+        [RequestsUntil] datetime2 NULL,
+        [PublishedAt] datetime2 NULL,
+        [CreatedByUserId] uniqueidentifier NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_class_plans] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE TABLE [class_plan_students] (
+        [Id] uniqueidentifier NOT NULL,
+        [PlanId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [ClassId] uniqueidentifier NULL,
+        [Locked] bit NOT NULL,
+        [Label] nvarchar(30) NULL,
+        [ToldClassId] uniqueidentifier NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_class_plan_students] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_class_plan_students_class_plans_PlanId] FOREIGN KEY ([PlanId]) REFERENCES [class_plans] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE TABLE [class_requests] (
+        [Id] uniqueidentifier NOT NULL,
+        [PlanId] uniqueidentifier NOT NULL,
+        [StudentProfileId] uniqueidentifier NOT NULL,
+        [OtherStudentProfileId] uniqueidentifier NULL,
+        [OtherName] nvarchar(120) NOT NULL,
+        [Kind] tinyint NOT NULL,
+        [Source] tinyint NOT NULL,
+        [ByUserId] uniqueidentifier NOT NULL,
+        [Note] nvarchar(500) NULL,
+        [Must] bit NOT NULL,
+        [Declined] bit NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_class_requests] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_class_requests_class_plans_PlanId] FOREIGN KEY ([PlanId]) REFERENCES [class_plans] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE TABLE [planned_classes] (
+        [Id] uniqueidentifier NOT NULL,
+        [PlanId] uniqueidentifier NOT NULL,
+        [Name] nvarchar(40) NOT NULL,
+        [TeacherUserId] uniqueidentifier NULL,
+        [Position] int NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        [RowVersion] rowversion NULL,
+        CONSTRAINT [PK_planned_classes] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_planned_classes_class_plans_PlanId] FOREIGN KEY ([PlanId]) REFERENCES [class_plans] ([Id]) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_class_plan_students_plan_student] ON [class_plan_students] ([PlanId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE INDEX [IX_class_plan_students_student] ON [class_plan_students] ([StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE INDEX [IX_class_plans_program_level] ON [class_plans] ([ProgramId], [Level]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE INDEX [IX_class_requests_plan_student] ON [class_requests] ([PlanId], [StudentProfileId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    CREATE INDEX [IX_planned_classes_plan] ON [planned_classes] ([PlanId]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202105418_ClassPlans'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202105418_ClassPlans', N'8.0.8');
+END;
+GO
+
+
 COMMIT;
 GO
 

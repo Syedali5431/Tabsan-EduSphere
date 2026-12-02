@@ -1929,6 +1929,40 @@ Tip: On pages that are not part of the course (such as the dashboard) the assist
 
 Tip: A new quiz follows its course: for a test, set the quiz to Off before students start.
 
+### Class Builder: next year's classes
+
+For: Admin (their departments); Faculty, Student, Parent (requests, and the published classes).
+
+In **Class Builder** an admin plans the classes of one year level: for example, the students who are in Class 9 now, divided into 10A and 10B for next year. (Classes can also be regrouped within the same level.)
+
+**Requests.** While requests are open, students name friends (**Class Requests** in the portal, or **School › Next year's class** in the app) and parents name friends for their child, or students to keep their child apart from, in the app. Families **type** the name: they are not shown who is in the year, whether the name was found, what others asked for or what became of a request. A name that fits one student is linked by itself; otherwise the admin chooses the student. Teachers ask for two students they teach to be together or apart in **Class Requests**.
+
+Every request is a **wish** unless it is marked **Must** (teachers and admins can). A request the admin ticks **Set aside** is not used.
+
+**Balance** puts the students into the classes: it keeps the requests marked Must, makes the classes alike in size, averages, support plans and groups, and puts as many friends together as it can. The same students and requests always give the same classes.
+
+Then change the classes by hand: **drag** a student to another class, or use **Change** on the card (also on a phone or with the keyboard). There you can also keep a student in the class when you balance again (a lock is shown), and give them a **group** to spread over the classes, such as Girls and Boys or a first language. EduSphere does not record gender, so groups are yours to set.
+
+The board shows what is wrong: in red, a request marked Must that is not met or a class with too many students; in yellow, students without any of the friends they named.
+
+After **Publish the classes**, students, parents and teachers see the class and its teacher. Use **Change the classes** to open the plan again: families do not see the classes until you publish again, and only those whose class changed are told.
+
+1. Open **Class Builder**. Under **New plan** choose the students' present class, type a name and the classes (10A, 10B), the most students in a class and how many friends each family may name. Click **Create plan**.
+2. Under **1. Ask the families** choose the last day and click **Open requests**.
+3. When the requests are in, tick **Must** or **Set aside** where needed and choose the student for names that were not found.
+4. Click **Balance**, then change the classes by hand.
+5. Under **Settings and teachers** choose each class's teacher, and click **Save**.
+6. Click **Publish the classes**.
+7. When next year's courses are ready, open the plan again, choose a class and its courses under **Enrol a class in its courses**, and click **Enrol the class**. While this year's courses still run, tick **Do not check for timetable clashes**.
+
+Tip: Publishing does not promote the students or change their courses. Promote them in **Student Lifecycle** as before.
+
+Tip: If students join or leave the class while you plan, the page says so: click **Update the plan**.
+
+Tip: **Download the lists (CSV)** gives the class lists for printing or other programs.
+
+Tip: Support plans marked confidential are not shown or counted.
+
 ### House points
 
 For: Admin (houses); Faculty (points); Student, Parent (see).
