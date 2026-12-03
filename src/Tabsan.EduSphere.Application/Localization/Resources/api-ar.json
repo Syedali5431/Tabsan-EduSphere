@@ -673,6 +673,7 @@
   "There is nothing to copy in what you chose.": "لا يوجد ما يُنسخ فيما اخترته.",
   "This API token is read-only.": "رمز API هذا للقراءة فقط.",
   "This activity is completed in its course tool or SCORM package, not by uploading here.": "يُنجز هذا النشاط في أداة المقرر أو حزمة SCORM الخاصة به، وليس بالرفع هنا.",
+  "The server is busy at the moment. Please try again.": "الخادم مشغول حالياً. يرجى المحاولة مرة أخرى.",
   "This already exists: the code or name is used by another entry.": "هذا موجود بالفعل: الرمز أو الاسم مستخدم في إدخال آخر.",
   "This answer is locked and cannot be changed.": "هذه الإجابة مقفلة ولا يمكن تغييرها.",
   "This assignment has already been removed.": "تمت إزالة هذا الواجب مسبقًا.",

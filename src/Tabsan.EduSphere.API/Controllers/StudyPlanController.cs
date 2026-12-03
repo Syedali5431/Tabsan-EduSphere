@@ -65,8 +65,8 @@ public class StudyPlanController : ControllerBase
     public async Task<IActionResult> AddCourse(Guid planId, [FromBody] Guid courseId, CancellationToken ct = default)
     {
         var request = new AddPlanCourseRequest(planId, courseId);
-        var plan = await _svc.AddCourseAsync(request, ct);
-        return Ok(plan);
+        try { return Ok(await _svc.AddCourseAsync(request, ct)); }
+        catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); } // prerequisites, credit load
     }
 
     /// <summary>Removes a course from a study plan.</summary>

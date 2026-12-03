@@ -243,10 +243,12 @@ await attempt('portfolios', async () => {
   await make(CLASSMATE, 'Science projects', 'Models and experiments from Class 9.', [{ kind: 'Reflection', title: 'Solar oven', body: '<p>We baked biscuits with the sun in four hours.</p>' }]);
 });
 await attempt('study plan', async () => {
-  if (items(await get(STUDENT, `study-plan/plans/${me}`)).length) return;
-  const plan = await post(STUDENT, 'study-plan/plan', { studentProfileId: me, plannedSemesterName: `Class 10, ${YEAR + 1}`, notes: 'I would like to keep the science subjects.' }); count('study plans');
-  const rec = await get(STUDENT, `study-plan/recommendations/${me}`);
-  for (const r of (rec.recommendations ?? rec.recommendedCourses ?? rec.courses ?? items(rec)).slice(0, 3)) await call(STUDENT, 'POST', `study-plan/plan/${plan.id}/course`, r.courseId ?? r.id).catch(() => null);
+  const had = items(await get(STUDENT, `study-plan/plans/${me}`))[0];
+  if (had?.courses?.length) return;
+  const plan = had ?? await post(STUDENT, 'study-plan/plan', { studentProfileId: me, plannedSemesterName: `Class 10, ${YEAR + 1}`, notes: 'I would like to keep the science subjects.' }); if (!had) count('study plans');
+  // Class 10 subjects that do not need Class 9 to be finished first.
+  const next = items(await get(ADMIN, 'course')).filter(c => /^TMS-GUL-(PHY|CSC|URD)10$/.test(c.code));
+  for (const c of next) await call(STUDENT, 'POST', `study-plan/plan/${plan.id}/course`, c.id).then(() => count('courses in the study plan')).catch(() => null);
   await post(TEACHER, `study-plan/plan/${plan.id}/advise`, { planId: plan.id, isEndorsed: true, advisorNotes: 'A good choice.' });
 });
 

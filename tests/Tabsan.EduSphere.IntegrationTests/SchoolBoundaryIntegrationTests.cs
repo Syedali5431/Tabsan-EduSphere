@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Tabsan.EduSphere.Domain.Academic;
 using Tabsan.EduSphere.Domain.Enums;
 using Tabsan.EduSphere.Domain.Identity;
+using Tabsan.EduSphere.Domain.Interfaces;
 using Tabsan.EduSphere.Domain.Lms;
 using Tabsan.EduSphere.Domain.StudyPlanner;
 using Tabsan.EduSphere.Domain.Tenancy;
@@ -133,6 +134,51 @@ public class SchoolBoundaryIntegrationTests(EduSphereWebFactory factory)
             Assert.Equal(own.Offering, (await answer.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("id").GetGuid());
         }
         Assert.Equal(HttpStatusCode.NoContent, (await Client(other, "Faculty", Guid.NewGuid()).GetAsync("api/v1/course/offerings/my/suggested")).StatusCode); // no course yet
+    }
+
+    /// <summary>A course added to a plan or rule, and an approval added to an application, that were saved before: the new row is added, not looked for.</summary>
+    [Fact]
+    public async Task StudyPlanCourse_IsAddedAndRemoved()
+    {
+        var (own, _) = await SeedAsync();
+        var student = Client(own, "Student", own.StudentUser);
+        var added = await student.PostAsJsonAsync($"api/v1/study-plan/plan/{own.Plan}/course", own.Course);
+        Assert.True(added.StatusCode == HttpStatusCode.OK, await added.Content.ReadAsStringAsync());
+        Assert.Contains($"{own.Course}", await student.GetStringAsync($"api/v1/study-plan/plan/{own.Plan}"));
+        Assert.Equal(HttpStatusCode.NoContent, (await student.DeleteAsync($"api/v1/study-plan/plan/{own.Plan}/course/{own.Course}")).StatusCode);
+        Assert.DoesNotContain($"{own.Course}", await student.GetStringAsync($"api/v1/study-plan/plan/{own.Plan}"));
+    }
+
+    [Fact]
+    public async Task DegreeRuleCourse_AndGraduationApproval_AreAddedToSavedOnes()
+    {
+        var (own, _) = await SeedAsync();
+        var rule = DegreeRule.Create(own.Program, 10, 5, 5, 2m);
+        var application = GraduationApplication.Create(own.Student, null);
+        application.Submit();
+        async Task In(Func<IServiceProvider, Task> work) { using var scope = factory.Services.CreateScope(); await work(scope.ServiceProvider); }
+        await In(async s => { var db = s.GetRequiredService<ApplicationDbContext>(); db.AddRange(rule, application); await db.SaveChangesAsync(); });
+        await In(async s =>
+        {
+            var rules = s.GetRequiredService<IDegreeAuditRepository>();
+            var saved = (await rules.GetRuleByIdAsync(rule.Id))!;
+            saved.AddRequiredCourse(own.Course);
+            rules.UpdateRule(saved);
+            await rules.SaveChangesAsync();
+        });
+        await In(async s =>
+        {
+            var applications = s.GetRequiredService<IGraduationRepository>();
+            var saved = (await applications.GetByIdAsync(application.Id))!;
+            saved.FacultyApprove(own.Teacher, "Fine");
+            applications.Update(saved);
+            await applications.SaveChangesAsync();
+        });
+        await In(async s =>
+        {
+            Assert.Equal(own.Course, Assert.Single((await s.GetRequiredService<IDegreeAuditRepository>().GetRuleByIdAsync(rule.Id))!.RequiredCourses).CourseId);
+            Assert.Single((await s.GetRequiredService<IGraduationRepository>().GetByIdAsync(application.Id))!.Approvals);
+        });
     }
 
     private static string Fill(string address, School s) => address.Replace("{tenant}", $"{s.Tenant}").Replace("{department}", $"{s.Department}").Replace("{program}", $"{s.Program}")

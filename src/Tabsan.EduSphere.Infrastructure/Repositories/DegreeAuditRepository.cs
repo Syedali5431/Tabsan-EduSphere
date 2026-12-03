@@ -62,7 +62,7 @@ public class DegreeAuditRepository : IDegreeAuditRepository
     public async Task AddRuleAsync(DegreeRule rule, CancellationToken ct = default)
         => await _db.DegreeRules.AddAsync(rule, ct);
 
-    public void UpdateRule(DegreeRule rule) => _db.DegreeRules.Update(rule);
+    public void UpdateRule(DegreeRule rule) => _db.UpdateWithNew(rule, rule.RequiredCourses);
 
     // ── Degree Audit Queries ─────────────────────────────────────────────────
 

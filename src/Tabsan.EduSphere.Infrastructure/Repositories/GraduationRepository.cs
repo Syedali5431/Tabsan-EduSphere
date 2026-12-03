@@ -193,7 +193,7 @@ public class GraduationRepository : IGraduationRepository
         => await _db.GraduationApplications.AddAsync(application, ct);
 
     public void Update(GraduationApplication application)
-        => _db.GraduationApplications.Update(application);
+        => _db.UpdateWithNew(application, application.Approvals);
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
         => _db.SaveChangesAsync(ct);
