@@ -57,6 +57,10 @@ public partial class PortalController : Controller
         [nameof(ViewQuizzes)] = "quizzes",
         // Plan M2 quiz engine pages
         [nameof(QuizBuilder)] = "quizzes",
+        // AI drafts for the builder (the API checks the AI licence and the role).
+        [nameof(DraftQuizQuestions)] = "quizzes",
+        [nameof(AddDraftQuestions)] = "quizzes",
+        [nameof(DiscardDraftQuestions)] = "quizzes",
         [nameof(QuestionBanks)] = "quizzes",
         [nameof(QuizGrading)] = "quizzes",
         [nameof(QuizStatistics)] = "quizzes",
@@ -65,6 +69,7 @@ public partial class PortalController : Controller
         [nameof(QuizReview)] = "quizzes",
         // Plan M3 grading workspace pages
         [nameof(GradingWorkspace)] = "assignments",
+        [nameof(SaveStarterDocument)] = "assignments",
         [nameof(AssignmentSubmission)] = "assignments",
         // Plan M8: late policy & groups, assignment options, the student's groups and peer reviews.
         [nameof(AssignmentPolicies)] = "assignments",
@@ -76,11 +81,13 @@ public partial class PortalController : Controller
         [nameof(Prerequisites)] = "prerequisites",
         [nameof(Gradebook)] = "gradebook",
         [nameof(RubricManage)] = "rubric_manage",
+        [nameof(DraftRubric)] = "rubric_manage",
         [nameof(Analytics)] = "analytics",
         [nameof(AiChat)] = "ai_chat",
         [nameof(StudentLifecycle)] = "student_lifecycle",
         [nameof(Payments)] = "payments",
         [nameof(Enrollments)] = "enrollments",
+        [nameof(SetJoinCode)] = "enrollments",
         [nameof(ReportCenter)] = "report_center",
         [nameof(ReportPayments)] = "report_center",
         [nameof(ReportDegreeCertificate)] = "report_center",
@@ -123,7 +130,230 @@ public partial class PortalController : Controller
         [nameof(LiveClasses)] = "live_classes",
         [nameof(LiveSessionAttendance)] = "live_classes",
         [nameof(LiveClassSettings)] = "live_class_settings",
+        // The calendar and its private link.
+        [nameof(AcademicCalendar)] = "calendar",
+        [nameof(ResetCalendarFeed)] = "calendar",
+        [nameof(RemoveCalendarFeed)] = "calendar",
+        // Messages.
+        [nameof(Messages)] = "messages",
+        [nameof(MessageThread)] = "messages",
+        [nameof(ReplyMessage)] = "messages",
+        [nameof(ArchiveConversation)] = "messages",
+        [nameof(NewMessage)] = "messages",
+        [nameof(SendMessage)] = "messages",
+        [nameof(ReportMessage)] = "messages",
+        // Message safeguarding (the API allows only the school's admins).
+        [nameof(MessageSafeguarding)] = "message_safeguarding",
+        [nameof(MessageReport)] = "message_safeguarding",
+        [nameof(ReviewMessageReport)] = "message_safeguarding",
+        [nameof(LiftMessagingPause)] = "message_safeguarding",
+        [nameof(SaveMessagingSettings)] = "message_safeguarding",
+        // Students at risk and the report builder (staff; the API limits each person to their courses or departments).
+        [nameof(AtRisk)] = "at_risk",
+        [nameof(AtRiskCourse)] = "at_risk",
+        [nameof(AcknowledgeRisk)] = "at_risk",
+        [nameof(RefreshAtRisk)] = "at_risk",
+        [nameof(ReportBuilder)] = "report_builder",
+        [nameof(ReportBuilderEdit)] = "report_builder",
+        [nameof(SaveCustomReport)] = "report_builder",
+        [nameof(ReportBuilderRun)] = "report_builder",
+        [nameof(ExportCustomReport)] = "report_builder",
+        [nameof(CopyCustomReport)] = "report_builder",
+        [nameof(DeleteCustomReport)] = "report_builder",
+        // Badges, certificates and portfolios.
+        [nameof(Badges)] = "badges",
+        [nameof(CourseCatalog)] = "course_catalog",
+        [nameof(Bookings)] = "bookings",
+        [nameof(HousePoints)] = "house_points",
+        [nameof(Absences)] = "absences",
+        [nameof(ReviewAbsence)] = "absences",
+        [nameof(LessonPlanner)] = "lesson_planner",
+        [nameof(AiUse)] = "ai_use",
+        [nameof(ClassBuilder)] = "class_builder",
+        [nameof(CreateClassPlan)] = "class_builder",
+        [nameof(SaveClassPlan)] = "class_builder",
+        [nameof(DeleteClassPlan)] = "class_builder",
+        [nameof(SyncClassPlan)] = "class_builder",
+        [nameof(BalanceClassPlan)] = "class_builder",
+        [nameof(OpenClassRequests)] = "class_builder",
+        [nameof(CloseClassRequests)] = "class_builder",
+        [nameof(PublishClassPlan)] = "class_builder",
+        [nameof(ReopenClassPlan)] = "class_builder",
+        [nameof(PlaceClassStudent)] = "class_builder",
+        [nameof(SaveClassStudent)] = "class_builder",
+        [nameof(DecideClassRequest)] = "class_builder",
+        [nameof(EnrolPlannedClass)] = "class_builder",
+        [nameof(ExportClassPlan)] = "class_builder",
+        [nameof(ClassRequests)] = "class_requests",
+        [nameof(RoomBookings)] = "room_bookings",
+        [nameof(BookRoom)] = "room_bookings",
+        [nameof(CancelRoomBooking)] = "room_bookings",
+        [nameof(DecideRoomBooking)] = "room_bookings",
+        [nameof(SaveResource)] = "room_bookings",
+        [nameof(AddTimetableRooms)] = "room_bookings",
+        [nameof(MessageTools)] = "messages",
+        [nameof(SaveMessageTemplate)] = "messages",
+        [nameof(DeleteMessageTemplate)] = "messages",
+        [nameof(SaveMessageGroup)] = "messages",
+        [nameof(DeleteMessageGroup)] = "messages",
+        [nameof(Sports)] = "sports",
+        [nameof(SportsTeam)] = "sports",
+        [nameof(SaveTeam)] = "sports",
+        [nameof(AddTeamMembers)] = "sports",
+        [nameof(SaveTeamMember)] = "sports",
+        [nameof(SaveFixture)] = "sports",
+        [nameof(CancelFixture)] = "sports",
+        [nameof(RecordFixture)] = "sports",
+        [nameof(ReplyFixture)] = "sports",
+        [nameof(SportChoice)] = "sports",
+        [nameof(SaveSportChoice)] = "sports",
+        [nameof(DeleteSportChoice)] = "sports",
+        [nameof(OpenSportChoice)] = "sports",
+        [nameof(AllocateSports)] = "sports",
+        [nameof(GiveSport)] = "sports",
+        [nameof(PublishSportChoice)] = "sports",
+        [nameof(MakeSportTeams)] = "sports",
+        [nameof(ChooseSports)] = "sports",
+        [nameof(Notebook)] = "notebook",
+        [nameof(SaveNote)] = "notebook",
+        [nameof(DeleteNote)] = "notebook",
+        [nameof(NotebookPane)] = "notebook",
+        [nameof(ExportNotebook)] = "notebook",
+        [nameof(SignInCards)] = "sign_in_cards",
+        [nameof(OpenCardSignIn)] = "sign_in_cards",
+        [nameof(StopSignInCard)] = "sign_in_cards",
+        [nameof(MakeSignInCards)] = "sign_in_cards",
+        [nameof(SignInCodeNow)] = "sign_in_cards",
+        [nameof(SchoolReports)] = "school_reports",
+        [nameof(ReportRound)] = "school_reports",
+        [nameof(SaveReportRound)] = "school_reports",
+        [nameof(DeleteReportRound)] = "school_reports",
+        [nameof(OpenReportRound)] = "school_reports",
+        [nameof(RemindReportTeachers)] = "school_reports",
+        [nameof(ApproveReports)] = "school_reports",
+        [nameof(PublishReports)] = "school_reports",
+        [nameof(SetReportClassTeacher)] = "school_reports",
+        [nameof(HoldReport)] = "school_reports",
+        [nameof(ReportCourse)] = "school_reports",
+        [nameof(WriteReportCourse)] = "school_reports",
+        [nameof(DecideReportCourse)] = "school_reports",
+        [nameof(ReportClass)] = "school_reports",
+        [nameof(WriteReportClass)] = "school_reports",
+        [nameof(SaveReportPhrase)] = "school_reports",
+        [nameof(StudentReport)] = "school_reports",
+        [nameof(CorrectReport)] = "school_reports",
+        [nameof(DownloadReport)] = "school_reports",
+        [nameof(DownloadClassReports)] = "school_reports",
+        [nameof(SaveAiRules)] = "ai_use",
+        [nameof(MedicalRecords)] = "medical_records",
+        [nameof(SaveMedicalProfile)] = "medical_records",
+        [nameof(SaveMedicalCondition)] = "medical_records",
+        [nameof(RemoveMedicalCondition)] = "medical_records",
+        [nameof(SaveMedication)] = "medical_records",
+        [nameof(RemoveMedication)] = "medical_records",
+        [nameof(CheckMedicalEntry)] = "medical_records",
+        [nameof(RecordSickBayVisit)] = "medical_records",
+        [nameof(MedicalAlerts)] = "medical_alerts",
+        [nameof(Excursions)] = "excursions",
+        [nameof(SaveExcursion)] = "excursions",
+        [nameof(SubmitExcursion)] = "excursions",
+        [nameof(DecideExcursion)] = "excursions",
+        [nameof(CancelExcursion)] = "excursions",
+        [nameof(RemindExcursion)] = "excursions",
+        [nameof(RecordExcursionPayment)] = "excursions",
+        [nameof(MarkExcursionAttendance)] = "excursions",
+        [nameof(ExportExcursion)] = "excursions",
+        [nameof(DraftLessonPlan)] = "lesson_planner",
+        [nameof(SaveLessonPlan)] = "lesson_planner",
+        [nameof(DiscardLessonPlan)] = "lesson_planner",
+        [nameof(AwardHousePoints)] = "house_points",
+        [nameof(RemoveHousePoints)] = "house_points",
+        [nameof(SaveHouse)] = "house_points",
+        [nameof(AssignHouse)] = "house_points",
+        [nameof(SortHouses)] = "house_points",
+        [nameof(BookingSchedule)] = "bookings",
+        [nameof(SaveBookingSchedule)] = "bookings",
+        [nameof(AddBookingSlots)] = "bookings",
+        [nameof(RemoveBookingSlot)] = "bookings",
+        [nameof(DeleteBookingSchedule)] = "bookings",
+        [nameof(BookSlot)] = "bookings",
+        [nameof(CancelBooking)] = "bookings",
+        [nameof(CatalogEnroll)] = "course_catalog",
+        [nameof(JoinCourse)] = "course_catalog",
+        [nameof(SaveBadge)] = "badges",
+        [nameof(RetireBadge)] = "badges",
+        [nameof(AwardBadge)] = "badges",
+        [nameof(RevokeBadge)] = "badges",
+        [nameof(MyBadges)] = "my_badges",
+        [nameof(BadgeCertificate)] = "my_badges",
+        [nameof(Portfolios)] = "portfolio",
+        [nameof(CreatePortfolio)] = "portfolio",
+        [nameof(Portfolio)] = "portfolio",
+        [nameof(SavePortfolio)] = "portfolio",
+        [nameof(DeletePortfolio)] = "portfolio",
+        [nameof(AddPortfolioEntry)] = "portfolio",
+        [nameof(UpdatePortfolioEntry)] = "portfolio",
+        [nameof(RemovePortfolioEntry)] = "portfolio",
+        [nameof(MovePortfolioEntry)] = "portfolio",
         // Plan M13: SCORM packages are course content; the xAPI store is a system setting.
+        // School news, events and forms.
+        [nameof(News)] = "news",
+        [nameof(NewsPost)] = "news",
+        [nameof(EditNews)] = "news",
+        [nameof(SaveNews)] = "news",
+        [nameof(CommentOnNews)] = "news",
+        [nameof(RemoveNewsComment)] = "news",
+        [nameof(WithdrawNews)] = "news",
+        [nameof(SchoolEvents)] = "events",
+        [nameof(EditEvent)] = "events",
+        [nameof(SaveEvent)] = "events",
+        [nameof(ReplyEvent)] = "events",
+        [nameof(EventReplies)] = "events",
+        [nameof(CancelEvent)] = "events",
+        [nameof(SchoolForms)] = "forms",
+        [nameof(Polls)] = "polls",
+        [nameof(EditPoll)] = "polls",
+        [nameof(SavePoll)] = "polls",
+        [nameof(VotePoll)] = "polls",
+        [nameof(OpenPoll)] = "polls",
+        [nameof(DeletePoll)] = "polls",
+        [nameof(FillForm)] = "forms",
+        [nameof(SubmitForm)] = "forms",
+        [nameof(EditForm)] = "forms",
+        [nameof(SaveForm)] = "forms",
+        [nameof(OpenForm)] = "forms",
+        [nameof(FormResponses)] = "forms",
+        [nameof(RemindForm)] = "forms",
+        [nameof(ExportForm)] = "forms",
+        // Pastoral care (the overview itself is open to everyone signed in: it sends students to their wellbeing page,
+        // where pastoral notifications lead them).
+        [nameof(PastoralStudent)] = "pastoral",
+        [nameof(PastoralNote)] = "pastoral",
+        [nameof(SavePastoralNote)] = "pastoral",
+        [nameof(AddPastoralFollowUpNote)] = "pastoral",
+        [nameof(PastoralFollowUp)] = "pastoral",
+        [nameof(RemovePastoralNote)] = "pastoral",
+        [nameof(PastoralPlan)] = "pastoral",
+        [nameof(SavePastoralPlan)] = "pastoral",
+        [nameof(EndPastoralPlan)] = "pastoral",
+        [nameof(PastoralCheckInSeen)] = "pastoral",
+        [nameof(PastoralSetup)] = "pastoral",
+        [nameof(AddPastoralTeamMember)] = "pastoral",
+        [nameof(RemovePastoralTeamMember)] = "pastoral",
+        [nameof(SavePastoralSettings)] = "pastoral",
+        [nameof(SavePastoralCategory)] = "pastoral",
+        [nameof(Wellbeing)] = "wellbeing",
+        [nameof(WellbeingCheckIn)] = "wellbeing",
+        // Course copy and templates are course content work.
+        [nameof(CourseCopy)] = "lms_manage",
+        [nameof(CopyCourseContent)] = "lms_manage",
+        [nameof(ExportCourse)] = "lms_manage",
+        [nameof(ImportCourse)] = "lms_manage",
+        [nameof(SaveCourseTemplate)] = "lms_manage",
+        [nameof(RemoveCourseTemplate)] = "lms_manage",
+        [nameof(SyncTemplateFollowers)] = "lms_manage",
+        [nameof(SyncFromTemplate)] = "lms_manage",
+        [nameof(SetTemplateFollowing)] = "lms_manage",
         [nameof(UploadScormPackage)] = "lms_manage",
         [nameof(UpdateScormPackage)] = "lms_manage",
         [nameof(RemoveScormPackage)] = "lms_manage",
@@ -383,7 +613,67 @@ public partial class PortalController : Controller
             }
         }
 
+        if (await SuggestedStartAsync(context, action) is { } start)
+        {
+            context.Result = start;
+            return;
+        }
+
         await base.OnActionExecutionAsync(context, next);
+    }
+
+    /// <summary>
+    /// Pages that show one course, department or teacher and used to open empty until one was chosen. Opened without any choice
+    /// they start with the user's busiest course; as soon as something is in the address (also an emptied filter), that counts.
+    /// </summary>
+    private static readonly Dictionary<string, (bool StudentsToo, Func<SuggestedOfferingItem, bool, object> Route)> SuggestedStarts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [nameof(Assignments)] = (false, (s, all) => new { offeringId = s.Id, departmentId = s.DepartmentId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(Results)] = (false, (s, all) => new { offeringId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(EnterResults)] = (false, (s, all) => new { offeringId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(Announcements)] = (false, (s, _) => new { departmentId = s.DepartmentId }),
+        [nameof(Discussion)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(Gradebook)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(RubricManage)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(Quizzes)] = (false, (s, all) => new { offeringId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(LmsManage)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(CourseLms)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(Attendance)] = (false, (s, all) => new { offeringId = s.Id, departmentId = s.DepartmentId, courseId = s.CourseId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(EnterAttendance)] = (false, (s, all) => new { offeringId = s.Id, departmentId = s.DepartmentId, courseId = s.CourseId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(LiveClasses)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(Bookings)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(Badges)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(AiUse)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(OutcomeMastery)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(Enrollments)] = (false, (s, all) => new { departmentId = s.DepartmentId, semesterId = s.SemesterId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(GradingConfig)] = (false, (s, all) => new { institutionType = s.InstitutionType, departmentId = s.DepartmentId, courseId = s.CourseId, semesterId = s.SemesterId, subjectOfferingId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(ReportAttendance)] = (false, (s, _) => new { departmentId = s.DepartmentId, offeringId = s.Id }),
+        [nameof(ReportResults)] = (false, (s, _) => new { departmentId = s.DepartmentId, offeringId = s.Id }),
+        [nameof(ReportEnrollment)] = (false, (s, _) => new { departmentId = s.DepartmentId }),
+        [nameof(ReportSemesterResults)] = (false, (s, _) => new { departmentId = s.DepartmentId, semesterId = s.SemesterId }),
+        [nameof(ReportLowAttendance)] = (false, (s, _) => new { departmentId = s.DepartmentId }),
+        [nameof(CourseCopy)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(Activities)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(ModuleProgress)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(AssignmentPolicies)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(StudentLifecycle)] = (false, (s, all) => new { departmentId = s.DepartmentId, semester = ExtractFirstInteger(s.SemesterName) ?? 1, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(TimetableAdmin)] = (false, (s, all) => new { departmentId = s.DepartmentId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(TimetableStudent)] = (false, (s, all) => new { departmentId = s.DepartmentId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(TimetableTeacher)] = (false, (s, _) => new { departmentId = s.DepartmentId, tenantId = s.TenantId, campusId = s.CampusId, facultyUserId = s.FacultyUserId })
+    };
+
+    private async Task<IActionResult?> SuggestedStartAsync(ActionExecutingContext context, string? action)
+    {
+        var request = context.HttpContext.Request;
+        if (!HttpMethods.IsGet(request.Method) || request.Query.Count > 0 || context.RouteData.Values.ContainsKey("id") || action is null
+            || !SuggestedStarts.TryGetValue(action, out var page) || !_api.IsConnected() || _api.GetSessionIdentity() is not { } identity)
+            return null;
+        var staff = identity.IsFaculty || identity.IsAdmin || identity.IsSuperAdmin;
+        if (!staff && !(page.StudentsToo && identity.IsStudent)) return null;
+        if (identity.IsFaculty && !identity.IsAdmin && !identity.IsSuperAdmin && string.Equals(action, nameof(TimetableTeacher), StringComparison.OrdinalIgnoreCase)) return null; // their own
+        if ((identity.IsAdmin || identity.IsSuperAdmin) && string.Equals(action, nameof(Badges), StringComparison.OrdinalIgnoreCase)) return null; // the school's badges
+        return await _api.GetSuggestedOfferingAsync(context.HttpContext.RequestAborted) is { } suggested
+            ? RedirectToAction(action, page.Route(suggested, identity.IsSuperAdmin)) : null;
     }
 
     private bool ShouldBlockFinanceAcademicAction(string? actionName)
@@ -1023,8 +1313,8 @@ public partial class PortalController : Controller
             {
                 Id = o.Id,
                 Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                    ? $"{o.CourseTitle} ({o.SemesterName})"
-                    : $"{o.CourseCode} — {o.CourseTitle} ({o.SemesterName})"
+                    ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                    : $"{o.CourseCode} — {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
             }).ToList();
         }
 
@@ -1098,7 +1388,7 @@ public partial class PortalController : Controller
     // -- Dashboard / Connection ----------------------------------------------
 
     [HttpGet]
-    public IActionResult Dashboard()
+    public async Task<IActionResult> Dashboard(CancellationToken ct)
     {
         var identity = _api.GetSessionIdentity();
         if (identity?.IsSuperAdmin != true)
@@ -1113,7 +1403,16 @@ public partial class PortalController : Controller
         }
 
         ViewData["Title"] = "Dashboard";
-        var vm = _api.GetConnection();
+        var vm = new DashboardPageModel { Connection = _api.GetConnection() };
+        if (_api.IsConnected())
+        {
+            // The figures are a help, not the page: one that cannot be had is left out.
+            async Task<T?> Try<T>(Task<T?> load) where T : class { try { return await load; } catch (Exception) when (!ct.IsCancellationRequested) { return null; } }
+            var performance = Try(_api.GetPerformanceAnalyticsAsync(null, null, null, null, null, null, ct));
+            var attendance = Try(_api.GetAttendanceAnalyticsAsync(null, null, null, null, null, null, ct));
+            var payments = Try(_api.GetPaymentStatusAnalyticsAsync(null, null, null, null, null, null, ct));
+            (vm.Performance, vm.Attendance, vm.Payments) = (await performance, await attendance, await payments);
+        }
         return View(vm);
     }
 
@@ -1476,7 +1775,10 @@ public partial class PortalController : Controller
             }
 
             vm.Timetables = await _api.GetTimetablesByDepartmentAsync(vm.DepartmentId.Value, effectiveTenantId, effectiveCampusId, ct);
-            var activeTimetableId = vm.SelectedTimetableId ?? vm.Timetables.FirstOrDefault()?.Id;
+            // A student's own class (or semester) comes first.
+            var ownLevel = identity?.IsStudent == true ? (await _api.GetMyStudentProfileAsync(ct))?.CurrentSemesterNumber : null;
+            var activeTimetableId = vm.SelectedTimetableId
+                ?? vm.Timetables.OrderByDescending(t => t.SemesterNumber == ownLevel).ThenByDescending(t => t.IsPublished).FirstOrDefault()?.Id; // the list is ordered by class
             vm.SelectedTimetableId = activeTimetableId;
             if (activeTimetableId.HasValue)
             {
@@ -2406,12 +2708,13 @@ public partial class PortalController : Controller
     public async Task<IActionResult> Notifications(CancellationToken ct)
     {
         ViewData["Title"] = "Notifications";
-        var model = new NotificationsPageModel { IsConnected = _api.IsConnected() };
+        var model = new NotificationsPageModel { IsConnected = _api.IsConnected(), Message = TempData["PortalMessage"]?.ToString() };
         if (!model.IsConnected) return View(model);
         try
         {
             model.Notifications = await _api.GetNotificationsAsync(ct);
             model.UnreadCount   = await _api.GetUnreadNotificationCountAsync(ct);
+            model.Digest        = await LoadEmailDigestAsync(ct);
         }
         catch (Exception ex) { model.Message = ex.Message; }
         return View(model);
@@ -2863,6 +3166,11 @@ public partial class PortalController : Controller
     {
         if (_api.IsConnected())
         {
+            if (_api.GetSessionIdentity()?.IsSuperAdmin == true && (tenantId is null || campusId is null))
+            {
+                TempData["PortalMessage"] = "Choose the school and the campus at the top of the page first.";
+                return RedirectToAction(nameof(Departments), new { tenantId, campusId });
+            }
             try { await _api.CreateDepartmentAsync(name, code, institutionType, tenantId, campusId, ct); TempData["PortalMessage"] = $"Department '{name}' created."; }
             catch (Exception ex) { TempData["PortalMessage"] = $"Error: {ex.Message}"; }
         }
@@ -3540,8 +3848,8 @@ public partial class PortalController : Controller
                             {
                                 Id = o.Id,
                                 Name = string.IsNullOrWhiteSpace(o.FacultyName)
-                                    ? $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
-                                    : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName}) [{o.FacultyName}]"
+                                    ? $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
+                                    : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)} [{o.FacultyName}]"
                             })
                             .ToList();
 
@@ -3702,7 +4010,7 @@ public partial class PortalController : Controller
         [
             BuildInstitutionSection(1, "School Grading", 40m, 0m, 100m, profiles),
             BuildInstitutionSection(2, "College Grading", 40m, 0m, 100m, profiles),
-            BuildInstitutionSection(3, "University Grading", 2m, 0m, 4m, profiles)
+            BuildInstitutionSection(0, "University Grading", 2m, 0m, 4m, profiles)
         ];
     }
 
@@ -3834,20 +4142,23 @@ public partial class PortalController : Controller
                 {
                     model.Assignments = await _api.GetAssignmentsByOfferingAsync(offeringId.Value, false, model.SelectedTenantId, model.SelectedCampusId, ct);
                 }
-                else if (!string.IsNullOrWhiteSpace(semesterName))
+                else
                 {
-                    var assignmentBatches = await Task.WhenAll(
-                        model.CourseOfferings.Select(o => _api.GetAssignmentsByOfferingAsync(o.Id, false, model.SelectedTenantId, model.SelectedCampusId, ct)));
+                    // Without a chosen course: the work of all their courses, what is due next first.
+                    var assignmentBatches = await Task.WhenAll(model.CourseOfferings.Select(async o =>
+                    {
+                        var work = await _api.GetAssignmentsByOfferingAsync(o.Id, false, model.SelectedTenantId, model.SelectedCampusId, ct);
+                        foreach (var a in work) a.CourseOfferingTitle = o.Name;
+                        return work;
+                    }));
 
                     model.Assignments = assignmentBatches
                         .SelectMany(a => a)
                         .GroupBy(a => a.Id)
                         .Select(g => g.First())
+                        .OrderBy(a => a.DueDate is null || a.DueDate < DateTime.UtcNow)
+                        .ThenBy(a => a.DueDate is { } due ? Math.Abs((due - DateTime.UtcNow).Ticks) : 0)
                         .ToList();
-                }
-                else
-                {
-                    model.Assignments = await _api.GetMyAssignmentsAsync(ct);
                 }
 
                 var mySubmissions = await _api.GetMyAssignmentSubmissionsAsync(ct);
@@ -3895,6 +4206,9 @@ public partial class PortalController : Controller
 
                 model.SemesterOptions = BuildSemesterOptions(model.CourseOfferings);
             }
+
+            if (offeringId is { } chosen && model.CourseOfferings.FirstOrDefault(o => o.Id == chosen)?.Name is { } chosenName)
+                foreach (var a in model.Assignments.Where(a => string.IsNullOrEmpty(a.CourseOfferingTitle))) a.CourseOfferingTitle = chosenName;
         }
         catch (Exception ex) { model.Message = ex.Message; }
         return View(model);
@@ -4073,8 +4387,8 @@ public partial class PortalController : Controller
                     {
                         Id = o.Id,
                         Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                            ? $"{o.CourseTitle} ({o.SemesterName})"
-                            : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
+                            ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                            : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
                     })
                     .ToList();
 
@@ -4168,7 +4482,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -4183,7 +4496,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch,
@@ -4202,7 +4514,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -4217,7 +4528,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch,
@@ -4235,7 +4545,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -4260,7 +4569,6 @@ public partial class PortalController : Controller
             SelectedCourseId = courseId,
             SelectedSubjectOfferingId = subjectOfferingId,
             SelectedExamType = examType,
-            SelectedAssessmentComponent = assessmentComponent,
             SelectedStudentId = studentId,
             SelectedSection = section,
             SelectedBatch = batch,
@@ -4424,8 +4732,8 @@ public partial class PortalController : Controller
                     {
                         Id = o.Id,
                         Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                            ? $"{o.CourseTitle} ({o.SemesterName})"
-                            : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
+                            ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                            : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
                     })
                     .ToList();
 
@@ -4530,6 +4838,18 @@ public partial class PortalController : Controller
 
                 var allOfferings = await _api.GetCourseOfferingsAsync(model.SelectedDepartmentId, effectiveTenantId, effectiveCampusId, null, ct);
 
+                // A subject belongs to one department and course: chosen on its own, it fills in both.
+                model.SelectedOfferingId = model.SelectedSubjectOfferingId ?? model.SelectedOfferingId;
+                if (allOfferings.FirstOrDefault(o => o.Id == model.SelectedOfferingId) is { } chosen)
+                {
+                    model.SelectedCourseId ??= chosen.CourseId;
+                    if (!model.SelectedDepartmentId.HasValue && model.Departments.Any(d => d.Id == chosen.DepartmentId))
+                    {
+                        model.SelectedDepartmentId = chosen.DepartmentId;
+                        allOfferings = allOfferings.Where(o => o.DepartmentId == chosen.DepartmentId).ToList();
+                    }
+                }
+
                 model.Courses = allOfferings
                     .GroupBy(o => o.CourseId)
                     .Select(g => g.First())
@@ -4568,6 +4888,10 @@ public partial class PortalController : Controller
                     ? courseFilteredOfferings.Where(o => string.Equals(o.SemesterName, model.SelectedSemesterName, StringComparison.OrdinalIgnoreCase)).ToList()
                     : courseFilteredOfferings;
 
+                // The subject of another course is let go; a course with one subject has nothing to choose.
+                if (model.SelectedCourseId.HasValue && semesterFilteredOfferings.All(o => o.Id != model.SelectedOfferingId))
+                    model.SelectedSubjectOfferingId = model.SelectedOfferingId = semesterFilteredOfferings.Count == 1 ? semesterFilteredOfferings[0].Id : null;
+
                 model.Subjects = semesterFilteredOfferings
                     .OrderBy(o => o.CourseCode)
                     .ThenBy(o => o.CourseTitle)
@@ -4597,8 +4921,8 @@ public partial class PortalController : Controller
                     {
                         Id = o.Id,
                         Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                            ? $"{o.CourseTitle} ({o.SemesterName})"
-                            : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
+                            ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                            : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
                     })
                     .ToList();
 
@@ -4610,17 +4934,14 @@ public partial class PortalController : Controller
                         : model.Message;
                 }
 
+                // Only the exam types the school set up in Result Calculation can be saved.
+                if (model.SelectedOfferingId is { } typesOf && await _api.GetResultTypesAsync(typesOf, ct) is { Count: > 0 } types)
+                    model.ExamTypeOptions = types.Select(t => new LookupItem { Id = Guid.Empty, Name = t }).ToList();
+
                 if (!string.IsNullOrWhiteSpace(model.SelectedExamType)
                     && !model.ExamTypeOptions.Any(x => string.Equals(x.Name, model.SelectedExamType, StringComparison.OrdinalIgnoreCase)))
                 {
                     model.SelectedExamType = null;
-                }
-
-                model.AssessmentComponentOptions = BuildAssessmentComponentOptions(model.SelectedExamType);
-                if (!string.IsNullOrWhiteSpace(model.SelectedAssessmentComponent)
-                    && !model.AssessmentComponentOptions.Any(x => string.Equals(x.Name, model.SelectedAssessmentComponent, StringComparison.OrdinalIgnoreCase)))
-                {
-                    model.SelectedAssessmentComponent = null;
                 }
 
                 if (model.SelectedOfferingId.HasValue)
@@ -5065,7 +5386,7 @@ public partial class PortalController : Controller
                 var roster = await _api.GetEnrollmentRosterAsync(offeringId.Value, effectiveTenantId, effectiveCampusId, ct);
                 rows = roster
                     .Take(2)
-                    .Select(r => (r.Id, r.StudentName))
+                    .Select(r => (r.StudentProfileId, r.StudentName))
                     .ToList();
             }
             catch
@@ -5235,7 +5556,7 @@ public partial class PortalController : Controller
             return RedirectWithContext();
         }
 
-        var rosterIds = roster.Select(r => r.Id).ToHashSet();
+        var rosterIds = roster.Select(r => r.StudentProfileId).ToHashSet();
         if (rosterIds.Count == 0)
         {
             TempData["PortalMessage"] = "No students found in the selected offering roster.";
@@ -5512,7 +5833,7 @@ public partial class PortalController : Controller
 
                     if (!TryNormalizeAttendanceStatus(statuses[i], out var normalizedStatus))
                     {
-                        TempData["PortalMessage"] = "Invalid attendance status. Allowed values: Present or Absent.";
+                        TempData["PortalMessage"] = "Invalid attendance status. Allowed values: Present, Absent, Late or Excused.";
                         return RedirectToAction(ResolveAttendanceEntryAction(entryPoint), new { offeringId, tenantId, campusId, departmentId, courseId, studentId, semesterName });
                     }
 
@@ -5584,7 +5905,7 @@ public partial class PortalController : Controller
 
                 if (!TryNormalizeAttendanceStatus(newStatus, out var normalizedStatus))
                 {
-                    TempData["PortalMessage"] = "Invalid attendance status. Allowed values: Present or Absent.";
+                    TempData["PortalMessage"] = "Invalid attendance status. Allowed values: Present, Absent, Late or Excused.";
                     return RedirectToAction(ResolveAttendanceEntryAction(entryPoint), new { offeringId, tenantId, campusId, departmentId, courseId, studentId, semesterName });
                 }
 
@@ -5611,7 +5932,7 @@ public partial class PortalController : Controller
     private async Task<HashSet<Guid>> GetRosterIdsAsync(Guid offeringId, Guid? tenantId, Guid? campusId, CancellationToken ct)
     {
         var roster = await _api.GetEnrollmentRosterAsync(offeringId, tenantId, campusId, ct);
-        return roster.Select(r => r.Id).ToHashSet();
+        return roster.Select(r => r.StudentProfileId).ToHashSet();
     }
 
     private async Task<(bool Allowed, string Message)> ValidateAttendanceWriteScopeAsync(
@@ -5738,6 +6059,13 @@ public partial class PortalController : Controller
             return true;
         }
 
+        foreach (var other in new[] { "Late", "Excused" })
+        {
+            if (!string.Equals(input?.Trim(), other, StringComparison.OrdinalIgnoreCase)) continue;
+            normalizedStatus = other;
+            return true;
+        }
+
         normalizedStatus = string.Empty;
         return false;
     }
@@ -5769,19 +6097,6 @@ public partial class PortalController : Controller
             new LookupItem { Id = Guid.Empty, Name = "Internal" }
         };
 
-    private static List<LookupItem> BuildAssessmentComponentOptions(string? examType)
-    {
-        var options = string.Equals(examType, "Quiz", StringComparison.OrdinalIgnoreCase)
-            ? new[] { "Theory", "Internal" }
-            : string.Equals(examType, "Assignment", StringComparison.OrdinalIgnoreCase)
-                ? new[] { "Internal", "Practical" }
-                : new[] { "Theory", "Practical", "Internal" };
-
-        return options
-            .Select(x => new LookupItem { Id = Guid.Empty, Name = x })
-            .ToList();
-    }
-
     private static string ResolveResultsEntryAction(string? entryPoint)
         => string.Equals(entryPoint, nameof(EnterResults), StringComparison.OrdinalIgnoreCase)
             ? nameof(EnterResults)
@@ -5793,8 +6108,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? semesterName,
-        string? examType,
-        string? assessmentComponent,
         Guid? effectiveTenantId,
         Guid? effectiveCampusId,
         SessionIdentity? identity,
@@ -5806,10 +6119,9 @@ public partial class PortalController : Controller
         if (!effectiveTenantId.HasValue || !effectiveCampusId.HasValue)
             return (false, "Tenant and campus scope is required for result write operations.");
 
-        if (!departmentId.HasValue || !courseId.HasValue || !subjectOfferingId.HasValue
-            || string.IsNullOrWhiteSpace(examType) || string.IsNullOrWhiteSpace(assessmentComponent))
+        if (!departmentId.HasValue || !courseId.HasValue || !subjectOfferingId.HasValue)
         {
-            return (false, "Select department, course, subject, exam type, and assessment component before performing result write operations.");
+            return (false, "Select department, course and subject before performing result write operations.");
         }
 
         if (subjectOfferingId.Value != offeringId)
@@ -5840,7 +6152,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -5859,7 +6170,6 @@ public partial class PortalController : Controller
                 courseId,
                 subjectOfferingId,
                 examType,
-                assessmentComponent,
                 studentId,
                 section,
                 batch
@@ -5898,7 +6208,7 @@ public partial class PortalController : Controller
 
             foreach (var student in roster.OrderBy(x => x.StudentName, StringComparer.OrdinalIgnoreCase))
             {
-                builder.Append(EscapeCsvField(student.Id.ToString()));
+                builder.Append(EscapeCsvField(student.StudentProfileId.ToString()));
                 builder.Append(',');
                 builder.Append(EscapeCsvField(student.StudentName ?? string.Empty));
                 builder.Append(',');
@@ -5928,7 +6238,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -5947,7 +6256,6 @@ public partial class PortalController : Controller
                     courseId,
                     subjectOfferingId,
                     examType,
-                    assessmentComponent,
                     studentId,
                     section,
                     batch
@@ -5979,7 +6287,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -6033,7 +6340,6 @@ public partial class PortalController : Controller
                 courseId,
                 subjectOfferingId,
                 examType,
-                assessmentComponent,
                 studentId,
                 section,
                 batch
@@ -6085,8 +6391,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             semesterName,
-            examType,
-            assessmentComponent,
             effectiveTenantId,
             effectiveCampusId,
             sessionId,
@@ -6099,7 +6403,7 @@ public partial class PortalController : Controller
         }
 
         var roster = await _api.GetEnrollmentRosterAsync(offeringId.Value, effectiveTenantId, effectiveCampusId, ct);
-        var rosterById = roster.ToDictionary(x => x.Id, x => x.StudentName ?? string.Empty);
+        var rosterById = roster.ToDictionary(x => x.StudentProfileId, x => x.StudentName ?? string.Empty);
 
         var validationErrors = new List<string>();
         var parsedRows = new List<(int RowNumber, Guid StudentId, string ResultType, decimal MarksObtained, decimal MaxMarks)>();
@@ -6253,10 +6557,10 @@ public partial class PortalController : Controller
                     continue;
                 }
 
-                var duplicateKey = $"{parsedStudentId:D}|{resultTypeRaw}|{assessmentComponent}";
+                var duplicateKey = $"{parsedStudentId:D}|{resultTypeRaw}";
                 if (!seen.Add(duplicateKey))
                 {
-                    var reason = $"Row {rowNumber}: duplicate StudentId + ResultType + AssessmentComponent entry.";
+                    var reason = $"Row {rowNumber}: duplicate StudentId + ResultType entry.";
                     validationErrors.Add(reason);
                     reportRow.Outcome = "Skipped";
                     reportRow.Reason = reason;
@@ -6355,7 +6659,7 @@ public partial class PortalController : Controller
         Guid studentProfileId, Guid offeringId,
         string resultType, decimal marksObtained, decimal maxMarks,
         bool promote, Guid? tenantId, Guid? campusId,
-        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType, string? assessmentComponent,
+        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType,
         Guid? studentId, string? section, string? batch,
         string? entryPoint,
         CancellationToken ct)
@@ -6378,7 +6682,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6401,7 +6704,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6414,8 +6716,6 @@ public partial class PortalController : Controller
                     courseId,
                     subjectOfferingId,
                     semesterName,
-                    examType,
-                    assessmentComponent,
                     effectiveTenantId,
                     effectiveCampusId,
                     sessionId,
@@ -6440,14 +6740,13 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
                     });
                 }
 
-                var effectiveResultType = string.IsNullOrWhiteSpace(examType) ? resultType : examType;
+                var effectiveResultType = string.IsNullOrWhiteSpace(resultType) ? examType ?? string.Empty : resultType;
 
                 await _api.CreateResultAsync(studentProfileId, offeringId, effectiveResultType, marksObtained, maxMarks, effectiveTenantId, effectiveCampusId, ct);
                 _logger.LogInformation(
@@ -6462,6 +6761,7 @@ public partial class PortalController : Controller
                 // unchecked checkboxes send nothing, so promote defaults to false.
                 if (promote)
                     await _api.PromoteStudentAsync(studentProfileId, effectiveTenantId, effectiveCampusId, ct);
+                TempData["PortalMessage"] = "Result saved.";
             }
             catch (Exception ex) { TempData["PortalMessage"] = $"Error: {ex.Message}"; }
         }
@@ -6475,11 +6775,58 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
         });
+    }
+
+    /// <summary>Saves the marks typed into the class grid: one exam type, one maximum; students left empty are skipped.</summary>
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveClassResults(
+        Guid offeringId, string? examType, string? maxMarks, Dictionary<Guid, string?>? marks,
+        Guid? tenantId, Guid? campusId, Guid? departmentId, Guid? courseId, string? semesterName, CancellationToken ct)
+    {
+        IActionResult Back(string message, IEnumerable<string>? details = null)
+        {
+            TempData["PortalMessage"] = message;
+            if (details is not null) TempData["PortalMessageDetails"] = string.Join('\n', details.Take(20));
+            return RedirectToAction(nameof(EnterResults), new { offeringId, semesterName, tenantId, campusId, departmentId, courseId, subjectOfferingId = offeringId, examType });
+        }
+        static bool Number(string? text, out decimal value) => decimal.TryParse(text?.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+
+        if (!_api.IsConnected()) return RedirectToAction(nameof(Dashboard));
+        var identity = _api.GetSessionIdentity();
+        if (identity is null || identity.IsStudent) return Back("Students can only view their own results. Result write actions are not allowed.");
+        if (string.IsNullOrWhiteSpace(examType)) return Back("Choose an exam type to enter the marks of the whole class.");
+        if (!Number(maxMarks, out var max) || max <= 0) return Back("Max Marks must be above 0.");
+
+        var typed = (marks ?? new()).Where(m => !string.IsNullOrWhiteSpace(m.Value)).ToList();
+        if (typed.Count == 0) return Back("No marks were entered.");
+        if (typed.Any(m => !Number(m.Value, out var mark) || mark < 0 || mark > max))
+            return Back("Marks must be within valid range (0 <= Marks Obtained <= Max Marks, and Max Marks > 0).");
+
+        try
+        {
+            var tenant = identity.IsSuperAdmin ? tenantId : identity.TenantId;
+            var campus = identity.IsSuperAdmin ? campusId : identity.CampusId;
+            var scope = await ValidateResultWriteScopeAsync(offeringId, departmentId, courseId, offeringId, semesterName, tenant, campus, identity, ct);
+            if (!scope.Allowed) return Back(scope.Message);
+
+            var roster = (await _api.GetEnrollmentRosterAsync(offeringId, tenant, campus, ct)).ToDictionary(x => x.StudentProfileId, x => x.StudentName);
+            if (typed.Any(m => !roster.ContainsKey(m.Key))) return Back("The marks are of students outside this class.");
+
+            var (saved, problems) = (0, new List<string>());
+            foreach (var (student, text) in typed)
+            {
+                Number(text, out var mark);
+                try { await _api.CreateResultAsync(student, offeringId, examType, mark, max, tenant, campus, ct); saved++; }
+                catch (Exception ex) { problems.Add($"{roster[student]}: {ex.Message}"); }
+            }
+            _logger.LogInformation("Class results saved. offeringId={OfferingId}; saved={Saved}; refused={Refused}; actor={Actor}", offeringId, saved, problems.Count, identity.UserName);
+            return Back($"Results saved: {saved}.", problems.Count > 0 ? problems : null);
+        }
+        catch (Exception ex) { return Back($"Error: {ex.Message}"); }
     }
 
     // Standalone per-row Promote button in the Results table.
@@ -6488,7 +6835,7 @@ public partial class PortalController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> PromoteStudentFromResult(
         Guid studentProfileId, Guid? offeringId, Guid? tenantId, Guid? campusId,
-        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType, string? assessmentComponent,
+        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType,
         Guid? studentId, string? section, string? batch,
         string? entryPoint,
         CancellationToken ct)
@@ -6511,7 +6858,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6535,7 +6881,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
@@ -6546,7 +6891,7 @@ public partial class PortalController : Controller
     public async Task<IActionResult> CorrectResult(
         Guid studentProfileId, Guid offeringId, string resultType,
         decimal newMarksObtained, decimal newMaxMarks, string reason, Guid? tenantId, Guid? campusId,
-        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType, string? assessmentComponent,
+        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType,
         Guid? studentId, string? section, string? batch,
         string? entryPoint,
         CancellationToken ct)
@@ -6569,7 +6914,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6592,7 +6936,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6612,7 +6955,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6625,8 +6967,6 @@ public partial class PortalController : Controller
                     courseId,
                     subjectOfferingId,
                     semesterName,
-                    examType,
-                    assessmentComponent,
                     effectiveTenantId,
                     effectiveCampusId,
                     sessionId,
@@ -6651,7 +6991,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6679,7 +7018,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
@@ -6689,7 +7027,7 @@ public partial class PortalController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> PublishAllResults(
         Guid offeringId, Guid? tenantId, Guid? campusId,
-        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType, string? assessmentComponent,
+        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType,
         Guid? studentId, string? section, string? batch,
         string? entryPoint,
         CancellationToken ct)
@@ -6712,7 +7050,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6737,7 +7074,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6753,8 +7089,6 @@ public partial class PortalController : Controller
                     courseId,
                     subjectOfferingId,
                     semesterName,
-                    examType,
-                    assessmentComponent,
                     effectiveTenantId,
                     effectiveCampusId,
                     sessionId,
@@ -6778,7 +7112,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6804,7 +7137,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
@@ -6827,7 +7159,6 @@ public partial class PortalController : Controller
         Guid? subjectOfferingId,
         string? semesterName,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -6872,7 +7203,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
@@ -7812,7 +8142,8 @@ public partial class PortalController : Controller
         var model = new AiChatPageModel
         {
             IsConnected          = _api.IsConnected(),
-            ActiveConversationId = conversationId
+            ActiveConversationId = conversationId,
+            Message              = TempData["PortalMessage"]?.ToString()
         };
         if (!model.IsConnected) return View(model);
         try
@@ -7835,12 +8166,12 @@ public partial class PortalController : Controller
             var reply = await _api.SendChatMessageAsync(conversationId, message, ct);
             conversationId = reply?.ConversationId ?? conversationId;
         }
-        catch { /* errors handled gracefully — just reload */ }
+        catch (Exception ex) when (ex is not OperationCanceledException) { TempData["PortalMessage"] = ex.Message; }
         return RedirectToAction(nameof(AiChat), new { conversationId });
     }
 
     [HttpGet]
-    public async Task<IActionResult> AiChatWidgetState(Guid? conversationId, CancellationToken ct)
+    public async Task<IActionResult> AiChatWidgetState(Guid? conversationId, string? placeKind, Guid? placeId, CancellationToken ct)
     {
         if (!_api.IsConnected())
         {
@@ -7855,6 +8186,12 @@ public partial class PortalController : Controller
 
         try
         {
+            // Plan M19.8: whether the assistant is off here for this student (the API refuses the question anyway).
+            string? blocked = null;
+            var rule = await _api.SendV1Async(HttpMethod.Get, "ai/allowed" + (placeKind is not null && placeId is { } place ? $"?kind={Uri.EscapeDataString(placeKind)}&id={place}" : ""), null, ct);
+            if (rule.Ok && ReadJson<ViewComponents.AiNoticeViewComponent.Answer>(rule.Body) is { Allowed: false } off)
+                blocked = off.Why(HttpContext.RequestServices.GetRequiredService<Tabsan.EduSphere.Web.Localization.IPortalText>());
+
             var conversations = await _api.GetChatConversationsAsync(ct);
             var messages = conversationId.HasValue
                 ? await _api.GetChatMessagesAsync(conversationId.Value, ct)
@@ -7863,6 +8200,7 @@ public partial class PortalController : Controller
             return Json(new
             {
                 isConnected = true,
+                blocked,
                 activeConversationId = conversationId,
                 messages,
                 conversations = conversations
@@ -7890,7 +8228,7 @@ public partial class PortalController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> AiChatWidgetSend(Guid? conversationId, string message, CancellationToken ct)
+    public async Task<IActionResult> AiChatWidgetSend(Guid? conversationId, string message, string? placeKind, Guid? placeId, CancellationToken ct)
     {
         if (!_api.IsConnected())
             return Json(new { success = false, error = "Not connected." });
@@ -7900,7 +8238,7 @@ public partial class PortalController : Controller
 
         try
         {
-            var reply = await _api.SendChatMessageAsync(conversationId, message.Trim(), ct);
+            var reply = await _api.SendChatMessageAsync(conversationId, message.Trim(), ct, placeKind, placeId);
             if (reply is null)
                 return Json(new { success = false, error = "AI assistant is currently unavailable." });
 
@@ -8739,6 +9077,12 @@ public partial class PortalController : Controller
             }
 
             model.CanManage = model.IsEnrollmentActive && (model.IsAdminUser || User.IsInRole("Faculty"));
+            if (model.SelectedOfferingId is { } joinOffering)
+            {
+                var join = await _api.SendV1Async(HttpMethod.Get, $"courses/{joinOffering}/join-code", null, ct);
+                model.CanManageJoinCode = join.Ok;
+                if (join.Ok) model.JoinCode = System.Text.Json.JsonDocument.Parse(join.Body).RootElement.TryGetProperty("joinCode", out var jc) && jc.ValueKind == System.Text.Json.JsonValueKind.String ? jc.GetString() : null;
+            }
         }
         catch (Exception ex) when (IsApiConnectivityException(ex))
         {
@@ -9578,8 +9922,15 @@ public partial class PortalController : Controller
         {
             var students = await _api.GetStudentsAsync(null, ct);
             model.Students = students.Select(s => new LookupItem { Id = s.Id, Name = $"{s.FullName} ({s.RegistrationNumber})" }).ToList();
-            if (studentProfileId.HasValue)
-                model.Report = await _api.GetStudentTranscriptReportAsync(studentProfileId.Value, ct);
+            // Without a choice: a student of the busiest course, who has results to show.
+            if (studentProfileId is null && await _api.GetSuggestedOfferingAsync(ct) is { } course)
+            {
+                try { model.StudentProfileId = (await _api.GetGradebookAsync(course.Id, ct))?.Rows.FirstOrDefault()?.StudentProfileId; }
+                catch (Exception ex) when (ex is not OperationCanceledException) { } // then the first student
+            }
+            model.StudentProfileId ??= students.FirstOrDefault()?.Id;
+            if (model.StudentProfileId is { } chosen)
+                model.Report = await _api.GetStudentTranscriptReportAsync(chosen, ct);
         }
         catch (Exception ex) { model.Message = ex.Message; }
         return View(model);
@@ -9788,18 +10139,15 @@ public partial class PortalController : Controller
             model.Departments = FilterDepartmentsByInstitution(model.Departments, selectedInstitutionType);
             model.Courses = await _api.GetCoursesAsync(departmentId, ct);
 
-            if (year.HasValue || month.HasValue || semesterId.HasValue || departmentId.HasValue || courseId.HasValue || levelNumber.HasValue)
-            {
-                model.Report = await _api.GetPaymentSummaryReportAsync(
-                    year,
-                    month,
-                    semesterId,
-                    departmentId,
-                    courseId,
-                    levelNumber,
-                    selectedInstitutionType,
-                    ct);
-            }
+            model.Report = await _api.GetPaymentSummaryReportAsync(
+                year,
+                month,
+                semesterId,
+                departmentId,
+                courseId,
+                levelNumber,
+                selectedInstitutionType,
+                ct);
         }
         catch (Exception ex) { model.Message = ex.Message; }
 
@@ -10331,26 +10679,7 @@ public partial class PortalController : Controller
         return RedirectToAction(nameof(DashboardSettings));
     }
 
-    // -- Phase 12: Academic Calendar --------------------------------------------
-
-    [HttpGet]
-    public async Task<IActionResult> AcademicCalendar(Guid? semesterId, CancellationToken ct)
-    {
-        ViewData["Title"] = "Academic Calendar";
-        var model = new AcademicCalendarPageModel
-        {
-            IsConnected        = _api.IsConnected(),
-            SelectedSemesterId = semesterId
-        };
-        if (!model.IsConnected) return View(model);
-        try
-        {
-            model.Semesters = await _api.GetSemestersAsync(ct);
-            model.Deadlines = await _api.GetCalendarDeadlinesAsync(semesterId, ct);
-        }
-        catch (Exception ex) { model.Message = ex.Message; }
-        return View(model);
-    }
+    // -- Phase 12: Academic Calendar (the page is in PortalController.Calendar.cs) ---
 
     [HttpGet]
     public async Task<IActionResult> AcademicDeadlines(Guid? semesterId, CancellationToken ct)
@@ -10826,11 +11155,23 @@ public partial class PortalController : Controller
             if (offeringId.HasValue)
             {
                 model.Assignments = await _api.GetAssignmentsByOfferingAsync(offeringId.Value, ct);
+                // Without a chosen assignment: the first one that has a rubric.
+                if (assignmentId is null && !Request.Query.ContainsKey("assignmentId"))
+                    foreach (var a in model.Assignments.Take(10))
+                    {
+                        try { if (await _api.GetRubricByAssignmentAsync(a.Id, ct) is not null) { assignmentId = a.Id; break; } }
+                        catch (Exception ex) when (ex is not OperationCanceledException) { } // no rubric yet
+                    }
                 model.SelectedAssignment = assignmentId;
                 if (assignmentId.HasValue)
                 {
                     try { model.Rubric = await _api.GetRubricByAssignmentAsync(assignmentId.Value, ct); }
                     catch { /* no rubric yet — model.Rubric stays null */ }
+                    if (model.Rubric is null)
+                    {
+                        model.AiAvailable = await AiAvailableAsync(ct);
+                        model.AiDraft = AiRubricDraft(assignmentId.Value);
+                    }
                 }
             }
         }
@@ -10846,6 +11187,7 @@ public partial class PortalController : Controller
         try
         {
             await _api.CreateRubricAsync(request, ct);
+            HttpContext.Session.Remove(AiRubricDraftKey + request.AssignmentId);
             TempData["Message"] = "Rubric created.";
         }
         catch (Exception ex) { TempData["Message"] = "Error: " + ex.Message; }
@@ -12060,6 +12402,18 @@ public partial class PortalController : Controller
                 true,
                 ct);
 
+            // A student sees what belongs to their own courses (and what belongs to no course).
+            if (session?.IsStudent == true)
+            {
+                var mine = (await _api.GetMyEnrollmentsAsync(ct)).Select(e => e.CourseOfferingId).ToHashSet();
+                var myCourses = scopedOfferings.Where(o => mine.Contains(o.Id)).Select(o => o.CourseId).ToHashSet();
+                if (myCourses.Count > 0)
+                {
+                    materials = materials.Where(m => m.CourseId == Guid.Empty || myCourses.Contains(m.CourseId)).ToList();
+                    model.Courses = model.Courses.Where(c => myCourses.Contains(c.Id)).ToList();
+                }
+            }
+
             model.Materials = materials.Select(m => new CourseMaterialItem
             {
                 Id = m.Id,
@@ -12578,8 +12932,8 @@ public partial class PortalController : Controller
                     {
                         Id = o.Id,
                         Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                            ? $"{o.CourseTitle} ({o.SemesterName})"
-                            : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
+                            ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                            : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
                     })
                     .ToList();
 

@@ -192,6 +192,7 @@ public class MobileIntegrationTests
         var home = await teacher.GetFromJsonAsync<JsonElement>("api/v1/mobile/home");
         Assert.Equal(1, home.GetProperty("teacher").GetProperty("courses").GetInt32());
         Assert.Equal(1, home.GetProperty("teacher").GetProperty("classesToday").GetInt32());
+        Assert.Contains(home.GetProperty("due").EnumerateArray(), d => d.GetProperty("kind").GetString() == "Assignment" && d.GetProperty("id").GetGuid() == seed.AssignmentId);
         var course = await teacher.GetFromJsonAsync<JsonElement>($"api/v1/mobile/courses/{seed.OfferingId}");
         Assert.True(course.GetProperty("isTeacher").GetBoolean());
         Assert.Single((await teacher.GetFromJsonAsync<JsonElement>("api/v1/mobile/timetable")).EnumerateArray());

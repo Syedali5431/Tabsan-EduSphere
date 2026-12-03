@@ -149,12 +149,25 @@ public class EnrollmentService : IEnrollmentService
     /// Attempts enrollment with full Phase 15 rule checks (prerequisite validation + timetable clash detection).
     /// Returns a rich <see cref="EnrollmentAttemptResult"/> describing success or the specific rejection reason.
     /// </summary>
-    public async Task<EnrollmentAttemptResult> TryEnrollAsync(
+    public Task<EnrollmentAttemptResult> TryEnrollAsync(
         Guid studentProfileId,
         Guid courseOfferingId,
         bool overrideClash = false,
         string? overrideReason = null,
         CancellationToken ct = default)
+        => TryEnrollCoreAsync(studentProfileId, courseOfferingId, overrideClash, overrideReason, viaJoinCode: false, ct);
+
+    /// <inheritdoc />
+    public Task<EnrollmentAttemptResult> TryJoinWithCodeAsync(Guid studentProfileId, Guid courseOfferingId, CancellationToken ct = default)
+        => TryEnrollCoreAsync(studentProfileId, courseOfferingId, overrideClash: false, overrideReason: null, viaJoinCode: true, ct);
+
+    private async Task<EnrollmentAttemptResult> TryEnrollCoreAsync(
+        Guid studentProfileId,
+        Guid courseOfferingId,
+        bool overrideClash,
+        string? overrideReason,
+        bool viaJoinCode,
+        CancellationToken ct)
     {
         // 1. Load offering with navigations.
         var offering = await _courseRepo.GetOfferingByIdAsync(courseOfferingId, ct);
@@ -165,8 +178,8 @@ public class EnrollmentService : IEnrollmentService
         if (offering.Semester.IsClosed)
             return new EnrollmentAttemptResult(false, RejectionReason: "Semester is closed.");
 
-        // 3. Offering open guard.
-        if (!offering.IsOpen)
+        // 3. Offering open guard (a join code lets the teacher's students in while it is closed).
+        if (!offering.IsOpen && !viaJoinCode)
             return new EnrollmentAttemptResult(false, RejectionReason: "Enrollment is closed for this offering.");
 
         // 4. Duplicate enrollment guard.

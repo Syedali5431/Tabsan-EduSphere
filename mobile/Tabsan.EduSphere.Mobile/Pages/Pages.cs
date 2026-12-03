@@ -48,10 +48,31 @@ public sealed class SignInPage : ContentPage
 		confirmPassword.SetBinding(Entry.TextProperty, nameof(SignInViewModel.ConfirmPassword));
 		var confirmField = Ui.Field(confirmPassword);
 		confirmField.SetBinding(IsVisibleProperty, nameof(SignInViewModel.NeedsNewPassword));
+		// Demo installations only: after the shared demo username, choose the role to open (school admin, teacher, student, parent).
+		var demoRole = new Picker { Title = Ui.T("SignInAs"), AutomationId = "demorole" };
+		void ShowDemoRoles()
+		{
+			demoRole.ItemsSource = vm.DemoRoles.Select(r => $"{Ui.T("SignInAs")}: {Ui.RoleName(r)}").ToList();
+			demoRole.SelectedIndex = vm.DemoRoles.Count == 0 ? -1 : Math.Clamp(vm.DemoRoleIndex, 0, vm.DemoRoles.Count - 1);
+		}
+		demoRole.SelectedIndexChanged += (_, _) => { if (demoRole.SelectedIndex >= 0) vm.DemoRoleIndex = demoRole.SelectedIndex; };
+		var demoField = Ui.Field(demoRole);
+		demoField.SetBinding(IsVisibleProperty, nameof(SignInViewModel.IsDemo));
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SignInViewModel.DemoRoles)) ShowDemoRoles(); };
+		ShowDemoRoles();
 		var signIn = Ui.Primary(Ui.T("SignIn"));
 		signIn.AutomationId = "signin";
 		signIn.Margin = new Thickness(0, 6, 0, 0);
 		signIn.SetBinding(Button.CommandProperty, nameof(SignInViewModel.SignInCommand));
+
+		// Plan M19.14: students with a card type its code (the QR code opens the portal, which hands it to the app).
+		var card = Ui.Secondary(Ui.T("SignInWithCard"));
+		card.AutomationId = "signin-card";
+		card.Clicked += async (_, _) =>
+		{
+			var code = await DisplayPromptAsync(Ui.T("SignInWithCard"), Ui.T("CardCodeHint"), Ui.T("SignIn"), Ui.T("Cancel"), "XXXX-XXXX-XXXX", 20);
+			if (!string.IsNullOrWhiteSpace(code)) await vm.SignInWithCardAsync(code);
+		};
 
 		// The institution's single sign-on buttons, under an "or" line when there are any.
 		var or = Ui.Small(Ui.T("Or"));
@@ -82,13 +103,21 @@ public sealed class SignInPage : ContentPage
 		var server = Ui.Server(vm.Server, vm.CanChangeServer ? () => ChangeServer?.Invoke(this, EventArgs.Empty) : null);
 		server.Margin = new Thickness(0, 4, 0, 0);
 
+		// The server has no valid licence: said as soon as the app has connected.
+		var license = Ui.Body();
+		license.TextColor = Ui.Bad;
+		license.AutomationId = "license-message";
+		license.SetBinding(Label.TextProperty, nameof(SignInViewModel.LicenseMessage));
+		license.IsVisible = vm.LicenseMessage is not null;
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SignInViewModel.LicenseMessage)) license.IsVisible = vm.LicenseMessage is not null; };
+
 		var form = Ui.Card(new VerticalStackLayout
 		{
 			Spacing = 12,
 			Children =
 			{
-				Ui.Title(Ui.T("SignInTitle"), 20), Ui.Small(Ui.T("SignInHint")), Ui.Busy(), Ui.Status(vm), Ui.Notice(),
-				Ui.Field(username), Ui.Field(password), mfaField, newPasswordField, confirmField, signIn, or, providers, update, server
+				Ui.Title(Ui.T("SignInTitle"), 20), license, Ui.Small(Ui.T("SignInHint")), Ui.Busy(), Ui.Status(vm), Ui.Notice(),
+				Ui.Field(username), Ui.Field(password), demoField, mfaField, newPasswordField, confirmField, signIn, card, or, providers, update, server
 			}
 		}, padding: 20);
 		form.Margin = new Thickness(18, -48, 18, 0);
@@ -96,6 +125,9 @@ public sealed class SignInPage : ContentPage
 		Content = new ScrollView { Content = new VerticalStackLayout { Children = { header, form, Ui.Footer(label.AppVersion) } } };
 		Ui.ApplyDirection(this);
 	}
+
+	/// <summary>A code the portal handed to the app (the card's QR code was scanned with the phone's camera).</summary>
+	public Task SignInWithCardAsync(string code) => _vm.SignInWithCardAsync(code);
 
 	protected override async void OnAppearing()
 	{
@@ -255,7 +287,7 @@ public sealed class HomePage : ContentPage
 			{
 				var card = ChildCard(c);
 				var tap = new TapGestureRecognizer();
-				tap.Tapped += async (_, _) => await Navigation.PushAsync(new ChildPage(new ChildViewModel(_client), c));
+				tap.Tapped += async (_, _) => await Navigation.PushAsync(new ChildPage(new ChildViewModel(_client), c, _client));
 				card.GestureRecognizers.Add(tap);
 				_body.Add(card);
 			}
@@ -367,6 +399,354 @@ public sealed class TimetablePage : ContentPage
 	}
 }
 
+// ── calendar ──────────────────────────────────────────────────────────────────────────────────
+
+/// <summary>
+/// The next six weeks day by day: homework due (blue), quizzes closing (violet), live classes (green) and key dates (amber),
+/// with what is done or overdue; "Add to my phone's calendar" at the top.
+/// </summary>
+public sealed class CalendarPage : ContentPage
+{
+	public static readonly Color Violet = Color.FromArgb("#6D28D9");
+	private readonly CalendarViewModel _vm;
+
+	public CalendarPage(CalendarViewModel vm, Selection selection)
+	{
+		_vm = vm;
+		BindingContext = vm;
+		Title = Ui.T("Calendar");
+		var subscribe = Ui.Secondary(Ui.T("AddToPhoneCalendar"));
+		subscribe.AutomationId = "calendar-subscribe";
+		subscribe.Command = vm.SubscribeCommand;
+		var hint = Ui.Small(Ui.T("PhoneCalendarHint"));
+		var list = new CollectionView
+		{
+			ItemsSource = vm.Days,
+			Header = new VerticalStackLayout { Padding = new Thickness(16, 12, 16, 0), Spacing = 6, Children = { subscribe, hint } },
+			ItemTemplate = new DataTemplate(() =>
+			{
+				var day = Ui.Heading("");
+				day.Margin = new Thickness(0);
+				day.SetBinding(Label.TextProperty, nameof(CalendarDay.Day));
+				var today = Ui.Chip(Ui.T("Today"), Ui.Accent);
+				today.SetBinding(IsVisibleProperty, nameof(CalendarDay.IsToday));
+				var header = new HorizontalStackLayout { Spacing = 10, Margin = new Thickness(2, 18, 2, 4), Children = { day, today } };
+				var entries = new VerticalStackLayout { Spacing = 0 };
+				entries.SetBinding(BindableLayout.ItemsSourceProperty, nameof(CalendarDay.Entries));
+				BindableLayout.SetItemTemplate(entries, new DataTemplate(() =>
+				{
+					var time = Ui.Small();
+					time.FontFamily = "OpenSansSemibold";
+					time.HorizontalOptions = LayoutOptions.Start;
+					time.VerticalOptions = LayoutOptions.Center;
+					var what = Ui.Title();
+					var details = Ui.Small();
+					var chip = Ui.Chip("", Ui.Accent);
+					var chipText = (Label)chip.Content!;
+					var bar = new BoxView { WidthRequest = 4, CornerRadius = 2, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Fill };
+					var card = Ui.Card(Ui.Row(bar, Ui.Lines(time, what, details), chip), padding: 10);
+					card.BindingContextChanged += (_, _) =>
+					{
+						if (card.BindingContext is not CalendarEntry e) return;
+						var color = KindColor(e.Kind);
+						bar.Color = color;
+						time.Text = e.Time;
+						time.TextColor = color;
+						what.Text = e.What;
+						what.TextDecorations = e.Status == "Cancelled" ? TextDecorations.Strikethrough : TextDecorations.None;
+						details.Text = e.Details;
+						details.IsVisible = details.Text.Length > 0;
+						var status = e.StatusText;
+						chip.IsVisible = status is not null;
+						if (status is null) return;
+						var statusColor = e.Status switch { "Done" => Ui.Good, "Overdue" => Ui.Bad, _ => Ui.Warn };
+						chipText.Text = status;
+						chipText.TextColor = statusColor;
+						chip.BackgroundColor = statusColor.WithAlpha(0.13f);
+					};
+					return card;
+				}));
+				return new VerticalStackLayout { Padding = new Thickness(16, 0), Children = { header, entries } };
+			}),
+			EmptyView = new ContentView { Padding = 16, Content = Ui.Empty(Ui.T("NoCalendar"), vm) },
+			Footer = new ContentView { HeightRequest = 24 }
+		};
+		var refresh = new RefreshView { Content = list, Command = vm.LoadCommand };
+		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));
+		Content = Ui.ListLayout(vm, Ui.ScopeBar(selection), refresh);
+		Ui.ApplyDirection(this);
+	}
+
+	public static Color KindColor(string kind) => kind switch
+	{
+		"Assignment" => Ui.Sky,
+		"Quiz" => Violet,
+		"LiveClass" => Ui.Good,
+		_ => Ui.Warn
+	};
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		await _vm.LoadAsync();
+	}
+}
+
+// ── messages ──────────────────────────────────────────────────────────────────────────────────
+
+/// <summary>The inbox: newest conversation first, unread ones in bold with a count; New message at the top.</summary>
+public sealed class MessagesPage : ContentPage
+{
+	private readonly MessagesViewModel _vm;
+
+	public MessagesPage(MessagesViewModel vm, EduSphereClient client)
+	{
+		_vm = vm;
+		BindingContext = vm;
+		Title = Ui.T("Messages");
+		var write = Ui.Primary(Ui.T("NewMessage"));
+		write.AutomationId = "new-message";
+		write.Clicked += async (_, _) => await Navigation.PushAsync(new NewMessagePage(new NewMessageViewModel(client), client));
+		var list = new CollectionView
+		{
+			ItemsSource = vm.Items,
+			SelectionMode = SelectionMode.Single,
+			Header = new ContentView { Padding = new Thickness(16, 12, 16, 4), Content = write },
+			Footer = new ContentView { HeightRequest = 16 },
+			EmptyView = new ContentView { Padding = 16, Content = Ui.Empty(Ui.T("NoMessages"), vm) },
+			ItemTemplate = new DataTemplate(() =>
+			{
+				var subject = Ui.Title();
+				var people = Ui.Small();
+				var preview = Ui.Small();
+				preview.MaxLines = 2;
+				preview.LineBreakMode = LineBreakMode.TailTruncation;
+				var when = Ui.Small();
+				when.FontSize = 12;
+				var chip = Ui.Chip("", Ui.Accent);
+				var count = (Label)chip.Content!;
+				var card = Ui.Card(Ui.Row(null, Ui.Lines(subject, people, preview, when), chip), padding: 12);
+				card.BindingContextChanged += (_, _) =>
+				{
+					if (card.BindingContext is not ConversationSummary c) return;
+					subject.Text = c.Subject;
+					subject.FontFamily = c.HasUnread ? "OpenSansSemibold" : "OpenSansRegular";
+					people.Text = c.People;
+					preview.Text = c.Preview;
+					when.Text = Ui.Date(c.LastMessageAt);
+					chip.IsVisible = c.HasUnread;
+					count.Text = c.Unread.ToString();
+				};
+				return new ContentView { Padding = new Thickness(16, 0), Content = card };
+			})
+		};
+		list.SelectionChanged += async (_, e) =>
+		{
+			if (e.CurrentSelection.FirstOrDefault() is not ConversationSummary c) return;
+			list.SelectedItem = null;
+			await Navigation.PushAsync(new ConversationPage(new ConversationViewModel(client), c.Id));
+		};
+		var refresh = new RefreshView { Content = list, Command = vm.LoadCommand };
+		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));
+		Content = Ui.ListLayout(vm, new ContentView(), refresh);
+		Ui.ApplyDirection(this);
+	}
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		await _vm.LoadAsync();
+	}
+}
+
+/// <summary>A conversation: its people, the messages as bubbles (own ones on the end side) and the reply box.</summary>
+public sealed class ConversationPage : ContentPage
+{
+	private readonly ConversationViewModel _vm;
+	private readonly Guid _id;
+
+	public ConversationPage(ConversationViewModel vm, Guid id)
+	{
+		_vm = vm;
+		_id = id;
+		BindingContext = vm;
+		Title = Ui.T("Messages");
+		var subject = Ui.Title(size: 19);
+		subject.SetBinding(Label.TextProperty, nameof(ConversationViewModel.Subject));
+		var people = Ui.Small();
+		people.SetBinding(Label.TextProperty, nameof(ConversationViewModel.People));
+		var messages = new VerticalStackLayout { Spacing = 8 };
+		BindableLayout.SetItemsSource(messages, vm.Messages);
+		BindableLayout.SetItemTemplate(messages, new DataTemplate(() =>
+		{
+			var who = Ui.Small();
+			who.FontFamily = "OpenSansSemibold";
+			var when = Ui.Small();
+			when.FontSize = 12;
+			var body = Ui.Body();
+			var bubble = Ui.Card(new VerticalStackLayout { Spacing = 2, Children = { new HorizontalStackLayout { Spacing = 8, Children = { who, when } }, body } }, padding: 10);
+			bubble.MaximumWidthRequest = 520;
+			// Tapping someone else's message offers to report it to the school.
+			var tap = new TapGestureRecognizer();
+			tap.Tapped += async (_, _) =>
+			{
+				if (bubble.BindingContext is not ConversationMessageItem item || !item.CanReport) return;
+				var choices = ConversationViewModel.ReportReasons.Select(r => Ui.T(r.TextKey)).ToArray();
+				var picked = await DisplayActionSheet(Ui.T("ReportMessage"), Ui.T("Cancel"), null, choices);
+				var reason = ConversationViewModel.ReportReasons.FirstOrDefault(r => Ui.T(r.TextKey) == picked).Reason;
+				if (reason is null) return;
+				if (await _vm.ReportAsync(item, reason)) await DisplayAlert(Ui.T("ReportMessage"), Ui.T("ReportSent"), "OK");
+			};
+			bubble.GestureRecognizers.Add(tap);
+			bubble.BindingContextChanged += (_, _) =>
+			{
+				if (bubble.BindingContext is not ConversationMessageItem m) return;
+				who.Text = m.Who;
+				when.Text = Ui.Date(m.SentAt);
+				body.Text = m.Body;
+				body.FontAttributes = m.Removed ? FontAttributes.Italic : FontAttributes.None;
+				bubble.HorizontalOptions = m.Mine ? LayoutOptions.End : LayoutOptions.Start;
+				bubble.Margin = m.Mine ? new Thickness(48, 0, 0, 0) : new Thickness(0, 0, 48, 0);
+				bubble.BackgroundColor = m.Mine ? Ui.Accent.WithAlpha(0.12f) : null;
+			};
+			return bubble;
+		}));
+		var reply = new Editor { Placeholder = Ui.T("WriteReply"), AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 80, MaxLength = 4000 };
+		reply.SetBinding(Editor.TextProperty, nameof(ConversationViewModel.Reply));
+		var send = Ui.Primary(Ui.T("Send"));
+		send.AutomationId = "send-reply";
+		send.Command = vm.SendCommand;
+		var replyBox = Ui.Card(new VerticalStackLayout { Spacing = 10, Children = { Ui.Field(reply), send } }, padding: 14);
+		ToolbarItems.Add(new ToolbarItem { Text = Ui.T("Archive"), Command = vm.ArchiveCommand });
+		vm.Archived += async (_, _) => await Navigation.PopAsync();
+		var hint = Ui.Small(Ui.T("ReportHint"));
+		Content = Ui.Page(Title, vm, subject, people, messages, replyBox, hint).Content;
+		Ui.ApplyDirection(this);
+	}
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		await _vm.LoadAsync(_id);
+	}
+}
+
+/// <summary>A new message: find and tick people, then subject and text. Each student or parent gets their own conversation.</summary>
+public sealed class NewMessagePage : ContentPage
+{
+	private readonly NewMessageViewModel _vm;
+
+	public NewMessagePage(NewMessageViewModel vm, EduSphereClient client)
+	{
+		_vm = vm;
+		BindingContext = vm;
+		Title = Ui.T("NewMessage");
+		var search = new Entry { Placeholder = Ui.T("SearchPeople"), ReturnType = ReturnType.Search, AutomationId = "contact-search" };
+		search.SetBinding(Entry.TextProperty, nameof(NewMessageViewModel.Search));
+		search.ReturnCommand = vm.SearchCommand;
+		var hint = Ui.Small(Ui.T("OwnConversations"));
+		var chosen = Ui.Small();
+		chosen.SetBinding(Label.TextProperty, new Binding(nameof(NewMessageViewModel.SelectedCount), stringFormat: Ui.T("Recipients") + ": {0}"));
+		var list = new CollectionView
+		{
+			ItemsSource = vm.Contacts,
+			ItemTemplate = new DataTemplate(() =>
+			{
+				var tick = new CheckBox { Color = Ui.Accent, VerticalOptions = LayoutOptions.Center };
+				tick.SetBinding(CheckBox.IsCheckedProperty, nameof(MessageContact.IsSelected));
+				var name = Ui.Title(size: 14);
+				name.SetBinding(Label.TextProperty, nameof(MessageContact.Name));
+				var what = Ui.Small();
+				what.SetBinding(Label.TextProperty, nameof(MessageContact.Description));
+				var group = Ui.Small();
+				group.FontSize = 12;
+				group.SetBinding(Label.TextProperty, nameof(MessageContact.GroupTitle));
+				var row = Ui.Row(tick, Ui.Lines(name, what, group));
+				row.Padding = new Thickness(12, 6);
+				var tap = new TapGestureRecognizer();
+				tap.Tapped += (_, _) => { if (row.BindingContext is MessageContact c) c.IsSelected = !c.IsSelected; };
+				row.GestureRecognizers.Add(tap);
+				return row;
+			}),
+			EmptyView = new ContentView { Padding = 16, Content = Ui.Empty(Ui.T("NobodyFound"), vm) }
+		};
+		var subject = new Entry { Placeholder = Ui.T("Subject"), MaxLength = 200, AutomationId = "message-subject" };
+		subject.SetBinding(Entry.TextProperty, nameof(NewMessageViewModel.Subject));
+		var body = new Editor { Placeholder = Ui.T("Message"), AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 90, MaxLength = 4000, AutomationId = "message-body" };
+		body.SetBinding(Editor.TextProperty, nameof(NewMessageViewModel.Body));
+		var send = Ui.Primary(Ui.T("Send"));
+		send.AutomationId = "send-message";
+		send.Command = vm.SendCommand;
+		// Plan M19.11 (staff): whole groups, a template for the text, and the whole text by email too.
+		var groups = Ui.Secondary(Ui.T("Groups"));
+		groups.AutomationId = "message-groups";
+		groups.IsVisible = false;
+		groups.Clicked += async (_, _) =>
+		{
+			var names = vm.Tools!.Groups.Select(g => (vm.GroupIds.Contains(g.Id) ? "✓ " : "") + g.Label).ToArray();
+			var picked = Array.IndexOf(names, await DisplayActionSheet(Ui.T("Groups"), Ui.T("Cancel"), null, names));
+			if (picked < 0) return;
+			var group = vm.Tools.Groups[picked];
+			if (!vm.GroupIds.Remove(group.Id)) vm.GroupIds.Add(group.Id);
+			groups.Text = vm.GroupIds.Count == 0 ? Ui.T("Groups") : string.Join(", ", vm.Tools.Groups.Where(g => vm.GroupIds.Contains(g.Id)).Select(g => "✓ " + g.Label));
+		};
+		var templates = Ui.Secondary(Ui.T("UseTemplate"));
+		templates.AutomationId = "message-templates";
+		templates.IsVisible = false;
+		templates.Clicked += async (_, _) =>
+		{
+			var names = vm.Tools!.Templates.Select(t => t.Name).ToArray();
+			var picked = Array.IndexOf(names, await DisplayActionSheet(Ui.T("UseTemplate"), Ui.T("Cancel"), null, names));
+			if (picked >= 0) vm.Use(vm.Tools.Templates[picked]);
+		};
+		var email = new CheckBox { AutomationId = "message-email" };
+		email.CheckedChanged += (_, e) => vm.Email = e.Value;
+		var emailTick = MedicalTicks.Tick(email, Ui.T("AlsoByEmail"));
+		emailTick.IsVisible = false;
+		vm.PropertyChanged += (_, e) =>
+		{
+			if (e.PropertyName != nameof(NewMessageViewModel.Tools) || vm.Tools is null) return;
+			groups.IsVisible = vm.Tools.Groups.Count > 0;
+			templates.IsVisible = vm.Tools.Templates.Count > 0;
+			emailTick.IsVisible = vm.Tools.Email;
+			hint.IsVisible = !groups.IsVisible && !templates.IsVisible; // room for the people
+		};
+		var tools = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) } };
+		foreach (var (button, column) in new[] { (groups, 0), (templates, 1) })
+		{
+			button.FontSize = 13;
+			button.Padding = new Thickness(6, 8);
+			button.LineBreakMode = LineBreakMode.TailTruncation;
+			tools.Add(button, column);
+		}
+		body.MaximumHeightRequest = 120; // the text scrolls: the people stay in view
+		var top = new VerticalStackLayout { Padding = new Thickness(16, 10, 16, 4), Spacing = 6, Children = { tools, Ui.Field(search), hint, chosen } };
+		var bottom = new VerticalStackLayout { Padding = new Thickness(16, 6, 16, 12), Spacing = 8, Children = { Ui.Field(subject), Ui.Field(body), emailTick, send } };
+		var grid = new Grid
+		{
+			RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star), new RowDefinition(GridLength.Auto) },
+			Children = { Ui.Status(vm) }
+		};
+		grid.Add(top, 0, 1);
+		grid.Add(list, 0, 2);
+		grid.Add(bottom, 0, 3);
+		Content = grid;
+		vm.Sent += async (_, ids) =>
+		{
+			// One conversation: it takes the place of this page; several (one per student or parent): back to the inbox.
+			if (ids.Count == 1) Navigation.InsertPageBefore(new ConversationPage(new ConversationViewModel(client), ids[0]), this);
+			await Navigation.PopAsync();
+		};
+		Ui.ApplyDirection(this);
+	}
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		if (_vm.Contacts.Count == 0) await _vm.LoadAsync();
+	}
+}
+
 // ── courses ───────────────────────────────────────────────────────────────────────────────────
 
 public sealed class CoursesPage : ContentPage
@@ -378,6 +758,13 @@ public sealed class CoursesPage : ContentPage
 		_vm = vm;
 		BindingContext = vm;
 		Title = Ui.T("Courses");
+		// Plan M19.13: all the student's notes.
+		if (client.Session?.Role == "Student")
+		{
+			var notebook = new ToolbarItem { Text = Ui.T("MyNotebook"), AutomationId = "my-notebook" };
+			notebook.Clicked += async (_, _) => await Navigation.PushAsync(new NotebookPage(new NotebookViewModel(client), client));
+			ToolbarItems.Add(notebook);
+		}
 		var list = new CollectionView
 		{
 			ItemsSource = vm.Courses,
@@ -455,6 +842,20 @@ public sealed class CoursePage : ContentPage
 		var sub = string.Join(" · ", new[] { d.Course.CourseCode, d.Course.SemesterName, d.Course.Teacher }.Where(x => !string.IsNullOrWhiteSpace(x)));
 		_body.Add(Ui.Banner(new VerticalStackLayout { Spacing = 4, Children = { Ui.OnBanner(d.Course.CourseTitle, 20, bold: true), Ui.OnBanner(sub, 13, opacity: 0.85) } }));
 
+		// Plan M19.8: the teacher's rule on the AI assistant.
+		if (_vm.AiCourseNote is { } aiNote)
+		{
+			var note = Ui.Small(aiNote);
+			note.TextColor = Ui.Warn;
+			_body.Add(note);
+		}
+		static VerticalStackLayout WithAi(string? note, params View[] lines)
+		{
+			var stack = Ui.Lines(lines);
+			if (note is not null) stack.Add(Ui.Small(note));
+			return stack;
+		}
+
 		var actions = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
 		void Action(Button b, Func<Task> open)
 		{
@@ -466,9 +867,14 @@ public sealed class CoursePage : ContentPage
 		{
 			Action(Ui.Primary(Ui.T("TakeAttendance")), () => Navigation.PushAsync(new TakeAttendancePage(new TakeAttendanceViewModel(_client), _offeringId)));
 			Action(Ui.Secondary(Ui.T("NewAnnouncement")), () => Navigation.PushAsync(new AnnouncementPage(new AnnouncementViewModel(_client) { OfferingId = _offeringId })));
+			Action(Ui.Secondary(Ui.T("PastoralNote")), () => Navigation.PushAsync(new PastoralNotePage(new PastoralNoteViewModel(_client), _offeringId)));
 		}
 		var parent = _vm.ChildId is not null;
 		if (!parent) Action(Ui.Secondary(Ui.T("Discussions")), () => Navigation.PushAsync(new DiscussionsPage(new DiscussionsViewModel(_client), _offeringId, _client)));
+		// Plan M19.13: the student's own notes about the course.
+		if (!parent && _client.Session?.Role == "Student") Action(Ui.Secondary(Ui.T("Notes")), () => Navigation.PushAsync(new NotebookPage(new NotebookViewModel(_client, _offeringId), _client)));
+		// Plan M19.7: the course's polls.
+		Action(Ui.Secondary(Ui.T("Polls")), () => Navigation.PushAsync(new PollsPage(new PollsViewModel(_client, offeringId: _offeringId), d.Course.Title)));
 		if (actions.Children.Count > 0) _body.Add(actions);
 
 		if (d.Assignments.Count > 0) _body.Add(Ui.Heading(Ui.T("Assignments")));
@@ -477,12 +883,12 @@ public sealed class CoursePage : ContentPage
 			var state = CourseViewModel.AssignmentState(a, d.IsTeacher, parent);
 			var color = d.IsTeacher ? (a.ToGrade is > 0 ? Ui.Warn : Ui.Good)
 				: a.Marks is not null ? Ui.Good : a.Submitted ? Ui.Sky : a.DueDate < DateTime.UtcNow ? Ui.Bad : Ui.Accent;
-			var card = Ui.Card(Ui.Row(null, Ui.Lines(Ui.Title(a.Title), Ui.Small($"{Ui.T("Due")}: {Ui.Date(a.DueDate)}")), Ui.Chip(state, color)));
+			var card = Ui.Card(Ui.Row(null, WithAi(_vm.AiItemNote("Assignment", a.Id), Ui.Title(a.Title), Ui.Small($"{Ui.T("Due")}: {Ui.Date(a.DueDate)}")), Ui.Chip(state, color)));
 			var tap = new TapGestureRecognizer();
 			tap.Tapped += async (_, _) =>
 			{
 				if (d.IsTeacher) await Navigation.PushAsync(new GradingPage(new GradingViewModel(_client), a, _offeringId));
-				else if (!parent) await Navigation.PushAsync(new SubmitPage(new SubmitAssignmentViewModel(_client, _pickers) { Assignment = a }));
+				else if (!parent) await Navigation.PushAsync(new SubmitPage(_vm.HandIn(a, _pickers)));
 			};
 			card.GestureRecognizers.Add(tap);
 			_body.Add(card);
@@ -505,8 +911,10 @@ public sealed class CoursePage : ContentPage
 			_body.Add(Ui.Small(Ui.T("QuizInPortal")));
 			foreach (var q in d.Quizzes)
 			{
-				var card = Ui.Card(Ui.Row(null, Ui.Title(q.Title), Ui.Chip($"{q.AttemptsUsed}/{q.MaxAttempts}", Ui.Sky)));
-				card.GestureRecognizers.Add(new TapGestureRecognizer { Command = _vm.OpenQuizCommand, CommandParameter = q });
+				var card = Ui.Card(Ui.Row(null, WithAi(_vm.AiItemNote("Quiz", q.Id), Ui.Title(q.Title)), Ui.Chip($"{q.AttemptsUsed}/{q.MaxAttempts}", Ui.Sky)));
+				var quizTap = new TapGestureRecognizer();
+				quizTap.Tapped += async (_, _) => await Navigation.PushAsync(new QuizPage(new QuizAttemptViewModel(_client, _vm.OpenAttemptInBrowserAsync), q));
+				card.GestureRecognizers.Add(quizTap);
 				_body.Add(card);
 			}
 		}
@@ -527,6 +935,8 @@ public sealed class SubmitPage : ContentPage
 		Title = vm.Assignment?.Title ?? Ui.T("HandIn");
 		var text = new Editor { Placeholder = Ui.T("YourAnswer"), AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 140 };
 		text.SetBinding(Editor.TextProperty, nameof(SubmitAssignmentViewModel.Text));
+		var document = new Entry { Placeholder = Ui.T("DocumentLink"), Keyboard = Keyboard.Url };
+		document.SetBinding(Entry.TextProperty, nameof(SubmitAssignmentViewModel.DocumentUrl));
 		var files = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
 		BindableLayout.SetItemsSource(files, vm.Files);
 		BindableLayout.SetItemTemplate(files, new DataTemplate(() =>
@@ -546,12 +956,32 @@ public sealed class SubmitPage : ContentPage
 		var details = Ui.Lines(Ui.Title(vm.Assignment?.Title), Ui.Body(vm.Assignment?.Description));
 		if (vm.Assignment is { } a) details.Add(Ui.Chip($"{Ui.T("Due")}: {Ui.Date(a.DueDate)}", Ui.Accent));
 		var about = Ui.Card(details);
-		var page = Ui.Page(Title, vm,
-			about,
-			Ui.Field(text),
-			Ui.Stats(photo, file),
-			files,
-			handIn);
+		// Marks and the teacher's words, once they are released; work without marks yet says so.
+		if (vm.Assignment is { Submitted: true } or { Marks: not null })
+		{
+			details.Add(Ui.Chip(CourseViewModel.AssignmentState(vm.Assignment, false), vm.Assignment.Marks is null ? Ui.Sky : Ui.Good));
+			if (!string.IsNullOrWhiteSpace(vm.Assignment.Feedback))
+			{
+				details.Add(Ui.Title(Ui.T("Feedback")));
+				details.Add(Ui.Body(PlainText.Of(vm.Assignment.Feedback)));
+			}
+		}
+		var form = new VerticalStackLayout { Spacing = 12, IsVisible = vm.ShowsForm, Children = { Ui.Field(text), Ui.Field(document), Ui.Stats(photo, file), files, handIn } };
+		var parts = new List<View> { about, form };
+		if (vm.IsInPortal)
+		{
+			parts.Insert(1, Ui.Body(Ui.T("DoneInPortal")));
+			var open = Ui.Primary(Ui.T("ContinueInBrowser"));
+			open.Clicked += async (_, _) => await vm.OpenInPortalAsync();
+			parts.Insert(2, open);
+		}
+		else if (!vm.ShowsForm)
+		{
+			var again = Ui.Secondary(Ui.T("HandInAgain"));
+			again.Clicked += (_, _) => { form.IsVisible = true; again.IsVisible = false; };
+			parts.Insert(1, again);
+		}
+		var page = Ui.Page(Title, vm, parts.ToArray());
 		Content = page.Content;
 		Ui.ApplyDirection(this);
 	}
@@ -665,6 +1095,197 @@ public sealed class DiscussionPage : ContentPage
 }
 
 // ── teachers ──────────────────────────────────────────────────────────────────────────────────
+
+/// <summary>A quiz: start it (with an access code if needed), answer with the time left showing, save and submit.</summary>
+public sealed class QuizPage : ContentPage
+{
+	private readonly QuizAttemptViewModel _vm;
+	private readonly CourseQuiz _quiz;
+	private readonly VerticalStackLayout _body = new() { Spacing = 12 };
+	private readonly Label _clock = Ui.Title(size: 16);
+	private IDispatcherTimer? _timer;
+
+	public QuizPage(QuizAttemptViewModel vm, CourseQuiz quiz)
+	{
+		_vm = vm;
+		_quiz = quiz;
+		BindingContext = vm;
+		Title = quiz.Title;
+		Content = Ui.Page(quiz.Title, vm, _clock, _body).Content;
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(QuizAttemptViewModel.Paper) or nameof(QuizAttemptViewModel.Submitted)) Render(); };
+		Render();
+		Ui.ApplyDirection(this);
+	}
+
+	protected override void OnDisappearing()
+	{
+		base.OnDisappearing();
+		_timer?.Stop();
+		_ = _vm.SaveAsync(); // keep what was answered
+	}
+
+	private void Render()
+	{
+		_body.Clear();
+		if (_vm.Submitted)
+		{
+			_timer?.Stop();
+			_clock.Text = "";
+			_body.Add(Ui.Card(Ui.Body(_vm.Result), padding: 14));
+			return;
+		}
+		if (_vm.Paper is null)
+		{
+			var lines = new List<View> { Ui.Small($"{(_quiz.TimeLimitMinutes is { } m ? string.Format(Ui.T("QuizTimeLimit"), m) + " · " : "")}{string.Format(Ui.T("QuizAttemptsUsed"), _quiz.AttemptsUsed, _quiz.MaxAttempts)}") };
+			var code = new Entry { Placeholder = Ui.T("AccessCodeOptional") };
+			code.SetBinding(Entry.TextProperty, nameof(QuizAttemptViewModel.AccessCode));
+			var start = Ui.Primary(Ui.T("StartQuiz"));
+			start.AutomationId = "quiz-start";
+			start.Clicked += async (_, _) => await _vm.StartAsync(_quiz.Id);
+			_body.Add(Ui.Lines(lines.ToArray()));
+			_body.Add(Ui.Field(code));
+			_body.Add(start);
+			return;
+		}
+		if (_vm.NeedsBrowser)
+		{
+			var go = Ui.Primary(Ui.T("ContinueInBrowser"));
+			go.Clicked += async (_, _) => await _vm.OpenInBrowserAsync();
+			_body.Add(Ui.Body(Ui.T("QuizInBrowser")));
+			_body.Add(go);
+			return;
+		}
+		if (!string.IsNullOrWhiteSpace(_vm.Paper.Instructions)) _body.Add(Ui.Small(PlainText.Of(_vm.Paper.Instructions)));
+		foreach (var a in _vm.Answers)
+		{
+			var box = new VerticalStackLayout { Spacing = 6, Children = { Ui.Title(a.Label) } };
+			if (a.IsChoice)
+			{
+				foreach (var c in a.Choices)
+				{
+					// One answer: radio buttons (their text is part of the button). Several answers: a tick box, and the
+					// whole line ticks it, not only the small box.
+					if (!a.IsMultiple)
+					{
+						var radio = Ui.InkText(new RadioButton { Content = c.Text, GroupName = a.Question.QuestionId.ToString(), IsChecked = c.IsChecked,
+							IsEnabled = !a.Question.Locked, FontSize = 14 }, RadioButton.TextColorProperty);
+						radio.CheckedChanged += (_, e) => a.Pick(c, e.Value);
+						c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(QuizChoiceInput.IsChecked) && radio.IsChecked != c.IsChecked) radio.IsChecked = c.IsChecked; };
+						box.Add(radio);
+						continue;
+					}
+					var tick = new CheckBox { IsChecked = c.IsChecked, IsEnabled = !a.Question.Locked, Color = Ui.Brand };
+					SemanticProperties.SetDescription(tick, c.Text);
+					tick.CheckedChanged += (_, e) => a.Pick(c, e.Value);
+					c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(QuizChoiceInput.IsChecked) && tick.IsChecked != c.IsChecked) tick.IsChecked = c.IsChecked; };
+					var label = Ui.Body(c.Text);
+					label.VerticalOptions = LayoutOptions.Center;
+					var row = new HorizontalStackLayout { Spacing = 4, Children = { tick, label } };
+					var tapRow = new TapGestureRecognizer();
+					tapRow.Tapped += (_, _) => { if (tick.IsEnabled) tick.IsChecked = !tick.IsChecked; };
+					label.GestureRecognizers.Add(tapRow);
+					box.Add(row);
+				}
+			}
+			else
+			{
+				InputView input = a.IsEssay ? new Editor { AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 140 }
+					: new Entry { Keyboard = a.IsNumeric ? Keyboard.Numeric : Keyboard.Default, Placeholder = a.IsNumeric ? Ui.T("YourNumber") : Ui.T("YourAnswer") };
+				input.BindingContext = a;
+				input.SetBinding(InputView.TextProperty, nameof(QuizAnswerInput.Value), BindingMode.TwoWay);
+				input.IsReadOnly = a.Question.Locked;
+				box.Add(Ui.Field(input));
+			}
+			_body.Add(Ui.Card(box, padding: 12));
+		}
+		var save = Ui.Secondary(Ui.T("SaveAnswers"));
+		save.Command = _vm.SaveCommand;
+		var submit = Ui.Primary(Ui.T("SubmitQuiz"));
+		submit.AutomationId = "quiz-submit";
+		submit.Clicked += async (_, _) =>
+		{
+			if (await DisplayAlert(_quiz.Title, $"{_vm.Progress}. {Ui.T("SubmitQuizConfirm")}", Ui.T("SubmitQuiz"), Ui.T("Cancel"))) await _vm.SubmitAsync();
+		};
+		_body.Add(Ui.Stats(save, submit));
+		StartClock();
+	}
+
+	private void StartClock()
+	{
+		_timer?.Stop();
+		if (_vm.TimeLeft(DateTime.UtcNow) is null) { _clock.Text = ""; return; }
+		_timer = Dispatcher.CreateTimer();
+		_timer.Interval = TimeSpan.FromSeconds(1);
+		var saved = DateTime.UtcNow;
+		_timer.Tick += async (_, _) =>
+		{
+			if (_vm.TimeLeft(DateTime.UtcNow) is not { } left) return;
+			_clock.Text = string.Format(Ui.T("TimeLeft"), QuizAttemptViewModel.Clock(left));
+			_clock.TextColor = left < TimeSpan.FromMinutes(2) ? Ui.Bad : Ui.Brand;
+			if (left == TimeSpan.Zero) { _timer?.Stop(); await _vm.SubmitAsync(); return; }
+			if (DateTime.UtcNow - saved > TimeSpan.FromMinutes(1)) { saved = DateTime.UtcNow; await _vm.SaveAsync(); } // save as you go
+		};
+		_timer.Start();
+	}
+}
+
+/// <summary>Teachers: a quick pastoral note (praise, a concern or a note) about a student in the class.</summary>
+public sealed class PastoralNotePage : ContentPage
+{
+	private readonly PastoralNoteViewModel _vm;
+	private readonly Guid _offeringId;
+
+	public PastoralNotePage(PastoralNoteViewModel vm, Guid offeringId)
+	{
+		_vm = vm;
+		_offeringId = offeringId;
+		BindingContext = vm;
+		Title = Ui.T("PastoralNote");
+		var student = new Picker { Title = Ui.T("Student"), ItemsSource = vm.Students, ItemDisplayBinding = new Binding(nameof(RosterStudent.StudentName)) };
+		student.SetBinding(Picker.SelectedItemProperty, nameof(PastoralNoteViewModel.Student), BindingMode.TwoWay);
+		var tones = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) } };
+		var buttons = new List<(Button Button, string Tone)>();
+		for (var i = 0; i < PastoralNoteViewModel.Tones.Length; i++)
+		{
+			var tone = PastoralNoteViewModel.Tones[i];
+			var b = Ui.Secondary(PastoralNoteViewModel.ToneWord(tone));
+			b.AutomationId = "pastoral-tone-" + tone.ToLowerInvariant();
+			b.Clicked += (_, _) => vm.Tone = tone;
+			buttons.Add((b, tone));
+			tones.Add(b, i);
+		}
+		void ShowTone()
+		{
+			foreach (var (b, tone) in buttons)
+			{
+				var on = vm.Tone == tone;
+				b.BackgroundColor = on ? (tone == "Concern" ? Ui.Bad : tone == "Positive" ? Ui.Good : Ui.Brand) : Colors.Transparent;
+				b.TextColor = on ? Colors.White : Ui.Brand;
+			}
+		}
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PastoralNoteViewModel.Tone)) ShowTone(); };
+		ShowTone();
+		var summary = new Entry { Placeholder = Ui.T("WhatHappened"), MaxLength = 200 };
+		summary.SetBinding(Entry.TextProperty, nameof(PastoralNoteViewModel.Summary));
+		var details = new Editor { Placeholder = Ui.T("MoreDetails"), AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 90 };
+		details.SetBinding(Editor.TextProperty, nameof(PastoralNoteViewModel.Details));
+		var share = new Switch { OnColor = Ui.Brand };
+		share.SetBinding(Switch.IsToggledProperty, nameof(PastoralNoteViewModel.ShareWithFamily));
+		var shareLabel = Ui.Body(Ui.T("ShareWithFamily"));
+		shareLabel.VerticalOptions = LayoutOptions.Center;
+		var save = Ui.Primary(Ui.T("Save"));
+		save.AutomationId = "pastoral-save";
+		save.Command = vm.SendCommand;
+		Content = Ui.Page(Title, vm, Ui.Field(student), tones, Ui.Field(summary), Ui.Field(details), new HorizontalStackLayout { Spacing = 8, Children = { share, shareLabel } }, save).Content;
+		Ui.ApplyDirection(this);
+	}
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+		if (_vm.Students.Count == 0) await _vm.LoadAsync(_offeringId);
+	}
+}
 
 public sealed class TakeAttendancePage : ContentPage
 {
@@ -786,18 +1407,24 @@ public sealed class ResultsPage : ContentPage
 {
 	private readonly ResultsViewModel _results;
 	private readonly ReportCardsViewModel _reportCards;
+	private readonly SchoolReportsViewModel _schoolReports;
 	private readonly Selection _selection;
 
-	/// <summary>The Results tab: results of the class in view, then report cards (attendance has its own tab).</summary>
-	public ResultsPage(ResultsViewModel results, ReportCardsViewModel reportCards, Selection selection)
+	/// <summary>The Results tab: school reports, results of the class in view, then report cards (attendance has its own tab).</summary>
+	public ResultsPage(ResultsViewModel results, ReportCardsViewModel reportCards, Selection selection, SchoolReportsViewModel schoolReports, EduSphereClient client)
 	{
+		_schoolReports = schoolReports;
 		_results = results;
 		_reportCards = reportCards;
 		_selection = selection;
 		BindingContext = results;
 		Title = Ui.T("Results");
-		Content = new ScrollView { Content = new VerticalStackLayout { Children = { Ui.ScopeBar(selection), Build(results, null, reportCards) } } };
-		selection.Changed += (_, _) => _ = reportCards.LoadAsync(selection.IsParent ? selection.ChildId : null);
+		Content = new ScrollView { Content = new VerticalStackLayout { Children = { Ui.ScopeBar(selection), new ContentView { Padding = new Thickness(16, 4, 16, 0), Content = SchoolReportViews.List(schoolReports, client) }, Build(results, null, reportCards) } } };
+		selection.Changed += (_, _) =>
+		{
+			_ = reportCards.LoadAsync(selection.IsParent ? selection.ChildId : null);
+			_ = schoolReports.LoadAsync(selection.IsParent ? selection.ChildId : null);
+		};
 		Ui.ApplyDirection(this);
 	}
 
@@ -806,7 +1433,6 @@ public sealed class ResultsPage : ContentPage
 	{
 		var cards = new VerticalStackLayout { Spacing = 0, BindingContext = vm };
 		BindableLayout.SetItemsSource(cards, vm.Cards);
-		BindableLayout.SetEmptyView(cards, Ui.Empty(Ui.T("NoReportCards"), vm));
 		BindableLayout.SetItemTemplate(cards, new DataTemplate(() =>
 		{
 			var period = Ui.Title();
@@ -830,7 +1456,10 @@ public sealed class ResultsPage : ContentPage
 			}));
 			return Ui.Card(new VerticalStackLayout { Spacing = 6, Children = { Ui.Row(null, period, generated), lines } });
 		}));
-		return new VerticalStackLayout { Spacing = 4, Children = { Ui.Status(vm), Ui.Heading(Ui.T("ReportCards")), cards } };
+		// Report cards of before the school reports: only where there are some.
+		var section = new VerticalStackLayout { Spacing = 4, BindingContext = vm, Children = { Ui.Heading(Ui.T("ReportCards")), cards } };
+		section.SetBinding(VisualElement.IsVisibleProperty, nameof(ReportCardsViewModel.Any));
+		return new VerticalStackLayout { Spacing = 4, Children = { Ui.Status(vm), section } };
 	}
 
 	/// <summary>A course with a figure and a progress bar coloured by the percentage (results and attendance).</summary>
@@ -904,7 +1533,7 @@ public sealed class ResultsPage : ContentPage
 		base.OnAppearing();
 		var child = _selection.IsParent ? _selection.ChildId : null;
 		if (_selection.IsParent && child is null) return;
-		await Task.WhenAll(_results.LoadAsync(child), _reportCards.LoadAsync(child));
+		await Task.WhenAll(_results.LoadAsync(child), _reportCards.LoadAsync(child), _schoolReports.LoadAsync(child));
 	}
 }
 
@@ -982,6 +1611,16 @@ public sealed class AttendancePage : ContentPage
 				return Ui.Card(Ui.Row(null, Ui.Lines(date, course), chip), padding: 12);
 			}));
 			body.Add(Ui.Status(vm));
+			if (selection.IsParent)
+			{
+				// Absences the family was told about, to explain (the school then accepts the explanation or not).
+				var absences = new VerticalStackLayout { Spacing = 0 };
+				BindableLayout.SetItemsSource(absences, vm.Absences);
+				BindableLayout.SetEmptyView(absences, Ui.Empty(Ui.T("NoAbsences"), vm));
+				BindableLayout.SetItemTemplate(absences, new DataTemplate(() => AbsenceCard(client)));
+				body.Add(Ui.Heading(Ui.T("Absences")));
+				body.Add(absences);
+			}
 			body.Add(Ui.Stats(overall));
 			body.Add(Ui.Heading(Ui.T("Courses")));
 			body.Add(ResultsPage.AttendanceCourses(vm.Courses, vm));
@@ -999,6 +1638,81 @@ public sealed class AttendancePage : ContentPage
 		base.OnAppearing();
 		await _vm.LoadAsync();
 	}
+
+	/// <summary>One absence: the day, the classes, where it stands and (until the school decides) Explain.</summary>
+	private View AbsenceCard(EduSphereClient client)
+	{
+		var date = Ui.Title(size: 14);
+		date.SetBinding(Label.TextProperty, nameof(AbsenceNoticeItem.Date), stringFormat: "{0:ddd d MMM yyyy}");
+		var what = Ui.Small();
+		var note = Ui.Small();
+		var chip = Ui.Chip("", Ui.Warn);
+		var chipText = (Label)chip.Content!;
+		var explain = Ui.Primary(Ui.T("Explain"));
+		explain.Padding = new Thickness(12, 6);
+		explain.MinimumHeightRequest = 36;
+		explain.FontSize = 13;
+		var card = Ui.Card(Ui.Lines(Ui.Row(null, date, chip), what, note, explain), padding: 12);
+		card.BindingContextChanged += (_, _) =>
+		{
+			if (card.BindingContext is not AbsenceNoticeItem a) return;
+			var counts = new List<string>();
+			if (a.AbsentCount > 0) counts.Add(string.Format(Ui.T("AbsentFrom"), a.AbsentCount));
+			if (a.LateCount > 0) counts.Add(string.Format(Ui.T("LateTo"), a.LateCount));
+			what.Text = string.Join(" · ", counts) + (a.Courses.Length > 0 ? " — " + a.Courses : "");
+			var (text, color) = a.Status switch
+			{
+				"Explained" => (Ui.T("AbsenceExplained"), Ui.Sky),
+				"Accepted" => (Ui.T("AbsenceAccepted"), Ui.Good),
+				"NotAccepted" => (Ui.T("AbsenceNotAccepted"), Ui.Bad),
+				_ => (Ui.T("AbsenceUnexplained"), Ui.Warn)
+			};
+			chipText.Text = text;
+			chipText.TextColor = color;
+			chip.BackgroundColor = color.WithAlpha(0.13f);
+			var lines = new List<string>();
+			if (a.Reason is not null) lines.Add(ExplainAbsenceViewModel.ReasonText(a.Reason) + (string.IsNullOrWhiteSpace(a.Note) ? "" : ": " + a.Note));
+			if (!string.IsNullOrWhiteSpace(a.ReviewNote)) lines.Add(string.Format(Ui.T("SchoolSaid"), a.ReviewNote));
+			note.Text = string.Join(Environment.NewLine, lines);
+			note.IsVisible = lines.Count > 0;
+			explain.IsVisible = a.CanExplain;
+			explain.AutomationId = "absence-explain-" + a.Id;
+		};
+		explain.Clicked += async (_, _) =>
+		{
+			if (card.BindingContext is AbsenceNoticeItem a) await Navigation.PushAsync(new ExplainAbsencePage(new ExplainAbsenceViewModel(client, a)));
+		};
+		return card;
+	}
+}
+
+/// <summary>A parent explains why their child was away: a reason and a note.</summary>
+public sealed class ExplainAbsencePage : ContentPage
+{
+	public ExplainAbsencePage(ExplainAbsenceViewModel vm)
+	{
+		BindingContext = vm;
+		Title = Ui.T("ExplainAbsence");
+		var a = vm.Absence;
+		var day = Ui.Title(a.Date.ToString("dddd d MMMM yyyy"));
+		var who = Ui.Small(a.Student + (a.Courses.Length > 0 ? " — " + a.Courses : ""));
+		var reasons = ExplainAbsenceViewModel.Reasons.ToList();
+		var picker = new Picker { Title = Ui.T("WhyAway"), ItemsSource = reasons.Select(ExplainAbsenceViewModel.ReasonText).ToList(), SelectedIndex = Math.Max(0, reasons.IndexOf(vm.Reason)) };
+		picker.AutomationId = "absence-reason";
+		picker.SelectedIndexChanged += (_, _) => { if (picker.SelectedIndex >= 0) vm.Reason = reasons[picker.SelectedIndex]; };
+		var note = new Editor { Placeholder = Ui.T("NoteForSchool"), AutoSize = EditorAutoSizeOption.TextChanges, MinimumHeightRequest = 90, MaxLength = 500 };
+		note.AutomationId = "absence-note";
+		note.SetBinding(Editor.TextProperty, nameof(ExplainAbsenceViewModel.Note));
+		var send = Ui.Primary(Ui.T("Send"));
+		send.AutomationId = "absence-send";
+		send.Clicked += async (_, _) =>
+		{
+			await vm.SendAsync();
+			if (vm.Sent) { await Task.Delay(1200); await Navigation.PopAsync(); }
+		};
+		Content = Ui.Page(Title, vm, day, who, Ui.Body(Ui.T("WhyAway")), Ui.Field(picker), Ui.Field(note), send).Content;
+		Ui.ApplyDirection(this);
+	}
 }
 
 /// <summary>Homework of the class in view: students hand in, teachers grade, parents follow their child's.</summary>
@@ -1006,7 +1720,7 @@ public sealed class HomeworkPage : ContentPage
 {
 	private readonly HomeworkViewModel _vm;
 
-	public HomeworkPage(HomeworkViewModel vm, Selection selection, EduSphereClient client, IPickers pickers)
+	public HomeworkPage(HomeworkViewModel vm, Selection selection, EduSphereClient client, IPickers pickers, ILauncherService launcher, Func<string?> portal)
 	{
 		_vm = vm;
 		BindingContext = vm;
@@ -1046,7 +1760,7 @@ public sealed class HomeworkPage : ContentPage
 			if (e.CurrentSelection.FirstOrDefault() is not HomeworkItem h) return;
 			list.SelectedItem = null;
 			if (selection.IsTeacher) await Navigation.PushAsync(new GradingPage(new GradingViewModel(client), h.ToAssignment(), h.OfferingId));
-			else if (!selection.IsParent) await Navigation.PushAsync(new SubmitPage(new SubmitAssignmentViewModel(client, pickers) { Assignment = h.ToAssignment() }));
+			else if (!selection.IsParent) await Navigation.PushAsync(new SubmitPage(new SubmitAssignmentViewModel(client, pickers) { Assignment = h.ToAssignment(), Launcher = launcher, PortalBaseUrl = portal }));
 		};
 		var refresh = new RefreshView { Content = list, Command = vm.LoadCommand };
 		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));
@@ -1093,7 +1807,7 @@ public sealed class ChildrenPage : ContentPage
 			if (e.CurrentSelection.FirstOrDefault() is ChildSummary child)
 			{
 				list.SelectedItem = null;
-				await Navigation.PushAsync(new ChildPage(new ChildViewModel(client), child));
+				await Navigation.PushAsync(new ChildPage(new ChildViewModel(client), child, client));
 			}
 		};
 		Content = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }, Children = { Ui.Status(vm), list } };
@@ -1113,7 +1827,7 @@ public sealed class ChildPage : ContentPage
 	private readonly ChildViewModel _vm;
 	private readonly ChildSummary _child;
 
-	public ChildPage(ChildViewModel vm, ChildSummary child)
+	public ChildPage(ChildViewModel vm, ChildSummary child, EduSphereClient client)
 	{
 		_vm = vm;
 		_child = child;
@@ -1143,13 +1857,24 @@ public sealed class ChildPage : ContentPage
 			Ui.Stat(Ui.T("AttendanceRate"), child.AttendancePercent is { } a ? $"{a:0.#}%" : "—", Ui.PercentColor(child.AttendancePercent)),
 			Ui.Stat(standing, standingValue, Ui.Sky),
 			Ui.Stat(Ui.T("Fees"), fees.ToString("N0"), fees > 0 ? Ui.Bad : Ui.Good));
+		// The child's medical details (the parent keeps them up to date) and excursions to answer.
+		var medical = Ui.Secondary(Ui.T("MedicalDetails"));
+		medical.AutomationId = "child-medical";
+		medical.Clicked += async (_, _) => await Navigation.PushAsync(new MedicalPage(new MedicalViewModel(client, child.StudentProfileId, child.Name), client));
+		var trips = Ui.Secondary(Ui.T("Excursions"));
+		trips.AutomationId = "child-excursions";
+		trips.Clicked += async (_, _) => await Navigation.PushAsync(new ExcursionsPage(new ExcursionsViewModel(client), client));
+		var actions = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) } };
+		actions.Add(medical, 0);
+		actions.Add(trips, 1);
 		Content = new ScrollView
 		{
 			Content = new VerticalStackLayout
 			{
 				Children =
 				{
-					new VerticalStackLayout { Padding = new Thickness(16, 12, 16, 0), Spacing = 8, Children = { banner, stats } },
+					new VerticalStackLayout { Padding = new Thickness(16, 12, 16, 0), Spacing = 8, Children = { banner, stats, actions } },
+					new ContentView { Padding = new Thickness(16, 8, 16, 0), Content = SchoolReportViews.List(vm.SchoolReports, client) },
 					ResultsPage.Build(vm.Results, vm.Attendance, vm.ReportCards),
 					new VerticalStackLayout { Padding = new Thickness(16, 0, 16, 24), Children = { Ui.Heading(Ui.T("Announcements")), announcements } }
 				}
@@ -1240,6 +1965,12 @@ public sealed class SettingsPage : ContentPage
 		changePassword.Clicked += async (_, _) => await Navigation.PushAsync(new ChangePasswordPage(new ChangePasswordViewModel(vm.Client)));
 		var security = Ui.Card(new VerticalStackLayout { Spacing = 8, Children = { Ui.Title(Ui.T("Password")), changePassword } }, padding: 16);
 
+		// Plan M19.6: one email with the unread notifications, daily or weekly.
+		var emailSummary = Ui.Secondary(Ui.T("ChangeEmailSummary"));
+		emailSummary.AutomationId = "emailsummary";
+		emailSummary.Clicked += async (_, _) => await Navigation.PushAsync(new EmailSummaryPage(new EmailSummaryViewModel(vm.Client)));
+		var summary = Ui.Card(new VerticalStackLayout { Spacing = 8, Children = { Ui.Title(Ui.T("EmailSummary")), Ui.Small(Ui.T("EmailSummaryShort")), emailSummary } }, padding: 16);
+
 		var serverLine = Ui.Small($"{Ui.T("Server")}: {ServerAddress.Display(server)}");
 		var aboutLines = Ui.Lines(Ui.Title("Tabsan EduSphere", 14), Ui.Small(vm.VersionText), serverLine);
 		if (ServerAddress.IsUnencrypted(server))
@@ -1272,7 +2003,7 @@ public sealed class SettingsPage : ContentPage
 		var footer = Ui.Small(Ui.T("PoweredBy"));
 		footer.HorizontalTextAlignment = TextAlignment.Center;
 		footer.Margin = new Thickness(0, 8, 0, 16);
-		Content = Ui.Page(Title, vm, account, theme, security, about, signOut, footer).Content;
+		Content = Ui.Page(Title, vm, account, theme, summary, security, about, signOut, footer).Content;
 		Ui.ApplyDirection(this);
 	}
 }

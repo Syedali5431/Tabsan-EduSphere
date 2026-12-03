@@ -10,6 +10,9 @@ public class ApiConnectionModel
     public Guid? DefaultDepartmentId { get; set; }
 }
 
+/// <summary>The course a page opens with when none is chosen, and where it belongs.</summary>
+public sealed record SuggestedOfferingItem(Guid Id, Guid CourseId, Guid DepartmentId, Guid? TenantId, Guid? CampusId, Guid? FacultyUserId, string? SemesterName, Guid SemesterId = default, int InstitutionType = 0);
+
 public class LookupItem
 {
     public Guid Id { get; set; }
@@ -35,6 +38,7 @@ public class TimetableSummaryItem
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
+    public int SemesterNumber { get; set; }
     public bool IsPublished { get; set; }
 }
 
@@ -251,6 +255,8 @@ public class RoomsPageModel
 
 public class SessionIdentity
 {
+    /// <summary>The signed-in user's id (the token's sub). Pages compare it with owners ("your ticket", "your reply").</summary>
+    public Guid? UserId { get; set; }
     public string? UserName { get; set; }
     public string? Email { get; set; }
     public List<string> Roles { get; set; } = new();
@@ -414,6 +420,7 @@ public class StudentProfileSummaryItem
 {
     public Guid Id { get; set; }
     public string RegistrationNumber { get; set; } = "";
+    public string? FullName { get; set; }
     public Guid DepartmentId { get; set; }
     public string DepartmentName { get; set; } = "";
     public int CurrentSemesterNumber { get; set; }
@@ -647,6 +654,8 @@ public class NotificationsPageModel
     public string? Message     { get; set; }
     public List<NotificationItem> Notifications { get; set; } = new();
     public int    UnreadCount  { get; set; }
+    /// <summary>Plan M19.6: the person's email summary (null when it could not be loaded).</summary>
+    public Tabsan.EduSphere.Application.Notifications.EmailDigestDto? Digest { get; set; }
 }
 
 // ── Students ──────────────────────────────────────────────────────────────────
@@ -1042,7 +1051,6 @@ public class ResultsPageModel
     public List<LookupItem> Courses { get; set; } = new();
     public List<LookupItem> Subjects { get; set; } = new();
     public List<LookupItem> ExamTypeOptions { get; set; } = new();
-    public List<LookupItem> AssessmentComponentOptions { get; set; } = new();
     public List<ResultItem>              Results  { get; set; } = new();
     public List<LookupItem>              Offerings { get; set; } = new();
     public List<LookupItem>              SemesterOptions { get; set; } = new();
@@ -1058,7 +1066,6 @@ public class ResultsPageModel
     public Guid? SelectedCourseId { get; set; }
     public Guid? SelectedSubjectOfferingId { get; set; }
     public string? SelectedExamType { get; set; }
-    public string? SelectedAssessmentComponent { get; set; }
     public Guid? SelectedStudentId { get; set; }
     public string? SelectedSection { get; set; }
     public string? SelectedBatch { get; set; }
@@ -1071,16 +1078,14 @@ public class ResultsPageModel
         SelectedOfferingId.HasValue
         && SelectedDepartmentId.HasValue
         && SelectedCourseId.HasValue
-        && SelectedSubjectOfferingId.HasValue
-        && !string.IsNullOrWhiteSpace(SelectedExamType)
-        && !string.IsNullOrWhiteSpace(SelectedAssessmentComponent);
+        && SelectedSubjectOfferingId.HasValue;
 
     public bool CanPublishResults =>
         CanWriteResults
         && (Identity?.IsAdmin == true || Identity?.IsSuperAdmin == true);
 
     public string SaveResultDisabledReason =>
-        "Select department, course, subject, exam type, and assessment component before result write actions.";
+        "Select department, course and subject to enter results.";
 
     public string PublishResultDisabledReason =>
         CanWriteResults
@@ -1259,6 +1264,15 @@ public class AnalyticsSummaryCard
     public string? SubText    { get; set; }
     public string  ColorClass { get; set; } = "text-primary";
     public string  Icon       { get; set; } = "📊";
+}
+
+/// <summary>The SuperAdmin's first page: the figures of every school, and the connection to the API.</summary>
+public class DashboardPageModel
+{
+    public ApiConnectionModel Connection { get; set; } = new();
+    public DepartmentPerformanceReport? Performance { get; set; }
+    public DepartmentAttendanceReport? Attendance { get; set; }
+    public PaymentStatusReport? Payments { get; set; }
 }
 
 // Final-Touches Phase 6 Stage 6.2 — replaced JSON string fields with typed DTO properties
@@ -1452,6 +1466,9 @@ public class MyEnrollmentItem
 // Final-Touches Phase 8 Stage 8.2 — expanded with student list and student own-courses view
 public class EnrollmentsPageModel
 {
+    /// <summary>The selected course's join code (null = off), when the user may manage it.</summary>
+    public string? JoinCode          { get; set; }
+    public bool   CanManageJoinCode  { get; set; }
     public bool   IsConnected        { get; set; }
     public string? Message           { get; set; }
     public bool   IsStudent          { get; set; }
@@ -2072,14 +2089,26 @@ public class DeadlineFormModel
     public bool     IsActive           { get; set; } = true;
 }
 
-/// <summary>View model for the Academic Calendar page (all roles).</summary>
+/// <summary>
+/// View model for the Calendar page (all roles): a month of the person's homework, quizzes, live classes and key dates,
+/// and their private link for Google Calendar, Outlook or a phone.
+/// </summary>
 public class AcademicCalendarPageModel
 {
-    public bool                 IsConnected  { get; set; }
-    public string?              Message      { get; set; }
-    public List<LookupItem>     Semesters    { get; set; } = new();
-    public Guid?                SelectedSemesterId { get; set; }
-    public List<DeadlineWebItem> Deadlines   { get; set; } = new();
+    public bool    IsConnected { get; set; }
+    public string? Message     { get; set; }
+    /// <summary>The first day of the month shown.</summary>
+    public DateOnly Month      { get; set; }
+    public List<Tabsan.EduSphere.Application.Calendar.CalendarEventDto> Events { get; set; } = new();
+    public bool    CanManageKeyDates { get; set; }
+    /// <summary>The person's calendar link through the portal (/calendar/&lt;token&gt;.ics), null when they have none.</summary>
+    public string? FeedUrl     { get; set; }
+    public DateTime? FeedCreatedAt { get; set; }
+    public DateTime? FeedLastUsedAt { get; set; }
+
+    public string? WebcalUrl => FeedUrl is null ? null : "webcal://" + FeedUrl[(FeedUrl.IndexOf("://", StringComparison.Ordinal) + 3)..];
+    public string? GoogleUrl => WebcalUrl is null ? null : "https://calendar.google.com/calendar/render?cid=" + Uri.EscapeDataString(WebcalUrl);
+    public string? OutlookUrl => FeedUrl is null ? null : "https://outlook.live.com/calendar/0/addfromweb?url=" + Uri.EscapeDataString(FeedUrl) + "&name=" + Uri.EscapeDataString("EduSphere");
 }
 
 /// <summary>View model for the Admin Deadline Management page.</summary>
@@ -2375,6 +2404,9 @@ public class RubricManagePageModel
     public RubricWebModel?  Rubric       { get; set; }
     public List<AssignmentItem> Assignments { get; set; } = new();
     public Guid?            SelectedAssignment { get; set; }
+    public bool             AiAvailable  { get; set; }
+    /// <summary>A rubric the AI drafted for the chosen assignment: it fills the create form.</summary>
+    public Tabsan.EduSphere.Application.AiTools.DraftRubricDto? AiDraft { get; set; }
 }
 
 public class RubricViewPageModel

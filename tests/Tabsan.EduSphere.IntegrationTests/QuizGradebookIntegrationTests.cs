@@ -140,7 +140,8 @@ public class QuizGradebookIntegrationTests
         var answers = new object[]
         {
             new { quizQuestionId = mcId, selectedOptionIds = new[] { optionId } },
-            new { quizQuestionId = essayId, textResponse = "You count on." }
+            // An essay written in the editor: kept formatted, without anything unsafe.
+            new { quizQuestionId = essayId, textResponse = "<p>You <strong>count</strong> on.</p><script>alert(1)</script><p onclick=\"x()\">Then add.</p>" }
         };
         var submit = await student.PostAsJsonAsync("api/v1/quiz/attempt/submit", new { attemptId, answers });
         Assert.Equal(HttpStatusCode.OK, submit.StatusCode);
@@ -150,7 +151,12 @@ public class QuizGradebookIntegrationTests
     private static async Task GradeEssayAsync(HttpClient faculty, Guid quizId, Guid attemptId, decimal marks)
     {
         var queue = await faculty.GetFromJsonAsync<JsonElement>($"api/v1/quiz/{quizId}/grading-queue");
-        var answerId = queue.EnumerateArray().Single(q => q.GetProperty("attemptId").GetGuid() == attemptId).GetProperty("answerId").GetGuid();
+        var item = queue.EnumerateArray().Single(q => q.GetProperty("attemptId").GetGuid() == attemptId);
+        var essay = item.GetProperty("textResponse").GetString()!;
+        Assert.Contains("<strong>count</strong>", essay);
+        Assert.DoesNotContain("<script", essay);
+        Assert.DoesNotContain("onclick", essay);
+        var answerId = item.GetProperty("answerId").GetGuid();
         var grade = await faculty.PostAsJsonAsync("api/v1/quiz/attempt/grade-answer", new { answerId, marksAwarded = marks, feedback = "ok" });
         Assert.Equal(HttpStatusCode.NoContent, grade.StatusCode);
     }

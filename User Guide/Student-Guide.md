@@ -1,7 +1,7 @@
 # Student User Guide
 
-Version: 1.8  
-Date: 10 June 2026  
+Version: 1.9  
+Date: 29 November 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-10 Enhancements
 
 ## 1. Purpose
@@ -88,7 +88,7 @@ Best practice: compare your course load and GPA trend at least once per week.
 Path: Sidebar > Assignments
 
 Typical flow:
-1. Open a course assignment (**Submit** or **Open** in the list).
+1. The page lists the work of all your courses, what is due next first; choose a course to see only that one. Open an assignment (**Submit** or **Open** in the list).
 2. Read instructions, due date, accepted file types and size limit.
 3. Attach up to 10 files and/or type your answer, then **Submit**.
 4. Your attempt appears under *Your submission* with its time; click a file to preview it.
@@ -124,13 +124,51 @@ Choose English, اردو (Urdu) or العربية (Arabic) from the language box
 
 ## 5.5 Mobile app (Plan M12)
 
-Install the EduSphere app from your institution's store link and sign in with your usual username and password (and authenticator code), or tap your institution's sign-in button — it opens your phone's browser and comes back to the app. The app shows today's classes, what is due, your courses and materials, results, attendance and report cards. Open an assignment and **Hand in** with a photo from the camera or a file. Quizzes open in the portal. Turn on notifications to hear about new work, results and announcements; choose the language under Settings.
+Install the EduSphere app from your institution's store link and sign in with your usual username and password (and authenticator code), or tap your institution's sign-in button — it opens your phone's browser and comes back to the app. The app shows today's classes, what is due, your courses and materials, results, attendance and report cards. Open an assignment and **Hand in** with an answer, a photo from the camera, a file or a link to your Google or Microsoft document. Once your teacher has released the marks, the assignment opens with your marks and the feedback; **Hand in again** shows the form once more. Homework done in a SCORM package continues in the browser. Take quizzes in the app (multiple-choice, true/false, multiple-answer, short-answer, number and essay questions; other quizzes open in the browser). **More › School** has news, events, forms, wellbeing, house points and bookings. **Notifications** lists new work, results and announcements. The app is in English; **Settings** has the theme, your password, the server and signing out.
 
 ## 5.6 SCORM Packages (Plan M13)
 
 Some courses contain interactive lessons (SCORM packages). Open one from the course page or its module and press **Start**. Your place is saved: **Continue** takes you back where you stopped. When you finish, the package can be opened again for **Review**; if your teacher allows more attempts, **Start a new attempt** — your best score counts. Use **Exit** on the player page to leave (your progress is saved first). A package in parts shows a contents list beside the lesson with each part's status; move between parts with it or with **Previous** / **Next** — the part you leave is saved first.
 
 Some packages set their own order ("This package sets the order" above the contents). Then **Next** opens whatever the package decides comes next, and parts with a padlock open only when the package allows — usually once you have passed the part before; point at a locked part to see why. A failed quiz may send you back to its lesson, and a test may allow only a set number of tries. When the package has nothing more to open, the player says "You have reached the end of this package" and your result is saved. If the player says a part could not be opened just now, reload the page — your progress is saved.
+
+## 5.7 Course Catalogue, badges and portfolios (Plan M18)
+
+- **Course Catalogue:** browse the courses open for enrolment and **Join** one, or type the join code your teacher gives you.
+- **My Badges:** your badges and certificates, each with a link anyone can open to check it, and the certificate to download.
+- **Portfolios:** collect work you handed in, reflections, badges, files and links; keep a portfolio private, share it with the school's staff, or share it by link.
+- **Activities:** your courses may have a class wiki, a glossary, a database and lessons whose next page depends on your answer.
+- **Videos** may stop for a question; answer it to carry on. Captions can be turned on in the player.
+- **Handing in:** you can add a link to your Google Doc, Sheet or Slides, or your Word, Excel or PowerPoint file in OneDrive. Share it so your teacher can open it.
+
+## 5.8 School life and wellbeing (Plan M16–M18)
+
+- **School News** (with pictures; comment where the school allows it), **Events** (reply going, maybe or not going), and **Forms** to fill in.
+- **Bookings:** book office hours your teachers offer; choosing another time moves your booking. You are reminded the day before. An interview your parent booked shows here too, but only your parent or the teacher can cancel it.
+- **House Points:** your house, its place on the leaderboard and your own points.
+- **Wellbeing:** check in with how you feel and ask to talk to someone; see the notes and support plans the school shares with you.
+- **Messages:** report a message that worries you (someone may not be safe, bullying, inappropriate, spam); the school looks at it.
+- **In the app:** the School page (news, events, forms, wellbeing, bookings, your house), quizzes (the time left counts down, answers are saved every minute, and you see your score straight away when the quiz marks itself), handing in with a document link, and reporting a message by tapping it.
+
+
+## 5.9 My Notebook (Plan M19.13)
+
+- On the pages of a course click **Notes**: write while you read, and find the note again on the same page. **My Notebook** has all your notes by course; search them, keep important ones at the top and download them as text. In the app: **Courses › My notebook**.
+- Only you can read your notes: no teacher, parent or admin can.
+
+## 5.10 Sports (Plan M19.12)
+
+- **Sports** shows the teams, the matches to come and the results. Open your team to see its training and notes, and say whether you are coming. Your fixtures are also in the calendar.
+- When the school lets you choose a sport, name the ones you want, best first, before choosing closes. You can change your choices until then. Later the page shows your sport.
+
+## 5.11 Signing in with a card (Plan M19.14)
+
+- If your teacher gave you a card, hold the camera of a phone or tablet over the picture and tap **Sign in**. On a computer click **Sign in with a card** on the sign-in page and type the code under the picture. The card works when your teacher has opened it for the lesson.
+- Tell your teacher at once when you lose the card. If you forgot your password, your teacher can give you a code that works once.
+
+## 5.12 School reports (Plan M20.1)
+
+- When your report is ready you and your parents are told. Open **School Reports**, then **Read the report** or **Download as PDF**. In the app: **Results**; the report is at the top, and **Open as PDF** opens it to print or share.
 
 ## 6. Quizzes
 

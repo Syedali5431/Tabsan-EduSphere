@@ -1,7 +1,7 @@
 # SuperAdmin User Guide
 
-Version: 1.9  
-Date: 15 June 2026  
+Version: 2.0  
+Date: 29 November 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-15 Certificate Enhancements
 
 ## 1. Purpose
@@ -91,6 +91,12 @@ Operational controls:
 - Keep license private keys outside application servers.
 - Store generated licenses in secure vaults.
 - Track renewal windows proactively.
+
+What people are told (December 2026):
+- The server's licence is checked whenever the app connects, at every sign-in (portal and app), when the app is opened with a saved sign-in, and when somebody returns to it after an hour or more.
+- **No licence**, **Licence expired** or **Licence not valid** (changed, or for another address) is shown on the sign-in page, as a banner on every page of the portal, and as a message in the app. SuperAdmins get a link to **License Update**; others are asked to tell the school.
+- Signing in stays possible. With `Licensing:EnforceReadOnlyWhenUnlicensed` on (the default) nothing can be saved until there is a valid licence; with it off only the messages are shown.
+- `GET /api/v1/license/notice` gives the state without signing in (no dates or other details). The expiry is compared with the clock every time; the signed file is verified again at least every five minutes.
 
 ## 5. Module Governance
 
@@ -285,6 +291,82 @@ Step-by-step registration, teacher workflow and troubleshooting: [LTI Tool Setup
 - **API tokens** (`ApiTokens`): `AllowedRoles` (default Admin and SuperAdmin), `MaxLifetimeDays` (365), `MaxTokensPerUser` (20). Creating and revoking tokens is audited (`ApiTokenCreated`, `ApiTokenRevoked`).
 - **Accessibility:** the portal passes automated WCAG 2.1 AA checks; see `Docs/Accessibility-Conformance-Report.md` for the conformance report and known limitations. Custom theme and branding colours are not covered by the audit — check contrast when you change them.
 
+### 9.16 Course building, school life and insights (Plans M15–M18, November 2026)
+
+- **Menus** (seeded at API start): Message Safeguarding, Students at Risk, Report Builder, Course Catalogue, Bookings, House Points, Badges, My Badges, Portfolios, School News, Events, Forms, Pastoral Care and Wellbeing. Adjust role visibility in Sidebar Settings as usual.
+- **Super admins see every school** in Students at Risk and the Report Builder (with a School column); other school pages (pastoral care, house points, activities) follow the super admin's own tenant.
+- **AI for teachers:** `AiChat:Provider`, `AiChat:ApiKey`, `AiChat:Model`, `AiChat:BaseUrl`, `AiChat:MaxTokens`. Keep the key in a secret store, not in appsettings.json.
+- **Students at Risk:** `AtRisk:Enabled`, `AtRisk:HighScore` (50), `AtRisk:MediumScore` (25), `AtRisk:CheckEveryHours` (6). The InsightsWorker also sends scheduled custom reports.
+- **Open Badges:** badge and certificate check links (`/verify/...`) and shared portfolios are public on purpose; everything else needs a sign-in.
+- **Admins of several campuses:** assign an admin to departments of other campuses (Departments › admin assignments) and they can open those departments' courses — module progress, quizzes, assignments, results, enrolment, live classes, outcomes, SCORM and LTI — as well as their own campus's. Remove the assignment to take that away.
+- **Request limits:** a person using the portal and the app heavily at once can reach the per-user limit (600 requests a minute); the portal then shows "Too many requests. Please wait a moment and try again." with Retry-After instead of an error page.
+- **Database:** the migrations up to `HousePoints` (20261128211710) are in `Scripts/01-Schema-Current.sql` and are applied by the API at start-up.
+
+
+### 9.17 Free local AI, the AI Assistant's knowledge and absence alerts (Plan M19, December 2026)
+
+- **A free AI on the school's own computer.** Install Ollama (ollama.com, MIT licence) on the API server or a computer next to it, then download an open model, for example `ollama pull qwen2.5:3b` (Apache 2.0, about 2 GB; runs well on a 6 GB graphics card). Point the API at it — no key is needed, nothing leaves the school and there is no charge:
+  `AiChat__Provider=OpenAI`, `AiChat__BaseUrl=http://127.0.0.1:11434/`, `AiChat__Model=qwen2.5:3b`. Restart the API: the AI buttons, the Lesson Planner and the AI Assistant appear for teachers.
+- **Choosing a model.** A 3B model drafts good questions from a pasted passage, plans lessons and answers "how do I…" questions in about 2–6 seconds on a GPU, but gets arithmetic wrong and cannot translate into Urdu or Arabic well. For better maths and translation use a larger model (`qwen2.5:7b`, about 5 GB; slower on a 6 GB card) or a paid service (`AiChat:Provider=Anthropic` with `AiChat:ApiKey`).
+- **Other AI settings:** `AiChat:Temperature` (0.2: answers keep to the guides' wording), `AiChat:TeacherDailyLimit` (200 drafts per teacher per day), `AiChat:KnowledgePath` (another folder of guides).
+- **What the AI Assistant knows.** It answers from the user guides in this folder and the User Manual's text, copied next to the API into `Knowledge` when it is built (after changing the manual run `node tools/user-manual/export-knowledge.mjs`). Each question brings the most relevant sections into the assistant's instructions, and each role only gets the guides written for it. The change log and the licence key-generator guide are never used. Nothing is retrained: update the guides and the answers follow.
+- **Absence alerts** (Absence Explanations page): `AbsenceAlerts:Enabled` (true), `AbsenceAlerts:DelayMinutes` (30 — the wait after a mark, so mistakes can be corrected first), `AbsenceAlerts:IncludeLate` (true). Parents are told once per child per day; marks older than a day are never sent.
+
+### 9.18 Medical records and excursions (Plan M19.4–M19.5, December 2026)
+
+- **Medical Records** (Admin) and **Medical Alerts** (Admin, Faculty) are under the student information licence (`sis`); **Excursions** (Admin, Faculty) under `notifications`. Medical records are sensitive: every look and change is audited, teachers only see alerts, and nothing medical is sent to the AI. Families are told 14 days before a medicine the school keeps expires (checked every hour).
+- **Excursion settings:** `Excursions:ApprovalSteps` — the steps in order, separated by semicolons (default `Head of department;Principal`; up to 5); `Excursions:AllowSameApprover` (false — one person may not decide two steps of the same trip; set true for a school with a single administrator); `Excursions:PaymentInstructions` — what families read about paying (for example the school's bank account). Approvers are the school's active Admins (the SuperAdmins when a school has none).
+- **Payments:** families pay by bank transfer (giving the reference) or at the office, and the office confirms; card payments need a payment provider, which is not built in yet.
+
+### 9.22 Class Builder (Plan M19.9, December 2026)
+
+- Menus **Class Builder** (Admin) and **Class Requests** (Faculty, Student) under the `sis` licence (`/api/v1/class-plans`); parents use the app. Admins plan the programmes of their departments; SuperAdmins those of their school (or every school). Up to 600 students and 20 classes in a plan.
+- Tables `class_plans`, `planned_classes`, `class_plan_students` and `class_requests` (migration `ClassPlans`). Requests may hold sensitive notes about children: they are deleted with the plan, and a plan can be deleted while it is a draft. Publishing, reopening and deleting are in the audit log (`ClassPlanPublished`, `ClassPlanReopened`, `ClassPlanDeleted`).
+- New notification type `Classes` (requests opened; a student's class).
+
+### 9.23 Rooms & Equipment (Plan M19.10, December 2026)
+
+- Menu **Rooms & Equipment** (Admin, Faculty, Finance) under the `attendance` licence, as the timetable (`/api/v1/facilities`). Admins manage the campuses of their departments; staff see their campus and what belongs to the whole school. Tables `bookable_resources` and `resource_bookings`. Two people booking the same thing at the same moment: one waits and is told it is taken.
+
+### 9.24 Message templates, groups, email and SMS (Plan M19.11, December 2026)
+
+- `/api/v1/messages/tools`, `/templates`, `/groups` (staff). Tables `message_templates`, `message_groups`, `message_group_members`.
+- **By email** needs the mail server: `Email:SmtpHost` with `Email:Username` and `Email:Password` (or a relay without sign-in: `Email:EnableSsl` false). **By SMS** needs a Twilio account: the environment variables `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_PHONE_NUMBER` (each SMS costs money; numbers with country code). Without them the ticks are greyed out. Both are sent in the background, one address after the other; addresses that fail are in the log. A restart of the API loses what has not been sent yet; the messages in EduSphere itself are not affected.
+
+### 9.25 Sports (Plan M19.12, December 2026)
+
+- Menu **Sports** (Admin, Faculty, Student; parents in the app) under the `notifications` licence (`/api/v1/sports`). Tables `sport_teams`, `sport_team_members`, `sport_fixtures`, `sport_fixture_replies`, `sport_choice_rounds`, `sport_options`, `sport_choices`. New notification types `Sports` and `Facilities`.
+
+### 9.26 My Notebook (Plan M19.13, December 2026)
+
+- Menu **My Notebook** (Student) under the `courses` licence (`/api/v1/notebook`). Notes are in `student_notes`; no role can read another person's notes through EduSphere. They are in the database and its backups as plain text, so treat those as confidential.
+
+### 9.27 Sign-in Cards (Plan M19.14, December 2026)
+
+- Menu **Sign-in Cards** (Admin, Faculty) under the `sis` licence (`/api/v1/sign-in-cards`); signing in is `POST /api/v1/auth/card` (no sign-in needed) and the portal's `/Login/Card`. Switch the feature off for the whole installation with `CardSignIn:Enabled` = false.
+- Codes have 12 random characters (59 bits); only SHA-256 hashes are kept (`sign_in_cards`). Cards work only while a course of the student is open (`card_sign_in_windows`), unless an admin made them for any time. Never for accounts that are not students', that use two-factor sign-in, or where single sign-on is required. Making and stopping cards is in the audit log (`SignInCardsMade`, `SignInCodeMade`, `SignInCardStopped`); signing in with one is in the login activity with the method `card`.
+- The QR codes hold the portal's address. Behind a proxy that does not forward the address, set `Sso:PublicBaseUrl` to the public address of the portal.
+- All tables of 9.23–9.27 are in the migration `SchoolLife` (and `Scripts/01-Schema-Current.sql`).
+
+### 9.28 School Reports (Plan M20.1, December 2026)
+
+- The menu **School Reports** is switched on for Admin, Faculty and Student under Sidebar Settings (licence module: sis). A SuperAdmin manages the reports of every school; choose a campus when setting up reports.
+
+### 9.21 AI use: rules and log (Plan M19.8, December 2026)
+
+- Menu **AI Use** (Admin, Faculty) under the `ai_chat` licence (`/api/v1/ai/courses/{id}/rules`, `/api/v1/ai/log`, `/api/v1/ai/allowed`). The API applies the rules: a student's question from a page where the assistant is off is refused before it reaches the AI provider. Teachers see their own courses, admins their departments, SuperAdmins their school (or every school).
+- Tables `ai_rules` and `ai_uses` (migration `AiGovernance`). The log holds no text; entries are kept until you delete them from the table. The assistant's conversations are still stored for each person in `chat_conversations`; only that person can open or continue them. Saving rules is in the audit log (`AiRulesSaved`).
+
+### 9.20 Polls (Plan M19.7, December 2026)
+
+- Menu **Polls** (Admin, Faculty, Student, Finance; parents vote in the app) under the `notifications` licence (`/api/v1/polls`). Teachers ask their own classes; admins their school (or campus); SuperAdmins any school. Opening a poll tells its audience once (notification type School news). Tables `school_polls`, `poll_options`, `poll_votes` (migration `Polls`); every create, change, open, close and removal is in the audit log.
+
+### 9.19 Email summaries of notifications (Plan M19.6, December 2026)
+
+- Everyone chooses on **Notifications** (portal) or in the app's Settings whether they get one email with their unread notifications, daily or weekly at an hour in their own time zone. While it is on, single notification emails (`NotificationEmail`) stop for that person unless they ask for both. A background job checks every 5 minutes; nothing is sent when there is nothing new; a failed send is tried again with the same notifications.
+- **Settings (`EmailDigest`):** `Enabled` (true; false hides it and sends none); `PortalBaseUrl` — the portal address used in the links (empty: taken from `NotificationEmail:PortalUrl`); `MaxItems` (40 listed, the rest counted); `SendNowMinutes` (10 — how often **Send me one now** may be used); `SigningKey` — signs the stop link (empty: the sign-in key is used; changing it makes the links in emails already sent invalid). The `Email` (SMTP) settings must work.
+- The **stop these emails** link (`/email-summary/stop`) opens without signing in; it is signed for one person, asks once, and only turns that person's summary off.
+
 ## 10. Operational Workflows
 
 ### 10.1 New Department Onboarding
@@ -442,6 +524,18 @@ This runbook helps execute predictable and auditable governance changes.
 2. Validate API and UI behavior parity.
 3. Validate no unauthorized privilege expansion.
 4. Confirm audit logs captured change events.
+
+## 15.5 The Dashboard (December 2026)
+
+The Dashboard opens with today's figures for every campus: students enrolled, average attendance, average marks (a percentage) and fee receipts paid. **Go to** leads to Analytics, Students at risk, School Reports, the Report Center, News, Timetable Admin, Payments and Students. The API connection settings are folded up at the bottom; they are set when you sign in.
+
+## 15.4 Schools kept apart, and choosing the school first (December 2026)
+
+- **One border for all pages:** the API checks the school of every record that an address or a form names. Admins, finance officers, teachers, students and parents get "You do not have access to this record." for another school's records. Only SuperAdmins work across schools.
+- **Shared by design:** semesters, academic deadlines, policy documents, incidents and accreditation templates belong to the whole installation and can be read by the admins of every school. Do not put one school's confidential details there.
+- **Choose the school and the campus at the top of the page** before creating a department; the page asks for it when they are missing.
+- **Grading Config:** the sections for School, College and University are each saved on their own (University, on a scale of 0 to 4, could not be saved before).
+- **Backup Verification** keeps a record of each backup you checked or restored as a test (who, when, how long, what was found). Entries cannot be changed later.
 
 ## 16. Audit and Compliance Rhythm
 

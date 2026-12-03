@@ -1,0 +1,253 @@
+@model Tabsan.EduSphere.Web.Models.Portal.BadgesPageModel
+@using Tabsan.EduSphere.Application.Achievements
+@using Tabsan.EduSphere.Domain.Achievements
+@{
+    ViewData["Title"] = T.Text("Badges");
+    ViewData["ActivePage"] = "badges";
+    var badges = Model.Badges;
+    var awards = Model.Awards;
+    var editing = awards?.Badge;
+
+    object RuleLabel(string rule, string? module) => rule switch
+    {
+        "CourseCompletion" => (object)T.Text("When the student finishes the course"),
+        "ModuleCompletion" => T.Format("When the student finishes {0}", module ?? T.Text("a module")),
+        _ => T.Text("Given by a teacher")
+    };
+    string EmblemLabel(string e) => e switch
+    {
+        "trophy" => T.Text("Trophy"), "medal" => T.Text("Medal"), "book" => T.Text("Book"), "rocket" => T.Text("Rocket"),
+        "heart" => T.Text("Heart"), "lightbulb" => T.Text("Light bulb"), "globe" => T.Text("Globe"), _ => T.Text("Star")
+    };
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@T["Badges"]</h2>
+        <p class="text-muted mb-0">@T["Make badges for your courses and give them by hand, or let the course give them when students finish it or one of its modules. A badge can come with a certificate."]</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<form method="get" asp-action="Badges" class="row g-2 align-items-end mb-3">
+    <div class="col-md-6">
+        <label class="form-label" for="badge-course">@T["Course"]</label>
+        <select id="badge-course" name="offeringId" class="form-select" onchange="this.form.submit()">
+            <option value="">@(Model.IsAdmin ? T.Text("The whole school") : T.Text("-- Select Offering --"))</option>
+            @foreach (var o in Model.Offerings)
+            {
+                <option value="@o.Id" selected="@(Model.OfferingId == o.Id)">@o.Name</option>
+            }
+        </select>
+    </div>
+    <noscript><div class="col-auto"><button class="btn btn-outline-secondary">@T["Show"]</button></div></noscript>
+</form>
+
+@if (badges is not null)
+{
+    <section class="card border-0 shadow-sm mb-3" data-badge-list>
+        <div class="card-body">
+            <h3 class="h5">@(badges.Course ?? T.Text("The school's badges"))</h3>
+            @if (badges.Badges.Count == 0)
+            {
+                <p class="text-muted mb-0">@T["No badges yet."]</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var b in badges.Badges)
+                    {
+                        <li class="d-flex flex-wrap align-items-center gap-3 py-2 border-bottom" data-badge="@b.Id">
+                            <partial name="_BadgeEmblem" model="@((b.Emblem, b.Color, b.Name))" />
+                            <div class="me-auto">
+                                <strong>@b.Name</strong>
+                                @if (!b.IsActive) { <span class="badge bg-secondary ms-1">@T["No longer given"]</span> }
+                                @if (b.OfferingId is null && badges.OfferingId is not null) { <span class="badge text-bg-light border ms-1">@T["School badge"]</span> }
+                                @if (b.IssuesCertificate) { <span class="badge bg-info text-dark ms-1">@T["Certificate"]</span> }
+                                <div class="small text-muted">@RuleLabel(b.Rule, b.ModuleTitle) · @T.Format("{0} awarded", b.Awarded)</div>
+                            </div>
+                            @if (badges.CanManage && (b.OfferingId == badges.OfferingId))
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Badges" asp-route-offeringId="@badges.OfferingId" asp-route-badgeId="@b.Id" asp-fragment="awards">@T["Give or edit"]</a>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+
+    @if (badges.CanManage)
+    {
+        <section class="card border-0 shadow-sm mb-3" id="badge-form" aria-labelledby="badge-form-title">
+            <div class="card-body">
+                <h3 class="h5" id="badge-form-title">@(editing is null ? T.Text("New badge") : T.Format("Edit {0}", editing.Name))</h3>
+                <form method="post" asp-action="SaveBadge" class="row g-3" data-badge-form>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="offeringId" value="@badges.OfferingId" />
+                    @if (editing is not null) { <input type="hidden" name="badgeId" value="@editing.Id" /> }
+                    <div class="col-md-6">
+                        <label class="form-label" for="badge-name">@T["Name"]</label>
+                        <input class="form-control" id="badge-name" name="name" required maxlength="@Badge.MaxNameLength" value="@editing?.Name" placeholder="@T["e.g. Fractions champion"]" />
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="badge-emblem">@T["Picture"]</label>
+                        <select class="form-select" id="badge-emblem" name="emblem">
+                            @foreach (var e in Badge.Emblems) { <option value="@e" selected="@(editing?.Emblem == e)">@EmblemLabel(e)</option> }
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="badge-color">@T["Colour"]</label>
+                        <input class="form-control form-control-color" type="color" id="badge-color" name="color" value="@(editing?.Color ?? "#0d6efd")" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="badge-description">@T["Description"]</label>
+                        <input class="form-control" id="badge-description" name="description" maxlength="@Badge.MaxDescriptionLength" value="@editing?.Description" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="badge-criteria">@T["How to earn it"]</label>
+                        <textarea class="form-control" id="badge-criteria" name="criteria" rows="2" maxlength="@Badge.MaxCriteriaLength">@editing?.Criteria</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="badge-rule">@T["Given"]</label>
+                        <select class="form-select" id="badge-rule" name="rule">
+                            <option value="Manual" selected="@(editing?.Rule is null or "Manual")">@T["By a teacher"]</option>
+                            @if (badges.OfferingId is not null)
+                            {
+                                <option value="CourseCompletion" selected="@(editing?.Rule == "CourseCompletion")">@T["When the student finishes the course"]</option>
+                                <option value="ModuleCompletion" selected="@(editing?.Rule == "ModuleCompletion")">@T["When the student finishes a module"]</option>
+                            }
+                        </select>
+                    </div>
+                    @if (badges.Modules.Count > 0)
+                    {
+                        <div class="col-md-6">
+                            <label class="form-label" for="badge-module">@T["Module (for a module badge)"]</label>
+                            <select class="form-select" id="badge-module" name="moduleId">
+                                <option value="">@T["-- Choose --"]</option>
+                                @foreach (var m in badges.Modules) { <option value="@m.Id" selected="@(editing?.ModuleId == m.Id)">@m.Title</option> }
+                            </select>
+                        </div>
+                    }
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="badge-certificate" name="issuesCertificate" value="true" checked="@(editing?.IssuesCertificate == true)" />
+                            <label class="form-check-label" for="badge-certificate">@T["Students who earn it can download a certificate"]</label>
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button class="btn btn-primary">@T["Save badge"]</button>
+                        @if (editing is not null)
+                        {
+                            <a class="btn btn-outline-secondary" asp-action="Badges" asp-route-offeringId="@badges.OfferingId">@T["New badge"]</a>
+                        }
+                    </div>
+                </form>
+                @if (editing is { IsActive: true })
+                {
+                    <form method="post" asp-action="RetireBadge" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="badgeId" value="@editing.Id" />
+                        <input type="hidden" name="offeringId" value="@badges.OfferingId" />
+                        <button class="btn btn-sm btn-outline-danger">@T["Stop giving this badge"]</button>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+}
+
+@if (awards is not null)
+{
+    <section class="card border-0 shadow-sm mb-3" id="awards" aria-labelledby="awards-title" data-badge-awards="@awards.Badge.Id">
+        <div class="card-body">
+            <h3 class="h5" id="awards-title">@T.Format("Give {0}", awards.Badge.Name)</h3>
+            @if (awards.Badge.OfferingId is null)
+            {
+                <form method="get" asp-action="Badges" asp-fragment="awards" class="d-flex gap-2 mb-2">
+                    <input type="hidden" name="badgeId" value="@awards.Badge.Id" />
+                    <label class="visually-hidden" for="award-search">@T["Find students"]</label>
+                    <input class="form-control form-control-sm" id="award-search" name="search" value="@Model.Search" placeholder="@T["Find students by name or number"]" style="max-width: 22rem;" />
+                    <button class="btn btn-sm btn-outline-secondary">@T["Find"]</button>
+                </form>
+            }
+            @{ var has = awards.Awards.Where(a => !a.Revoked).Select(a => a.UserId).ToHashSet(); }
+            @if (awards.Candidates.Count > 0 && awards.Badge.IsActive)
+            {
+                <form method="post" asp-action="AwardBadge" class="mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="badgeId" value="@awards.Badge.Id" />
+                    <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                    <input type="hidden" name="search" value="@Model.Search" />
+                    <fieldset>
+                        <legend class="form-label fs-6">@T["Students"]</legend>
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-1 mb-2">
+                            @foreach (var s in awards.Candidates)
+                            {
+                                <div class="col">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="userIds" value="@s.UserId" id="award-@s.UserId" disabled="@has.Contains(s.UserId)" />
+                                        <label class="form-check-label" for="award-@s.UserId">@s.Name <span class="small text-muted">@s.RegistrationNumber</span>
+                                            @if (has.Contains(s.UserId)) { <span class="badge bg-success ms-1">@T["Has it"]</span> }</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                    <label class="form-label" for="award-note">@T["A note for the students (optional)"]</label>
+                    <input class="form-control mb-2" id="award-note" name="note" maxlength="@BadgeAward.MaxNoteLength" />
+                    <button class="btn btn-primary btn-sm">@T["Give the badge"]</button>
+                </form>
+            }
+            <h4 class="h6">@T["Who has it"]</h4>
+            @if (awards.Awards.Count == 0)
+            {
+                <p class="text-muted mb-0">@T["Nobody yet."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light"><tr><th scope="col">@T["Student"]</th><th scope="col">@T["When"]</th><th scope="col">@T["Given by"]</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var a in awards.Awards)
+                            {
+                                <tr data-award="@a.Id">
+                                    <td>@a.StudentName @if (a.Revoked) { <span class="badge bg-secondary ms-1">@T["Taken back"]</span> }</td>
+                                    <td class="text-nowrap">@a.AwardedAt.ToString("dd MMM yyyy")</td>
+                                    <td>@(a.AwardedBy ?? T.Text("The course"))</td>
+                                    <td class="text-nowrap">
+                                        @if (!a.Revoked)
+                                        {
+                                            <a class="btn btn-sm btn-link" href="/verify/@a.VerificationCode" target="_blank" rel="noopener">@T["Its link"]</a>
+                                            <form method="post" asp-action="RevokeBadge" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="awardId" value="@a.Id" />
+                                                <input type="hidden" name="badgeId" value="@awards.Badge.Id" />
+                                                <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                                                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('@T.Js("Take the badge back? Its link will say it was taken back.")')">@T["Take back"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+}

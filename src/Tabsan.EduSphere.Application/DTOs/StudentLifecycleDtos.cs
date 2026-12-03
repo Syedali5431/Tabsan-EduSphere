@@ -22,7 +22,8 @@ public record SemesterPromotionSummaryDto(
     Guid StudentProfileId,
     string RegistrationNumber,
     string ProgramName,
-    int CurrentSemesterNumber
+    int CurrentSemesterNumber,
+    string? FullName = null
 );
 
 /// <summary>Batch promotion request: promote all supplied students to the next semester.</summary>

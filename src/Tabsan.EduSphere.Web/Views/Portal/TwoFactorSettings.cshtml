@@ -1,4 +1,5 @@
 @model Tabsan.EduSphere.Web.Models.Portal.TwoFactorSettingsPageModel
+@inject Tabsan.EduSphere.Web.Services.IEduApiClient EduApi
 @{
     ViewData["Title"] = T.Text("Two-Factor Authentication");
     var message = TempData["Message"] as string ?? Model.Message;
@@ -121,7 +122,6 @@
             <h2 class="h3 mb-2">@T["Two-Factor Authentication"]</h2>
             <p class="text-muted mb-3">
                 @T["Use an authenticator app such as Google Authenticator or Authy to add a second login check."]
-                @T["The setup flow stays additive, and the legacy login screen continues to work as before."]
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <span class="badge rounded-pill text-bg-light border security-chip">@T["RFC 6238 TOTP"]</span>
@@ -132,9 +132,9 @@
 
         <div class="security-panel d-flex flex-column justify-content-between">
             <div>
-                <div class="text-uppercase small text-muted fw-semibold mb-2">@T["Current session"]</div>
-                <div class="h5 mb-1">@(Model.CurrentUserId?.ToString() ?? T.Text("Unknown"))</div>
-                <div class="mini-hint">@T["Use this page to start setup, confirm the code, disable 2FA, or test the login hand-off."]</div>
+                <div class="text-uppercase small text-muted fw-semibold mb-2">@T["Your account"]</div>
+                <div class="h5 mb-1">@(EduApi.GetSessionIdentity()?.UserName ?? T.Text("Unknown"))</div>
+                <div class="mini-hint">@T["Set up the second check here, test a code, or turn it off."]</div>
             </div>
             <div class="mt-3">
                 <form asp-action="BeginTwoFactorSetup" method="post" class="d-inline">
@@ -304,16 +304,16 @@
             <div class="security-card card">
                 <div class="card-header">
                     <div class="small text-uppercase opacity-75">@T["Login verify"]</div>
-                    <div class="h5 mb-0">@T["Test the login hand-off"]</div>
+                    <div class="h5 mb-0">@T["Test a code"]</div>
                 </div>
                 <div class="card-body p-4">
                     <form asp-action="TestTwoFactorLogin" method="post">
                         @Html.AntiForgeryToken()
-                        <label for="loginCode" class="form-label fw-semibold">@T["Login challenge code"]</label>
+                        <label for="loginCode" class="form-label fw-semibold">@T["Authenticator code"]</label>
                         <input id="loginCode" name="code" type="text" class="form-control code-input mb-3" inputmode="numeric" autocomplete="one-time-code" maxlength="16" placeholder="123456" />
-                        <button type="submit" class="btn btn-primary w-100">@T["Verify Login Challenge"]</button>
+                        <button type="submit" class="btn btn-primary w-100">@T["Check the code"]</button>
                     </form>
-                    <div class="mini-hint mt-3">@T["This mirrors the plug-in login hand-off endpoint used after the password step."]</div>
+                    <div class="mini-hint mt-3">@T["This is the same check you pass after your password when you sign in."]</div>
                 </div>
             </div>
         </div>

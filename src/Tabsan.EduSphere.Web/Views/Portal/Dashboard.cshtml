@@ -1,9 +1,14 @@
-@model Tabsan.EduSphere.Web.Models.Portal.ApiConnectionModel
+@model Tabsan.EduSphere.Web.Models.Portal.DashboardPageModel
 @inject Tabsan.EduSphere.Web.Services.IEduApiClient EduApi
 @{
     ViewData["Title"] = T.Text("Dashboard");
     var shownTypes = await Tabsan.EduSphere.Web.Services.InstitutionVisibilityExtensions.GetVisibleInstitutionTypesAsync(EduApi, Context, CancellationToken.None);
     var shownTypeNames = string.Join(" / ", new[] { (shownTypes.School, "School"), (shownTypes.College, "College"), (shownTypes.University, "University") }.Where(t => t.Item1).Select(t => T.Text(t.Item2)));
+    var links = new (string Action, string Name)[]
+    {
+        ("Analytics", "Analytics"), ("AtRisk", "Students at risk"), ("SchoolReports", "School Reports"), ("ReportCenter", "Report Center"),
+        ("News", "School News"), ("TimetableAdmin", "Timetable Admin"), ("Payments", "Payments"), ("Students", "Students")
+    };
 }
 
 @if (TempData["PortalMessage"] is string msg && !string.IsNullOrWhiteSpace(msg))
@@ -19,28 +24,33 @@
         <div class="dashboard-hero-grid">
             <div>
                 <span class="dashboard-kicker">@T["Campus command center"]</span>
-                <h2 class="dashboard-hero-title">@T["A modern workspace for institutional operations"]</h2>
-                <p class="dashboard-hero-copy">@T["Manage API connectivity, keep academic workflows in sync, and present a premium SaaS experience across school, college, and university deployments."]</p>
+                <h2 class="dashboard-hero-title">@T["Everything in one place"]</h2>
+                <p class="dashboard-hero-copy">@T["Students, attendance, marks and fees across every campus, as they are today."]</p>
                 <div class="dashboard-hero-actions">
-                    <a asp-action="TimetableAdmin" class="btn btn-primary">@T["Open Timetable Admin"]</a>
-                    <a asp-action="Search" class="btn btn-outline-secondary">@T["Explore Portal Search"]</a>
+                    <a asp-action="Analytics" class="btn btn-primary">@T["Analytics"]</a>
+                    <a asp-action="ReportCenter" class="btn btn-outline-secondary">@T["Report Center"]</a>
                 </div>
             </div>
-            <div class="dashboard-stat-grid">
+            <div class="dashboard-stat-grid dashboard-stat-grid-2" data-dashboard-figures>
                 <article class="dashboard-stat-card is-primary">
-                    <span class="dashboard-stat-label">@T["Workspace status"]</span>
-                    <strong class="dashboard-stat-value">@T["Ready"]</strong>
-                    <span class="dashboard-stat-meta">@T["Frontend-only redesign active"]</span>
+                    <span class="dashboard-stat-label">@T["Students"]</span>
+                    <strong class="dashboard-stat-value">@(Model.Performance?.TotalStudents.ToString("N0") ?? "—")</strong>
+                    <span class="dashboard-stat-meta">@(shownTypes.School && shownTypes.College && shownTypes.University ? T.Text("School / College / University") : shownTypeNames)</span>
                 </article>
                 <article class="dashboard-stat-card">
-                    <span class="dashboard-stat-label">@T["Deployment fit"]</span>
-                    <strong class="dashboard-stat-value">@(shownTypes.School && shownTypes.College && shownTypes.University ? T.Text("School / College / University") : shownTypeNames)</strong>
-                    <span class="dashboard-stat-meta">@T["Single premium visual system"]</span>
+                    <span class="dashboard-stat-label">@T["Average attendance"]</span>
+                    <strong class="dashboard-stat-value">@(Model.Attendance is { } a ? $"{a.OverallAttendancePercentage:F1}%" : "—")</strong>
+                    <span class="dashboard-stat-meta">@T["All courses"]</span>
                 </article>
                 <article class="dashboard-stat-card">
-                    <span class="dashboard-stat-label">@T["Primary theme"]</span>
-                    <strong class="dashboard-stat-value">@T["Academic SaaS"]</strong>
-                    <span class="dashboard-stat-meta">@T["Clean navigation and card-based layout"]</span>
+                    <span class="dashboard-stat-label">@T["Average marks"]</span>
+                    <strong class="dashboard-stat-value">@(Model.Performance is { } p ? $"{p.AverageMarks:F1}%" : "—")</strong>
+                    <span class="dashboard-stat-meta">@T["All results entered so far"]</span>
+                </article>
+                <article class="dashboard-stat-card">
+                    <span class="dashboard-stat-label">@T["Fee receipts paid"]</span>
+                    <strong class="dashboard-stat-value">@(Model.Payments is { } f ? T.Format("{0} of {1}", f.PaidCount, f.PaidCount + f.UnpaidCount) : "—")</strong>
+                    <span class="dashboard-stat-meta">@(Model.Payments is { } u ? T.Format("{0} still to be paid", u.UnpaidCount) : "")</span>
                 </article>
             </div>
         </div>
@@ -50,16 +60,21 @@
 <section class="dashboard-section mb-4">
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
-            <div class="section-heading mb-3">
-                <div>
-                    <span class="section-kicker">@T["Academic readability"]</span>
-                    <h2 class="h5 mb-1">@T["Mode quick guide"]</h2>
-                    @if (shownTypes.Types.Count > 1)
-                    {
-                        <p class="text-muted mb-0">@T["Use this as a quick visual reference while switching between School, College, and University operational flows."]</p>
-                    }
-                </div>
+            <h2 class="h5 mb-3">@T["Go to"]</h2>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var (action, name) in links)
+                {
+                    <a class="btn btn-outline-primary" href="@Url.Action(action, "Portal")">@T.Text(name)</a>
+                }
             </div>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-section mb-4">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">@T["Institutions on this server"]</h2>
             <div class="row g-3">
                 @if (shownTypes.School)
                 {
@@ -67,7 +82,7 @@
                     <article class="dashboard-stat-card h-100">
                         <span class="dashboard-stat-label">@T["School mode"]</span>
                         <strong class="dashboard-stat-value">@T["Class 1 to 10"]</strong>
-                        <span class="dashboard-stat-meta">@T["Class-period labels and final-marks-friendly result flow"]</span>
+                        <span class="dashboard-stat-meta">@T["Classes, percentages and report cards"]</span>
                     </article>
                 </div>
                 }
@@ -77,7 +92,7 @@
                     <article class="dashboard-stat-card h-100">
                         <span class="dashboard-stat-label">@T["College mode"]</span>
                         <strong class="dashboard-stat-value">@T["Class 11 to 12"]</strong>
-                        <span class="dashboard-stat-meta">@T["Class-based progression with simplified aggregation semantics"]</span>
+                        <span class="dashboard-stat-meta">@T["Classes by group, percentages and result cards"]</span>
                     </article>
                 </div>
                 }
@@ -87,7 +102,7 @@
                     <article class="dashboard-stat-card h-100">
                         <span class="dashboard-stat-label">@T["University mode"]</span>
                         <strong class="dashboard-stat-value">@T["Semester/Year"]</strong>
-                        <span class="dashboard-stat-meta">@T["GPA/CGPA path retained with semester/year flexibility"]</span>
+                        <span class="dashboard-stat-meta">@T["Semesters, GPA and CGPA, transcripts"]</span>
                     </article>
                 </div>
                 }
@@ -97,59 +112,27 @@
 </section>
 
 <section class="dashboard-section">
-    <div class="row g-4 align-items-stretch">
-        <div class="col-xl-8">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body p-4 p-lg-5">
-                    <div class="section-heading mb-4">
-                        <div>
-                            <span class="section-kicker">@T["Connection settings"]</span>
-                            <h2 class="h4 mb-2">@T["API connection"]</h2>
-                            <p class="text-muted mb-0">@T["Set the API base URL, a valid JWT access token, and an optional default department for timetable views."]</p>
-                        </div>
-                        <div class="section-badge">@T["Secure setup"]</div>
-                    </div>
-
-                    <form asp-action="SaveConnection" method="post" class="row g-4 ui-form-grid">
-                        @Html.AntiForgeryToken()
-                        <div class="col-12">
-                            <label asp-for="ApiBaseUrl" class="form-label">@T["API Base URL"]</label>
-                            <input asp-for="ApiBaseUrl" class="form-control" placeholder="https://api.yourdomain.com" />
-                        </div>
-                        <div class="col-12">
-                            <label asp-for="AccessToken" class="form-label">@T["Access Token (JWT)"]</label>
-                            <textarea asp-for="AccessToken" rows="5" class="form-control" placeholder="Paste bearer token here"></textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="DefaultDepartmentId" class="form-label">@T["Default Department Id"]</label>
-                            <input asp-for="DefaultDepartmentId" class="form-control" placeholder="@T["Optional"]" />
-                        </div>
-                        <div class="col-12 d-flex flex-wrap gap-2 pt-2">
-                            <button type="submit" class="btn btn-primary">@T["Save Connection"]</button>
-                            <a asp-action="TimetableAdmin" class="btn btn-outline-secondary">@T["Go To Timetable Admin"]</a>
-                        </div>
-                    </form>
+    <details class="card border-0 shadow-sm">
+        <summary class="card-body p-4"><span class="h5">@T["API connection"]</span> <span class="text-muted">@T["For technical support only: it is set when you sign in."]</span></summary>
+        <div class="card-body p-4 pt-0">
+            <form asp-action="SaveConnection" method="post" class="row g-4 ui-form-grid">
+                @Html.AntiForgeryToken()
+                <div class="col-12">
+                    <label for="ApiBaseUrl" class="form-label">@T["API Base URL"]</label>
+                    <input id="ApiBaseUrl" name="ApiBaseUrl" value="@Model.Connection.ApiBaseUrl" class="form-control" placeholder="https://api.yourdomain.com" />
                 </div>
-            </div>
-        </div>
-        <div class="col-xl-4">
-            <div class="card border-0 shadow-sm h-100 dashboard-side-panel">
-                <div class="card-body p-4">
-                    <span class="section-kicker">@T["Operational checklist"]</span>
-                    <h3 class="h5 mb-3">@T["What this page supports"]</h3>
-                    <ul class="dashboard-checklist list-unstyled mb-4">
-                        <li>@T["Clean credential entry with stronger visual hierarchy"]</li>
-                        <li>@T["Card-based layout aligned to the new design system"]</li>
-                        <li>@T["Responsive controls optimized for desktop and mobile"]</li>
-                        <li>@T["Preserved submission flow and existing backend endpoints"]</li>
-                    </ul>
-                    <div class="dashboard-note">
-                        <strong>@T["Design note"]</strong>
-                        <p class="mb-0">@T["This redesign improves shell polish, dashboard presentation, tables, forms, alerts, and chatbot styling without changing business behavior."]</p>
-                    </div>
+                <div class="col-12">
+                    <label for="AccessToken" class="form-label">@T["Access Token (JWT)"]</label>
+                    <textarea id="AccessToken" name="AccessToken" rows="5" class="form-control" placeholder="Paste bearer token here">@Model.Connection.AccessToken</textarea>
                 </div>
-            </div>
+                <div class="col-md-6">
+                    <label for="DefaultDepartmentId" class="form-label">@T["Default Department Id"]</label>
+                    <input id="DefaultDepartmentId" name="DefaultDepartmentId" value="@Model.Connection.DefaultDepartmentId" class="form-control" placeholder="@T["Optional"]" />
+                </div>
+                <div class="col-12 pt-2">
+                    <button type="submit" class="btn btn-primary">@T["Save Connection"]</button>
+                </div>
+            </form>
         </div>
-    </div>
+    </details>
 </section>
-</div>

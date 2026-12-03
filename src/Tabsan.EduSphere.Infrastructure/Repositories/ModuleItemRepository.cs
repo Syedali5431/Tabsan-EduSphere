@@ -86,6 +86,9 @@ public sealed class ModuleItemRepository : IModuleItemRepository
         result.AddRange((await _db.ScormPackages.AsNoTracking().Where(p => p.OfferingId == offeringId && !p.IsRemoved)
                 .Select(p => new { p.Id, p.Title, p.IsPublished, Graded = p.AssignmentId != null }).ToListAsync(ct))
             .Select(p => new ModuleLinkable(ModuleItemType.ScormPackage, p.Id, p.Title, !p.IsPublished ? "not published" : p.Graded ? "graded" : null)));
+        result.AddRange((await _db.CourseActivities.AsNoTracking().Where(a => a.OfferingId == offeringId)
+                .Select(a => new { a.Id, a.Title, a.Kind, a.IsPublished }).ToListAsync(ct))
+            .Select(a => new ModuleLinkable(ModuleItemType.Activity, a.Id, a.Title, a.IsPublished ? a.Kind.ToString() : a.Kind + ", not published")));
         var courseId = await _db.CourseOfferings.IgnoreQueryFilters().Where(o => o.Id == offeringId).Select(o => o.CourseId).FirstOrDefaultAsync(ct);
         result.AddRange((await _db.CourseMaterials.AsNoTracking().Where(m => m.CourseId == courseId && m.IsActive)
                 .Select(m => new { m.Id, m.Name, m.MaterialType }).ToListAsync(ct))
@@ -143,6 +146,35 @@ public sealed class ModuleItemRepository : IModuleItemRepository
             .ToListAsync(ct);
         return rows.GroupBy(r => (r.PackageId, r.StudentProfileId))
             .Select(g => new ModuleWorkEvidence(g.Key.PackageId, g.Key.StudentProfileId, true, g.Max(r => r.ScorePercent))).ToList();
+    }
+
+    public async Task<IReadOnlyList<ModuleWorkEvidence>> GetActivityEvidenceAsync(IReadOnlyCollection<Guid> activityIds, IReadOnlyCollection<Guid> studentIds, CancellationToken ct = default)
+    {
+        var ids = activityIds.ToList();
+        var students = studentIds.ToList();
+        var result = new Dictionary<(Guid, Guid), ModuleWorkEvidence>();
+        foreach (var a in await _db.LessonAttempts.AsNoTracking().Where(a => ids.Contains(a.ActivityId) && students.Contains(a.StudentProfileId) && a.FinishedAt != null)
+                     .Select(a => new { a.ActivityId, a.StudentProfileId, a.Answered, a.Correct }).ToListAsync(ct))
+        {
+            var score = a.Answered == 0 ? 100m : Math.Round(a.Correct * 100m / a.Answered, 1);
+            var key = (a.ActivityId, a.StudentProfileId);
+            if (!result.TryGetValue(key, out var e) || (e.ScorePercent ?? 0) < score) result[key] = new ModuleWorkEvidence(a.ActivityId, a.StudentProfileId, true, score);
+        }
+        // Contributions are by user: the students' users first.
+        var users = await _db.StudentProfiles.AsNoTracking().Where(p => students.Contains(p.Id)).Select(p => new { p.Id, p.UserId }).ToListAsync(ct);
+        var userIds = users.Select(u => u.UserId).ToList();
+        var made = new List<(Guid Activity, Guid User)>();
+        made.AddRange((await (from r in _db.WikiRevisions.AsNoTracking() join p in _db.WikiPages.AsNoTracking() on r.PageId equals p.Id
+                              where ids.Contains(p.ActivityId) && userIds.Contains(r.EditedByUserId) select new { p.ActivityId, r.EditedByUserId }).Distinct().ToListAsync(ct))
+            .Select(x => (x.ActivityId, x.EditedByUserId)));
+        made.AddRange((await _db.GlossaryEntries.AsNoTracking().Where(e => ids.Contains(e.ActivityId) && userIds.Contains(e.AuthorUserId)).Select(e => new { e.ActivityId, e.AuthorUserId }).Distinct().ToListAsync(ct))
+            .Select(x => (x.ActivityId, x.AuthorUserId)));
+        made.AddRange((await _db.DatabaseRecords.AsNoTracking().Where(e => ids.Contains(e.ActivityId) && userIds.Contains(e.AuthorUserId)).Select(e => new { e.ActivityId, e.AuthorUserId }).Distinct().ToListAsync(ct))
+            .Select(x => (x.ActivityId, x.AuthorUserId)));
+        foreach (var (activity, user) in made)
+            foreach (var s in users.Where(u => u.UserId == user))
+                result.TryAdd((activity, s.Id), new ModuleWorkEvidence(activity, s.Id, true, null));
+        return result.Values.ToList();
     }
 
     public async Task<IReadOnlyDictionary<Guid, Guid>> GetLtiAssignmentsAsync(IReadOnlyCollection<Guid> linkIds, CancellationToken ct = default)

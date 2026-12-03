@@ -56,6 +56,26 @@ public partial class App : Application
 		if (Current is App app && app.Windows.Count > 0 && app.Windows[0].Page is AppShell) MainThread.BeginInvokeOnMainThread(() => _ = GoToPendingAsync());
 	}
 
+	private static string? _pendingCard;
+
+	/// <summary>
+	/// Plan M19.14: the portal page a card's QR code opened handed its code to the app ({scheme}://card?code=…). It signs in on
+	/// the sign-in page; somebody who is signed in signs out first, so a link never changes who is signed in by itself.
+	/// </summary>
+	public static void SignInWithCard(string code)
+	{
+		if (Current is App { _window.Page: AppShell }) return; // somebody is signed in
+		_pendingCard = code;
+		if (Current is App app && app._window?.Page is NavigationPage { CurrentPage: SignInPage page }) MainThread.BeginInvokeOnMainThread(() => _ = UseCardAsync(page));
+	}
+
+	private static async Task UseCardAsync(SignInPage page)
+	{
+		if (_pendingCard is not { } code) return;
+		_pendingCard = null;
+		await page.SignInWithCardAsync(code);
+	}
+
 	private static async Task GoToPendingAsync()
 	{
 		if (_pendingScreen is not { } screen || Shell.Current is not AppShell shell) return;
@@ -66,6 +86,9 @@ public partial class App : Application
 			"results" => shell.HasRoute("results") ? "results" : "home",
 			"attendance" => shell.HasRoute("attendance") ? "attendance" : "home",
 			"home" => "home",
+			"calendar" => shell.HasRoute("calendar") ? "calendar" : "home",
+			"messages" => "messages",
+			"school" or "wellbeing" or "bookings" => "school",
 			_ => "notifications"
 		};
 		if (!shell.HasRoute(route)) route = "notifications";
@@ -82,6 +105,7 @@ public partial class App : Application
 			Children = { new Image { Source = "tabsan_mark.png", HeightRequest = 96 }, new ActivityIndicator { IsRunning = true, Color = Colors.White } }
 		};
 		_window = new Window(new ContentPage { BackgroundColor = Ui.Brand, Content = starting });
+		_window.Resumed += (_, _) => { if (_client.Session is not null && DateTime.UtcNow - _licenseCheckedAt > TimeSpan.FromHours(1)) _ = CheckLicenseAsync(); };
 		_ = StartAsync();
 		return _window;
 	}
@@ -127,14 +151,34 @@ public partial class App : Application
 		page.SignedIn += (_, _) => ShowApp();
 		page.ChangeServer += async (_, _) => await navigation.PushAsync(NewServerPage(canGoBack: true));
 		SetRoot(navigation);
+		if (_pendingCard is not null && !openServer) MainThread.BeginInvokeOnMainThread(() => _ = UseCardAsync(page));
 		if (openServer) _ = navigation.PushAsync(NewServerPage(canGoBack: true), animated: false);
 	}
 
 	public void ShowApp()
 	{
+		_pendingCard = null;
 		SetRoot(new AppShell(_services));
+		_ = CheckLicenseAsync();
 		_ = AfterSignInAsync();
 		if (_pendingScreen is not null) MainThread.BeginInvokeOnMainThread(() => _ = GoToPendingAsync());
+	}
+
+	private DateTime _licenseCheckedAt;
+
+	/// <summary>
+	/// Asks the server for its licence after every sign-in, when the app starts with a saved session, and when somebody comes back
+	/// to the app after an hour or more; says so when there is none, it has expired, or it is not valid.
+	/// </summary>
+	private async Task CheckLicenseAsync()
+	{
+		_licenseCheckedAt = DateTime.UtcNow;
+		try
+		{
+			if ((await _client.GetConfigAsync())?.License is not { IsProblem: true } license || _client.Session is not { } session) return;
+			await MainThread.InvokeOnMainThreadAsync(() => _window?.Page is { } page ? page.DisplayAlert(license.Title, license.Text(session.Role), "OK") : Task.CompletedTask);
+		}
+		catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { /* not connected: the pages say so */ }
 	}
 
 	private async Task AfterSignInAsync()

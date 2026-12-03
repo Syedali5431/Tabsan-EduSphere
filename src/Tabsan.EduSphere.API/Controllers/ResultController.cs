@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tabsan.EduSphere.API.Services;
@@ -59,8 +60,20 @@ public class ResultController : ControllerBase
             var result = await _service.CreateAsync(request, ct);
             return Ok(result);
         }
-        catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        catch (ArgumentException ex) { return BadRequest(ex.Plain()); }
         catch (InvalidOperationException ex) { return Conflict(ex.Message); }
+    }
+
+    /// <summary>The exam types whose marks can be entered for the course: the active components of Result Calculation.</summary>
+    [HttpGet("types/{courseOfferingId:guid}")]
+    [Authorize(Roles = "SuperAdmin,Admin,Faculty")]
+    public async Task<IActionResult> Types(Guid courseOfferingId, CancellationToken ct)
+    {
+        var scope = await ResolveEffectiveScopeAsync(null, null, courseOfferingId, null, ct);
+        if (scope.Error is not null) return scope.Error;
+        return Ok(await _db.ResultComponentRules.AsNoTracking()
+            .Where(r => r.IsActive && _db.CourseOfferings.Any(o => o.Id == courseOfferingId && o.InstitutionType == r.InstitutionType))
+            .OrderBy(r => r.DisplayOrder).Select(r => r.Name).ToListAsync(ct));
     }
 
     /// <summary>Bulk-creates draft result entries for an entire class in one call (Faculty/Admin).</summary>
@@ -369,7 +382,12 @@ public class ResultController : ControllerBase
                 return (null, null, Forbid());
 
             if (effectiveCampusId.HasValue && offeringScope.CampusId != effectiveCampusId.Value)
-                return (null, null, Forbid());
+            {
+                // A campus the caller asked for must match; their own campus gives way to an admin running the course's department.
+                if (requestedCampusId.HasValue || !await _accessScope.CoversOfferingAsync(requestedCourseOfferingId.Value, offeringScope.CampusId, ct))
+                    return (null, null, Forbid());
+                effectiveCampusId = offeringScope.CampusId;
+            }
 
             effectiveTenantId ??= offeringScope.TenantId;
             effectiveCampusId ??= offeringScope.CampusId;
@@ -380,7 +398,7 @@ public class ResultController : ControllerBase
             var studentScope = await _db.StudentProfiles
                 .AsNoTracking()
                 .Where(s => s.Id == requestedStudentProfileId.Value)
-                .Select(s => new { s.Department.TenantId, s.Department.CampusId })
+                .Select(s => new { s.DepartmentId, s.Department.TenantId, s.Department.CampusId })
                 .FirstOrDefaultAsync(ct);
 
             if (studentScope is null)
@@ -390,7 +408,11 @@ public class ResultController : ControllerBase
                 return (null, null, Forbid());
 
             if (effectiveCampusId.HasValue && studentScope.CampusId != effectiveCampusId.Value)
-                return (null, null, Forbid());
+            {
+                if (requestedCampusId.HasValue || !await _accessScope.CoversDepartmentAsync(studentScope.DepartmentId, studentScope.CampusId, ct))
+                    return (null, null, Forbid());
+                effectiveCampusId = studentScope.CampusId;
+            }
 
             effectiveTenantId ??= studentScope.TenantId;
             effectiveCampusId ??= studentScope.CampusId;

@@ -3,6 +3,7 @@
 @{
     var item = Model.Item;
     ViewData["Title"] = item?.Title ?? "Module item";
+    ViewData["NotebookOffering"] = item?.CourseOfferingId;
     bool SafeEmbed(string? url) => Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps;
     bool SafeLink(string? url) => !string.IsNullOrWhiteSpace(url) && ((Uri.TryCreate(url, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)) || (url.StartsWith('/') && !url.StartsWith("//")));
 }
@@ -40,16 +41,25 @@ else
             @switch (item.ItemType)
             {
                 case "Page":
-                    <div class="module-page" style="white-space: pre-wrap;">@item.Body</div>
+                    <div class="module-page rich-content">@RichContent.Show(item.Body)</div>
                     break;
                 case "Video":
                     if (SafeEmbed(item.EmbedUrl))
                     {
                         <div class="ratio ratio-16x9"><iframe src="@item.EmbedUrl" title="@item.Title" allowfullscreen></iframe></div>
+                        @if (Model.VideoExtras is { } embedded) { <partial name="_VideoExtras" model="@((embedded, item.ItemId, false))" /> }
                     }
                     else if (SafeLink(item.StorageUrl))
                     {
-                        <a class="btn btn-primary" href="@item.StorageUrl" target="_blank" rel="noopener">@T["Watch the video ↗"]</a>
+                        @* The school's own video file: played here, with captions and questions that stop it. *@
+                        <video class="w-100 rounded bg-dark" controls preload="metadata" playsinline src="@item.StorageUrl" data-video-player>
+                            @foreach (var c in Model.VideoExtras?.Captions ?? [])
+                            {
+                                <track kind="captions" src="/Portal/VideoCaption/@c.Id" srclang="@c.Language" label="@c.Label" default="@c.IsDefault" />
+                            }
+                        </video>
+                        <p class="small mt-1 mb-0"><a href="@item.StorageUrl" target="_blank" rel="noopener">@T["Watch the video ↗"]</a></p>
+                        @if (Model.VideoExtras is { } own) { <partial name="_VideoExtras" model="@((own, item.ItemId, true))" /> }
                     }
                     else { <p class="text-muted">@T["This video has no address."]</p> }
                     break;
@@ -63,9 +73,23 @@ else
                     break;
                 default:
                     <p class="text-muted">@T["This item opens on its own page."]</p>
+                    @if (Model.IsStaff && item.TargetId is { } target && item.ItemType switch
+                    {
+                        "Assignment" => $"/Portal/GradingWorkspace?assignmentId={target}",
+                        "Quiz" => $"/Portal/QuizBuilder?quizId={target}",
+                        "ScormPackage" => $"/Portal/ScormReport?packageId={target}",
+                        _ => null
+                    } is { } staffPage)
+                    {
+                        <a class="btn btn-primary" href="@staffPage">@T["Open"]</a>
+                    }
                     break;
             }
         </div>
     </article>
     <p class="mt-3"><a class="small" href="/Portal/CourseLms?offeringId=@item.CourseOfferingId">@T["← All modules"]</a></p>
+}
+
+@section Scripts {
+    @if (Model.VideoExtras is not null) { <script src="~/js/video-questions.js" asp-append-version="true" defer></script> }
 }

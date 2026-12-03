@@ -181,6 +181,7 @@ builder.Services.AddHttpClient("EduApi");
 builder.Services.AddHttpClient(Tabsan.EduSphere.Web.Services.EduApiClient.ScormUploadClient, c => c.Timeout = TimeSpan.FromMinutes(30));
 // Plan M11 — portal languages (English, Urdu, Arabic): translations keyed by the English text.
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<Tabsan.EduSphere.Web.Services.LicenseNoticeClient>();
 builder.Services.AddSingleton<TranslationStore>();
 builder.Services.AddSingleton<IPortalText, PortalText>();
 // Urdu and Arabic text is written as text, not as &#x…; entities (Razor's default encoder only passes Basic Latin).
@@ -270,6 +271,12 @@ app.Use(async (context, next) =>
         {
             var claims = new List<Claim>();
 
+            // The user id: pages compare it with owners (own tickets, own replies). Without it they always saw "someone else".
+            if (identity.UserId is { } userId)
+            {
+                claims.Add(new Claim(ClaimTypes.NameIdentifier, userId.ToString()));
+            }
+
             if (!string.IsNullOrWhiteSpace(identity.UserName))
             {
                 claims.Add(new Claim(ClaimTypes.Name, identity.UserName));
@@ -314,6 +321,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     FallBackToParentUICultures = false,
     RequestCultureProviders = [new PortalRequestCultureProvider()]
 });
+
+// The API's per-minute limit reached: a "please wait" answer (429), not the error page.
+app.UseApiRateLimitedResponse();
 
 app.UseAuthorization();
 // UseSession was moved before UseRouting above — session data must be available during auth.

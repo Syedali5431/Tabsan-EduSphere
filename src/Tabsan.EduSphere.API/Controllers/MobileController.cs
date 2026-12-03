@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Tabsan.EduSphere.Application.Interfaces;
 using Tabsan.EduSphere.Application.Mobile;
 
 namespace Tabsan.EduSphere.API.Controllers;
@@ -28,15 +30,15 @@ public sealed class MobileController : ControllerBase
     /// <summary>Branding, versions, languages and sign-in options — the app reads this before anyone signs in.</summary>
     [HttpGet("config")]
     [AllowAnonymous]
-    public async Task<IActionResult> Config([FromQuery] string? tenant, CancellationToken ct)
-        => Ok(await _mobile.GetConfigAsync(tenant, ct));
+    public async Task<IActionResult> Config([FromQuery] string? tenant, [FromServices] ILicenseNotice license, CancellationToken ct)
+        => Ok(await _mobile.GetConfigAsync(tenant, ct) with { License = await license.CurrentAsync(Request.Host.Host, ct) });
 
     /// <summary>The portal, right after a single sign-on started from the app, asks for a one-time code for the app.</summary>
     [HttpPost("handoff")]
     public async Task<IActionResult> CreateHandoff([FromBody] HandoffRequest request, CancellationToken ct)
     {
         try { return Ok(await _mobile.CreateHandoffAsync(UserId(), request, ct)); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Plain() }); }
     }
 
     /// <summary>The app exchanges the one-time code (with its PKCE verifier) for its own tokens.</summary>
@@ -115,8 +117,8 @@ public sealed class MobileController : ControllerBase
 
     /// <summary>Report cards, newest first (students: own; parents: ?studentProfileId= of a linked child).</summary>
     [HttpGet("report-cards")]
-    public async Task<IActionResult> ReportCards([FromQuery] Guid? studentProfileId, CancellationToken ct)
-        => await _queries.ReportCardsAsync(UserId(), Role(), studentProfileId, ct) is { } rows ? Ok(rows) : StatusCode(StatusCodes.Status403Forbidden, new { message = "You cannot see this student's report cards." });
+    public async Task<IActionResult> ReportCards([FromQuery] Guid? studentProfileId, CancellationToken ct, [FromQuery] bool schoolReports = true)
+        => await _queries.ReportCardsAsync(UserId(), Role(), studentProfileId, ct, schoolReports) is { } rows ? Ok(rows) : StatusCode(StatusCodes.Status403Forbidden, new { message = "You cannot see this student's report cards." });
 
     /// <summary>Announcements of the student's courses, newest first (students: own; parents: ?studentProfileId= of a linked child).</summary>
     [HttpGet("announcements")]
@@ -136,7 +138,7 @@ public sealed class MobileController : ControllerBase
     public async Task<IActionResult> RegisterDevice([FromBody] RegisterDeviceRequest request, CancellationToken ct)
     {
         try { return Ok(await _mobile.RegisterDeviceAsync(UserId(), request, ct)); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Plain() }); }
     }
 
     /// <summary>Stops push to this phone (sign-out).</summary>
@@ -150,7 +152,7 @@ public sealed class MobileController : ControllerBase
     public async Task<IActionResult> CrashReport([FromBody] CrashReportRequest request, CancellationToken ct)
     {
         try { return Ok(new { id = await _mobile.ReportCrashAsync(UserId(), request, ct) }); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Plain() }); }
     }
 
     private Guid UserId()

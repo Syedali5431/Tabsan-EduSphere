@@ -196,3 +196,17 @@ public class CourseAnnouncementConfiguration : IEntityTypeConfiguration<CourseAn
          builder.HasQueryFilter(m => !m.IsDeleted);
         }
     }
+
+/// <summary>Pictures added in the content editor.</summary>
+public class EditorImageConfiguration : IEntityTypeConfiguration<EditorImage>
+{
+    public void Configure(EntityTypeBuilder<EditorImage> builder)
+    {
+        builder.ToTable("editor_images");
+        builder.HasKey(i => i.Id);
+        builder.Property(i => i.Id).ValueGeneratedNever();
+        builder.Property(i => i.StorageKey).IsRequired().HasMaxLength(500);
+        builder.Property(i => i.ContentType).IsRequired().HasMaxLength(50);
+        builder.HasIndex(i => i.UploadedByUserId).HasDatabaseName("IX_editor_images_user");
+    }
+}

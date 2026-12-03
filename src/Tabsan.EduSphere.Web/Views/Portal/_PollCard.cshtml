@@ -1,0 +1,113 @@
+@model Tabsan.EduSphere.Web.Models.Portal.PollCardModel
+@{
+    var p = Model.Poll;
+    var canVote = p.CanVote && p.TakesVotes;
+}
+@* Plan M19.7 — one poll: vote (or change the vote), and the results when the person may see them. *@
+<section class="card border-0 shadow-sm mb-3" id="poll-@p.Id" data-poll="@p.Id">
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 align-items-start mb-1">
+            <h3 class="h6 mb-0 flex-grow-1">📊 @p.Question</h3>
+            @if (p.Status == "Draft") { <span class="badge bg-secondary">@T["Draft"]</span> }
+            else if (p.HasClosed) { <span class="badge bg-dark" data-poll-state="closed">@T["Closed"]</span> }
+            else { <span class="badge bg-success" data-poll-state="open">@T["Open"]</span> }
+            @if (p.Voted) { <span class="badge bg-primary">@T["You voted"]</span> }
+        </div>
+        <div class="small text-muted mb-2">
+            <partial name="_AudienceLabel" model="p.Audience" />
+            @if (p.NewsTitle is not null) { <span> · @T["Under the news post"] <a asp-action="NewsPost" asp-route-id="@p.NewsPostId">@p.NewsTitle</a></span> }
+            @if (p.ClosesAt is { } closes && !p.HasClosed)
+            {
+                <span> · @T["Closes"] <time datetime="@Tabsan.EduSphere.Web.Models.Portal.CommunityFormat.Iso(closes)" data-local-time="short">@closes.ToString("g") UTC</time></span>
+            }
+            @if (p.Anonymous) { <span> · @T["Anonymous"]</span> }
+            @if (p.AllowMultiple) { <span> · @T["Choose one or more"]</span> }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(p.Description)) { <p class="small mb-2" style="white-space: pre-line">@p.Description</p> }
+
+        @if (canVote)
+        {
+            <form asp-action="VotePoll" method="post" class="mb-2" data-poll-vote>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@p.Id" />
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                @foreach (var o in p.Options)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="@(p.AllowMultiple ? "checkbox" : "radio")" name="optionIds" value="@o.Id" id="poll-@p.Id-@o.Id" checked="@o.Mine" />
+                        <label class="form-check-label" for="poll-@p.Id-@o.Id">@o.Text</label>
+                    </div>
+                }
+                <button type="submit" class="btn btn-sm btn-primary mt-2">@(p.Voted ? T["Change my vote"] : T["Vote"])</button>
+            </form>
+        }
+
+        @if (p.ShowsResults)
+        {
+            <div class="mt-2" data-poll-results>
+                @foreach (var o in p.Options)
+                {
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small">
+                            <span>@o.Text @if (o.Mine) { <span class="badge bg-primary-subtle text-primary-emphasis">@T["Your answer"]</span> }</span>
+                            <span class="text-muted">@T.Format("{0} ({1}%)", o.Votes ?? 0, o.Percent ?? 0)</span>
+                        </div>
+                        <div class="progress" style="height: .6rem;" role="progressbar" aria-label="@o.Text" aria-valuenow="@(o.Percent ?? 0)" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar @(o.Mine ? "" : "bg-info")" style="width: @(o.Percent ?? 0)%"></div>
+                        </div>
+                        @if (o.Voters is { Count: > 0 } who) { <div class="small text-muted mt-1">@string.Join(", ", who)</div> }
+                    </div>
+                }
+                <div class="small text-muted">
+                    @T.Format("{0} voted", p.Voters ?? 0)@if (p.AudienceSize is { } size && size > 0) { <span> @T.Format("of {0} asked", size)</span> }
+                </div>
+            </div>
+        }
+        else if (!p.CanManage && p.Status != "Draft")
+        {
+            <p class="small text-muted mb-0">
+                @(p.Results switch
+                {
+                    "AfterClosing" => T["The results are shown when the poll closes."],
+                    "StaffOnly" => T["Only the people who made the poll see the results."],
+                    _ => p.CanVote ? T["Vote to see the results."] : T["The results are shown to the people who vote."]
+                })
+            </p>
+        }
+
+        @if (p.CanManage)
+        {
+            <div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">
+                <a asp-action="EditPoll" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">@T["Change"]</a>
+                @if (p.Status != "Draft" || p.HasClosed)
+                {
+                    <form asp-action="OpenPoll" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <input type="hidden" name="open" value="@(p.HasClosed ? "true" : "false")" />
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@(p.HasClosed ? T["Open again"] : T["Close the poll"])</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="OpenPoll" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <input type="hidden" name="open" value="true" />
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <button type="submit" class="btn btn-sm btn-primary">@T["Open for voting"]</button>
+                    </form>
+                }
+                @if ((p.Voters ?? 0) == 0)
+                {
+                    <form asp-action="DeletePoll" method="post" class="d-inline" onsubmit="return confirm(this.dataset.confirm)" data-confirm="@T["Remove this poll?"]">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">@T["Remove"]</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</section>

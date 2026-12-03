@@ -22,6 +22,8 @@ IF (SELECT COUNT(*) FROM [results]) < 100 SET @Errors += 1;
 IF (SELECT COUNT(*) FROM [timetables]) < 5 SET @Errors += 1;
 IF (SELECT COUNT(*) FROM [fyp_projects]) < 5 SET @Errors += 1;
 
+IF OBJECT_ID(N'student_reports', N'U') IS NULL OR OBJECT_ID(N'report_rounds', N'U') IS NULL SET @Errors += 1; -- school reports (Plan M20.1)
+
 IF @Errors = 0
     PRINT 'OK: All post-deployment checks passed.';
 ELSE

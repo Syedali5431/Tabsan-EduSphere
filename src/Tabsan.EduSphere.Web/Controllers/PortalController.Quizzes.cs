@@ -62,6 +62,8 @@ public partial class PortalController
                 superAdmin ? null : identity?.TenantId, superAdmin ? null : identity?.CampusId, ct);
             model.Accommodations = await _api.GetQuizAccommodationsAsync(model.Quiz.CourseOfferingId, ct);
             model.Overrides = await _api.GetQuizOverridesAsync(quizId, ct);
+            model.AiAvailable = await AiAvailableAsync(ct);
+            model.AiDrafts = AiQuizDrafts(quizId);
         }
         catch (Exception ex) { model.Message = ex.Message; }
         return View(model);

@@ -58,3 +58,10 @@ public sealed record ModuleResult<T>(T? Value, int Status, string? Error)
     public static ModuleResult<T> Success(T value, int status = 200) => new(value, status, null);
     public static ModuleResult<T> Fail(int status, string error) => new(default, status, error);
 }
+
+/// <summary>Told each time a student's progress through a course is worked out (badges for finishing the course or a module).</summary>
+public interface ICourseProgressListener
+{
+    Task ProgressAsync(Guid offeringId, Guid studentProfileId, IReadOnlyList<(Guid ModuleId, bool Completed)> modules, bool courseComplete, DateTime now,
+        CancellationToken ct = default);
+}

@@ -1,0 +1,303 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ClassBuilderPageModel
+@{
+    ViewData["Title"] = T.Text("Class Builder");
+    ViewData["ActivePage"] = "class_builder";
+    Microsoft.AspNetCore.Html.IHtmlContent Day(DateTime d) => Html.Raw($"<time datetime=\"{d:yyyy-MM-dd}T00:00:00Z\" data-local-time=\"allday\">{d:dd MMM yyyy}</time>");
+    var b = Model.Board;
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-class-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (b is null)
+{
+    <h2 class="h3 mb-1">@T["Class Builder"]</h2>
+    <p class="text-muted">@T["Plan next year's classes: ask families which friends to keep together, let the builder balance the classes, change them by drag and drop, and publish them."]</p>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h3 class="h5">@T["Your plans"]</h3>
+            @if (Model.Plans.Count == 0)
+            {
+                <p class="text-muted mb-0">@T["No plans yet."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col" class="text-nowrap">@T["Plan"]</th><th scope="col" class="text-nowrap">@T["Students"]</th><th scope="col" class="text-nowrap">@T["Classes"]</th><th scope="col" class="text-nowrap">@T["Without a class"]</th><th scope="col" class="text-nowrap">@T["Requests"]</th><th scope="col" class="text-nowrap">@T["Status"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.Plans)
+                            {
+                                <tr data-class-plan="@p.Id">
+                                    <th scope="row" class="fw-normal"><a asp-action="ClassBuilder" asp-route-id="@p.Id" class="fw-semibold">@p.Name</a><span class="small text-muted d-block">@p.Department · @p.FromLevel → @p.ToLevel</span></th>
+                                    <td>@p.Students</td><td>@p.Classes</td><td>@p.WithoutClass</td><td>@p.Requests</td>
+                                    <td>
+                                        @if (p.Status == "Published") { <span class="badge text-bg-success">@T["Published"]</span> }
+                                        else { <span class="badge text-bg-secondary">@T["Draft"]</span> }
+                                        @if (p.RequestsOpen) { <span class="badge text-bg-info">@T["Requests open"]</span> }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <form method="post" asp-action="CreateClassPlan" class="card border-0 shadow-sm" data-create-class-plan>
+        @Html.AntiForgeryToken()
+        <div class="card-body">
+            <h3 class="h5">@T["New plan"]</h3>
+            @if (Model.Levels.Count == 0)
+            {
+                <p class="text-muted mb-0">@T["There are no classes with students in your departments."]</p>
+            }
+            else
+            {
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="plan-level">@T["Students who are now in"]</label>
+                        <select id="plan-level" name="level" class="form-select" required>
+                            <option value="">@T["Choose…"]</option>
+                            @foreach (var g in Model.Levels.GroupBy(l => (l.Department, l.Program)))
+                            {
+                                <optgroup label="@g.Key.Department · @g.Key.Program">
+                                    @foreach (var l in g) { <option value="@(l.ProgramId)|@l.Level">@l.LevelName (@T.Format("{0} students", l.Students))</option> }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="plan-move">@T["Classes for"]</label>
+                        <select id="plan-move" name="moveUp" class="form-select">
+                            <option value="true">@T["Next year (they move up)"]</option>
+                            <option value="false">@T["The same level (new groups)"]</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="plan-name">@T["Name"]</label>
+                        <input id="plan-name" name="name" class="form-control" maxlength="120" required placeholder="@T["Class 10 for 2027"]" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="plan-classes">@T["The classes"]</label>
+                        <input id="plan-classes" name="classes" class="form-control" required placeholder="10A, 10B, 10C" aria-describedby="plan-classes-help" />
+                        <div id="plan-classes-help" class="form-text">@T["Their names, with a comma between them."]</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="plan-size">@T["Most students in a class"]</label>
+                        <input id="plan-size" name="maxSize" type="number" min="1" max="200" value="30" class="form-control" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="plan-friends">@T["Friends each family may name"]</label>
+                        <input id="plan-friends" name="friendsEach" type="number" min="0" max="5" value="3" class="form-control" required />
+                    </div>
+                </div>
+                <button class="btn btn-primary mt-3">@T["Create plan"]</button>
+            }
+        </div>
+    </form>
+}
+else
+{
+    var p = b.Plan;
+    var draft = p.Status == "Draft";
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <a asp-action="ClassBuilder" class="small">@T["All plans"]</a>
+            <h2 class="h3 mb-0">@p.Name @if (draft) { <span class="badge text-bg-secondary fs-6">@T["Draft"]</span> } else { <span class="badge text-bg-success fs-6">@T["Published"]</span> }</h2>
+            <div class="text-muted small">@p.Department · @p.FromLevel → @p.ToLevel</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary btn-sm" asp-action="ExportClassPlan" asp-route-id="@p.Id">@T["Download the lists (CSV)"]</a>
+            @if (!draft)
+            {
+                <form method="post" asp-action="ReopenClassPlan" onsubmit="return confirm(this.dataset.ask)" data-ask="@T["Families will not see the classes until you publish them again. Go on?"]">
+                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" />
+                    <button class="btn btn-outline-primary btn-sm">@T["Change the classes"]</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (draft)
+    {
+        @if (b.Joined + b.Left > 0)
+        {
+            <form method="post" asp-action="SyncClassPlan" class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" />
+                <span>@T.Format("Since the plan was made, {0} students joined {1} and {2} left it.", b.Joined, p.FromLevel, b.Left)</span>
+                <button class="btn btn-sm btn-warning">@T["Update the plan"]</button>
+            </form>
+        }
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                    <h3 class="h5">@T["1. Ask the families"]</h3>
+                    @if (p.RequestsOpen)
+                    {
+                        <p>@T["Families can send requests until"] <strong>@Day(p.RequestsUntil!.Value)</strong>.</p>
+                        <form method="post" asp-action="CloseClassRequests">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" /><button class="btn btn-sm btn-outline-primary">@T["Close now"]</button></form>
+                    }
+                    else if (b.FriendsEach == 0)
+                    {
+                        <p class="text-muted mb-0">@T["Families are not asked in this plan. To ask them, set how many friends they may name in the settings below."]</p>
+                    }
+                    else
+                    {
+                        <p class="small text-muted">@T.Format("Students and parents may each name up to {0} friends; parents may also name students to keep their child apart from.", b.FriendsEach)</p>
+                        <form method="post" asp-action="OpenClassRequests" class="d-flex flex-wrap align-items-end gap-2">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" />
+                            <div>
+                                <label class="form-label small mb-1" for="until">@T["Last day"]</label>
+                                <input id="until" type="date" name="until" class="form-control form-control-sm" required min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" value="@DateTime.UtcNow.AddDays(14).ToString("yyyy-MM-dd")" />
+                            </div>
+                            <div class="form-check mb-1">
+                                <input type="checkbox" class="form-check-input" id="tell-open" name="tell" value="true" checked />
+                                <label class="form-check-label" for="tell-open">@T["Tell the families"]</label>
+                            </div>
+                            <button class="btn btn-sm btn-primary">@T["Open requests"]</button>
+                        </form>
+                    }
+                </div></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                    <h3 class="h5">@T["2. Balance the classes"]</h3>
+                    <p class="small text-muted">@T["Keeps the requests marked Must, makes the classes alike in size, averages, support plans and groups, and puts as many friends together as it can."]</p>
+                    <form method="post" asp-action="BalanceClassPlan" class="d-flex flex-wrap align-items-center gap-2" data-balance>
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" />
+                        <div class="form-check me-2">
+                            <input type="checkbox" class="form-check-input" id="keep" name="keepPlaced" value="true" />
+                            <label class="form-check-label" for="keep">@T["Only place students without a class"]</label>
+                        </div>
+                        <button class="btn btn-sm btn-primary">@T["Balance"]</button>
+                    </form>
+                </div></div>
+            </div>
+        </div>
+        <h3 class="h5 mb-1">@T["3. Change them by hand"]</h3>
+        <p class="small text-muted mb-2">@T["Drag a student to another class, or use Change on their card (also to keep them there when you balance, or to give them a group to spread)."]</p>
+    }
+
+    <div class="alert alert-danger d-none" role="alert" data-class-error></div>
+    <div data-class-board data-plan="@p.Id" data-place-url="@Url.Action("PlaceClassStudent")" data-student-url="@Url.Action("SaveClassStudent")" data-request-url="@Url.Action("DecideClassRequest")">
+        @await Html.PartialAsync("_ClassBoard", b)
+    </div>
+
+    @if (draft)
+    {
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <form method="post" asp-action="SaveClassPlan" class="card border-0 shadow-sm h-100" data-class-settings>
+                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" />
+                    <div class="card-body">
+                        <h3 class="h5">@T["Settings and teachers"]</h3>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6"><label class="form-label small mb-1" for="set-name">@T["Name"]</label><input id="set-name" name="name" class="form-control form-control-sm" maxlength="120" required value="@p.Name" /></div>
+                            <div class="col-md-3"><label class="form-label small mb-1" for="set-size">@T["Most students in a class"]</label><input id="set-size" name="maxSize" type="number" min="1" max="200" class="form-control form-control-sm" value="@b.MaxSize" /></div>
+                            <div class="col-md-3"><label class="form-label small mb-1" for="set-friends">@T["Friends each family may name"]</label><input id="set-friends" name="friendsEach" type="number" min="0" max="5" class="form-control form-control-sm" value="@b.FriendsEach" /></div>
+                        </div>
+                        @for (var i = 0; i <= b.Classes.Count; i++)
+                        {
+                            var c = i < b.Classes.Count ? b.Classes[i] : null;
+                            <div class="row g-2 mb-2">
+                                <input type="hidden" name="classIds" value="@c?.Id" />
+                                <div class="col-5"><input name="classNames" maxlength="40" class="form-control form-control-sm" value="@c?.Name" aria-label="@T["Class name"]" placeholder="@(c is null ? T.Text("Another class") : "")" /></div>
+                                <div class="col-7">
+                                    <select name="teacherIds" class="form-select form-select-sm" aria-label="@T["Teacher"]">
+                                        <option value="">@T["No teacher yet"]</option>
+                                        @foreach (var t in b.Teachers) { <option value="@t.UserId" selected="@(t.UserId == c?.TeacherUserId)">@t.Name</option> }
+                                        @if (c?.TeacherUserId is { } own && b.Teachers.All(t => t.UserId != own)) { <option value="@own" selected>@c.Teacher</option> }
+                                    </select>
+                                </div>
+                            </div>
+                        }
+                        <div class="form-text mb-2">@T["Empty a class's name to remove the class; its students are then without one."]</div>
+                        <button class="btn btn-sm btn-primary">@T["Save"]</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+                    <h3 class="h5">@T["4. Publish"]</h3>
+                    <p class="small text-muted">@T["Students, parents and teachers then see the class. The students' present courses do not change."]</p>
+                    <form method="post" asp-action="PublishClassPlan" data-publish-classes>
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" />
+                        <div class="form-check"><input type="checkbox" class="form-check-input" id="tell" name="tell" value="true" checked /><label class="form-check-label" for="tell">@T["Tell each family their class"]</label></div>
+                        <div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="accept" name="acceptProblems" value="true" /><label class="form-check-label" for="accept">@T["Publish even if a request marked Must is not met or a class is too full"]</label></div>
+                        <button class="btn btn-success">@T["Publish the classes"]</button>
+                    </form>
+                </div></div>
+                <form method="post" asp-action="DeleteClassPlan" onsubmit="return confirm(this.dataset.ask)" data-ask="@T["Delete this plan with its classes and requests? This cannot be undone."]">
+                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" />
+                    <button class="btn btn-sm btn-outline-danger">@T["Delete the plan"]</button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <section class="card border-0 shadow-sm" data-enrol-class>
+            <div class="card-body">
+                <h3 class="h5">@T["Enrol a class in its courses"]</h3>
+                <p class="small text-muted">@T["When next year's courses are ready, choose a class and its courses: all its students are enrolled, with the usual checks (seats, prerequisites, timetable clashes)."]</p>
+                @if (Model.Enrolled is { } r)
+                {
+                    <div class="alert alert-info" role="status" data-enrol-result>
+                        @T.Format("{0} enrolled, {1} waitlisted, {2} already enrolled, {3} skipped.", r.Enrolled, r.Waitlisted, r.AlreadyEnrolled, r.Skipped)
+                        @if (r.Results.Count > 0) { <ul class="mb-0 mt-2 small">@foreach (var x in r.Results) { <li>@x.StudentName · @x.Course: @T.Text(x.Message)</li> }</ul> }
+                    </div>
+                }
+                @if (Model.Offerings.Count == 0)
+                {
+                    <p class="text-muted mb-0">@T["There are no open courses in this department."] <a asp-action="Courses">@T["Courses"]</a></p>
+                }
+                else
+                {
+                    <form method="post" asp-action="EnrolPlannedClass">
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.Id" />
+                        <label class="form-label" for="enrol-class">@T["Class"]</label>
+                        <select id="enrol-class" name="classId" class="form-select mb-3" style="max-width: 20rem">@foreach (var c in b.Classes) { <option value="@c.Id">@c.Name (@T.Format("{0} students", c.Students.Count))</option> }</select>
+                        <div class="class-courses mb-3">
+                            @foreach (var g in Model.Offerings.GroupBy(o => o.SemesterName))
+                            {
+                                <fieldset class="mb-2">
+                                    <legend class="fs-6 fw-semibold mb-1">@g.Key</legend>
+                                    @foreach (var o in g)
+                                    {
+                                        <div class="form-check">
+                                            <input type="checkbox" class="form-check-input" name="offeringIds" value="@o.Id" id="o-@o.Id" />
+                                            <label class="form-check-label" for="o-@o.Id">@o.CourseCode — @o.CourseTitle <span class="small text-muted">@o.FacultyName · @o.EnrolledCount/@o.MaxEnrollment</span></label>
+                                        </div>
+                                    }
+                                </fieldset>
+                            }
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="ignore-clashes" name="ignoreClashes" value="true" />
+                            <label class="form-check-label" for="ignore-clashes">@T["Do not check for timetable clashes (next year's courses clash with this year's until those end)"]</label>
+                        </div>
+                        <button class="btn btn-primary">@T["Enrol the class"]</button>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script src="~/js/class-builder.js" asp-append-version="true" defer></script>
+}

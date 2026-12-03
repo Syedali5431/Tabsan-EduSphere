@@ -54,7 +54,7 @@ public class StudentLifecycleService : IStudentLifecycleService
         foreach (var student in students)
         {
             var user = await _users.GetByIdAsync(student.UserId, ct);
-            var displayName = user?.Username ?? user?.Email ?? student.RegistrationNumber;
+            var displayName = user?.FullName ?? user?.Username ?? user?.Email ?? student.RegistrationNumber;
 
             candidates.Add(new GraduationSummaryDto(
                 student.Id,
@@ -132,11 +132,13 @@ public class StudentLifecycleService : IStudentLifecycleService
         // needed.
         var students = await _repository.GetActiveStudentsBySemesterAsync(departmentId, levelNumber, ct);
 
+        var names = await _users.GetDisplayNamesAsync(students.Select(s => s.UserId).ToList(), ct);
         return students.Select(s => new SemesterPromotionSummaryDto(
             s.Id,
             s.RegistrationNumber,
             s.Program?.Name ?? string.Empty,
-            s.CurrentSemesterNumber
+            s.CurrentSemesterNumber,
+            names?.GetValueOrDefault(s.UserId)
         )).ToList();
     }
 
@@ -146,11 +148,13 @@ public class StudentLifecycleService : IStudentLifecycleService
         CancellationToken ct = default)
     {
         var students = await _repository.GetActiveStudentsBySemesterAsync(departmentId, semesterNumber, ct);
+        var names = await _users.GetDisplayNamesAsync(students.Select(s => s.UserId).ToList(), ct);
         return students.Select(s => new SemesterPromotionSummaryDto(
             s.Id,
             s.RegistrationNumber,
             s.Program?.Name ?? string.Empty,
-            s.CurrentSemesterNumber
+            s.CurrentSemesterNumber,
+            names?.GetValueOrDefault(s.UserId)
         )).ToList();
     }
 

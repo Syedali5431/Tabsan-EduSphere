@@ -46,7 +46,7 @@ public sealed class AnnouncementService : IAnnouncementService
         foreach (var a in items)
         {
             var author = await _users.GetByIdAsync(a.AuthorId, ct);
-            result.Add(MapAnnouncement(a, author?.Username ?? "Unknown"));
+            result.Add(MapAnnouncement(a, author?.FullName ?? author?.Username ?? "Unknown"));
         }
         return result;
     }
@@ -77,10 +77,11 @@ public sealed class AnnouncementService : IAnnouncementService
         await _repo.AddAsync(announcement, ct);
         await _repo.SaveChangesAsync(ct);
 
-        await _broadcastProvider.BroadcastAsync(request.OfferingId, request.Title, request.Body, ct);
+        // Notifications carry the words only (the announcement itself may be formatted in the content editor).
+        await _broadcastProvider.BroadcastAsync(request.OfferingId, request.Title, Domain.Common.RichText.ToPlainText(request.Body), ct);
 
         var author = await _users.GetByIdAsync(announcement.AuthorId, ct);
-        return MapAnnouncement(announcement, author?.Username ?? "Unknown");
+        return MapAnnouncement(announcement, author?.FullName ?? author?.Username ?? "Unknown");
     }
 
     public async Task SetActiveAsync(

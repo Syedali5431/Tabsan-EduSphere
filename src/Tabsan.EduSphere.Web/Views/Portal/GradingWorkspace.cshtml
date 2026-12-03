@@ -94,6 +94,17 @@ else
             <div class="collapse border-top" id="ws-settings">
                 <div class="card-body">
                     <partial name="_AssignmentSettingsForm" model="@(new AssignmentSettingsFormModel { Settings = s, ReturnUrl = Context.Request.Path + Context.Request.QueryString })" />
+                    <form asp-action="SaveStarterDocument" method="post" class="row g-2 align-items-end border-top mt-3 pt-3" data-starter-document-form>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="assignmentId" value="@s.AssignmentId" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <div class="col-md-9">
+                            <label class="form-label small fw-semibold" for="starter-url">@T["Starting document (Google or Microsoft, optional)"]</label>
+                            <input id="starter-url" name="url" type="url" maxlength="1000" class="form-control form-control-sm" value="@s.StarterDocument?.Url" placeholder="https://docs.google.com/document/d/…" />
+                            <div class="form-text">@T["Students make their own copy of a Google document with one click. Share the document so students can open it."]</div>
+                        </div>
+                        <div class="col-md-3"><button class="btn btn-sm btn-outline-primary">@T["Save the document"]</button></div>
+                    </form>
                 </div>
             </div>
         </div>

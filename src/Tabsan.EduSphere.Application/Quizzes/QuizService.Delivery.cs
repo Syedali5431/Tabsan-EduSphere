@@ -170,12 +170,12 @@ public sealed partial class QuizService
         if (length <= 0) return (0, "The file is empty.");
         if (length > config.MaxSizeMb * 1024L * 1024L) return (0, $"The file is larger than {config.MaxSizeMb} MB.");
 
-        var stored = await _media.SaveAsync(content, "quiz-answers", extension, contentType, Path.GetFileName(fileName), ct);
+        var stored = await _media.SaveAsync(content, "quiz-answers", extension, contentType, Tabsan.EduSphere.Domain.Common.UploadFileName.Of(fileName), ct);
         if (existing?.ResponseJson is not null && QuizJson.Read<FileUploadResponse>(existing.ResponseJson) is { } previous)
             await _media.DeleteAsync(previous.StorageKey, ct);
 
         var answer = existing ?? new QuizAnswer(attempt.Id, questionId);
-        answer.SetResponse(null, null, QuizJson.Write(new FileUploadResponse(stored.StorageKey, Path.GetFileName(fileName)!, stored.ContentType, stored.Length)), singleSelection: false);
+        answer.SetResponse(null, null, QuizJson.Write(new FileUploadResponse(stored.StorageKey, Tabsan.EduSphere.Domain.Common.UploadFileName.Of(fileName), stored.ContentType, stored.Length)), singleSelection: false);
         if (existing is null) await _repo.AddAnswersAsync([answer], ct);
         await _repo.SaveChangesAsync(ct);
         return (1, null);
@@ -259,9 +259,13 @@ public sealed partial class QuizService
                     ? (null, null, null, $"Answers are limited to {MaxTextLength} characters.")
                     : (null, e.TextResponse?.Trim(), null, null);
             case QuestionType.Essay:
-                return e.TextResponse is { Length: > MaxEssayLength }
+            {
+                // Essays written in the editor keep their formatting, pictures and maths, cleaned of anything unsafe.
+                var essay = Tabsan.EduSphere.Domain.Common.RichText.IsHtml(e.TextResponse) ? Tabsan.EduSphere.Domain.Common.RichText.Clean(e.TextResponse) : e.TextResponse;
+                return essay is { Length: > MaxEssayLength }
                     ? (null, null, null, $"Essays are limited to {MaxEssayLength} characters.")
-                    : (null, e.TextResponse, null, null);
+                    : (null, essay, null, null);
+            }
         }
 
         if (e.ResponseJson is { Length: > MaxResponseJsonLength }) return (null, null, null, "The answer is too large.");

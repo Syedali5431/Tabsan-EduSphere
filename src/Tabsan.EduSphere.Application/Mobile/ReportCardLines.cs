@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Text.Json;
+using Tabsan.EduSphere.Application.SchoolReports;
 
 namespace Tabsan.EduSphere.Application.Mobile;
 
@@ -35,6 +36,29 @@ public static class ReportCardLines
             lines.Add(new MobileReportCardLine("Details", payloadJson.Length > 500 ? payloadJson[..500] : payloadJson));
         }
         return lines.Count > MaxLines ? lines.Take(MaxLines).ToList() : lines;
+    }
+
+    /// <summary>A published school report: each subject with its percentage, marks, ratings and comment, then attendance and the general comment.</summary>
+    public static IReadOnlyList<MobileReportCardLine> FromReport(ReportContent r)
+    {
+        var lines = new List<MobileReportCardLine>();
+        void Add(string label, string? value) { if (!string.IsNullOrWhiteSpace(value)) lines.Add(new MobileReportCardLine(label, value)); }
+        static string Number(decimal n) => n.ToString("0.#", CultureInfo.InvariantCulture);
+        Add("Class", r.ClassName);
+        if (r.Average is { } average) Add("Average", Number(average) + "%" + (r.Grade is null ? "" : $" ({r.Grade})"));
+        foreach (var s in r.Subjects)
+        {
+            lines.Add(new MobileReportCardLine(s.Course, s.Percent is { } p ? Number(p) + "%" + (s.Grade is null ? "" : $" ({s.Grade})") : "", IsHeading: true));
+            foreach (var m in s.Marks) Add(m.Type, $"{Number(m.Obtained)}/{Number(m.Max)}");
+            Add("Effort", Rating(s.Effort));
+            Add("Behaviour", Rating(s.Behaviour));
+            Add("Comment", s.Comment);
+        }
+        if (r.Attendance is { } a) { lines.Add(new MobileReportCardLine("Attendance", Number(a.Percent) + "%", IsHeading: true)); Add("Days with an absence", a.DaysAbsent.ToString(CultureInfo.InvariantCulture)); }
+        if (r.GeneralComment is not null) { lines.Add(new MobileReportCardLine("General comment", "", IsHeading: true)); Add(r.GeneralBy ?? "", r.GeneralComment); }
+        return lines.Take(MaxLines).ToList();
+
+        static string? Rating(string? value) => value == "NeedsImprovement" ? "Needs improvement" : value;
     }
 
     private static void AddObject(List<MobileReportCardLine> lines, JsonElement obj, int depth)

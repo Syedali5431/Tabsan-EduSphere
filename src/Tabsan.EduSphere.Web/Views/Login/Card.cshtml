@@ -1,0 +1,50 @@
+@inject TranslationStore Translations
+@{
+    Layout = null;
+    ViewData["Title"] = T.Text("Sign in with a card");
+    var error = ViewData["Error"] as string;
+    var scheme = ViewData["AppScheme"] as string;
+    var signedInAs = ViewData["SignedInAs"] as string;
+}
+<!DOCTYPE html>
+<html lang="@T.Language" dir="@(T.IsRtl ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>@T["Sign in with a card"] - @T["Tabsan EduSphere"]</title>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/@(T.IsRtl ? "bootstrap.rtl.min.css" : "bootstrap.min.css")" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="container py-4" style="max-width: 30rem" data-card-page>
+        <div class="text-center mb-3">
+            <img src="~/images/tabsan-mark.png" alt="@T["Tabsan"]" class="d-block mx-auto" style="width: 72px" />
+            <h1 class="h3 mt-2">@T["Sign in with a card"]</h1>
+            <div class="d-flex justify-content-center">@await Html.PartialAsync("_LanguageSwitcher")</div>
+        </div>
+        <div class="card border-0 shadow-sm"><div class="card-body p-4">
+            <partial name="_LicenseNotice" model="true" />
+            @if (!string.IsNullOrWhiteSpace(error)) { <div class="alert alert-danger" role="alert">@T.Text(error)</div> }
+            @if (!string.IsNullOrEmpty(signedInAs)) { <div class="alert alert-warning small">@T.Format("{0} is signed in on this device. Your card signs you in instead.", signedInAs)</div> }
+            <form method="post" action="/Login/Card" autocomplete="off" data-card-form>
+                @Html.AntiForgeryToken()
+                <p data-card-scanned hidden class="fs-5 text-center">@T["Your card was scanned."]</p>
+                <div data-card-typed>
+                    <label for="card-code" class="form-label">@T["Code on your card"]</label>
+                    <input id="card-code" name="code" class="form-control form-control-lg text-center" dir="ltr" maxlength="20" required autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" />
+                </div>
+                <button class="btn btn-primary btn-lg w-100 mt-3" data-card-submit>@T["Sign in"]</button>
+            </form>
+            <a class="btn btn-outline-secondary w-100 mt-2" href="#" data-card-app="@scheme" hidden>@T["Open in the EduSphere app"]</a>
+            <button type="button" class="btn btn-outline-primary w-100 mt-3" data-card-camera hidden>@T["Scan with the camera"]</button>
+            <video class="w-100 rounded mt-2" data-card-video playsinline muted hidden></video>
+            <p class="small text-muted mt-3 mb-0">@T["Hold the camera of a phone or tablet over the picture on your card, or type the code under it."]</p>
+        </div></div>
+        <p class="text-center mt-3"><a href="/Login">@T["Sign in with a username and password"]</a></p>
+    </main>
+    <script src="~/js/card-sign-in.js" asp-append-version="true"></script>
+</body>
+</html>

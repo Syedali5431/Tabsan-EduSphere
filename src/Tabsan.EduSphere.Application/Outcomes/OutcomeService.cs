@@ -54,7 +54,7 @@ public sealed class OutcomeService
             outcome.Update(r.Code, r.Title, r.Description, r.ParentId);
             ApplyScale(outcome, r);
         }
-        catch (ArgumentException ex) { return OutcomeResult<OutcomeResponse>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return OutcomeResult<OutcomeResponse>.Fail(400, ex.Plain()); }
         _repo.Add(outcome);
         await _repo.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("OutcomeCreated", "Outcome", outcome.Id.ToString(), actorUserId: actor.UserId,
@@ -75,7 +75,7 @@ public sealed class OutcomeService
             outcome.Update(r.Code, r.Title, r.Description, r.ParentId);
             if (r.Ratings is not null || r.MasteryPoints is not null || r.CalculationMethod is not null) ApplyScale(outcome, r);
         }
-        catch (ArgumentException ex) { return OutcomeResult<OutcomeResponse>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return OutcomeResult<OutcomeResponse>.Fail(400, ex.Plain()); }
         await _repo.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("OutcomeUpdated", "Outcome", outcome.Id.ToString(), actorUserId: actor.UserId), ct);
         return OutcomeResult<OutcomeResponse>.Success((await ToResponsesAsync([outcome], ct))[0]);
@@ -165,7 +165,7 @@ public sealed class OutcomeService
                     updated++;
                 }
             }
-            catch (ArgumentException ex) { Err(ex.Message); continue; }
+            catch (ArgumentException ex) { Err(ex.Plain()); continue; }
             imported.Add((row, existing));
         }
         await _repo.SaveChangesAsync(ct);

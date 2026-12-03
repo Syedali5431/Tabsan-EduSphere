@@ -265,7 +265,7 @@ public sealed partial class QuizService
             await _repo.SaveChangesAsync(ct);
             return (created.Id, null);
         }
-        catch (ArgumentException ex) { return (null, ex.Message); }
+        catch (ArgumentException ex) { return (null, ex.Plain()); }
     }
 
     public async Task<bool> RemoveAccommodationAsync(Guid id, CancellationToken ct = default)
@@ -303,7 +303,7 @@ public sealed partial class QuizService
             await _repo.SaveChangesAsync(ct);
             return (created.Id, null);
         }
-        catch (ArgumentException ex) { return (null, ex.Message); }
+        catch (ArgumentException ex) { return (null, ex.Plain()); }
     }
 
     public async Task<bool> RemoveOverrideAsync(Guid id, CancellationToken ct = default)

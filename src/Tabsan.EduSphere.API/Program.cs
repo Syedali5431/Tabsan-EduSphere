@@ -263,6 +263,9 @@ builder.Services.AddDbContext<ApplicationDbContext>((serviceProvider, opts) =>
 // Binds JwtSettings section from appsettings.json so options are strongly-typed.
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
 builder.Services.Configure<AuthSecurityOptions>(builder.Configuration.GetSection(AuthSecurityOptions.SectionName));
+// Demo installations only: one shared sign-in that opens the chosen role's account (off unless DemoLogin:Enabled).
+builder.Services.Configure<Tabsan.EduSphere.Application.Auth.DemoLoginOptions>(
+    builder.Configuration.GetSection(Tabsan.EduSphere.Application.Auth.DemoLoginOptions.SectionName));
 var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()!;
 var authSecuritySettings = builder.Configuration.GetSection(AuthSecurityOptions.SectionName).Get<AuthSecurityOptions>() ?? new AuthSecurityOptions();
 
@@ -388,6 +391,7 @@ builder.Services.AddScoped<QRCodeService>();
 builder.Services.AddScoped<TwoFactorSetupService>();
 builder.Services.AddScoped<LicenseValidationService>();
 builder.Services.AddSingleton<Tabsan.EduSphere.Infrastructure.Licensing.LicenseStatusCache>();
+builder.Services.AddSingleton<ILicenseNotice, Tabsan.EduSphere.Infrastructure.Licensing.LicenseNoticeReader>();
 
 // ── Module entitlement ──────────────────────────────────────────────────────────
 builder.Services.AddMemoryCache();
@@ -517,7 +521,17 @@ builder.Services.AddSingleton<Tabsan.EduSphere.Application.Outcomes.IOutcomeDocu
 
 // ── Plan M7: module items, progress and release conditions ──
 builder.Services.AddScoped<Tabsan.EduSphere.Domain.Interfaces.IModuleItemRepository, Tabsan.EduSphere.Infrastructure.Repositories.ModuleItemRepository>();
+// Badges, course certificates and portfolios (completion badges follow course progress).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Achievements.IAchievementStore, Tabsan.EduSphere.Infrastructure.Achievements.AchievementStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Achievements.ICourseCertificatePdf, Tabsan.EduSphere.Infrastructure.Achievements.CourseCertificatePdf>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Achievements.AchievementService>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.ICourseProgressListener>(sp => sp.GetRequiredService<Tabsan.EduSphere.Application.Achievements.AchievementService>());
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.ModuleItemService>();
+// Course activities: wikis, glossaries, databases and branching lessons.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.Activities.IActivityStore, Tabsan.EduSphere.Infrastructure.Lms.ActivityStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.Activities.CourseActivityService>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.Activities.IVideoExtrasStore, Tabsan.EduSphere.Infrastructure.Lms.VideoExtrasStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.Activities.VideoExtrasService>();
 
 // ── Plan M13: SCORM 1.2 / 2004 packages (play links instead of sign-in for the player) and the xAPI statement store ──
 builder.Services.Configure<Tabsan.EduSphere.Application.Lms.Scorm.ScormOptions>(builder.Configuration.GetSection(Tabsan.EduSphere.Application.Lms.Scorm.ScormOptions.SectionName));
@@ -587,15 +601,48 @@ builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddSingleton<AnalyticsExportJobQueue>();
 builder.Services.AddSingleton<AnalyticsExportJobStore>();
 builder.Services.AddHostedService<AnalyticsExportJobWorker>();
-// LLM HTTP client — base URL and API key from AiChat:BaseUrl / AiChat:ApiKey in config.
-builder.Services.AddHttpClient<ILlmClient, OpenAiLlmClient>((sp, client) =>
+// LLM HTTP client — the provider is AiChat:Provider: "Anthropic" (Claude, Messages API) or "OpenAI" (default: OpenAI,
+// Azure OpenAI, Ollama and other OpenAI-compatible services at AiChat:BaseUrl). The key is AiChat:ApiKey.
+if (string.Equals(builder.Configuration["AiChat:Provider"], "Anthropic", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHttpClient<ILlmClient, AnthropicLlmClient>((sp, client) =>
+    {
+        var cfg = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
+        client.BaseAddress = new Uri(string.IsNullOrWhiteSpace(cfg["AiChat:BaseUrl"]) ? "https://api.anthropic.com/" : cfg["AiChat:BaseUrl"]!);
+        client.Timeout = TimeSpan.FromMinutes(3);
+        client.DefaultRequestHeaders.Add("anthropic-version", AnthropicLlmClient.ApiVersion);
+        var apiKey = cfg["AiChat:ApiKey"] ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(apiKey)) client.DefaultRequestHeaders.Add("x-api-key", apiKey);
+    });
+}
+else
+{
+    builder.Services.AddHttpClient<ILlmClient, OpenAiLlmClient>((sp, client) =>
+    {
+        var cfg = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
+        client.BaseAddress = new Uri(cfg["AiChat:BaseUrl"] ?? "https://api.openai.com/");
+        // A local model (Ollama) can take well over a minute for its first answer while it loads.
+        client.Timeout = TimeSpan.FromMinutes(3);
+        var apiKey = cfg["AiChat:ApiKey"] ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(apiKey))
+            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+    });
+}
+// What the AI assistant knows about EduSphere: the Markdown user guides, copied next to the API into "Knowledge"
+// (AiChat:KnowledgePath to use another folder). Updating the guides updates the answers; nothing is retrained.
+builder.Services.AddSingleton(sp =>
 {
     var cfg = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
-    client.BaseAddress = new Uri(cfg["AiChat:BaseUrl"] ?? "https://api.openai.com/");
-    var apiKey = cfg["AiChat:ApiKey"] ?? string.Empty;
-    if (!string.IsNullOrWhiteSpace(apiKey))
-        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+    var folder = cfg["AiChat:KnowledgePath"] is { Length: > 0 } p ? p : Path.Combine(AppContext.BaseDirectory, "Knowledge");
+    var kb = Tabsan.EduSphere.Application.AiChat.HelpKnowledgeBase.FromFolder(folder);
+    Console.WriteLine($"[Startup] AI assistant knowledge: {kb.Count} guide sections from {folder}");
+    return kb;
 });
+// Teacher AI tools (Plan: question drafts, rubric drafts, rewriting lesson text) use the same client.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.AiTools.TeacherAiService>();
+// Plan M19.8: where students may use the assistant, and the AI use log.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.AiTools.IAiGovernanceStore, Tabsan.EduSphere.Infrastructure.AiTools.AiGovernanceStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.AiTools.AiGovernanceService>();
 
 // ── Phase 8: Student Lifecycle & Account Security ───────────────────────
 builder.Services.AddScoped<IStudentLifecycleRepository, StudentLifecycleRepository>();
@@ -642,6 +689,97 @@ builder.Services.AddScoped<IReportService, Tabsan.EduSphere.Infrastructure.Repor
 // ── Phase 12: Academic Calendar ───────────────────────────────────────────
 builder.Services.AddScoped<IAcademicDeadlineRepository, AcademicDeadlineRepository>();
 builder.Services.AddScoped<IAcademicCalendarService, AcademicCalendarService>();
+// One calendar (homework, quizzes, live classes, key dates), its private feed link and due-date reminders.
+builder.Services.Configure<Tabsan.EduSphere.Application.Calendar.CalendarOptions>(builder.Configuration.GetSection(Tabsan.EduSphere.Application.Calendar.CalendarOptions.SectionName));
+builder.Services.PostConfigure<Tabsan.EduSphere.Application.Calendar.CalendarOptions>(o =>
+{
+    // Links in calendar entries go to the portal: the calendar's own setting, else the address the app is given.
+    if (string.IsNullOrWhiteSpace(o.PortalBaseUrl))
+        o.PortalBaseUrl = builder.Configuration["Mobile:PortalBaseUrl"] is { Length: > 0 } mobile ? mobile : builder.Configuration["LiveClasses:PortalBaseUrl"];
+});
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Calendar.ICalendarQueries, Tabsan.EduSphere.Infrastructure.Calendar.CalendarQueries>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Calendar.CalendarService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.DueReminderWorker>();
+// Messages between teachers, students, parents and the school office.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.IMessagingQueries, Tabsan.EduSphere.Infrastructure.Messaging.MessagingQueries>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.ISafeguardingStore, Tabsan.EduSphere.Infrastructure.Messaging.SafeguardingStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.MessageSafeguardingService>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.MessagingService>();
+// Course copy (last term's course into this term's) and course templates.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.ICourseCopyStore, Tabsan.EduSphere.Infrastructure.Lms.CourseCopyStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.CourseCopyService>();
+// School news, events and online forms.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.ICommunityStore, Tabsan.EduSphere.Infrastructure.Community.CommunityStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.CommunityService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.CommunityWorker>();
+// Pastoral care and wellbeing: notes, support plans, check-ins and the wellbeing team (plan reviews and follow-ups reminded every minute).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.IPastoralStore, Tabsan.EduSphere.Infrastructure.Pastoral.PastoralStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.PastoralService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.PastoralWorker>();
+
+// Insights: students at risk (an explained score per student and course; teachers told about newly high-risk students)
+// and the custom report builder (saved, shared and scheduled reports).
+builder.Services.Configure<Tabsan.EduSphere.Application.Insights.RiskModelOptions>(builder.Configuration.GetSection(Tabsan.EduSphere.Application.Insights.RiskModelOptions.Section));
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Insights.IRiskStore, Tabsan.EduSphere.Infrastructure.Insights.RiskStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Insights.AtRiskService>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Insights.IReportBuilderStore, Tabsan.EduSphere.Infrastructure.Insights.ReportBuilderStore>();
+builder.Services.AddSingleton<Tabsan.EduSphere.Application.Insights.IReportFileWriter, Tabsan.EduSphere.Infrastructure.Insights.ReportFileWriter>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Insights.ReportBuilderService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.InsightsWorker>();
+
+// Bookings: parent–teacher interviews and office hours (reminders sent by the community worker).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IBookingStore, Tabsan.EduSphere.Infrastructure.Community.BookingStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.BookingService>();
+
+// House points: houses, members, points and the leaderboard.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.IHouseStore, Tabsan.EduSphere.Infrastructure.Pastoral.HouseStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Pastoral.HousePointsService>();
+// Absence alerts: parents told the same day when their child is marked absent or late; they explain it in the app.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Attendance.IAbsenceStore, Tabsan.EduSphere.Infrastructure.Attendance.AbsenceStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Attendance.AbsenceAlertService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.AbsenceAlertWorker>();
+
+// Plan M19.4: medical records (admins keep them, teachers see alerts, parents add to their child's); medicine expiry reminders.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Medical.IMedicalStore, Tabsan.EduSphere.Infrastructure.Medical.MedicalStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Medical.MedicalRecordService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.MedicineExpiryWorker>();
+// Plan M19.9: the class builder (friendship and separation requests, balanced classes).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Classes.IClassPlanStore, Tabsan.EduSphere.Infrastructure.Classes.ClassPlanStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Classes.ClassPlanService>();
+// Plan M19.10: booking rooms and equipment (with the timetable's lessons).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Facilities.IFacilityStore, Tabsan.EduSphere.Infrastructure.Facilities.FacilityStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Facilities.FacilityService>();
+// Plan M19.11: message templates and groups; messages also by email and SMS (sent in the background).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.IMessageToolsStore, Tabsan.EduSphere.Infrastructure.Messaging.MessageToolsStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Messaging.MessageToolsService>();
+builder.Services.AddSingleton<Tabsan.EduSphere.API.Services.DirectMessageSender>();
+builder.Services.AddSingleton<Tabsan.EduSphere.Application.Messaging.IDirectMessageSender>(sp => sp.GetRequiredService<Tabsan.EduSphere.API.Services.DirectMessageSender>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Tabsan.EduSphere.API.Services.DirectMessageSender>());
+// Plan M19.12: sports teams, fixtures and results, and choosing a sport.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Sports.ISportsStore, Tabsan.EduSphere.Infrastructure.Sports.SportsStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Sports.SportsService>();
+// Plan M19.13: students' notebooks.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.INotebookStore, Tabsan.EduSphere.Infrastructure.Lms.NotebookStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Lms.NotebookService>();
+// Plan M19.14: signing in with a QR card.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Auth.ICardSignInStore, Tabsan.EduSphere.Infrastructure.Auth.CardSignInStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Auth.CardSignInService>();
+// Plan M20.1: school reports (teachers' comments, approval, publishing to families, PDF).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.SchoolReports.ISchoolReportStore, Tabsan.EduSphere.Infrastructure.SchoolReports.SchoolReportStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.SchoolReports.SchoolReportService>();
+builder.Services.AddSingleton<Tabsan.EduSphere.Application.SchoolReports.ISchoolReportPdf, Tabsan.EduSphere.Infrastructure.SchoolReports.SchoolReportPdf>();
+// Plan M19.5: excursions (approval steps, consent and payment in one step, the roll with medical alerts).
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IExcursionStore, Tabsan.EduSphere.Infrastructure.Community.ExcursionStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.ExcursionService>();
+// Plan M19.7: polls in news, courses and the app.
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.IPollStore, Tabsan.EduSphere.Infrastructure.Community.PollStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Community.PollService>();
+// Plan M19.6: email summaries of unread notifications.
+builder.Services.Configure<Tabsan.EduSphere.Application.Notifications.EmailDigestOptions>(builder.Configuration.GetSection(Tabsan.EduSphere.Application.Notifications.EmailDigestOptions.SectionName));
+builder.Services.PostConfigure<Tabsan.EduSphere.Application.Notifications.EmailDigestOptions>(o => { if (string.IsNullOrWhiteSpace(o.SigningKey)) o.SigningKey = builder.Configuration["JwtSettings:SecretKey"] ?? string.Empty; });
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Notifications.IEmailDigestStore, Tabsan.EduSphere.Infrastructure.Notifications.EmailDigestStore>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Notifications.EmailDigestService>();
+builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.EmailDigestWorker>();
 
 // ── Phase 13: Global Search ───────────────────────────────────────────────
 builder.Services.AddScoped<Tabsan.EduSphere.Application.Interfaces.ISearchRepository, Tabsan.EduSphere.Infrastructure.Repositories.SearchRepository>();
@@ -817,6 +955,7 @@ builder.Services.AddScoped<IPolicyDocumentService, Tabsan.EduSphere.Infrastructu
 builder.Services.AddScoped<IPolicyDocumentRepository, Tabsan.EduSphere.Infrastructure.Repositories.PolicyDocumentRepository>();
 // Phase 8: Backup Verification
 builder.Services.AddScoped<IBackupVerificationRepository, Tabsan.EduSphere.Infrastructure.Repositories.BackupVerificationRepository>();
+builder.Services.AddScoped<IBackupVerificationService, Tabsan.EduSphere.Infrastructure.Backup.BackupVerificationService>();
 // Phase 9: Data Integrity
 builder.Services.AddScoped<IDataIntegrityService, Tabsan.EduSphere.Infrastructure.Integrity.DataIntegrityService>();
 // Phase 10: Compliance Dashboard
@@ -857,10 +996,13 @@ builder.Services.AddControllersWithViews(options =>
     {
         // Plan M11 — messages and validation errors in the caller's language.
         options.Filters.Add<LocalizedResponseFilter>();
+        // Nobody opens or changes another school's records, and students and parents only reach their own (see SchoolBoundaryFilter).
+        options.Filters.Add<Tabsan.EduSphere.API.Authorization.SchoolBoundaryFilter>();
     })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+        options.JsonSerializerOptions.Converters.Add(new Tabsan.EduSphere.API.Services.EnumNameOrNumberConverter());
     });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>

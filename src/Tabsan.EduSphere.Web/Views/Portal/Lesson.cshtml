@@ -1,0 +1,67 @@
+@model Tabsan.EduSphere.Web.Models.Portal.LessonPageModel
+@using Tabsan.EduSphere.Web.Helpers
+@{
+    var play = Model.Play;
+    ViewData["Title"] = play?.Title ?? T.Text("Lesson");
+    ViewData["ActivePage"] = "course_content";
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (play is not null)
+{
+    <section class="card border-0 shadow-sm" data-lesson="@play.ActivityId" style="max-width: 48rem;">
+        <div class="card-body">
+            <p class="small text-muted mb-1">@play.Title</p>
+            @if (play.LastAnswerCorrect is { } right)
+            {
+                <div class="alert @(right ? "alert-success" : "alert-warning") py-2" role="status" data-lesson-feedback="@(right ? "right" : "wrong")">
+                    @(right ? T.Text("Right!") : T.Text("Not quite."))
+                </div>
+            }
+            @if (play.Finished)
+            {
+                <h2 class="h4" data-lesson-finished>@T["You finished the lesson."]</h2>
+                @if (play.Answered > 0) { <p>@T.Format("You got {0} of {1} questions right ({2}%).", play.Correct, play.Answered, play.ScorePercent.ToString("0.#"))</p> }
+                <form method="post" asp-action="LessonRestart">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@play.ActivityId" />
+                    <button class="btn btn-outline-primary btn-sm">@T["Start again"]</button>
+                </form>
+            }
+            else if (play.Page is { } lp)
+            {
+                <h2 class="h4">@lp.Title</h2>
+                <div class="rich-content mb-3">@RichContent.Show(lp.Body)</div>
+                <form method="post" asp-action="LessonStep" data-lesson-step>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@play.ActivityId" />
+                    @if (lp.Question is not null && lp.Choices.Count > 0)
+                    {
+                        <fieldset class="mb-3">
+                            <legend class="fs-6 fw-semibold">@lp.Question</legend>
+                            @foreach (var c in lp.Choices)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="choice" id="choice-@c.Index" value="@c.Index" required />
+                                    <label class="form-check-label" for="choice-@c.Index">@c.Text</label>
+                                </div>
+                            }
+                        </fieldset>
+                        <button class="btn btn-primary">@T["Answer"]</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-primary">@T["Continue"]</button>
+                    }
+                </form>
+            }
+        </div>
+    </section>
+}

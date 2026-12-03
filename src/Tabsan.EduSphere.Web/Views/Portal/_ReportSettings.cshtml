@@ -1,0 +1,29 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ReportSettingsModel
+@using Tabsan.EduSphere.Web.Models.Portal
+<div class="row g-2">
+    <div class="col-md-5"><label class="form-label" for="rs-name">@T["Name"]</label><input id="rs-name" name="name" class="form-control" maxlength="120" required value="@Model.Name" placeholder="@T["e.g. Mid-year report 2026"]" /></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="rs-from">@T["Period from"]</label><input id="rs-from" name="periodFrom" type="date" required class="form-control" value="@Model.From.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="rs-to">@T["Period to"]</label><input id="rs-to" name="periodTo" type="date" required class="form-control" value="@Model.To.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-3"><label class="form-label" for="rs-due">@T["Comments due"]</label><input type="hidden" name="dueAt" value="@CommunityFormat.Iso(Model.DueAt)" /><input id="rs-due" type="datetime-local" required class="form-control" data-utc-for="dueAt" /></div>
+</div>
+<fieldset class="mt-3">
+    <legend class="form-label fs-6 mb-1">@T["Results to show"]</legend>
+    @if (Model.AllTypes.Count == 0) { <p class="small text-muted mb-0">@T["Every published result is shown."]</p> }
+    else
+    {
+        <div class="d-flex flex-wrap gap-3">
+            @for (var i = 0; i < Model.AllTypes.Count; i++)
+            {
+                var type = Model.AllTypes[i];
+                <div class="form-check"><input type="checkbox" class="form-check-input" id="rs-type-@i" name="resultTypes" value="@type" checked="@Model.Types.Contains(type, StringComparer.OrdinalIgnoreCase)" /><label class="form-check-label" for="rs-type-@i">@T.Text(type)</label></div>
+            }
+        </div>
+        <div class="form-text">@T["Choose none to show every published result."]</div>
+    }
+</fieldset>
+<div class="d-flex flex-wrap gap-3 mt-3">
+    <div class="form-check"><input type="checkbox" class="form-check-input" id="rs-ratings" name="asksRatings" value="true" checked="@Model.Ratings" /><label class="form-check-label" for="rs-ratings">@T["Teachers rate effort and behaviour"]</label></div>
+    <div class="form-check"><input type="checkbox" class="form-check-input" id="rs-attendance" name="showsAttendance" value="true" checked="@Model.Attendance" /><label class="form-check-label" for="rs-attendance">@T["Show attendance"]</label></div>
+    <div class="form-check"><input type="checkbox" class="form-check-input" id="rs-outcomes" name="showsOutcomes" value="true" checked="@Model.Outcomes" /><label class="form-check-label" for="rs-outcomes">@T["Show learning outcomes"]</label></div>
+</div>
+<div class="mt-3"><label class="form-label" for="rs-message">@T["Message on every report (optional)"]</label><textarea id="rs-message" name="message" rows="2" maxlength="1000" class="form-control" placeholder="@T["e.g. Interviews with teachers are on 12 January."]">@Model.Message</textarea></div>

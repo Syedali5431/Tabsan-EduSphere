@@ -17,13 +17,29 @@ public sealed class LicenseStatusCache
     private LicenseStatus _status = LicenseStatus.Invalid;
     private DateTime? _expiresAt;
     private DateTime _capturedAtUtc = DateTime.MinValue;
+    private bool _missing;
+    private string? _domain;
+    private bool _known;
 
-    public void Set(LicenseStatus status, DateTime? expiresAt)
+    /// <summary>No licence was ever uploaded (as of the last validation).</summary>
+    public bool IsMissing { get { lock (_gate) return _missing; } }
+
+    /// <summary>The address the licence was activated at.</summary>
+    public string? Domain { get { lock (_gate) return _domain; } }
+
+    /// <summary>The last result, however old; null before the first validation.</summary>
+    public LicenseStatus? Last { get { lock (_gate) return _known ? _status : null; } }
+
+    /// <param name="missing">There is no licence at all (the status is Invalid then).</param>
+    public void Set(LicenseStatus status, DateTime? expiresAt, string? domain = null, bool missing = false)
     {
         lock (_gate)
         {
             _status = status;
             _expiresAt = expiresAt;
+            _domain = domain;
+            _missing = missing;
+            _known = true;
             _capturedAtUtc = DateTime.UtcNow;
         }
     }

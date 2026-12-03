@@ -31,8 +31,31 @@ public class AuthController : ControllerBase
     {
         // Capture the client IP for audit logging.
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
-        var result = await _auth.LoginAsync(request, ip, ct);
+        return Answer(await _auth.LoginAsync(request, ip, ct));
+    }
 
+    /// <summary>
+    /// Plan M19.14 — a student signs in with the code of their card (or a code for right now): no username or password.
+    /// 401 when the code does not work, with the reason to show.
+    /// </summary>
+    [HttpPost("card")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Card([FromBody] Tabsan.EduSphere.Application.Auth.CardSignInRequest request,
+        [FromServices] Tabsan.EduSphere.Application.Auth.CardSignInService cards, CancellationToken ct)
+    {
+        try
+        {
+            var (login, error) = await cards.SignInAsync(request, HttpContext.Connection.RemoteIpAddress?.ToString(), DateTime.UtcNow, ct);
+            return login is null ? Unauthorized(new { message = error }) : Answer(login);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+        {
+            return Unauthorized(new { message = "This code was just used." });
+        }
+    }
+
+    private IActionResult Answer(LoginResult result)
+    {
         if (!result.IsSuccess)
         {
             return result.FailureReason switch

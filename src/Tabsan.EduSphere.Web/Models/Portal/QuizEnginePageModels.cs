@@ -41,6 +41,10 @@ public sealed class QuizBuilderPageModel
     public List<EnrollmentRosterItem> Roster { get; set; } = new();
     public List<AccommodationResponse> Accommodations { get; set; } = new();
     public List<AvailabilityOverrideResponse> Overrides { get; set; } = new();
+    /// <summary>AI is set up for this person (the "Draft questions with AI" card shows).</summary>
+    public bool AiAvailable { get; set; }
+    /// <summary>Questions the AI drafted, waiting for the teacher to choose.</summary>
+    public List<Tabsan.EduSphere.Application.AiTools.DraftQuestionDto>? AiDrafts { get; set; }
 
     public static readonly (string Value, string Label)[] QuestionTypes =
     [

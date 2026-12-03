@@ -2,8 +2,8 @@
 
 # Admin User Guide
 
-Version: 1.9  
-Date: 15 June 2026  
+Version: 2.0  
+Date: 29 November 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-15 Certificate Enhancements
 
 ## 1. Purpose
@@ -492,6 +492,102 @@ Path: Settings › **Language & Translations** (SuperAdmin).
 ## API Tokens (Plan M14)
 
 Integrations (student information systems, reporting tools, scripts) call the EduSphere REST API with a personal access token. Open **API Tokens** in the sidebar, enter a name (e.g. "Nightly SIS sync"), how many days it is valid (up to 365) and whether it is **Read only**, and press **Create token**. Copy the token at once — it is shown only once; EduSphere keeps only a fingerprint. The token acts as you (your role and access), so give each integration its own token and **Revoke** it when it is no longer used. Administrators see everyone's tokens under **All tokens** and can revoke any of them. Developers: the API's `/swagger` page and `Docs/Public-API.md`.
+
+## Course building, school life and insights (Plans M15–M18)
+
+- **Course Copy, templates and course files:** teachers copy content between courses, share templates that other courses follow, and export or import Common Cartridge, Moodle backups and QTI quizzes.
+- **AI help for teachers** (the editor's AI button, drafted quiz questions and rubrics) needs a provider: set `AiChat:Provider`, `AiChat:ApiKey` and `AiChat:Model` (optionally `AiChat:BaseUrl` and `AiChat:MaxTokens`) in the API's settings. Without them the AI buttons are hidden.
+- **School News, Events and Forms** for the school, a campus, a year level or one class; news can have pictures and comments.
+- **Bookings:** teachers offer parent–teacher interviews and office hours; admins can manage the times of every course in the school.
+- **House Points:** add the houses (**Add the house**: name, colour, motto), put students in them by registration number or **Sort the students without a house evenly**, and give points to whole houses.
+- **Pastoral Care:** set up the wellbeing team (who sees confidential notes and check-ins), follow up notes and support plans.
+- **Message Safeguarding:** review reported and flagged messages (with the messages around them), close each as no concern or a concern with what was done, hide a message, pause someone's messaging, set the **watch words** and whether students may start conversations.
+- **Badges and certificates** for the whole school or a course; **Portfolios** shared with staff.
+- **Students at Risk** for every course of the school; risk scores (0–100) from attendance, missing work, marks, falling marks, inactivity and late work; thresholds `AtRisk:HighScore` (50) and `AtRisk:MediumScore` (25), checked every `AtRisk:CheckEveryHours` (6) hours.
+- **Report Builder:** reports about students, enrolments, attendance, assignment work, quiz attempts, results, courses and students at risk, shared with roles and sent on a schedule.
+- **Course Catalogue:** students join open courses themselves (seats and prerequisites still apply), or with a course's join code.
+- The **User Manual** (chapters 17–20) explains each page with screenshots; demo data for all of it: `Scripts/School-Demo-Data/05-School-Life-Demo.mjs`.
+
+
+## Absence alerts, the lesson planner and the AI Assistant (Plan M19)
+
+- **Absence Explanations** shows the school's absences families were told about, their explanations and the decisions. Students without a linked parent are marked "No parent is linked" — link parents on **Parent Links** so families are told.
+- **Lesson Planner** and the AI buttons need an AI provider; a free local model works (see the SuperAdmin Guide, 9.17).
+- The **AI Assistant** answers questions about using EduSphere from these guides; admins get the admin and teacher guides as well as the general ones.
+
+## Class Builder (Plan M19.9)
+
+- **Class Builder**: plan next year's classes for a year level of your departments. Create the plan (present class, the new classes' names, most students in a class, friends each family may name), open requests until a date, balance, change the classes by drag and drop, choose the teachers and publish.
+- **Must** = has to be kept; other requests are wishes; **Set aside** = not used. Names families typed that fit no student, or several, ask you which student is meant. Families never see the other students, other requests or what became of theirs.
+- Balancing looks at size, averages, support plans (not confidential ones), groups you set and friends. Lock a student (**Change** on the card) to keep them where they are.
+- Publishing tells each family its class; it does not promote students or change courses. Then **Enrol a class in its courses** enrols all its students at once (tick **Do not check for timetable clashes** while this year's courses still run).
+
+## School Reports (Plan M20.1)
+
+- **School Reports › New reports**: choose the campus, the classes, the part of the year, when the comments are due, which results to show (for example only the midterm) and whether attendance, learning outcomes and ratings for effort and behaviour are on the reports. Choose a class teacher for each class that gets general comments, then click **Let the teachers write**.
+- Check the courses under **To check**: **Approve**, or **Send back** with what to change. **Remind who has not finished** tells the teachers who are late. You can also write or change comments yourself.
+- **Publish to families** gives every student and parent the report (portal, app, PDF). Courses that were not handed in show the marks without the teacher's words. **Hold back** keeps one student's report from the family.
+- A published report does not change by itself. To correct one: **Students** next to the class, the student, **Correct this report**. The family is told.
+- Letter grades come from the grade bands in Grading Configuration.
+- **Generate Certificates**: report cards now show only what is recorded. Completion certificates show the student's own years of admission and completion. Certificates made before 3 December 2026 can have wrong years, marks or names of signatories: make them again.
+
+## Rooms & Equipment (Plan M19.10)
+
+- **Rooms & Equipment › What can be booked**: **Add these rooms** makes the timetable's rooms bookable (of all your campuses or one); add equipment with how many there are, or other places. Choose for each whether an admin approves bookings; switch off what should not be booked.
+- **To approve** lists bookings that wait (the time is held). A weekly booking is approved or declined for all its weeks. You can cancel anybody's booking; they are told, with your note.
+- Nothing is booked over a lesson of a published timetable while its semester runs. Moving a lesson later does not cancel bookings.
+
+## Message templates and groups (Plan M19.11)
+
+- **Messages › Templates and groups**: tick **All staff of the school may use it** to share a template or group. A shared group reaches, for each person, only the people they may write to.
+- Groups can follow a class or semester of your departments (its parents, students or both). Admins write to up to 2000 people at once.
+- **Also send the whole text by email / by SMS** works when the server is set up for it (SuperAdmin-Guide 9.24).
+
+## Sports (Plan M19.12)
+
+- **Sports**: make teams, choose their coaches (teachers) and close teams at the end of the season. Coaches keep members, fixtures and results; you can do all of that too.
+- **New choice** lets students of some classes choose a sport for a season: enter the sports and places, open it, give out the places (first choices first, then a lot), change places by hand, publish, and make the teams.
+
+## Sign-in Cards (Plan M19.14)
+
+- **Sign-in Cards**: cards with a QR code for the courses of your departments. They work only while a teacher (or you) has opened signing in for a course of the student; tick **Also outside lessons** only where you must.
+- Codes are shown once. Stop a lost card, or make a new one (the old one stops). **Code for now** helps a student who forgot their password: once, within ten minutes.
+
+## AI use (Plan M19.8)
+
+- **AI Use** shows the log of every use of AI in your departments: when, who, the feature (AI Assistant, quiz questions, rubric, lesson plan, rewriting), the course and item, the result (answered, refused, no answer) and tokens — never the questions or answers. Choose a course to see only its log and to set where its students may use the assistant, as its teacher does.
+
+## Polls (Plan M19.7)
+
+- **Polls › New poll:** a question with 2 to 10 answers for the whole school, a campus, a year level or a class (students, parents and/or staff), or **Add a poll** under one of your news posts (then for the post's audience). Choose one or several answers, anonymous or not, who sees the results (after voting, after closing, or only you) and an optional closing time. **Polls I manage** shows the counts, who voted for what (unless anonymous) and how many of those asked have voted; **Close the poll** or **Open again**. Answers are fixed once votes come in.
+
+## Email summaries (Plan M19.6)
+
+- Staff, students and parents can get one email with their unread notifications, daily or weekly (**Notifications › Email summary**, or Settings in the app), instead of an email for each. Accounts need an email address for it; nothing is sent when there is nothing new, and every email has a link to stop it.
+
+## Medical records and excursions (Plan M19.4–M19.5)
+
+- **Medical Records:** choose a student (or find one by name or registration number) to keep their conditions and allergies (how serious, the signs, what staff should do — needed for severe and life-threatening ones), medicines (dose, when and how, whether the school keeps a supply, expiry date), the family doctor and sick-bay visits. **Record the visit and tell the family** tells the parents at once. What parents add in the app is marked **From a parent, not checked yet** until you click **Mark as checked**. Medicines the school keeps that expire within 30 days are listed on the left; families are told 14 days before. Every look at a record and every change goes into the audit log; medical details never go to the AI.
+- **Medical Alerts:** the allergies, conditions that need attention and medicines kept at school of every student who has any, with what to do. Teachers see the same for the students they teach (they cannot open Medical Records).
+- **Excursions:** teachers plan a trip for an event; you decide the approval steps (**Approve**, or **Do not approve** with a reason). You cannot decide a step for a trip you planned, nor two steps of the same trip — another administrator (or the SuperAdmin) decides the next one. Once approved, parents give consent and pay in the app; on the trip's page **Confirm paid** a bank transfer, **Mark paid** cash at the office, or **Waive** the cost. **Remind families who have not answered or paid**, **Download (CSV)** and the **Roll on the day** (cleared students only, with their medical alerts) are on the same page.
+
+## Figures and names (December 2026)
+
+- **Names instead of sign-in names:** Students, Courses (the teacher), Gradebook, Student Lifecycle, Announcements, Helpdesk, Timetable Admin and Analytics show the full name. **Search** finds people by their name too.
+- **Average marks** (Analytics) is a percentage of the marks possible. Students without a result are left out. Earlier it was an average of raw marks, so the figure can differ from the one you noted before.
+- **Reports, Attendance, Enrollments, Gradebook, Grading Config** open with the course that has the most students; **Payment Summary** shows every receipt until you filter it.
+- **Timetables** of a school or college are called "Class 9 of …" and are listed class by class.
+- **Enter Results** works for a whole class: choose the exam type, type the marks in the grid and press **Save marks**; then **Publish All**. The exam types are the active components of Result Calculation. Schools see percentages as the grade.
+- **Attendance** is corrected with **Correct** (Present, Absent, Late, Excused).
+- **Grading Config:** the grading of a course is changed by a SuperAdmin; admins and teachers see it read-only.
+
+## Your school's records only (December 2026)
+
+- **Several schools on one installation:** you see and change the records of your own school only. This now covers every page: helpdesk tickets, change requests, sign-in sessions and login activity, API tokens, learning outcomes and the lists in filters. An address copied from another school answers "You do not have access to this record."
+- **Pages open with a course:** Assignments, Results, Enter Results, Announcements, Discussions, Course Content, Course Copy, Activities, Module Progress, Assignment Policies, Student Lifecycle and the timetables open with the course that has the most students. Choose another one with the filters at the top.
+- **Promoting students** (Results) is done by admins; teachers no longer see the button.
+- **Helpdesk:** **Resolve** and **Close** are shown only while they make sense. A closed ticket can be reopened by the person who wrote it.
+- **Messages:** when a code or name is taken, the page says "This already exists: the code or name is used by another entry."
 
 ## 17. Admin Handover Template
 

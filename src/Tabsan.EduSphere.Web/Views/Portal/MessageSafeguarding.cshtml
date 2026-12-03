@@ -1,0 +1,157 @@
+@model Tabsan.EduSphere.Web.Models.Portal.MessageSafeguardingPageModel
+@using Tabsan.EduSphere.Application.Messaging
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("Message safeguarding");
+    ViewData["ActivePage"] = "message_safeguarding";
+    var queue = Model.Queue;
+
+    string ReasonLabel(string reason) => reason switch
+    {
+        "SafetyConcern" => T.Text("Someone may not be safe"),
+        "Bullying" => T.Text("Bullying or unkind"),
+        "Inappropriate" => T.Text("Inappropriate"),
+        "Spam" => T.Text("Spam"),
+        "WatchWords" => T.Text("Watch words"),
+        _ => T.Text("Something else")
+    };
+    string OutcomeLabel(string? outcome) => outcome == "Concern" ? T.Text("Concern: acted on") : T.Text("No concern");
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@T["Message safeguarding"]</h2>
+        <p class="text-muted mb-0">@T["Messages people reported, and messages that use the school's watch words. Look at each one with the messages around it and record what was done."]</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (queue is not null)
+{
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <a class="nav-link @(Model.Closed ? "" : "active")" aria-current="@(Model.Closed ? null : "page")" asp-action="MessageSafeguarding">@T["To review"] <span class="badge bg-danger ms-1" data-open-count>@queue.Open</span></a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Model.Closed ? "active" : "")" aria-current="@(Model.Closed ? "page" : null)" asp-action="MessageSafeguarding" asp-route-closed="true">@T["Reviewed"]</a>
+        </li>
+    </ul>
+
+    <section class="card border-0 shadow-sm mb-4" data-safeguarding-reports>
+        <div class="card-body">
+            @if (queue.Reports.Count == 0)
+            {
+                <p class="text-muted mb-0">@(Model.Closed ? T.Text("No reports have been reviewed yet.") : T.Text("Nothing to review."))</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">@T["When"]</th>
+                                <th scope="col">@T["Why"]</th>
+                                <th scope="col">@T["Written by"]</th>
+                                <th scope="col">@T["Message"]</th>
+                                <th scope="col">@(Model.Closed ? T.Text("Outcome") : T.Text("Reported by"))</th>
+                                <th scope="col"><span class="visually-hidden">@T["Open"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in queue.Reports)
+                            {
+                                <tr data-report="@r.Id">
+                                    <td class="text-nowrap"><time datetime="@DateTime.SpecifyKind(r.ReportedAt, DateTimeKind.Utc).ToString("o")" data-local-time="short">@r.ReportedAt.ToString("dd MMM yyyy HH:mm") UTC</time></td>
+                                    <td>
+                                        <span class="badge @(r.Reason == "SafetyConcern" ? "bg-danger" : "text-bg-light border")">@ReasonLabel(r.Reason)</span>
+                                        @if (r.MatchedWords is { Length: > 0 } words) { <div class="small text-muted">@words</div> }
+                                    </td>
+                                    <td>@r.SenderName <span class="small text-muted">(@T.Text(MessageFormat.RoleLabel(r.SenderRole)))</span></td>
+                                    <td>
+                                        <div class="small fw-semibold">@r.Subject</div>
+                                        <div class="small">@r.Excerpt</div>
+                                        @if (r.MessageHidden) { <span class="badge bg-secondary">@T["Hidden"]</span> }
+                                    </td>
+                                    <td class="small">@(Model.Closed ? OutcomeLabel(r.Outcome) : r.ReportedBy ?? T.Text("Watch words"))</td>
+                                    <td><a class="btn btn-sm btn-outline-primary" asp-action="MessageReport" asp-route-id="@r.Id">@(Model.Closed ? T.Text("View") : T.Text("Review"))</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <nav class="d-flex gap-2 mt-2" aria-label="@T["Pages"]">
+                    @if (Model.Page > 0) { <a class="btn btn-sm btn-outline-secondary" asp-action="MessageSafeguarding" asp-route-closed="@Model.Closed" asp-route-page="@(Model.Page - 1)">@T["Newer"]</a> }
+                    @if (queue.Reports.Count == MessageSafeguardingService.PageSize) { <a class="btn btn-sm btn-outline-secondary" asp-action="MessageSafeguarding" asp-route-closed="@Model.Closed" asp-route-page="@(Model.Page + 1)">@T["Older"]</a> }
+                </nav>
+            }
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4" id="paused" aria-labelledby="paused-title" data-paused>
+        <div class="card-body">
+            <h3 class="h5" id="paused-title">@T["Messaging paused"]</h3>
+            @if (queue.Pauses.Count == 0)
+            {
+                <p class="text-muted mb-0">@T["Nobody's messaging is paused."]</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var p in queue.Pauses)
+                    {
+                        <li class="d-flex flex-wrap align-items-center gap-2 border-bottom py-2" data-pause="@p.Id">
+                            <span class="me-auto">@p.Name <span class="small text-muted">(@T.Text(MessageFormat.RoleLabel(p.Role)))</span> · @T.Format("until {0}", p.Until.ToString("dd MMM yyyy"))</span>
+                            <form method="post" asp-action="LiftMessagingPause">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button class="btn btn-sm btn-outline-secondary">@T["Let them send messages again"]</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Settings is { } settings)
+{
+    <section class="card border-0 shadow-sm mb-4" id="settings" aria-labelledby="settings-title" data-message-settings>
+        <div class="card-body">
+            <h3 class="h5" id="settings-title">@T["Message settings"]</h3>
+            <form method="post" asp-action="SaveMessagingSettings" class="row g-3">
+                @Html.AntiForgeryToken()
+                <div class="col-md-7">
+                    <label class="form-label" for="watch-words">@T["Watch words"]</label>
+                    <textarea class="form-control" id="watch-words" name="watchWords" rows="8" maxlength="4000" aria-describedby="watch-words-hint">@settings.WatchWords</textarea>
+                    <p class="form-text" id="watch-words-hint">@T["One word or phrase on each line. A message that uses one is flagged here, and the school's admins are told. Whole words only: \"kill\" does not flag \"skill\"."]</p>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="students-may-start" name="studentsMayStart" value="true" checked="@settings.StudentsMayStart" />
+                        <label class="form-check-label" for="students-may-start">@T["Students may start conversations"]</label>
+                    </div>
+                    <p class="small text-muted">@T["When this is off, students can only reply to messages that staff start."]</p>
+                    <details class="small">
+                        <summary>@T["The suggested watch words"]</summary>
+                        <p class="mb-0 mt-1">@string.Join(", ", settings.DefaultWatchWords)</p>
+                    </details>
+                </div>
+                <div class="col-12"><button class="btn btn-primary">@T["Save settings"]</button></div>
+            </form>
+        </div>
+    </section>
+}

@@ -21,8 +21,8 @@ else
         <div class="me-auto">
             <a asp-action="LiveClasses" asp-route-offeringId="@Model.OfferingId" class="small">@T["← Live classes"]</a>
             <h2 class="h3 mb-1">@r.Title</h2>
-            <p class="text-muted mb-0">@T.Format("{0} UTC · {1} of {2} joined", r.StartsAt.ToUniversalTime().ToString("ddd dd MMM yyyy, HH:mm"), r.Students.Count(s => s.Joined), r.Students.Count)
-                @if (r.AttendanceTakenAt is { } taken) { <text> @T.Format("· attendance marked {0} UTC", taken.ToUniversalTime().ToString("dd MMM HH:mm"))</text> }</p>
+            <p class="text-muted mb-0">@T.Format("{0} UTC · {1} of {2} joined", LiveFormat.Utc(r.StartsAt).ToString("ddd dd MMM yyyy, HH:mm"), r.Students.Count(s => s.Joined), r.Students.Count)
+                @if (r.AttendanceTakenAt is { } taken) { <text> @T.Format("· attendance marked {0} UTC", LiveFormat.Utc(taken).ToString("dd MMM HH:mm"))</text> }</p>
         </div>
         <form asp-action="TakeLiveAttendance" method="post">
             @Html.AntiForgeryToken()
@@ -40,7 +40,7 @@ else
                 {
                     <tr data-student="@s.Name">
                         <td>@s.Name <span class="small text-muted">@s.RegistrationNumber</span></td>
-                        <td>@(s.FirstJoinedAt is { } at ? at.ToUniversalTime().ToString("HH:mm") + " UTC" : "—")</td>
+                        <td>@(s.FirstJoinedAt is { } at ? LiveFormat.Utc(at).ToString("HH:mm") + " UTC" : "—")</td>
                         <td class="text-end">@(s.Minutes?.ToString() ?? "—")</td>
                         <td><span class="badge @(s.Present ? "bg-success" : "bg-secondary")">@(s.Present ? T.Text("Present") : T.Text("Absent"))</span></td>
                     </tr>

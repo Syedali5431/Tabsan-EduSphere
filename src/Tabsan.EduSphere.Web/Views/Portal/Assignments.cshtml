@@ -279,6 +279,9 @@ else
 }
 
 @* ── Create Assignment Modal ─────────────────────────────────────────────── *@
+@* Staff only: students never had the button, and no longer get the dialog either. *@
+@if (User.IsInRole("Faculty") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))
+{
 <div class="modal fade" id="createAssignmentModal" tabindex="-1">
     <div class="modal-dialog">
         <form asp-action="CreateAssignment" method="post">
@@ -299,7 +302,7 @@ else
                     </div>
                     <div class="mb-3">
                         <label class="form-label">@T["Description"]</label>
-                        <textarea aria-label="@T["Description"]" name="description" class="form-control" rows="3"></textarea>
+                        <textarea aria-label="@T["Description"]" name="description" class="form-control" rows="5" data-rich-editor data-rich-ai></textarea>
                     </div>
                     <div class="mb-3">
                         @* The time is stored as UTC (like the "(UTC)" date boxes on Assignment options); without the label a
@@ -320,6 +323,7 @@ else
         </form>
     </div>
 </div>
+}
 
 @if (Model.SelectedOfferingId.HasValue && (User.IsInRole("Faculty") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
 {
@@ -344,7 +348,7 @@ else
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="edit_assignmentDescription">@T["Description"]</label>
-                            <textarea id="edit_assignmentDescription" name="description" class="form-control" rows="3"></textarea>
+                            <textarea id="edit_assignmentDescription" name="description" class="form-control" rows="5" data-rich-editor data-rich-ai></textarea>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="edit_assignmentDueDate">@T["Due Date (UTC)"] <span class="text-danger">*</span></label>
@@ -366,6 +370,8 @@ else
 }
 
 @* ── Grade Submission Modal ───────────────────────────────────────────────── *@
+@if (User.IsInRole("Faculty") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))
+{
 <div class="modal fade" id="gradeModal" tabindex="-1">
     <div class="modal-dialog">
         <form asp-action="GradeSubmission" method="post">
@@ -396,6 +402,7 @@ else
         </form>
     </div>
 </div>
+}
 
 @if (User.IsInRole("Student"))
 {
@@ -435,7 +442,20 @@ else
 
 @section Scripts {
 <script src="~/js/cascading-filters.js" asp-append-version="true"></script>
+<script src="~/js/rich-editor.js" asp-append-version="true" defer></script>
 <script>
+// The edit dialog takes the assignment's details from its Edit button (the description into the content editor).
+document.getElementById('editAssignmentModal')?.addEventListener('show.bs.modal', function (e) {
+    var btn = e.relatedTarget;
+    if (!btn) return;
+    document.getElementById('edit_assignmentId').value = btn.dataset.id || '';
+    document.getElementById('edit_assignmentTitle').value = btn.dataset.title || '';
+    var description = document.getElementById('edit_assignmentDescription');
+    description.value = btn.dataset.description || '';
+    description.dispatchEvent(new Event('rich-editor:refresh'));
+    document.getElementById('edit_assignmentDueDate').value = btn.dataset.duedate || '';
+    document.getElementById('edit_assignmentMaxMarks').value = btn.dataset.maxmarks || '';
+});
 document.getElementById('gradeModal')?.addEventListener('show.bs.modal', function (e) {
     var btn = e.relatedTarget;
     document.getElementById('grade_assignmentId').value  = btn.dataset.assignmentid;

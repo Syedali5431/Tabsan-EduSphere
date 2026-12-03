@@ -30,8 +30,28 @@ public sealed class PushNotificationService : IPushNotificationService
         (NotificationType.AttendanceAlert, "Attendance alerts", "/Portal/Notifications"),
         (NotificationType.System, "System notices", "/Portal/Notifications"),
         (NotificationType.Announcement, "Announcements", "/Portal/Announcements"),
-        (NotificationType.LiveClass, "Live classes", "/Portal/LiveClasses")
+        (NotificationType.LiveClass, "Live classes", "/Portal/LiveClasses"),
+        (NotificationType.DueReminder, "Due-date reminders", "/Portal/AcademicCalendar"),
+        (NotificationType.Message, "Messages", "/Portal/Messages"),
+        (NotificationType.SchoolNews, "School news, events and forms", "/Portal/News"),
+        (NotificationType.Pastoral, "Pastoral care and wellbeing", "/Portal/Pastoral"),
+        (NotificationType.StudentsAtRisk, "Students at risk", "/Portal/AtRisk"),
+        (NotificationType.Bookings, "Interviews and appointments", "/Portal/Bookings"),
+        (NotificationType.Health, "Health and sick bay", "/Portal/MedicalRecords"),
+        (NotificationType.Excursions, "Excursions", "/Portal/Excursions"),
+        (NotificationType.Classes, "Next year's classes", "/Portal/ClassRequests"),
+        (NotificationType.Facilities, "Room and equipment bookings", "/Portal/RoomBookings"),
+        (NotificationType.Sports, "Sports", "/Portal/Sports"),
+        (NotificationType.Reports, "School reports", "/Portal/SchoolReports")
     ];
+
+    /// <summary>The label people see for a kind of notification and the portal page it opens.</summary>
+    public static (string Label, string Url) Describe(NotificationType type)
+    {
+        foreach (var t in Types)
+            if (t.Type == type) return (t.Label, t.Url);
+        return ("Notifications", "/Portal/Notifications");
+    }
 
     private readonly IPushSubscriptionRepository _repo;
     private readonly IWebPushSender _sender;

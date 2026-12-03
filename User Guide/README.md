@@ -2,7 +2,7 @@
 
 This folder contains role-based manuals for day-to-day use of the platform.
 
-Version: 1.9 — updated 15 June 2026  
+Version: 2.0 — updated 2 December 2026  
 Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1-10) + 2026-06-15 Certificate Enhancements
 
 ## Complete Illustrated User Manual (v1.6, 2026-10-25)
@@ -16,6 +16,19 @@ Completion Status: Phase 38 complete + ISO 27001 & ISO 9001 Compliance (Phases 1
 - v1.4: all screenshots re-captured from the current app (Institute filter, readable themes, new School/College/University departments and data); new figures for the Institute filter and the dark theme; updated demo accounts and institution-types tables.
 - v1.5: everything added by Plan M, with new screenshots of the running app: single sign-on (sign-in and settings, linked accounts), languages and right-to-left layout, installing the app and phone notifications, the mobile app, accessibility; course modules with requirements and release rules, Course Content and Module Progress, live classes, external tools (LTI 1.3) and SCORM packages (including packages in parts); a new **Quizzes and Assessment** chapter (quiz builder and question types, question banks, taking and marking quizzes, statistics and regrading, late and missing work, groups, assignment options, the grading workspace, similarity checking, peer review); a new **Learning Outcomes** chapter (outcomes, alignment, mastery gradebook, program attainment, My Outcomes); API tokens; a new **Integrations and Platform Settings** chapter (Single Sign-On, External Tools, Similarity Checking, Live Class Settings, Language & Translations, Learning Record Store); an online-learning troubleshooting table and new glossary terms. Every screenshot was re-captured.
 - v1.6: SCORM packages that set their own order (SCORM 2004 sequencing: locked parts, Next decided by the package, end of package), SCORM 1.2 prerequisites, older packages read again automatically; new screenshot of a sequenced package and the updated SCORM card on Manage Course Content; two new troubleshooting rows.
+- v1.7: chapters 17–20 for Plans M15–M18 (course building, school life and pastoral care, insights, the mobile app).
+- v1.8 (2 December 2026): new screenshots for the content editor, video captions and questions (teacher and student), Google and Microsoft documents (starting document and handing in), and the app's sign-in and home pages; the mobile app sections now match the app (quizzes in the app, School page, admins' tabs, English only, what Settings holds).
+- v2.9 (4 December 2026): the SuperAdmin Dashboard with today’s figures; average marks as a percentage; people shown and found by name; students see the work of all their courses together; attendance, enrolments, the gradebook and the reports also open with your busiest course; timetables of a school name the class; marks of a whole class are typed and saved in Enter Results; attendance corrections take Late and Excused.
+- v2.8 (3 December 2026): every page and button checked again; each school's admins, teachers and finance officers see their own school's records only; pages open with your own course; homework in the app shows marks and feedback first, and package homework continues in the browser.
+- v2.7 (3 December 2026): the portal and the app check the server's licence when connecting and signing in, and ask for a licence or a renewal.
+- v2.6 (3 December 2026): School Reports (teachers' comments and ratings, approval, publishing to families, correcting, PDF); report cards and completion certificates show only what is recorded.
+- v2.5 (3 December 2026): booking rooms and equipment; message templates and groups, messages also by email and SMS; sports teams, fixtures, results and choosing a sport; the student's notebook; signing in with a card (QR code).
+- v2.4 (2 December 2026): Class Builder — next year's classes from friendship and separation requests, balanced, changed by drag and drop and published to families.
+- v2.3 (2 December 2026): AI use — teachers turn the AI assistant on or off for a course and for each assignment, quiz and activity, and the log of every use of AI.
+- v2.2 (2 December 2026): polls in news, courses and the app — one or several answers, anonymous or not, results after voting, after closing or for staff only, changing a vote until the poll closes.
+- v2.1 (2 December 2026): email summaries of unread notifications, daily or weekly in each person's time zone (portal and app), with a preview, send now and a signed stop link.
+- v2.0 (2 December 2026): medical records and medical alerts (portal and app), and excursions with approval steps, consent and payment in one step, and the roll with medical alerts (portal and app).
+- v1.9 (2 December 2026): the AI tools with a free local model (Ollama, Qwen2.5 3B), with screenshots of AI question drafts, the editor's AI help and the AI Assistant answering from the guides; new sections for the lesson planner and for absence alerts and explanations (portal and app).
 - To regenerate after UI changes, see `tools/user-manual/README.md`.
 
 ## Mobile App Connection Guide (v1.1, 2026-11-07)
@@ -76,6 +89,8 @@ Repository Sync Note (15 May 2026):
 - [LTI-Tool-Setup-Guide.md](LTI-Tool-Setup-Guide.md) — external tools such as H5P, Zoom, Turnitin (Plan M5)
 - [Training Manual.md](Training Manual.md)
 - [User Guide.md](User Guide.md)
+- **Tabsan-EduSphere-User-Manual.docx / .pdf** — the illustrated manual for every role (version 2.8, 248 pages: chapters 17–20 cover Plans M15–M19 and the mobile app)
+- **Tabsan-EduSphere-Mobile-App-Connection-Guide.docx / .pdf** — connecting the phone app to your server
 
 ## Who Should Read What
 
@@ -138,6 +153,13 @@ Repository Sync Note (15 May 2026):
 - User guides now align with stricter Enter Results governance (write scope checks, publish role controls, correction reason requirement).
 - Demo validation baseline for training/UAT now includes mixed result states (`Midterm`, published `Final`, draft `FinalReview`) and expanded attendance timeline rows.
 - Script marker for full dataset path is now `DemoDatasetVersion = FullDummyData-v9`.
+
+## Plan M15–M18 Update (2026-11-29)
+
+- New features: course copy, templates and Common Cartridge/Moodle import and export; the content editor with AI help and AI drafts of quiz questions and rubrics; wikis, glossaries, databases and branching lessons; video captions and in-video questions; Google and Microsoft documents in assignments; badges, certificates and portfolios; the course catalogue and join codes; school news (pictures and comments), events and forms; bookings for parent–teacher interviews and office hours; house points; pastoral care and wellbeing; message safeguarding; Students at Risk; the Report Builder; and in the mobile app the School page, bookings, quizzes, pastoral notes, document links and reporting messages.
+- Where to read: **Tabsan-EduSphere-User-Manual** (.docx/.pdf, version 2.8) chapters 17–20; Faculty-Guide §10.11–10.14; Student-Guide §5.7–5.12; Admin-Guide *Course building, school life and insights*; SuperAdmin-Guide §9.16.
+- Demo data: `Scripts/School-Demo-Data/05-School-Life-Demo.mjs` (run by `Run-School-Demo-Data.ps1`).
+
 
 ## Comprehensive Guide Index (Detailed)
 

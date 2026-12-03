@@ -75,6 +75,8 @@ public interface IOutcomeRepository
     Task<IReadOnlyList<Guid>> GetStudentOfferingsAsync(Guid studentProfileId, CancellationToken ct = default);
     Task<IReadOnlyList<Guid>> GetProgramStudentIdsAsync(Guid programId, CancellationToken ct = default);
     Task<OutcomeProgramInfo?> GetProgramAsync(Guid programId, CancellationToken ct = default);
+    /// <summary>Every programme of a school; of all schools when <paramref name="tenantId"/> is null.</summary>
+    Task<IReadOnlyList<OutcomeProgramInfo>> GetProgramsOfSchoolAsync(Guid? tenantId, CancellationToken ct = default);
     Task<IReadOnlyList<OutcomeProgramInfo>> GetProgramsAsync(IReadOnlyCollection<Guid>? ids, Guid? departmentId, CancellationToken ct = default);
     Task<OutcomeProgramInfo?> FindProgramByCodeAsync(string code, CancellationToken ct = default);
     Task<IReadOnlyList<OutcomeCourseInfo>> GetCoursesAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);

@@ -58,6 +58,10 @@ Positioning target after Plan M:
 | M12 | Native Mobile Apps | P3 | 10–12 dw | M4, M1 | ✅ M12.1–M12.5 (iOS build on a Mac, real-phone and live push checks open) |
 | M13 | SCORM / xAPI Packages | P4 (on demand) | 4 dw | M7 | ✅ M13.1–M13.2 incl. packages in parts and SCORM 2004 sequencing (commercial authoring-tool exports untested) |
 | M14 | Accessibility (WCAG 2.1 AA) & Scale Hardening | Ongoing | 2–3 dw | all UI phases | ✅ M14.1–M14.3 (5,000-user staging run, live cloud storage, AT user testing open) |
+| M15 | Course Copy & Templates | P1 | 1 dw | M7, M8 | ✅ M15.1 (Common Cartridge import/export, template sync and SCORM copy open) |
+| M16 | School News, Events & Online Forms (Schoolbox-style community) | P1 | 2 dw | M12 | ✅ M16.1–M16.3 (image upload, comments on news and event reminders open) |
+| M17 | Pastoral Care & Wellbeing (Schoolbox-style) | P1 | 2 dw | M16 | ✅ M17.1–M17.4 (points / house points, bulk notes from the app and a wellbeing trends report open) |
+| M19 | SchoolBytes / Schoolbox / Canvas / Moodle round 3 + a free local AI | P1 | 23 dw done | M18 | ✅ M19.1–M19.14 (local AI grounded in the guides, absence alerts, AI lesson planner, medical records, excursions, email summaries, polls, AI rules and log, class builder, rooms and equipment, message templates and groups, sports, notebook, sign-in cards) |
 
 **Totals:** P1 ≈ 20–24 dw · P2 ≈ 11 dw · P3/P4 ≈ 18–21 dw · Overall ≈ 9–12 months for 1 dev, ~5–6 months for 2.
 
@@ -817,6 +821,311 @@ Deliverables:
 
 ---
 
+## Phase M15 - Course Copy & Templates
+Reason: the first thing a school notices in a Canvas or Moodle demo after messaging. Without it every term's course is built again by hand, and departments cannot give new teachers a ready course.
+
+### Stage M15.1 - Copy a course's content, and share courses as templates ✅ (2026-11-28)
+- [x] **Copy course content** page (from **Manage Course Content** → *Copy content from another course*): choose a course you look after or a template shared with you, see its content part by part (modules, assignments, quizzes, question banks, files and links, external tools, course settings) and tick what to copy, down to single items.
+- [x] Copies point at each other: module items open the copied assignment, quiz, file, video or tool; rubrics belong to the copied assignment; quizzes draw from the copied course bank (shared and department banks stay where they are); graded tools bring their gradebook column; module prerequisites, completion requirements, release settings, group set definitions (not their members) and outcome links come along. A chosen module brings what its items open; a chosen quiz brings the course banks it draws from.
+- [x] **Dates** move together by a number of days, suggested from the two terms' start dates (due dates, availability windows and late cut-offs, peer review dates, quiz windows, module unlock dates, tool line item dates).
+- [x] Everything arrives **hidden from students** unless "Publish what is published in the course you copy from" is ticked.
+- [x] Nothing of the students' is copied (submissions, grades, attempts, extensions, group members, progress). Not copied, and listed with the reason: SCORM packages (their files stay with the course), discussions (they belong to the class that held them), outcome links to another course's own outcomes.
+- [x] Files are shared, not duplicated (course files are never deleted, only hidden); files of the same course and term are reused.
+- [x] **Templates**: admins share a course as a template for its department or for the whole school (name, description). Teachers see templates first in the list of courses to copy from.
+- [x] **History**: every copy into a course is listed with who, when, from where, what was copied and the date shift; copying the same source again warns first.
+- [x] Access: SuperAdmins every course (of their school when limited to one); admins their departments' courses; teachers their departments' courses and those they teach. Copies never cross schools. Audit log entries for copies and template changes.
+
+### ✅ Implementation Summary
+- Domain: `Lms/CourseCopy.cs` (`CourseTemplate`, `CourseTemplateScope`, `CourseCopyRun`); migration `CourseCopyAndTemplates` (tables `course_templates`, `course_copy_runs`), added to `Scripts/01-Schema-Current.sql`.
+- Application: `Lms/CourseCopy/` — `CourseContentCloner` (pure: builds the copy and the "not copied" notes), `CourseCopyService` (access, templates, preview, copy, history), contracts and `ICourseCopyStore`.
+- Infrastructure: `Lms/CourseCopyStore` (reads a course's content without tracking; saves the copy and its history in one `SaveChanges`), `CourseCopyConfigurations`.
+- API: `CourseCopyController` (`/api/v1/course-copy/offerings/{id}/sources|preview|copy|history|template`), under the `courses` licence.
+- Portal: `CourseCopy` page and `course-copy.js`, link on Manage Course Content, English, Urdu and Arabic.
+
+### ✅ Validation Summary
+- Unit (11, `CourseCopyTests`): copies point at each other, dates move, hidden by default and kept when asked, a module brings what it opens, single items, settings only when asked, same-term files reused, graded tool columns, outcome links, access by department and role, department and school templates, request checks, history.
+- Integration (2, `CourseCopyIntegrationTests`, real API + LocalDB): last term into this term (modules, items, video, assignments, rubric levels, quiz with its bank, file, late policy, outcome link; dates moved; source untouched; history; repeat warning); another department refused until an admin shares the course with the whole school, then a single assignment copied; template removed.
+- Portal (3, `CourseCopyWebIntegrationTests`): sources and templates, preview with "not copied", the request sent for the ticked items, result and history, template sharing for admins only, menu guard, Urdu.
+
+## Phase M16 - School News, Events & Online Forms
+Reason: what draws K-12 schools to Schoolbox. Without it news goes out on paper notes and group chats, events are counted by hand, and consent forms come back crumpled in school bags (or not at all).
+
+Every item has an **audience**: the whole school or one campus, optionally one year level ("Class 7") or one class, and any of students, parents and staff. Parents are reached through each of their children. Admins write for their school (or for their own campuses, from their department assignments), teachers for their own classes. Parents use the app; students and staff the portal and the app.
+
+### Stage M16.1 - School news ✅ (2026-11-28)
+- [x] Posts with a summary, paragraphs, an optional picture link, scheduled publishing, an end date and pinning; drafts; taking a post down (a draft nobody saw is deleted).
+- [x] The audience is told once when a post goes live (in the app, by push and by e-mail where switched on), including posts scheduled for later (a worker runs every minute).
+- [x] "New" marks for unread posts; authors see "read by X of the Y people it is for".
+
+### Stage M16.2 - Events with replies ✅ (2026-11-28)
+- [x] Events (sports, excursions, meetings, performances, holidays, exams) with place, times or all-day dates, description and audience; draft, published, cancelled (with a reason sent to everyone it was for).
+- [x] Replies: going / maybe / not going, guests (0–10 each), places (guests count), a closing time; changed freely until replies close; the author sees every reply and who has not replied.
+- [x] An optional form to fill in for the event (for example the excursion's consent form).
+- [x] Events appear in each person's calendar (portal, app and the subscribed phone calendar), in their own colour.
+
+### Stage M16.3 - Online forms ✅ (2026-11-28)
+- [x] Form builder: short and long answers, one choice, several choices, yes/no, date, number, signature (typed name) and information text; required questions; instructions and a due date.
+- [x] Parents answer once for each child the form is for (either parent; the latest answer counts and says who gave it); students and staff once each. Answers can be changed until the form closes; questions are locked once answers come in.
+- [x] Following up: who has answered and who has not (with "no parent account" for children without one), counts for each choice, a reminder to everyone who has not answered (at most hourly) and an automatic reminder a day before the due date, the answers as a CSV file (spreadsheet formulas neutralised).
+
+### ✅ Implementation Summary
+- Domain: `Community/CommunityEntities.cs` (`CommunityItem` audience, `NewsPost`, `NewsRead`, `SchoolEvent`, `EventReply`, `SchoolForm`, `FormField`, `FormResponse`, `FormAnswers` checks); `NotificationType.SchoolNews`; migration `SchoolNewsEventsAndForms` (7 tables), added to `Scripts/01-Schema-Current.sql`.
+- Application: `Community/CommunityService` (audience rules, news, events, forms, reminders), `ICommunityStore`; calendar entries of kind `Event`.
+- Infrastructure: `Community/CommunityStore` (who a person is in the audience model, the people an item reaches), `CommunityConfigurations`.
+- API: `CommunityController` (`/api/v1/community/audiences|news|events|forms`, under the `notifications` licence), `CommunityWorker`.
+- Portal: School News, Events and Forms menus and pages (local-time pickers, audience picker, form builder, answers and tracking), English, Urdu and Arabic; API messages in Urdu and Arabic.
+- App: a **School** tab with News, Events (replies and guests) and Forms (filled in per child), in the three languages.
+
+### ✅ Validation Summary
+- Unit (8, `CommunityTests`): audiences (school, campus, year level, class; parents through each child; staff; campus admins), writers and managers, scheduled news announced once, read marks and counts, event replies with guests and places, cancellation, parent forms per child by either parent, answer checks, locked questions, tracking, reminders (manual and a day before), CSV export.
+- App (2, `MobileSchoolTests`): the School tab's lists, counts and replies; filling in a form for a child with single and multiple choices.
+- Integration (2, `CommunityIntegrationTests`, real API + LocalDB): news reach and notifications, teacher limits, seen counts; an event in the calendar with places and replies; a consent form answered per child, tracking, reminder, CSV, locked questions.
+
+## Phase M17 - Pastoral Care & Wellbeing
+Reason: the other half of what draws K-12 schools to Schoolbox. Without it, behaviour and wellbeing notes live in exercise books and staff-room conversations, learning adjustments do not reach every teacher, and a student who is struggling has no easy way to ask for help.
+
+Who sees what: a student's **teachers**, the **wellbeing team** (counsellors, heads of year, learning support: for the whole school, a campus and/or a year level) and the school's **admins** see staff notes and plans. **Confidential** notes and plans are seen only by their author, the person following them up and team members allowed to see confidential notes (not by admins unless they are on the team; that choice is audited). Students and parents see only what is shared with them, never confidential notes. Every view of a student's pastoral page is written to the audit log.
+
+### Stage M17.1 - Notes about students ✅ (2026-11-28)
+- [x] Notes of five kinds (behaviour, wellbeing, learning support, contact with the family, general) marked as praise, a concern (minor, moderate or serious) or neither, with the school's own categories, what happened, details, what was done, when and in which class.
+- [x] The same note for several students at once (a class, or students found by name or number); students the writer does not teach or look after are left out and listed.
+- [x] Sharing with the student and/or the parents (they are told once; confidential notes cannot be shared).
+- [x] Follow-ups: passed to someone who works with the student (for confidential notes only someone who sees them), with a date; follow-up notes; done and reopened; reminded once when the date passes.
+- [x] Notes are never deleted: one written in error is removed with a reason and kept for the wellbeing team.
+
+### Stage M17.2 - Alerts and the overview ✅ (2026-11-28)
+- [x] A serious concern tells the wellbeing team for the student at once (confidential ones only team members who see them); a run of behaviour or wellbeing concerns (the school's number within its number of days, 3 in 14 by default) tells them once. Without a team for the student, the school's admins are told. Alerts name the student but never the note's details.
+- [x] The overview by campus, year level, class and period: praise, concerns, wellbeing notes, open follow-ups and plans; every student with notes (those needing someone first); the most common categories; the person's own follow-ups. Teachers see the students they teach.
+- [x] A student's pastoral page: the last 90 days' counts, running and ended plans, check-ins (team and admins) and every note they may see with its follow-ups.
+
+### Stage M17.3 - Support plans ✅ (2026-11-28)
+- [x] Learning adjustments, behaviour, wellbeing and health plans: what the student needs, what staff should do, a start and a review date; written by the wellbeing team and admins.
+- [x] A new plan staff can see is announced to the student's teachers; one shared with the student or family is announced to them; the owner is reminded on the review date; plans end and can be started again.
+
+### Stage M17.4 - Check-ins and the wellbeing team ✅ (2026-11-28)
+- [x] Students check in when the school switches it on: how they feel from 1 (very low) to 5 (great), a note, and "I would like to talk to someone" (portal and app). A second answer within six hours changes the first.
+- [x] Asking to talk or a very low mood tells the team at once; low moods wait on the overview until someone marks them "seen to" (with what was done); the student sees who saw to it.
+- [x] Set-up: the wellbeing team (who, their role, campus, year level, confidential notes), the alert settings and the categories (the school's first change keeps the starting list; hidden ones stay on old notes). Admins of some campuses manage the team for their campuses only.
+
+### ✅ Implementation Summary
+- Domain: `Pastoral/PastoralEntities.cs` (`PastoralRecord`, `PastoralNote`, `SupportPlan`, `WellbeingCheckIn`, `PastoralTeamMember`, `PastoralCategory`, `PastoralSettings`); `NotificationType.Pastoral`; migration `PastoralCareAndWellbeing` (7 tables), added to `Scripts/01-Schema-Current.sql`.
+- Application: `Pastoral/PastoralService` (access rules, notes, alerts, follow-ups, plans, check-ins, overview, family views, set-up, reminders), `IPastoralStore`.
+- Infrastructure: `Pastoral/PastoralStore` (the students a note is about, with their classes, teachers and parents), `PastoralConfigurations`.
+- API: `PastoralController` (`/api/v1/pastoral/...`, under the `sis` licence), `PastoralWorker` (plan reviews and follow-ups every minute).
+- Portal: **Pastoral Care** (overview, student page, writing notes and plans, set-up) for staff and **Wellbeing** (check-in, shared notes and plans) for students, in English, Urdu and Arabic; API messages in Urdu and Arabic.
+- App: a **Wellbeing** section on the School tab: students check in and see shared notes and plans, parents see what was shared about each child.
+
+### ✅ Validation Summary
+- Unit (10, `PastoralTests`): who sees which notes (teachers, team by campus and year level, confidential, campus admins), what students and parents see, serious concerns and runs of concerns (admins when no team), follow-ups and reminders, removed notes, notes for a group, support plans and reviews, check-ins and "seen to", the overview, set-up and categories.
+- App (2, `MobileWellbeingTests`): a student's check-in asking to talk and shared notes; a parent's notes per child; no section for staff; a school without pastoral care.
+- Integration (2, `PastoralIntegrationTests`, real API + LocalDB): notes and confidentiality across teacher, counsellor, admin and parents, alerts, a follow-up, a removed note; check-ins with an alert and "seen to", a support plan for teachers and parents, the overview by campus, set-up.
+- Portal (4, `PastoralWebIntegrationTests`): the overview and a student's page, a note for a class or one student (what was typed kept when refused), a plan and the set-up page, a student's check-in, the menu guard and Urdu.
+
+## Phase M18 - Parity with Moodle, Schoolbox and Canvas (second round)
+Reason: a side-by-side comparison with Moodle, Schoolbox and Canvas (2026-11-28) found the gaps below. Each was built, tested (unit, API against the real database, portal against a fake API, app view models) and translated (Urdu and Arabic) before the next one was started.
+
+### Stage M18.1 - Content editor ✅ (2026-11-28)
+- [x] Every long text (lessons, pages, announcements, assignments, discussions, quiz instructions) can use the formatting editor: headings, lists, links, tables, pictures uploaded to the school (PNG, JPEG, GIF, WebP up to 5 MB) and maths; the HTML is cleaned on the way in and again on the way out.
+
+### Stage M18.2 - Course import and export ✅ (2026-11-28)
+- [x] Export a course as an IMS Common Cartridge 1.3 package; import Common Cartridge and Moodle backup (.mbz) packages, with QTI quizzes, pages, files and links; what could not be brought in is listed.
+
+### Stage M18.3 - AI tools for teachers ✅ (2026-11-28)
+- [x] Draft quiz questions from a topic or a passage (checked before they are added), draft a rubric for an assignment, and rewrite text in the editor (simpler, shorter, friendlier, a reading level). Uses the provider set in `AiChat:Provider`; the buttons are hidden when no provider is set.
+
+### Stage M18.4 - Templates that update their copies ✅ (2026-11-28)
+- [x] A course copied from a template can follow it: the teacher of the template sends changes to every following course (new and changed items, dates moved, nothing students did is touched); a course can stop following.
+
+### Stage M18.5 - Message safeguarding ✅ (2026-11-28)
+- [x] Anyone can report a message (portal and app); the school's watch words flag messages for review; the safeguarding page shows reports and flags, lets the admin review them with a note and pause someone's messaging.
+
+### Stage M18.6 - Badges, certificates and portfolios ✅ (2026-11-28)
+- [x] Badges for a course or the school, given by hand or when a student finishes a course or module; course certificates (PDF) with a public link that shows they are genuine; portfolios of work, reflections and badges, shared with staff or by link.
+
+### Stage M18.7 - Wiki, glossary, database and branching lessons ✅ (2026-11-28)
+- [x] Course activities added to modules like any item: a wiki the class writes together (with history), a glossary, a database with the teacher's fields, and lessons whose answers lead to different pages; they count for module completion.
+
+### Stage M18.8 - Video captions and in-video questions ✅ (2026-11-28)
+- [x] WebVTT or SubRip captions (one track per language) and questions that pause the video for students to answer, with the teacher's view of the answers. Built-in H5P is deferred (the H5P player must be downloaded with the user's permission, and needs a separate content origin as SCORM does); H5P works through LTI today.
+
+### Stage M18.9 - Google and Microsoft documents in assignments ✅ (2026-11-28)
+- [x] A starting document for an assignment (Google: "make your own copy" in one click), handing in a Google Docs/Sheets/Slides or Word/Excel/PowerPoint (OneDrive, SharePoint) link, and marking it in a preview beside the grading workspace; the app hands in a document link too.
+
+### Stage M18.10 - Students at risk and the report builder ✅ (2026-11-28)
+- [x] Students at risk: an explained score out of 100 per student and course from attendance, missing work (a student's own extension counts), low and falling marks (assignments and quizzes), inactivity and late work; medium from 25, high from 50 (`AtRisk:HighScore`, `AtRisk:MediumScore`). Every course running now is checked every 6 hours (`AtRisk:CheckEveryHours`); the teacher is told once when a student becomes high risk; "followed up" with a note stands until the risk rises. Overview of courses and of students at risk in several courses; super admins see every school, with each course's school.
+- [x] Report builder: eight sources (students, enrolments, attendance, assignment work, quiz attempts, results, courses, students at risk), columns, typed filters, sorting, grouping with counts and totals (average, total, lowest, highest), preview, CSV/Excel/PDF, saving, sharing with roles (teachers with teachers), daily/weekly/monthly sending by notification and email. Everyone who runs a report sees only their own scope (admins their departments, teachers their courses; super admins every school, and every source has a School column to filter or group by).
+
+### Stage M18.11 - Catalogue, bookings and the smaller gaps ✅ (2026-11-28)
+- [x] Course catalogue for students (open courses with teacher, term, places left and prerequisites; enrol or join the waiting list) and course join codes teachers turn on, renew or turn off (a code works while the course is closed for browsing; seats, prerequisites and clashes still apply).
+- [x] Bookings: parent–teacher interviews (parents book in the app for each child) and office hours (students book in the portal or app): times made in one go, a place or video link, booking deadline, one booking per student per set (booking again moves it), a time booked once even when two families try at once, cancelling by either side, everyone told and reminded the day before.
+- [x] School news: pictures uploaded from a computer or phone, comments readers can leave when the writer allows them (the writer and the post's managers take comments down; the writer is told of new comments); events remind people who replied "going" or "maybe" the day before.
+- [x] House points: houses with colours and mottos, students put in a house by registration number or sorted evenly, points (or points taken back) with a reason for students of a class or a whole house, the leaderboard and latest points; students and parents see their house and points (portal and app).
+- [x] Pastoral notes from the app (praise, a concern or a note about a student in the class, shared with the family or not) and wellbeing trends (the average check-in week by week with low ones, and each student's check-ins over time).
+- [x] Rich essay answers: quiz essays are written in the formatting editor (cleaned on the server; marking and review show them formatted; the word count ignores formatting).
+- [x] Quizzes in the app: start (with an access code), choice, multiple-answer, short-answer, essay and number questions, the time left from the server's clock, saving every minute and on leaving, submit and the score as far as the quiz shows it; quizzes with other kinds of questions, or one question at a time, continue in the browser.
+
+### ✅ Implementation Summary
+- Migrations (all in `Scripts/01-Schema-Current.sql`): `ContentEditorPictures`, `TemplateFollowers`, `MessageSafeguarding`, `BadgesAndPortfolios`, `CourseActivities`, `VideoCaptionsAndQuestions`, `CloudDocuments`, `Insights`, `CourseJoinCodes`, `Bookings`, `NewsCommentsAndEventReminders`, `HousePoints`.
+- New API areas: `/api/v1/editor`, `/api/v1/ai/teacher`, `/api/v1/messages/safeguarding`, `/api/v1/achievements`, `/api/v1/activities`, `/api/v1/videos`, `/api/v1/at-risk`, `/api/v1/report-builder`, `/api/v1/courses/{id}/join-code`, `/api/v1/enrollment/catalog` and `/join`, `/api/v1/bookings`, `/api/v1/house-points`; course import/export under `/api/v1/course-copy`; news comments under `/api/v1/community/news`. Workers: `InsightsWorker` (scheduled reports every minute, risk checks every 6 hours); booking and event reminders in `CommunityWorker`.
+- New notification types: `StudentsAtRisk` (12) and `Bookings` (13), with Web Push and app screens.
+- Portal menus (seeded, in `Docs/Sidebar-Menu-Purpose.csv`): Message Safeguarding, Badges, My Badges, Portfolios, Students at Risk, Report Builder, Course Catalogue, Bookings, House Points.
+- App: report a message, hand in a document link, bookings and the house card on the School tab, news pictures and comments, teachers' pastoral notes, quizzes.
+- Settings (API `appsettings.json` or environment variables):
+
+  | Setting | Meaning | Default |
+  |---|---|---|
+  | `AiChat:Provider` | `Anthropic` (Claude, Messages API) or `OpenAI` (also Azure OpenAI, Ollama and other OpenAI-compatible services) — used by the AI chat and the teachers' AI tools | `OpenAI` |
+  | `AiChat:ApiKey` | The provider's key (keep it in a secret store or an environment variable, not in the file) | none — AI buttons hidden |
+  | `AiChat:Model` | The model name | the provider client's default |
+  | `AiChat:BaseUrl` | Another address for OpenAI-compatible services | the provider's own |
+  | `AiChat:MaxTokens` | The longest answer (Anthropic) | 4096 |
+  | `AtRisk:HighScore` / `AtRisk:MediumScore` | Where high and medium risk start (out of 100) | 50 / 25 |
+  | `AtRisk:CheckEveryHours` | How often every running course is checked | 6 |
+  | `AtRisk:Enabled` | The scheduled checks (the pages work either way) | true |
+
+### ✅ Validation Summary
+- Full runs (2026-11-29): unit 881/881, integration 435/436 (1 long-standing skip), web-integration 176/176; Android build succeeded. New tests this round include `InsightsTests`, `CloudDocumentTests`, `BookingTests`, `CourseJoinCodeTests`, `WellbeingTrendTests`, app view-model tests in `MobileAppTests`, integration `InsightsIntegrationTests`, `BookingsIntegrationTests`, `CourseCatalogIntegrationTests`, `HousePointsIntegrationTests` (and additions to the grading, quiz and community ones), and portal `InsightsWebIntegrationTests`, `BookingsWebIntegrationTests`, `CourseCatalogWebIntegrationTests`, `HousePointsWebIntegrationTests`.
+
+## Phase M19 - Parity with SchoolBytes, Schoolbox, Canvas and Moodle (third round) and a free local AI
+Reason: a side-by-side comparison on 2026-12-02 with SchoolBytes (school administration, NSW), Schoolbox (K–12 learning and community portal), Canvas (2026 releases) and Moodle 5.0/5.1. Sources: the vendors' feature pages (schoolbytes.education/features; schoolbox.education learning-management-system, school-portal-software, student-wellbeing-and-pastoral-care, our-ai-philosophy), Canvas release notes 2026 and Moodle 5.1 release notes. Each gap below was checked against the code before it was listed.
+
+### Comparison (✅ EduSphere has it · 🟡 partly · ❌ missing · — not in that product)
+
+| Area | SchoolBytes | Schoolbox | Canvas | Moodle | EduSphere |
+|---|---|---|---|---|---|
+| Student records, enrolment, timetable, results/GPA, transcripts | ✅ | 🟡 (via SIS) | 🟡 | 🟡 | ✅ |
+| Fees, billing, statements, receipts | ✅ | — | — | — | ✅ |
+| Daily attendance | ✅ | 🟡 | 🟡 | 🟡 | ✅ |
+| **Absence alerts to parents and explanations** | ✅ | 🟡 (Intellischool alerts) | — | — | ✅ **M19.2** |
+| Behaviour / pastoral notes, wellbeing | ✅ | ✅ | — | — | ✅ (M17) |
+| House points, recognition, badges | — | ✅ | 🟡 | ✅ | ✅ (M18) |
+| News, events, forms with consent | ✅ | ✅ | — | — | ✅ (M16) |
+| **Excursion approval workflow and paying with consent** | ✅ | 🟡 | — | — | ✅ **M19.5** (card payments need a payment provider) |
+| Parent–teacher interviews, office hours | ✅ | ✅ | — | — | ✅ (M18) |
+| **Medical: conditions, allergies, medications, sick bay** | ✅ | — | — | — | ✅ **M19.4** |
+| **Class builder (next year's classes from friendships, balance)** | ✅ | — | — | — | ✅ **M19.9** |
+| Sport selection | ✅ | 🟡 (fixtures) | — | — | ✅ **M19.12** |
+| Bulk email/SMS to parent groups with templates | ✅ | ✅ | 🟡 | 🟡 | ✅ **M19.11** |
+| Room and equipment booking | ✅ | ✅ | — | — | ✅ **M19.10** |
+| Extracurricular teams, fixtures, results | — | ✅ | — | — | ✅ **M19.12** |
+| **Polls** / social stream | — | ✅ | 🟡 | ✅ | ✅ **M19.7** polls (discussions for the stream) |
+| **Email digests** | — | ✅ | ✅ | ✅ | ✅ **M19.6** |
+| QR-code sign-in for young students | — | ✅ | — | — | ✅ **M19.14** |
+| LMS: modules, quizzes, rubrics, grading workspace, outcomes, SCORM, LTI | — | ✅ | ✅ | ✅ | ✅ (M2–M13) |
+| Course templates, Common Cartridge, Moodle backup import | — | ✅ | ✅ | ✅ | ✅ (M15, M18) |
+| Wikis, glossaries, databases, branching lessons | — | 🟡 | 🟡 | ✅ | ✅ (M18) |
+| Students at risk, report builder | — | ✅ (Intellischool) | ✅ | ✅ | ✅ (M18) |
+| AI tools for teachers (questions, rubrics, rewriting) | — | ✅ | ✅ | ✅ | ✅ (M18), now with a **free local model** (M19.1) |
+| **AI lesson planner** | — | ✅ | 🟡 | — | ✅ **M19.3** |
+| **AI help assistant that knows the product's own guides** | — | ✅ | ✅ (IgniteAI) | 🟡 | ✅ **M19.1** |
+| **AI on/off per course (teacher control)** | — | ✅ (governance) | ✅ | ✅ (5.1) | ✅ **M19.8** |
+| Student notebook (private notes per course) | — | 🟡 (journals) | ✅ (2026) | — | ✅ **M19.13** |
+| Native app for students, parents, teachers, admins | ✅ (parents) | ✅ | ✅ | ✅ | ✅ (M12) |
+| Urdu/Arabic with right-to-left | — | — | 🟡 | ✅ | ✅ (M11) |
+| Licensing, multi-campus, multi-tenant, helpdesk, FYP, degree audit | — | — | — | — | ✅ (EduSphere only) |
+
+### Stage M19.1 - A free, local AI that knows EduSphere ✅ (2026-12-02)
+- [x] Runs with any OpenAI-compatible service; the demo uses **Ollama** (MIT licence) with **Qwen2.5 3B** (Apache 2.0) on the server's own GPU: no key, no charge, nothing leaves the school (`AiChat:Provider=OpenAI`, `AiChat:BaseUrl=http://127.0.0.1:11434/`, `AiChat:Model=qwen2.5:3b`).
+- [x] **The AI Assistant answers from the user guides** (`HelpKnowledgeBase`): the Markdown guides and the user manual's text (`tools/user-manual/export-knowledge.mjs` writes `src/Tabsan.EduSphere.API/Knowledge/User-Manual.md`) are split at their headings and searched (BM25) for each question; the best five sections go into the assistant's instructions with "use these menu names, never invent them". Each role searches only the guides written for it (and the manual's "For:" lines); the change log and the licence key-generator guide are never used. Updating the guides updates the answers: nothing is retrained.
+- [x] Fixed: the assistant checked a module key ("AiChatbot") that no module has, so it never answered; it now uses `ai_chat`.
+- [x] Teacher tools made reliable with small models: JSON mode for question, rubric and lesson-plan drafts (`ILlmClient.SendJsonAsync`); lookups that skip oddly shaped replies instead of failing with a server error; maths as plain text (LaTeX such as `\frac{1}{4}` becomes 1/4); drafts with the same answer twice dropped; `AiChat:Temperature` (default 0.2); a 3-minute timeout for local models; the editor's ✨AI on wiki pages, lesson pages and activity descriptions; the chat panel no longer spills over its message box.
+- Limits found: a 3B model gets sums wrong (it marked wrong answers as correct when asked for arithmetic from a topic). Drafts from a pasted passage are far more reliable, and the pages say to check every draft. Urdu and Arabic translation by a 3B model is not usable: use a larger model (Qwen2.5 7B) or a paid service for translation.
+
+### Stage M19.2 - Absence alerts and explanations (SchoolBytes) ✅ (2026-12-02)
+- [x] Every minute (`AbsenceAlertWorker`), students marked **absent** (or **late**) at least `AbsenceAlerts:DelayMinutes` (30) ago are told to their linked parents: one notification per child per day (app, push, email, and SMS where set up), naming the classes. Only marks made in the last day count, so turning it on never sends old absences. Settings: `AbsenceAlerts:Enabled`, `DelayMinutes`, `IncludeLate`.
+- [x] Parents explain in the app (More › Attendance › Explain): Illness, Medical appointment, Family reasons, Religious or cultural day, Travel, or Other with a note; they can change it until the school decides.
+- [x] Staff page **Absence Explanations** (admins: their school; teachers: the students they teach): filter by status, accept (the day's "Absent" marks become "Excused", so attendance percentages are fair) or not, with a note for the family.
+- New: `absence_notices` table (migration `AbsenceNotices`), `/api/v1/absences` (`mine`, list, `{id}/explain`, `{id}/review`, under the attendance licence), menu `absences`.
+
+### Stage M19.3 - AI lesson planner (Schoolbox) ✅ (2026-12-02)
+- [x] **Lesson Planner** (teachers, admins): topic, class, minutes, language and optional notes give objectives, three to six timed parts that fill the lesson (the server shares out the minutes when the model's do not add up), checking understanding, support, extension, resources and homework, with one automatic retry when a small model stops short. **Save as a page** puts it in a module of a course, hidden from students until the teacher publishes it. `/api/v1/ai/teacher/lesson-plan`, menu `lesson_planner`.
+
+### Stage M19.4 - Medical records and medical alerts (SchoolBytes) ✅ (2026-12-02)
+- [x] **Medical Records** (admins of the school; SuperAdmins every school): conditions and allergies with severity (mild to life-threatening), signs and what staff should do (needed for severe and life-threatening), medicines with dose, instructions, "kept at school" and expiry, the family doctor and notes, and sick-bay visits (when, why, what was done, how it ended — the parents are told at once). Search any student; students with information listed first, those with entries to check and the most serious first.
+- [x] Parents see and add to their own children's record in the app (Children › Medical details); their entries are marked "from a parent" until an admin checks them, and they cannot change what the school checked. They keep the doctor's details up to date.
+- [x] **Medical Alerts** (teachers: the students they teach; admins: the school): allergies, moderate or worse conditions and medicines kept at school, with what to do — never the history. The same alerts are on each excursion's families list, roll and CSV.
+- [x] Families are told once, 14 days before a medicine the school keeps expires (hourly check; told again when the date changes); the admin page lists those expiring within 30 days.
+- [x] Every staff look at a record and every change is audited (`MedicalRecordViewed`, `MedicalConditionSaved`, …); medical data is never given to the AI. Notifications of type **Health**.
+- New: tables `medical_conditions`, `student_medications`, `medical_profiles`, `sick_bay_visits`; `/api/v1/medical` (under the `sis` licence); menus `medical_records` (Admin) and `medical_alerts` (Admin, Faculty).
+
+### Stage M19.5 - Excursions: approval, consent and payment in one step, the roll (SchoolBytes) ✅ (2026-12-02)
+- [x] Teachers (and admins) plan an excursion for one of their events (students or parents in its audience): purpose, risk assessment, transport, supervision, cost per student, payment due date and consent wording. **Send for approval** needs the risk assessment.
+- [x] Approval steps (`Excursions:ApprovalSteps`, default "Head of department;Principal") decided in order by administrators of the school: never by the proposer, and each step by someone different (unless `Excursions:AllowSameApprover`). "Not approved" needs a reason, goes back to the teacher, and a resubmission starts the steps again. Approvers are told at each step.
+- [x] On the last approval the parents of every student the event is for are asked. In the app they give consent (typed name as signature, confirming the school has current medical details) and say how they pay — bank transfer with its reference (to be confirmed) or at the office — in one step, changeable until the trip starts. Children who join the class later get a place too.
+- [x] Staff follow consent and payments (consented, no answer, cleared, collected), confirm transfers, mark cash paid or waive, remind families (at most hourly), download the CSV (formulas neutralised), cancel (families told) and take the **roll** of cleared students only, with their medical alerts.
+- New: tables `excursions`, `excursion_approvals`, `excursion_permissions` (migration `MedicalRecordsAndExcursions`); `/api/v1/excursions` (under `notifications`); menu `excursions` (Admin, Faculty); notifications of type **Excursions**.
+- Not built: card payments (need a payment provider such as Stripe or a local gateway).
+
+### Stage M19.6 - Email summaries of notifications (Schoolbox, Canvas, Moodle) ✅ (2026-12-02)
+- [x] Everyone chooses Off, Daily or Weekly (day), the hour in their own time zone and whether single emails still come — on the Notifications page (portal) or Settings › Email summary (app).
+- [x] A job every 5 minutes sends the summaries that are due: unread notifications since the last one, grouped by kind (health first), encoded, at most 40 listed; nothing when nothing is new; a failed send is retried with the same notifications and shown on the card.
+- [x] While it is on, single notification emails stop for that person (unless both are chosen). Preview and "Send me one now" (once in 10 minutes).
+- [x] Every email has a signed "stop these emails" link (`/email-summary/stop`, no sign-in, asks once).
+- New: table `email_digest_settings` (migration `EmailDigests`); `/api/v1/email-digest`; settings `EmailDigest:*`.
+
+### Stage M19.7 - Polls in news, courses and the app (Schoolbox, Moodle) ✅ (2026-12-02)
+- [x] Polls with the community audience (school, campus, year level, class; students, parents, staff); teachers ask their own classes, admins the school; optionally under a news post (the post's audience).
+- [x] One vote per person (one or several answers), changeable until the poll closes (by hand or at its closing time); results after voting, after closing or staff only; anonymous polls show counts only.
+- [x] Portal: Polls (for me / I manage), the editor, polls under news posts, Polls buttons on Course Content and LMS pages. App: School › Polls (with how many wait), a course's Polls, polls under news posts.
+- New: tables `school_polls`, `poll_options`, `poll_votes` (migration `Polls`); `/api/v1/polls` (under `notifications`); menu `polls` (Admin, Faculty, Student, Finance).
+
+### Stage M19.8 - AI on/off per course and activity, and an AI use log (Moodle 5.1, Schoolbox) ✅ (2026-12-02)
+- [x] **AI Use**: the assistant on or off for a course's students, and for each assignment, quiz and activity (as in the course, on, off). Applied by the API; shown on the pages, in the assistant and on the app's course page.
+- [x] An unfinished attempt at a quiz where it is off switches the assistant off on every page for that student.
+- [x] The log of every use of AI (assistant and teachers' tools): who, feature, where, result, tokens — never the words; teachers their courses, admins their departments.
+- [x] Fixed: an assistant conversation could be read or continued by any signed-in person who had its id; now only by its owner.
+- New: tables `ai_rules`, `ai_uses` (migration `AiGovernance`); `/api/v1/ai/allowed`, `/api/v1/ai/courses/{id}/rules`, `/mine`, `/api/v1/ai/log`; menu `ai_use` (Admin, Faculty).
+
+### Stage M19.9 - Class builder for next year (SchoolBytes) ✅ (2026-12-02)
+- [x] **Class Builder** (admins): a plan for one year level's students, its classes, limits and teachers; students who join or leave are brought in or taken out.
+- [x] Requests: students and parents type friends' names (parents also students to keep apart from) without learning who is in the year; teachers ask about students they teach; wishes or "must"; set aside.
+- [x] Balancing: "must" requests, size, averages, support plans, groups and friends; repeatable; locked students stay.
+- [x] Drag and drop with a keyboard and phone alternative; problems shown on the board; publishing tells each family once; class lists (CSV); enrolling a class in its courses.
+- [x] App: School › Next year's class for students and parents.
+- New: tables `class_plans`, `planned_classes`, `class_plan_students`, `class_requests` (migration `ClassPlans`); `/api/v1/class-plans`; menus `class_builder` (Admin) and `class_requests` (Faculty, Student); notification type `Classes`.
+
+### Stage M19.10 - Room and equipment booking (Schoolbox, SchoolBytes) ✅ (2026-12-03)
+- [x] **Rooms & Equipment**: a day with the timetable's lessons and everybody's bookings; booking what is free, once or every week; equipment counted by what is in use at once; own bookings and cancelling.
+- [x] Admins: the timetable's rooms in one step, other places and equipment; approval where wanted (the time is held). App: School › Rooms and equipment.
+- New: tables `bookable_resources`, `resource_bookings`; `/api/v1/facilities`; menu `room_bookings`; notification type `Facilities`.
+
+### Stage M19.11 - Message templates and parent groups (SchoolBytes) ✅ (2026-12-03)
+- [x] Templates with {name} and {student} filled in for each family; groups that follow a course or class (parents, students, both) or hold chosen people; shared by admins.
+- [x] The whole text also by email and SMS, in the background. App: groups, templates and email on New message.
+- New: tables `message_templates`, `message_groups`, `message_group_members`; `/api/v1/messages/tools`, `templates`, `groups`.
+
+### Stage M19.12 - Sports: teams, fixtures, results, sport selection (Schoolbox, SchoolBytes) ✅ (2026-12-03)
+- [x] Teams with coaches, members and captains; matches and training; who is coming; results and reports; notifications and the calendar. Members and training are for the team only.
+- [x] Choosing a sport: preferences, places given out (first choices first, then a lot), changes by hand, publishing and making the teams. App: School › Sports.
+- New: tables `sport_teams`, `sport_team_members`, `sport_fixtures`, `sport_fixture_replies`, `sport_choice_rounds`, `sport_options`, `sport_choices`; `/api/v1/sports`; menu `sports`; notification type `Sports`.
+
+### Stage M19.13 - Student notebook (Canvas) ✅ (2026-12-03)
+- [x] Private notes per course and page, with a Notes button on the course's pages; search, pinning, download; the app.
+- New: table `student_notes`; `/api/v1/notebook`; menu `notebook` (Student).
+
+### Stage M19.14 - QR-code sign-in for young students (Schoolbox) ✅ (2026-12-03)
+- [x] Printable class cards that work while a lesson is open; a code for right now that works once; typing the code; handing it to the app; only hashes kept.
+- New: tables `sign_in_cards`, `card_sign_in_windows`; `/api/v1/sign-in-cards`, `POST /api/v1/auth/card`; menu `sign_in_cards`; setting `CardSignIn:Enabled`. All tables of M19.10–M19.14: migration `SchoolLife`.
+
+### Remaining gaps
+None of the M19 roadmap is open. Not built because they need something outside EduSphere: card payments (a payment provider), real emails and SMS on an installation (its mail server and a Twilio account).
+
+## Phase M20 - Fourth comparison: what would make EduSphere better
+Reason: a comparison on 3 December 2026 with School Bytes, Schoolbox 26.1, Canvas (IgniteAI) and Moodle 5.2/5.3, each gap checked in the code.
+
+### Stage M20.1 - School reports (School Bytes, Schoolbox) ✅ (2026-12-03)
+- [x] Reports per campus, classes and period; teachers' comments and ratings with marks, attendance and outcomes filled in; handing in, approval, sending back and reminders; class teachers' general comments; publishing to students and parents (portal, app, PDF in English, Urdu and Arabic); holding back and correcting a report; sentences to use again and AI tidying.
+- New: tables `report_rounds`, `report_courses`, `subject_reports`, `student_reports`, `report_class_teachers`, `report_phrases` (migration `SchoolReports`); `/api/v1/school-reports`; menu `school_reports`; notification type `Reports`.
+- Fixed with it: completion certificates always showed 2016 and 2026; report cards invented marks and attendance that were not recorded, stock remarks, and the names of people who sign; the app's report cards were empty because nothing in the portal made them.
+
+### Licence messages ✅ (2026-12-03)
+- [x] The portal and the app check the server's licence when connecting and signing in and say when it is missing, expired or not valid (`/api/v1/license/notice`, `mobile/config`).
+
+### Open gaps (not started)
+- **Next:** online fee payment (needs a payment provider), AI study tools for students (flashcards, practice quizzes, summaries), AI feedback drafts for marking, planned absences with late arrival and early leaving.
+- **Then:** AI discussion activities, classroom photos and notes for parents, translating messages and news, form approvals and public forms, staff meetings and tasks, suspension records, built-in H5P, averaging several markers, an accessibility checker.
+- **Beyond the four:** online admissions, an automatic timetable with cover teachers, exam timetables, staff leave and payroll, transport and canteen, an app that works offline.
+
 ## Out of Scope (EduSphere already ahead — protect, don't rebuild)
 SIS & academic structure, results/GPA calculation, degree audit & graduation, transcripts/certificates, timetable/rooms, attendance, fees/payments, FYP, parent portal, AI chat & study planner, helpdesk, incidents, compliance/ISO modules, licensing & multi-tenancy, theming/sidebar customisation.
 
@@ -848,3 +1157,11 @@ SIS & academic structure, results/GPA calculation, degree audit & graduation, tr
 | 2026-10-24 | M4.4 Android check without a device: Chrome emulating a Pixel 7 — installable (no Chrome installability errors), FCM push received, offline reload; iPhone Home Screen tags added to the sign-in page; phone procedure in the SuperAdmin guide. Physical-phone check still open | — |
 | 2026-10-25 | SCORM 2004 sequencing (activity tree from the manifest, navigation requests, rules, attempt limits, randomization, rollup, global objectives) and SCORM 1.2 prerequisites; older packages read again at start-up; concurrency retry on the attempt; Rustici sequencing samples played as students; user manual v1.6. Tests: unit 658/658, integration 373/374 (1 long-standing skip), web-integration 100/100, contract 1/1, Plan M Playwright specs 41/41. | — |
 | 2026-10-25 | Real IdP check with a local Keycloak (OIDC + SAML: ID and email linking, role refusal, signed requests, encrypted assertions); SCORM packages in parts (contents list, per-part data and roll-up) checked with Rustici's Golf Explained samples; user manual v1.5 (154 pages, 121 new screenshots, chapters on quizzes and assessment, learning outcomes, integrations). Found and fixed while preparing the manual: grading an essay in a quiz that draws bank questions failed (500); the notification inbox showed every date as 01 Jan 0001 and "Mark read" sent an empty id (portal DTO did not match the API); students had no way to reach Course Content (new **Course Content** menu and course chooser) | — |
+| 2026-11-28 | Phase M15 completed (M15.1): course copy (choose parts and single items, copies linked to each other, dates moved together, hidden until published, nothing of the students' copied, SCORM and discussions listed as not copied), course templates for a department or the whole school, copy history. Open: Common Cartridge / Moodle import and export, keeping courses in step with their template, copying SCORM packages | — |
+| 2026-11-28 | Phase M16 completed (M16.1–M16.3): school news (scheduled, pinned, read counts), events with replies, places and guests (also in the calendar), online forms with consent per child, tracking, reminders and CSV; audiences by campus, year level, class and role; portal pages and an app School tab. Open: picture uploads, comments on news, event reminders | — |
+| 2026-11-28 | Phase M17 completed (M17.1–M17.4): pastoral notes (praise, concerns, wellbeing, learning support, family contact) with confidentiality, sharing, follow-ups and reminders; alerts for serious concerns and runs of concerns; support plans for teachers and families; student check-ins with "seen to"; the wellbeing team, categories and settings; portal pages and the app's Wellbeing section. Open: house points, notes from the app for teachers, a wellbeing trends report | — |
+| 2026-11-29 | Phase M18 completed (M18.1–M18.11): content editor with pictures and maths; Common Cartridge / Moodle import and export; AI tools for teachers; templates that update their copies; message safeguarding; badges, certificates and portfolios; wiki, glossary, database and branching lessons; video captions and in-video questions; Google and Microsoft documents in assignments; students at risk and the report builder; course catalogue and join codes, bookings, news pictures and comments, event reminders, house points, pastoral notes from the app, wellbeing trends, rich essays and quizzes in the app. Tests: unit 881/881, integration 435/436 (1 long-standing skip), web-integration 176/176; Android build succeeded. Found and fixed in the full run: house sorting counted students of departments without a school (multi-school installs); badge and portfolio links added to the reviewed list of public endpoints; an editor test expected the page editor without its AI button; in the demo check, the house points page failed for a school without houses yet. Open: built-in H5P (download of the player), iOS build (Mac), store listings, live FCM, LTI certification, assistive-technology user testing | — |
+| 2026-11-29 | Full test of the portal and the app after M15–M18: 2,220 portal pages opened by ten demo accounts (every role), the new features clicked through, the Android app driven as teacher, student and parent, and the new `Scripts/School-Demo-Data/05-School-Life-Demo.mjs` run three times (re-runs add nothing). Fixed, each with a test: live-class times moved by the server's own time zone (11 hours early on a Sydney server); a student could cancel an interview their parent booked; the app's news picture never appeared; the app's quiz score was not shown after submitting; quiz answers ticked only by their small box (one-answer questions now radio buttons; "Time limit" and "Attempts used" before starting); the app's School buttons cut short ("Wellb"); `text-bg-*` badges white on white (Bootstrap 5.1); a user over the API's request limit got the error page (now 429 "Too many requests. Please wait a moment and try again."). Tests: unit 883/883, integration 435/436 (1 long-standing skip), web-integration 177/177. Docs: User Manual 1.7 (chapters 17–20), role guides, PRD §28. Open: admins assigned to departments on other campuses are refused by campus-checked APIs (decision needed, PRD §28.16) | — |
+| 2026-11-30 | Admins of departments on several campuses (decision of 2026-11-30): `IAccessScopeResolver.CoversOfferingAsync` / `CoversDepartmentAsync` accept a course or student of a department the admin is assigned to; used by module progress, live classes, quizzes, assignments and their policies, the submission workspace, similarity checking, results, enrolment, learning outcomes, SCORM and LTI (each checked only the admin's own campus). A campus asked for explicitly must still match. `MultiCampusAdminIntegrationTests` (10 course pages: the assigned admin opens them; another admin, a removed assignment and a teacher are refused) | — |
+| 2026-12-03 | Full check of the portal and the app with more demo data: 683 portal pages and 1,843 buttons with six demo accounts, and every screen of the app. One border between schools for all API addresses (`SchoolBoundaryFilter`, `SchoolBoundaryIntegrationTests`); pages open with the busiest course; buttons only where they apply; plain messages; University grading can be saved; the app's homework shows marks and feedback; `Scripts/School-Demo-Data/07-More-Demo-Data.mjs`. User Manual 2.8, PRD §28a.26 | — |
+| 2026-12-04 | Second full check of the portal and the app (756 pages, about 1,735 controls, 110 app screens). Fixed: marks could not be entered, imported or published in Enter Results, and its class grid was not saved; attendance could not be saved from the portal; averages were of raw marks; sign-in names instead of names. New: SuperAdmin Dashboard figures, students' work of all courses together, more demo data (`09-Wellbeing-Of-Past-Weeks.sql`, polls, booked times, news pictures). User Manual 2.9, PRD §28a.27 | — |

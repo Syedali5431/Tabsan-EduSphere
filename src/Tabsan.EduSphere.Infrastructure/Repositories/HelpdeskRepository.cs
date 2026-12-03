@@ -19,6 +19,24 @@ public class HelpdeskRepository : IHelpdeskRepository
               .Include(t => t.Messages)
               .FirstOrDefaultAsync(t => t.Id == id, ct);
 
+    /// <summary>An admin's tickets: of their departments, of people of their school without a department, and their own. Null = every ticket.</summary>
+    private IQueryable<SupportTicket> InScope(HelpdeskScope? scope)
+    {
+        if (scope is null) return _db.SupportTickets;
+        var (me, tenant, departments) = (scope.CallerId, scope.TenantId, scope.DepartmentIds.ToList());
+        return _db.SupportTickets.Where(t => t.SubmitterId == me || t.AssignedToId == me
+            || (t.DepartmentId != null && departments.Contains(t.DepartmentId.Value))
+            || (t.DepartmentId == null && tenant != null && _db.Users.IgnoreQueryFilters().Any(u => u.Id == t.SubmitterId && u.TenantId == tenant)));
+    }
+
+    public Task<bool> IsInScopeAsync(Guid ticketId, HelpdeskScope? scope, CancellationToken ct = default) => InScope(scope).AnyAsync(t => t.Id == ticketId, ct);
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct = default)
+    {
+        var ids = userIds.Distinct().ToList();
+        return await _db.Users.IgnoreQueryFilters().AsNoTracking().Where(u => ids.Contains(u.Id)).Select(u => new { u.Id, Name = u.FullName ?? u.Username }).ToDictionaryAsync(u => u.Id, u => u.Name, ct);
+    }
+
     public async Task<IReadOnlyList<SupportTicket>> GetTicketsBySubmitterAsync(
         Guid submitterId,
         TicketStatus? status,
@@ -49,16 +67,13 @@ public class HelpdeskRepository : IHelpdeskRepository
     }
 
     public async Task<IReadOnlyList<SupportTicket>> GetTicketsByDepartmentAsync(
-        IReadOnlyList<Guid>? departmentIds,
+        HelpdeskScope? scope,
         TicketStatus? status,
         int skip,
         int take,
         CancellationToken ct = default)
     {
-        var query = _db.SupportTickets.AsQueryable();
-
-        if (departmentIds is { Count: > 0 })
-            query = query.Where(t => t.DepartmentId.HasValue && departmentIds.Contains(t.DepartmentId.Value));
+        var query = InScope(scope);
 
         if (status.HasValue)
             query = query.Where(t => t.Status == status.Value);
@@ -70,12 +85,9 @@ public class HelpdeskRepository : IHelpdeskRepository
             .ToListAsync(ct);
     }
 
-    public Task<int> CountTicketsByDepartmentAsync(IReadOnlyList<Guid>? departmentIds, TicketStatus? status, CancellationToken ct = default)
+    public Task<int> CountTicketsByDepartmentAsync(HelpdeskScope? scope, TicketStatus? status, CancellationToken ct = default)
     {
-        var query = _db.SupportTickets.AsQueryable();
-
-        if (departmentIds is { Count: > 0 })
-            query = query.Where(t => t.DepartmentId.HasValue && departmentIds.Contains(t.DepartmentId.Value));
+        var query = InScope(scope);
 
         if (status.HasValue)
             query = query.Where(t => t.Status == status.Value);

@@ -177,7 +177,7 @@ module.exports = [
       {
         title: 'Generate Certificates', roles: 'SuperAdmin, Admin, Faculty', index: ['Certificates'],
         intro: [
-          'Generate Certificates produces official documents for students: degree certificates and transcripts for University graduates, and completion certificates and report cards for School and College students. Files are named with the registration number and document type.',
+          'Generate Certificates produces official documents for students: degree certificates and transcripts for University graduates, and completion certificates and report cards for School and College students. A report card lists the percentage of each subject for every class with results; what is not recorded stays empty, and the remarks are the general comment of the latest published school report. Signatures are left blank for you to sign. Files are named with the registration number and document type.',
         ],
         steps: [
           'Open **Generate Certificates** and filter by institution, department, course and class; use **Search Students** to find a student, then click **Apply**.',
@@ -213,7 +213,7 @@ module.exports = [
         },
         steps: [
           'Open **Report Center** and click a report card.',
-          'Choose the filters (for example **Department** and **Program**) and click **Filter**. Some reports need a particular filter: Semester Results needs a semester, and Student Transcript needs a student.',
+          'Choose the filters (for example **Department** and **Program**) and click **Filter**. The reports open with the department and course that have the most students, and Student Transcript with a student of that course; Payment Summary shows every receipt until you filter it.',
           'Review the results on screen. A summary line shows the number of records and key totals.',
           'Click **Excel**, **CSV** or **PDF** to download the report in that format.',
         ],
@@ -227,7 +227,7 @@ module.exports = [
       {
         title: 'Analytics', roles: 'SuperAdmin, Admin, Faculty, Finance', index: ['Analytics'],
         intro: [
-          'Analytics gives an overview of performance, attendance and assignments, with headline figures (for example average marks and overall attendance) and charts of trends over time, plus a student table you can sort and review.',
+          'Analytics gives an overview of performance, attendance and assignments, with headline figures (for example average marks and overall attendance) and charts of trends over time, plus a student table you can sort and review. **Average marks** is a percentage of the marks possible, so that a quiz out of 10 and an exam out of 100 count alike; students without a result yet are left out of it.',
         ],
         steps: ['Open **Analytics**.', 'Choose the institute, campus, department, course and semester/class you are interested in, and click **Apply Filters**.', 'Read the headline cards and charts. Click **Reset** to clear the filters.'],
         figs: [['testadmin:Analytics', 'Analytics overview']],

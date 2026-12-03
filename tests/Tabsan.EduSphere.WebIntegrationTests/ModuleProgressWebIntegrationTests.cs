@@ -13,7 +13,8 @@ namespace Tabsan.EduSphere.WebIntegrationTests;
 
 /// <summary>
 /// Plan M7 — module item editor, release settings, the student's course page, item pages, the previous/next bar and
-/// the progress report, against a fake API.
+/// the progress report, against a fake API; and the content editor on lesson text (formatted pages shown through the
+/// allow-list, pictures uploaded and shown through the portal).
 /// </summary>
 public class ModuleProgressWebIntegrationTests : IClassFixture<WebApplicationFactory<WebEntryPointMarker>>
 {
@@ -25,6 +26,8 @@ public class ModuleProgressWebIntegrationTests : IClassFixture<WebApplicationFac
     private const string LinkItem = "b1000000-0000-0000-0000-000000000003";
     private const string AssignmentItem = "b1000000-0000-0000-0000-000000000004";
     private const string DiscussionItem = "b1000000-0000-0000-0000-000000000005"; // no thread linked, so no redirect
+    private const string RichItem = "b1000000-0000-0000-0000-000000000006";
+    private const string ImageId = "e1000000-0000-0000-0000-000000000001";
     private const string AssignmentId = "c1000000-0000-0000-0000-000000000001";
     private const string QuizId = "c1000000-0000-0000-0000-000000000002";
     private const string StudentId = "d1000000-0000-0000-0000-000000000001";
@@ -171,6 +174,61 @@ public class ModuleProgressWebIntegrationTests : IClassFixture<WebApplicationFac
         Assert.Equal(HttpStatusCode.Redirect, (await studentClient.GetAsync($"/Portal/ModuleProgress?offeringId={OfferingId}")).StatusCode);
     }
 
+    [Fact]
+    public async Task ContentEditor_IsOnLessonText_AndFormattedPagesAreShownSafely()
+    {
+        var teacher = new FakeApi("Faculty");
+        using (var client = await SignedInClientAsync(teacher))
+        {
+            var manage = await client.GetStringAsync($"/Portal/LmsManage?offeringId={OfferingId}");
+            Assert.Contains("rich-editor.js", manage);
+            Assert.Contains("name=\"body\" class=\"form-control\" rows=\"6\" data-rich-editor", manage);   // the module's text
+            Assert.Contains("rows=\"6\" data-rich-editor data-rich-ai>Read</textarea>", manage);                        // a page item's text
+            Assert.Contains("<h2>Intro</h2>", manage);
+            Assert.DoesNotContain("alert(", manage);
+        }
+
+        var student = new FakeApi("Student");
+        using var studentClient = await SignedInClientAsync(student);
+        var page = await studentClient.GetStringAsync($"/Portal/ModuleItem/{RichItem}");
+        Assert.Contains("<h2>Fractions</h2>", page);
+        Assert.Contains("<p>Half is <math display=\"inline\"><mfrac><mn>1</mn><mn>2</mn></mfrac></math></p>", page);
+        Assert.Contains($"<img src=\"/Portal/EditorImage/{ImageId}\" alt=\"A pie cut in half\">", page);
+        Assert.Contains("<a href=\"https://example.org/more\" target=\"_blank\" rel=\"noopener noreferrer\">More practice</a>", page);
+        Assert.DoesNotContain("alert(", page);
+        Assert.DoesNotContain("onclick", page);
+        Assert.DoesNotContain("javascript:", page);
+        var course = await studentClient.GetStringAsync($"/Portal/CourseLms?offeringId={OfferingId}");
+        Assert.DoesNotContain("alert(", course);
+    }
+
+    [Fact]
+    public async Task ContentEditor_UploadsPicturesThroughThePortal_AndShowsThem()
+    {
+        var api = new FakeApi("Faculty");
+        using var client = await SignedInClientAsync(api);
+        var html = await client.GetStringAsync($"/Portal/LmsManage?offeringId={OfferingId}");
+        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3 };
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent(Token(html)), "__RequestVerificationToken" },
+            { new ByteArrayContent(png), "file", "chart.png" }
+        };
+        var uploaded = await client.PostAsync("/Portal/UploadEditorImage", form);
+        Assert.Equal(HttpStatusCode.OK, uploaded.StatusCode);
+        Assert.Equal($"{{\"url\":\"/Portal/EditorImage/{ImageId}\"}}", await uploaded.Content.ReadAsStringAsync());
+        Assert.Contains(api.Calls, c => c.Method == "POST" && c.Path == "/api/v1/editor/images");
+
+        var shown = await client.GetAsync($"/Portal/EditorImage/{ImageId}");
+        Assert.Equal("image/png", shown.Content.Headers.ContentType!.MediaType);
+        Assert.Equal(png, await shown.Content.ReadAsByteArrayAsync());
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/Portal/EditorImage/{Guid.NewGuid()}")).StatusCode);
+
+        // Without the anti-forgery token the upload is refused.
+        using var forged = new MultipartFormDataContent { { new ByteArrayContent(png), "file", "chart.png" } };
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync("/Portal/UploadEditorImage", forged)).StatusCode);
+    }
+
     // ── harness ──────────────────────────────────────────────────────────────
 
     private static string Token(string html)
@@ -249,7 +307,7 @@ public class ModuleProgressWebIntegrationTests : IClassFixture<WebApplicationFac
         {
             var path = request.RequestUri!.AbsolutePath;
             var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(ct);
-            if (path.StartsWith("/api/v1/lms", StringComparison.Ordinal)) Calls.Add(new Call(request.Method.Method, path, body));
+            if (path.StartsWith("/api/v1/lms", StringComparison.Ordinal) || path.StartsWith("/api/v1/editor", StringComparison.Ordinal)) Calls.Add(new Call(request.Method.Method, path, body));
 
             if (path == "/api/v1/auth/login")
                 return Json(JsonSerializer.Serialize(new
@@ -262,7 +320,7 @@ public class ModuleProgressWebIntegrationTests : IClassFixture<WebApplicationFac
             if (path == "/api/v1/enrollment/my-courses")
                 return Json($$"""[{"id":"{{Guid.NewGuid()}}","courseOfferingId":"{{OfferingId}}","courseTitle":"Machine Learning","courseCode":"CS702","semester":"BSCS Semester 7","status":"Active","enrolledAt":"2026-09-01T00:00:00Z"},{"id":"{{Guid.NewGuid()}}","courseOfferingId":"{{Guid.NewGuid()}}","courseTitle":"Dropped course","courseCode":"CS999","semester":"BSCS Semester 7","status":"Dropped","enrolledAt":"2026-09-01T00:00:00Z"}]""");
             if (path == $"/api/v1/lms/modules/{OfferingId}")
-                return Json($$"""[{"id":"{{Week1}}","offeringId":"{{OfferingId}}","title":"Week 1","weekNumber":1,"body":"Intro","isPublished":true,"videos":[{"id":"{{Guid.NewGuid()}}","moduleId":"{{Week1}}","title":"Lecture","embedUrl":"https://v.example/1"}]}]""");
+                return Json($$"""[{"id":"{{Week1}}","offeringId":"{{OfferingId}}","title":"Week 1","weekNumber":1,"body":"<h2>Intro</h2><script>alert(1)</script><img src=x onerror=alert(2)>","isPublished":true,"videos":[{"id":"{{Guid.NewGuid()}}","moduleId":"{{Week1}}","title":"Lecture","embedUrl":"https://v.example/1"}]}]""");
             if (path == $"/api/v1/lms/offerings/{OfferingId}/structure") return Json(Structure);
             if (path == $"/api/v1/lms/offerings/{OfferingId}/linkable")
                 return Json($$"""[{"type":"Quiz","id":"{{QuizId}}","title":"Quiz 1"},{"type":"Assignment","id":"{{AssignmentId}}","title":"Essay","detail":"due 30 Oct 2026"}]""");
@@ -283,10 +341,23 @@ public class ModuleProgressWebIntegrationTests : IClassFixture<WebApplicationFac
                 if (path.Contains(AssignmentItem)) return Json(Open(AssignmentItem, "Assignment", AssignmentId, "Essay", false, null, null, null, "MustScoreAtLeast", "todo", false));
                 if (path.Contains(LinkItem)) return Json(Open(LinkItem, "ExternalUrl", null, "Reading", false, null, null, "https://example.org/reading", "MustMarkDone", "todo", true));
                 if (path.Contains(DiscussionItem)) return Json(Open(DiscussionItem, "Discussion", null, "Forum", false, null, null, null, "None", "none", false));
+                if (path.Contains(RichItem))
+                    return Json(Open(RichItem, "Page", null, "Fractions", false, null,
+                        "<h2>Fractions</h2><p onclick=\"steal()\">Half is <math display=\"inline\"><mfrac><mn>1</mn><mn>2</mn></mfrac></math></p>"
+                        + $"<img src=\"/Portal/EditorImage/{ImageId}\" alt=\"A pie cut in half\" onerror=\"alert(3)\"><script>alert(4)</script>"
+                        + "<p><a href=\"https://example.org/more\">More practice</a> <a href=\"javascript:alert(5)\">Bad</a></p>", null, "MustView", "todo", false));
             }
             if (path.EndsWith("/nav"))
                 return Json($$"""{"itemId":"{{LinkItem}}","moduleTitle":"Week 1","previous":{"id":"{{PageItem}}","title":"Syllabus","locked":false},"next":{"id":"{{AssignmentItem}}","title":"Essay","locked":false},"status":"todo","canMarkDone":true,"courseOfferingId":"{{OfferingId}}"}""");
             if (path.EndsWith("/done")) return Json(Open(LinkItem, "ExternalUrl", null, "Reading", false, null, null, "https://example.org/reading", "MustMarkDone", "done", true));
+            if (path == "/api/v1/editor/images" && request.Method == HttpMethod.Post)
+                return Json($$"""{"id":"{{ImageId}}","url":"/Portal/EditorImage/{{ImageId}}"}""", HttpStatusCode.Created);
+            if (path == $"/api/v1/editor/images/{ImageId}")
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3 }) { Headers = { ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png") } }
+                };
+            if (path.StartsWith("/api/v1/editor/images/", StringComparison.Ordinal)) return new HttpResponseMessage(HttpStatusCode.NotFound);
             if (path.StartsWith("/api/v1/lms/")) return request.Method == HttpMethod.Post && path.EndsWith("/items") ? Json("{}", HttpStatusCode.Created) : new HttpResponseMessage(HttpStatusCode.NoContent);
 
             return path.Contains("menu", StringComparison.OrdinalIgnoreCase) || path.Contains("notification", StringComparison.OrdinalIgnoreCase)

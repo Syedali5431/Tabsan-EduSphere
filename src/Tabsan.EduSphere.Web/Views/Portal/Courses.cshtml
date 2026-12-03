@@ -191,7 +191,7 @@ else
                                             <td class="text-center">
                                                 @if (c.HasSemesters)
                                                 {
-                                                    <span class="badge stat-pill bg-info text-dark">@T.Format("Semester ({0})", c.TotalSemesters)</span>
+                                                    <span class="badge stat-pill bg-info text-dark">@(c.TotalSemesters is > 0 ? T.Format("Semester ({0})", c.TotalSemesters) : T.Text(Model.Departments.FirstOrDefault(d => d.Id == c.DepartmentId)?.InstitutionType is 1 or 2 ? "Class" : "Semester"))</span>
                                                 }
                                                 else
                                                 {

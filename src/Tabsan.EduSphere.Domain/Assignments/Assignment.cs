@@ -83,6 +83,18 @@ public class Assignment : AuditableEntity
 
     public Guid? ModeratorUserId { get; private set; }
 
+    /// <summary>A Google or Microsoft document students start from (Google: each makes their own copy).</summary>
+    public string? StarterDocumentUrl { get; private set; }
+
+    public void SetStarterDocument(string? url)
+    {
+        var u = string.IsNullOrWhiteSpace(url) ? null : url.Trim();
+        if (u is not null && CloudDocument.Recognise(u) is null)
+            throw new ArgumentException("Enter a link to a Google Docs, Sheets or Slides file, or to a Word, Excel or PowerPoint file in OneDrive or SharePoint.", nameof(url));
+        StarterDocumentUrl = u;
+        Touch();
+    }
+
     /// <summary>Plan M5: the LTI tool this assignment's scores come from (students work in the tool, not by upload).</summary>
     public Guid? ExternalToolId { get; private set; }
 
@@ -261,7 +273,7 @@ public class Assignment : AuditableEntity
     {
         CourseOfferingId = courseOfferingId;
         Title = title.Trim();
-        Description = description?.Trim();
+        Description = Common.RichText.Clean(description);
         DueDate = dueDate;
         MaxMarks = maxMarks > 0
             ? maxMarks
@@ -306,11 +318,26 @@ public class Assignment : AuditableEntity
             throw new InvalidOperationException("Cannot edit a published assignment.");
 
         Title = title.Trim();
-        Description = description?.Trim();
+        Description = Common.RichText.Clean(description);
         DueDate = dueDate;
         MaxMarks = maxMarks > 0
             ? maxMarks
             : throw new ArgumentOutOfRangeException(nameof(maxMarks), "MaxMarks must be greater than 0.");
+        Touch();
+    }
+
+    /// <summary>
+    /// A template's changes reaching a course that follows it, published or not. The marks stay as they are once students have
+    /// handed in work (<paramref name="keepMarks"/>), so nothing already marked changes its scale.
+    /// </summary>
+    public void ApplyTemplateChanges(string title, string? description, DateTime dueDate, decimal maxMarks, bool keepMarks)
+    {
+        if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("Title is required.", nameof(title));
+        if (!keepMarks && maxMarks <= 0) throw new ArgumentOutOfRangeException(nameof(maxMarks), "MaxMarks must be greater than 0.");
+        Title = title.Trim();
+        Description = Common.RichText.Clean(description);
+        DueDate = dueDate;
+        if (!keepMarks) MaxMarks = maxMarks;
         Touch();
     }
 }

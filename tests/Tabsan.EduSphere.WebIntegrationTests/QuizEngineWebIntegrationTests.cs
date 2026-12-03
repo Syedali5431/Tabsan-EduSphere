@@ -99,6 +99,8 @@ public class QuizEngineWebIntegrationTests : IClassFixture<WebApplicationFactory
         Assert.Matches("data-blank-id=\"t\"[^>]*value=\"100\"", html);
         Assert.Contains("data-numeric", html);
         Assert.Contains("data-word-limit=\"200\"", html);
+        Assert.Contains("data-rich-editor", html); // essays are written in the editor
+        Assert.Contains("rich-editor.js", html);
         Assert.Contains("Uploaded: lab-report.pdf", html);
         Assert.Contains("data-deadline=\"20", html);
         Assert.DoesNotContain("[[t]]", html); // placeholders become inputs

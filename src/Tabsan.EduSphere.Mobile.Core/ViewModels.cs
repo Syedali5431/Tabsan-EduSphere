@@ -45,6 +45,7 @@ public sealed class SignInViewModel : PageViewModel
     private string _confirmPassword = "";
     private MobileConfig? _config;
     private VersionPolicy.State _version;
+    private int _demoRoleIndex;
 
     public SignInViewModel(EduSphereClient client, IBrowserAuthenticator browser, AppSettings settings)
     {
@@ -56,15 +57,37 @@ public sealed class SignInViewModel : PageViewModel
         LoadCommand = new AsyncCommand(LoadAsync);
     }
 
-    public string Username { get => _username; set => Set(ref _username, value); }
+    public string Username { get => _username; set { if (Set(ref _username, value)) OnPropertyChanged(nameof(IsDemo)); } }
     public string Password { get => _password; set => Set(ref _password, value); }
+
+    /// <summary>Demo installations only: the roles the shared demo sign-in can open (empty elsewhere).</summary>
+    public IReadOnlyList<string> DemoRoles => Config?.DemoRoles ?? [];
+    /// <summary>Demo installations only: the shared demo username was typed, so the role to open is chosen before signing in.</summary>
+    public bool IsDemo => DemoRoles.Count > 0 && !string.IsNullOrWhiteSpace(Config?.DemoUsername)
+        && string.Equals(Username.Trim(), Config!.DemoUsername!.Trim(), StringComparison.OrdinalIgnoreCase);
+    /// <summary>The chosen role (index into <see cref="DemoRoles"/>); the first by default.</summary>
+    public int DemoRoleIndex { get => _demoRoleIndex; set => Set(ref _demoRoleIndex, value); }
+    /// <summary>The role sent with the sign-in: only for the demo username, otherwise null.</summary>
+    public string? DemoRole => IsDemo ? DemoRoles[Math.Clamp(DemoRoleIndex, 0, DemoRoles.Count - 1)] : null;
     public string MfaCode { get => _mfaCode; set => Set(ref _mfaCode, value); }
     public bool NeedsMfa { get => _needsMfa; private set => Set(ref _needsMfa, value); }
     /// <summary>The account still has its temporary password (imported accounts): a new one is chosen before the app opens.</summary>
     public bool NeedsNewPassword { get => _needsNewPassword; private set => Set(ref _needsNewPassword, value); }
     public string NewPassword { get => _newPassword; set => Set(ref _newPassword, value); }
     public string ConfirmPassword { get => _confirmPassword; set => Set(ref _confirmPassword, value); }
-    public MobileConfig? Config { get => _config; private set => Set(ref _config, value); }
+    public MobileConfig? Config
+    {
+        get => _config;
+        private set
+        {
+            if (!Set(ref _config, value)) return;
+            OnPropertyChanged(nameof(DemoRoles));
+            OnPropertyChanged(nameof(IsDemo));
+            OnPropertyChanged(nameof(LicenseMessage));
+        }
+    }
+    /// <summary>The server has no valid licence: shown above the form, which still works (a SuperAdmin has to get in to renew it).</summary>
+    public string? LicenseMessage => Config?.License is { IsProblem: true } license ? license.Text(null) : null;
     public VersionPolicy.State VersionState { get => _version; private set => Set(ref _version, value); }
     public ObservableCollection<SsoProvider> Providers { get; } = [];
     /// <summary>The institute's server, as shown under the form (with "Change server" unless the build is locked to it).</summary>
@@ -93,7 +116,7 @@ public sealed class SignInViewModel : PageViewModel
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrEmpty(Password)) { Error = AppText.Get("WrongCredentials"); return; }
         if (NeedsNewPassword) { await ChangePasswordAsync(); return; }
         SignInResult? result = null;
-        await RunAsync(async () => result = await _client.SignInAsync(Username.Trim(), Password, NeedsMfa ? MfaCode : null));
+        await RunAsync(async () => result = await _client.SignInAsync(Username.Trim(), Password, NeedsMfa ? MfaCode : null, demoRole: DemoRole));
         if (result is null) return;
         Handle(result);
     }
@@ -127,6 +150,29 @@ public sealed class SignInViewModel : PageViewModel
         SignInResult? result = null;
         await RunAsync(async () => result = await _client.CompleteSingleSignOnAsync(returned, pkce, $"EduSphere {_settings.Platform} {_settings.AppVersion}"));
         if (result is not null) Handle(result);
+    }
+
+    /// <summary>
+    /// Plan M19.14: signing in with a card — its code typed, or handed over by the portal page the QR code opens
+    /// (edusphere://card?code=…). The address printed in the QR code also works when it is pasted.
+    /// </summary>
+    public async Task SignInWithCardAsync(string? text)
+    {
+        if (VersionState == VersionPolicy.State.UpdateRequired) { Error = AppText.Get("UpdateRequired"); return; }
+        var code = CardCode(text);
+        if (code is null) { Error = AppText.Get("CardCodeWrong"); return; }
+        SignInResult? result = null;
+        await RunAsync(async () => result = await _client.SignInWithCardAsync(code, $"EduSphere {_settings.Platform} {_settings.AppVersion}"));
+        if (result is not null) Handle(result);
+    }
+
+    /// <summary>The twelve letters and digits of a card, from what was typed or from an address ("…/Login/Card#ABCD-…"); null when it is something else.</summary>
+    public static string? CardCode(string? text)
+    {
+        var t = text ?? "";
+        var at = t.LastIndexOfAny(['#', '=']);
+        var code = new string(t[(at + 1)..].ToUpperInvariant().Where(char.IsAsciiLetterOrDigit).ToArray());
+        return code.Length == 12 ? code : null;
     }
 
     private void Handle(SignInResult result)
@@ -285,6 +331,247 @@ public sealed class TimetableViewModel : PageViewModel
 
 public sealed record TimetableDay(string Day, bool IsToday, IReadOnlyList<ClassSlot> Classes);
 
+/// <summary>
+/// The calendar: homework due dates, quiz closing times, live classes and key dates of the next six weeks (and overdue work
+/// of the past week), day by day in the phone's time — own, a teacher's courses, or a parent's child (all children when none
+/// is chosen). "Add to my phone's calendar" subscribes the phone's calendar app to the person's private link.
+/// </summary>
+public sealed class CalendarViewModel : PageViewModel
+{
+    public const int DaysAhead = 42;
+    public const int DaysBack = 7;
+    private readonly EduSphereClient _client;
+    private readonly Selection? _selection;
+    private readonly ILauncherService? _launcher;
+
+    public CalendarViewModel(EduSphereClient client, Selection? selection = null, ILauncherService? launcher = null)
+    {
+        _client = client;
+        _selection = selection;
+        _launcher = launcher;
+        LoadCommand = new AsyncCommand(LoadAsync);
+        SubscribeCommand = new AsyncCommand(SubscribeAsync);
+        if (selection is not null) selection.Changed += (_, _) => _ = LoadAsync();
+    }
+
+    public ObservableCollection<CalendarDay> Days { get; } = [];
+    public AsyncCommand LoadCommand { get; }
+    public AsyncCommand SubscribeCommand { get; }
+
+    public Task LoadAsync() => RunAsync(async () =>
+    {
+        var today = DateTime.Today;
+        var rows = await _client.GetCalendarAsync(today.AddDays(-DaysBack).ToUniversalTime(), today.AddDays(DaysAhead + 1).ToUniversalTime(),
+            _selection?.IsParent == true ? _selection.ChildId : null);
+        Days.Clear();
+        foreach (var day in Group(rows.Where(e => e.OfferingId is null || (_selection?.Includes(e.OfferingId) ?? true)), today)) Days.Add(day);
+    });
+
+    /// <summary>Today onwards day by day (with work from earlier days that is still overdue), all-day entries first.</summary>
+    public static IReadOnlyList<CalendarDay> Group(IEnumerable<CalendarEntry> entries, DateTime today)
+        => entries.Where(e => e.LocalDay >= today || e.Status == "Overdue")
+            .GroupBy(e => e.LocalDay)
+            .OrderBy(g => g.Key)
+            .Select(g => new CalendarDay(DayLabel(g.Key, today), g.Key == today, g.Key < today,
+                g.OrderBy(e => e.AllDay ? 0 : 1).ThenBy(e => e.StartsAt).ThenBy(e => e.Title, StringComparer.CurrentCulture).ToList()))
+            .ToList();
+
+    /// <summary>"Today", "Tomorrow", "Friday 4 December" (with the year when it is not this year).</summary>
+    public static string DayLabel(DateTime day, DateTime today)
+        => day == today ? AppText.Get("Today")
+           : day == today.AddDays(1) ? AppText.Get("Tomorrow")
+           : day.ToString(day.Year == today.Year ? "dddd d MMMM" : "d MMMM yyyy");
+
+    /// <summary>Opens the private link (webcal://) in the phone's calendar app, creating the link the first time.</summary>
+    public Task SubscribeAsync() => RunAsync(async () =>
+    {
+        var feed = await _client.GetOrCreateCalendarFeedAsync();
+        if (feed is null || _client.CalendarSubscribeUrl(feed) is not { } url || _launcher is null) return;
+        await _launcher.OpenAsync(new Uri(url));
+    });
+}
+
+public sealed record CalendarDay(string Day, bool IsToday, bool IsPast, IReadOnlyList<CalendarEntry> Entries);
+
+/// <summary>The inbox: conversations newest first, with how many messages are not read yet.</summary>
+public sealed class MessagesViewModel : PageViewModel
+{
+    private readonly EduSphereClient _client;
+    private int _unread;
+
+    public MessagesViewModel(EduSphereClient client)
+    {
+        _client = client;
+        LoadCommand = new AsyncCommand(LoadAsync);
+    }
+
+    public ObservableCollection<ConversationSummary> Items { get; } = [];
+    /// <summary>Conversations with unread messages.</summary>
+    public int Unread { get => _unread; private set => Set(ref _unread, value); }
+    public AsyncCommand LoadCommand { get; }
+
+    public Task LoadAsync() => RunAsync(async () =>
+    {
+        var rows = await _client.GetConversationsAsync();
+        Items.Clear();
+        foreach (var c in rows.OrderByDescending(c => c.LastMessageAt)) Items.Add(c);
+        Unread = Items.Count(c => c.HasUnread);
+    });
+}
+
+/// <summary>One conversation: its people and messages (oldest first), the reply box and Archive.</summary>
+public sealed class ConversationViewModel : PageViewModel
+{
+    private readonly EduSphereClient _client;
+    private ConversationDetail? _conversation;
+    private string _reply = "";
+
+    public ConversationViewModel(EduSphereClient client)
+    {
+        _client = client;
+        SendCommand = new AsyncCommand(SendAsync);
+        ArchiveCommand = new AsyncCommand(ArchiveAsync);
+    }
+
+    public ConversationDetail? Conversation
+    {
+        get => _conversation;
+        private set { if (Set(ref _conversation, value)) { OnPropertyChanged(nameof(Subject)); OnPropertyChanged(nameof(People)); } }
+    }
+
+    public string Subject => Conversation?.Subject ?? "";
+    /// <summary>The others in the conversation ("Ms Khan (Teacher), Mr Ali (School office)").</summary>
+    public string People => Conversation is null ? "" : string.Join(", ", Conversation.People.Where(p => p.UserId != _client.Session?.UserId)
+        .Select(p => $"{p.Name} ({MessageText.Role(p.Role)})"));
+    public ObservableCollection<ConversationMessageItem> Messages { get; } = [];
+    public string Reply { get => _reply; set => Set(ref _reply, value); }
+    public AsyncCommand SendCommand { get; }
+    public AsyncCommand ArchiveCommand { get; }
+    /// <summary>Raised once the conversation is archived (the page goes back to the inbox).</summary>
+    public event EventHandler? Archived;
+
+    public Task LoadAsync(Guid id) => RunAsync(async () =>
+    {
+        Conversation = await _client.GetConversationAsync(id);
+        Messages.Clear();
+        foreach (var m in (Conversation?.Messages ?? []).OrderBy(m => m.SentAt)) Messages.Add(m);
+    });
+
+    public async Task SendAsync()
+    {
+        if (Conversation is null) return;
+        if (string.IsNullOrWhiteSpace(Reply)) { Error = AppText.Get("WriteMessage"); return; }
+        var id = Conversation.Id;
+        if (await RunAsync(() => _client.SendMessageAsync(id, Reply.Trim())))
+        {
+            Reply = "";
+            await LoadAsync(id);
+        }
+    }
+
+    public async Task ArchiveAsync()
+    {
+        if (Conversation is null) return;
+        var id = Conversation.Id;
+        if (await RunAsync(() => _client.ArchiveConversationAsync(id))) Archived?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Why a message can be reported: the reason sent to the server and the words shown.</summary>
+    public static readonly IReadOnlyList<(string Reason, string TextKey)> ReportReasons =
+    [
+        ("SafetyConcern", "ReportSafety"), ("Bullying", "ReportBullying"), ("Inappropriate", "ReportInappropriate"), ("Spam", "ReportSpam"), ("Other", "ReportOther")
+    ];
+
+    /// <summary>Reports someone else's message to the school; true when it was sent.</summary>
+    public async Task<bool> ReportAsync(ConversationMessageItem message, string reason)
+    {
+        if (Conversation is null || !message.CanReport) return false;
+        var id = Conversation.Id;
+        return await RunAsync(() => _client.ReportMessageAsync(id, message.Id, reason));
+    }
+}
+
+/// <summary>
+/// A new message: the people the user may write to (a search asks the server; ticks are kept across searches), subject and
+/// text. Each student or parent ticked gets a conversation of their own.
+/// </summary>
+public sealed class NewMessageViewModel : PageViewModel
+{
+    private readonly EduSphereClient _client;
+    private readonly Dictionary<Guid, MessageContact> _chosen = [];
+    private string _search = "", _subject = "", _body = "";
+
+    public NewMessageViewModel(EduSphereClient client)
+    {
+        _client = client;
+        SearchCommand = new AsyncCommand(LoadAsync);
+        SendCommand = new AsyncCommand(SendAsync);
+    }
+
+    public ObservableCollection<MessageContact> Contacts { get; } = [];
+    public string Search { get => _search; set => Set(ref _search, value); }
+    public string Subject { get => _subject; set => Set(ref _subject, value); }
+    public string Body { get => _body; set => Set(ref _body, value); }
+    /// <summary>Staff (Plan M19.11): templates and groups; null for students and parents.</summary>
+    public MessageTools? Tools { get; private set; }
+    public HashSet<Guid> GroupIds { get; } = [];
+    public bool Email { get; set; }
+
+    /// <summary>Fills the subject and the text from a template.</summary>
+    public void Use(MessageTemplateItem template)
+    {
+        Subject = template.Subject;
+        Body = template.Body;
+    }
+
+    public int SelectedCount => _chosen.Count;
+    public IReadOnlyCollection<Guid> SelectedIds => _chosen.Keys;
+    public AsyncCommand SearchCommand { get; }
+    public AsyncCommand SendCommand { get; }
+    /// <summary>Raised with the new conversations once the message is sent.</summary>
+    public event EventHandler<IReadOnlyList<Guid>>? Sent;
+
+    public Task LoadAsync() => RunAsync(async () =>
+    {
+        if (Tools is null && _client.Session?.Role is "Admin" or "SuperAdmin" or "Faculty" or "Finance")
+        {
+            // The message can be written without them.
+            try { Tools = await _client.GetMessageToolsAsync(); }
+            catch (ApiException) { }
+            OnPropertyChanged(nameof(Tools));
+        }
+        var rows = await _client.GetMessageContactsAsync(Search);
+        foreach (var c in Contacts) c.PropertyChanged -= Ticked;
+        Contacts.Clear();
+        foreach (var c in rows)
+        {
+            c.IsSelected = _chosen.ContainsKey(c.UserId);
+            c.PropertyChanged += Ticked;
+            Contacts.Add(c);
+        }
+    });
+
+    private void Ticked(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (sender is not MessageContact c || e.PropertyName != nameof(MessageContact.IsSelected)) return;
+        if (c.IsSelected) _chosen[c.UserId] = c; else _chosen.Remove(c.UserId);
+        OnPropertyChanged(nameof(SelectedCount));
+    }
+
+    public async Task SendAsync()
+    {
+        if (_chosen.Count == 0 && GroupIds.Count == 0) { Error = AppText.Get("ChooseRecipients"); return; }
+        if (string.IsNullOrWhiteSpace(Subject)) { Error = AppText.Get("EnterSubject"); return; }
+        if (string.IsNullOrWhiteSpace(Body)) { Error = AppText.Get("WriteMessage"); return; }
+        List<Guid> ids = [];
+        if (await RunAsync(async () => ids = await _client.StartConversationAsync(_chosen.Keys.ToList(), Subject.Trim(), Body.Trim(), groupIds: GroupIds.ToList(), email: Email)))
+        {
+            if (ids.Count > 1) Notice = string.Format(AppText.Get("MessageSentTo"), ids.Count);
+            Sent?.Invoke(this, ids);
+        }
+    }
+}
+
 public sealed class CoursesViewModel : PageViewModel
 {
     private readonly EduSphereClient _client;
@@ -332,9 +619,26 @@ public sealed class CourseViewModel : PageViewModel
     public AsyncCommand OpenMaterialCommand { get; }
     public AsyncCommand OpenQuizCommand { get; }
 
+    /// <summary>Plan M19.8: where the teacher allows the AI assistant (students; null when unknown).</summary>
+    public AiCourseRule? AiRules { get; private set; }
+
+    /// <summary>The line for the whole course when the assistant is off in it.</summary>
+    public string? AiCourseNote => AiRules is { CourseAllowed: false } ? AppText.Get("AiOffInCourse") : null;
+
+    /// <summary>The line for an assignment or quiz whose rule differs from the course's.</summary>
+    public string? AiItemNote(string kind, Guid id)
+        => AiRules?.Items.FirstOrDefault(i => i.Kind == kind && i.TargetId == id) is { } item ? AppText.Get(item.Allowed ? "AiOnHere" : "AiOffHere") : null;
+
     public Task LoadAsync(Guid offeringId) => RunAsync(async () =>
     {
         OfferingId = offeringId;
+        AiRules = null;
+        if (_client.Session?.Role == "Student")
+        {
+            // Only a note: the course opens without it (an older server, or a school without the AI licence).
+            try { AiRules = await _client.GetMyAiRulesAsync(offeringId); }
+            catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { AiRules = null; }
+        }
         Detail = await _client.GetCourseAsync(offeringId, ChildId);
     });
 
@@ -350,6 +654,14 @@ public sealed class CourseViewModel : PageViewModel
     /// <summary>Quizzes are taken in the portal (timer, access codes, lockdown and review rules live there).</summary>
     public Task OpenQuizAsync(CourseQuiz quiz)
         => _portalBaseUrl() is { } portal ? _launcher.OpenAsync(new Uri($"{portal.TrimEnd('/')}/Portal/TakeQuiz?quizId={quiz.Id}")) : Task.CompletedTask;
+
+    /// <summary>The page to hand in an assignment of the course (or to see its marks).</summary>
+    public SubmitAssignmentViewModel HandIn(CourseAssignment assignment, IPickers pickers)
+        => new(_client, pickers) { Assignment = assignment, Launcher = _launcher, PortalBaseUrl = _portalBaseUrl };
+
+    /// <summary>An attempt started in the app that has to continue in the browser (questions the app cannot show).</summary>
+    public Task OpenAttemptInBrowserAsync(Guid attemptId)
+        => _portalBaseUrl() is { } portal ? _launcher.OpenAsync(new Uri($"{portal.TrimEnd('/')}/Portal/TakeQuizAttempt?attemptId={attemptId}")) : Task.CompletedTask;
 
     /// <summary>What an assignment card says: teachers see how much waits to be graded, students their own work's state.</summary>
     /// <summary>The assignment's chip on a course page. A parent reads "Not handed in", as on the Homework tab: "Hand in" is
@@ -367,6 +679,7 @@ public sealed class SubmitAssignmentViewModel : PageViewModel
     private readonly EduSphereClient _client;
     private readonly IPickers _pickers;
     private string _text = "";
+    private string _documentUrl = "";
 
     public SubmitAssignmentViewModel(EduSphereClient client, IPickers pickers)
     {
@@ -378,7 +691,25 @@ public sealed class SubmitAssignmentViewModel : PageViewModel
     }
 
     public CourseAssignment? Assignment { get; set; }
+    /// <summary>How pages of the portal are opened (null without one).</summary>
+    public ILauncherService? Launcher { get; init; }
+    public Func<string?>? PortalBaseUrl { get; init; }
+
+    /// <summary>The work is done in the portal (a SCORM package): nothing is handed in here.</summary>
+    public bool IsInPortal => !string.IsNullOrWhiteSpace(Assignment?.PortalPath);
+    /// <summary>Work that has marks shows them first; handing in again is a separate step.</summary>
+    public bool ShowsForm => !IsInPortal && Assignment?.Marks is null;
+
+    /// <summary>Opens the work in the browser (a message when the school has not set the portal's address for phones).</summary>
+    public async Task OpenInPortalAsync()
+    {
+        if (Launcher is null || PortalBaseUrl?.Invoke() is not { Length: > 0 } portal || Assignment?.PortalPath is not { Length: > 0 } path) { Error = AppText.Get("PortalNotSet"); return; }
+        await Launcher.OpenAsync(new Uri(portal.TrimEnd('/') + path));
+    }
+
     public string Text { get => _text; set => Set(ref _text, value); }
+    /// <summary>A link to the student's Google or Microsoft document (optional).</summary>
+    public string DocumentUrl { get => _documentUrl; set => Set(ref _documentUrl, value); }
     public ObservableCollection<UploadFile> Files { get; } = [];
     public AsyncCommand TakePhotoCommand { get; }
     public AsyncCommand AddFilesCommand { get; }
@@ -400,11 +731,12 @@ public sealed class SubmitAssignmentViewModel : PageViewModel
     public async Task SubmitAsync()
     {
         if (Assignment is null) return;
-        if (string.IsNullOrWhiteSpace(Text) && Files.Count == 0) { Error = AppText.Get("AddSomething"); return; }
-        if (await RunAsync(() => _client.SubmitAssignmentAsync(Assignment.Id, Text, Files.ToList())))
+        if (string.IsNullOrWhiteSpace(Text) && Files.Count == 0 && string.IsNullOrWhiteSpace(DocumentUrl)) { Error = AppText.Get("AddSomething"); return; }
+        if (await RunAsync(() => _client.SubmitAssignmentAsync(Assignment.Id, Text, Files.ToList(), documentUrl: DocumentUrl)))
         {
             Notice = AppText.Get("Submitted");
             Text = "";
+            DocumentUrl = "";
             Files.Clear();
             Submitted?.Invoke(this, EventArgs.Empty);
         }
@@ -687,12 +1019,14 @@ public sealed class ReportCardsViewModel : PageViewModel
     public ReportCardsViewModel(EduSphereClient client) => _client = client;
 
     public ObservableCollection<ReportCard> Cards { get; } = [];
+    public bool Any => Cards.Count > 0;
 
     public Task LoadAsync(Guid? childProfileId = null) => RunAsync(async () =>
     {
         var cards = await _client.GetReportCardsAsync(childProfileId);
         Cards.Clear();
         foreach (var c in cards) Cards.Add(c);
+        OnPropertyChanged(nameof(Any));
     });
 }
 
@@ -785,6 +1119,7 @@ public sealed class ChildViewModel(EduSphereClient client) : PageViewModel
     public ResultsViewModel Results { get; } = new(client);
     public AttendanceViewModel Attendance { get; } = new(client);
     public ReportCardsViewModel ReportCards { get; } = new(client);
+    public SchoolReportsViewModel SchoolReports { get; } = new(client);
     public ObservableCollection<AnnouncementItem> Announcements { get; } = [];
 
     public async Task LoadAsync(ChildSummary child)
@@ -792,7 +1127,7 @@ public sealed class ChildViewModel(EduSphereClient client) : PageViewModel
         Child = child;
         OnPropertyChanged(nameof(Child));
         await Task.WhenAll(Results.LoadAsync(child.StudentProfileId), Attendance.LoadAsync(child.StudentProfileId),
-            ReportCards.LoadAsync(child.StudentProfileId),
+            ReportCards.LoadAsync(child.StudentProfileId), SchoolReports.LoadAsync(child.StudentProfileId),
             RunAsync(async () =>
             {
                 var items = await client.GetChildAnnouncementsAsync(child.StudentProfileId);
@@ -890,6 +1225,8 @@ public sealed class AttendanceScreenViewModel : PageViewModel
 
     public ObservableCollection<AttendanceCourse> Courses { get; } = [];
     public ObservableCollection<AttendanceDay> Days { get; } = [];
+    /// <summary>Parents: the chosen child's absences the family was told about (newest first), to explain.</summary>
+    public ObservableCollection<AbsenceNoticeItem> Absences { get; } = [];
     /// <summary>Attended (present or late) out of all marked classes in view.</summary>
     public decimal? Overall { get => _overall; private set => Set(ref _overall, value); }
     public AsyncCommand LoadCommand { get; }
@@ -900,10 +1237,15 @@ public sealed class AttendanceScreenViewModel : PageViewModel
         {
             Courses.Clear();
             Days.Clear();
+            Absences.Clear();
             Overall = null;
             return;
         }
         var child = _selection.IsParent ? _selection.ChildId : null;
+        // Fetched before the list is cleared, so two loads at once (the page opening, the child changing) never add twice.
+        var absences = _selection.IsParent ? (await _client.GetAbsencesAsync()).Where(a => a.StudentProfileId == child).OrderByDescending(a => a.Date).ToList() : [];
+        Absences.Clear();
+        foreach (var a in absences) Absences.Add(a);
         var courses = await _client.GetAttendanceAsync(child);
         var days = await _client.GetAttendanceDaysAsync(child);
         _selection.AddClasses(days.Select(d => d.SemesterName));

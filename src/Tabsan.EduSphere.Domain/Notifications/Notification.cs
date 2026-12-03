@@ -27,7 +27,43 @@ public enum NotificationType
     Announcement = 6,
 
     /// <summary>Plan M10: live class scheduled, moved, cancelled or starting soon.</summary>
-    LiveClass = 7
+    LiveClass = 7,
+
+    /// <summary>Homework or a quiz is due soon and the student has not handed it in yet.</summary>
+    DueReminder = 8,
+
+    /// <summary>A new message in one of the person's conversations.</summary>
+    Message = 9,
+
+    /// <summary>School news, an event, or a form to fill in (and its reminders).</summary>
+    SchoolNews = 10,
+
+    /// <summary>Pastoral care: a note or support plan shared with a student or family, a follow-up, or an alert for the wellbeing team.</summary>
+    Pastoral = 11,
+
+    /// <summary>Students in a teacher's course who have become high risk (attendance, missing work, marks or inactivity).</summary>
+    StudentsAtRisk = 12,
+
+    /// <summary>Bookings: a parent–teacher interview or office-hours time booked, moved, cancelled or coming up.</summary>
+    Bookings = 13,
+
+    /// <summary>Health: a sick-bay visit, or a medicine the school keeps that runs out soon.</summary>
+    Health = 14,
+
+    /// <summary>Excursions: approval steps for staff, consent and payment requests and reminders for families.</summary>
+    Excursions = 15,
+
+    /// <summary>Classes: naming friends for next year's classes, and the class a student is in.</summary>
+    Classes = 16,
+
+    /// <summary>Facilities: bookings of rooms and equipment to approve, and what was decided.</summary>
+    Facilities = 17,
+
+    /// <summary>Sports: a team's fixtures and results, choosing a sport and the sport a student is in.</summary>
+    Sports = 18,
+
+    /// <summary>Reports: school reports to write or change (teachers), and a report that is ready (families).</summary>
+    Reports = 19
 }
 
 /// <summary>

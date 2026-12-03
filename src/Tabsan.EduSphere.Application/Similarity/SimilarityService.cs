@@ -73,7 +73,7 @@ public sealed class SimilarityService
         var isNew = setting is null;
         setting ??= new SimilaritySetting(tenantId);
         try { setting.Configure(provider, r.IsEnabled, scope, r.AccountEmail, r.Sandbox); }
-        catch (ArgumentException ex) { return SimilarityResult<SimilaritySettingsDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return SimilarityResult<SimilaritySettingsDto>.Fail(400, ex.Plain()); }
         if (!string.IsNullOrWhiteSpace(r.ApiKey)) setting.SetEncryptedApiKey(_encryption.Encrypt(r.ApiKey.Trim()));
         if (provider == SimilarityProviderType.Copyleaks && r.IsEnabled && !setting.IsComplete)
             return SimilarityResult<SimilaritySettingsDto>.Fail(400, "Enter the Copyleaks account email and API key.");
@@ -120,7 +120,7 @@ public sealed class SimilarityService
         var a = await _repo.GetAssignmentAsync(assignmentId, ct);
         if (a is null) return SimilarityResult<AssignmentSimilarityDto>.Fail(404, "Assignment not found.");
         try { a.ConfigureSimilarity(r.Enabled, r.VisibleToStudents); }
-        catch (ArgumentException ex) { return SimilarityResult<AssignmentSimilarityDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return SimilarityResult<AssignmentSimilarityDto>.Fail(400, ex.Plain()); }
         await _repo.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("SimilarityAssignmentSettings", "Assignment", a.Id.ToString(), actorUserId: actor,
             newValuesJson: JsonSerializer.Serialize(r)), ct);

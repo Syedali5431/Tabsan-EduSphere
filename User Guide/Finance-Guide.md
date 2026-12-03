@@ -66,6 +66,11 @@ Use this short routine at the start of each day:
 3. Confirm your current scope filters (institution, tenant, campus, department).
 4. Open payment reports for same-day reconciliation needs.
 
+## 5a. Rooms, message templates and groups (Plans M19.10 and M19.11)
+
+- **Rooms & Equipment**: see which rooms and equipment are free next to the timetable's lessons, and book them, for example for a payment day.
+- **Messages › Templates and groups**: keep texts you use again (**{name}** and **{student}** are filled in for each family) and groups of parents, and write to them from **New message**, also by email or SMS when the school has set that up.
+
 ## 6. Payments Workflow (Detailed)
 
 Path: Sidebar -> Payments

@@ -1,3 +1,4 @@
+using Tabsan.EduSphere.Application.Interfaces;
 using Tabsan.EduSphere.Domain.Notifications;
 
 namespace Tabsan.EduSphere.Application.Mobile;
@@ -54,7 +55,11 @@ public sealed record MobileConfigResponse(
     string MinimumVersion, string LatestVersion, string? AndroidStoreUrl, string? IosStoreUrl,
     string? PortalBaseUrl, string AppRedirectUri,
     string DefaultLanguage, IReadOnlyList<MobileLanguage> Languages,
-    IReadOnlyList<MobileSsoProvider> SsoProviders, bool PushEnabled);
+    IReadOnlyList<MobileSsoProvider> SsoProviders, bool PushEnabled,
+    // Demo installations only (DemoLogin:Enabled): the shared demo username and the roles it can open, in order.
+    string? DemoUsername = null, IReadOnlyList<string>? DemoRoles = null,
+    // Whether the server has a valid licence; the app tells people when it has not.
+    LicenseNotice? License = null);
 
 public sealed record MobileClass(int DayOfWeek, string Day, string Start, string End, string Subject, string? CourseCode, string? Room,
     string? Building, string? Teacher, Guid? CourseId, Guid? OfferingId);
@@ -122,7 +127,8 @@ public sealed record MobileCourse(Guid OfferingId, string CourseCode, string Cou
 
 /// <summary>Homework (an assignment) of a course: for students and parents with their own state, for teachers what is left to grade.</summary>
 public sealed record MobileHomework(Guid AssignmentId, Guid OfferingId, string CourseCode, string CourseTitle, string? SemesterName,
-    string Title, string? Description, DateTime DueDate, decimal MaxMarks, bool Submitted, decimal? Marks, string? Status, int ToGrade);
+    string Title, string? Description, DateTime DueDate, decimal MaxMarks, bool Submitted, decimal? Marks, string? Status, int ToGrade,
+    string? Feedback = null, string? PortalPath = null);
 
 /// <summary>One marked day of attendance in one course.</summary>
 public sealed record MobileAttendanceRecord(DateTime Date, Guid OfferingId, string CourseCode, string CourseTitle, string? SemesterName, string Status);
@@ -136,9 +142,10 @@ public sealed record MobileCampusSummary(Guid? CampusId, string? CampusName, str
 
 public sealed record MobileMaterial(Guid Id, string Title, string? Description, string Type, string? LinkUrl, bool HasFile);
 
-/// <summary>ToGrade: for the course's teacher, the handed-in submissions without marks yet (0 for students).</summary>
+/// <summary>ToGrade: for the course's teacher, the handed-in submissions without marks yet (0 for students). PortalPath: work that is
+/// not handed in but done in the portal (a SCORM package); null for ordinary assignments.</summary>
 public sealed record MobileAssignment(Guid Id, string Title, string? Description, DateTime DueDate, decimal MaxMarks, bool Submitted,
-    decimal? Marks, string? Feedback, string? Status, int ToGrade = 0);
+    decimal? Marks, string? Feedback, string? Status, int ToGrade = 0, string? PortalPath = null);
 
 public sealed record MobileQuiz(Guid Id, string Title, DateTime? AvailableFrom, DateTime? AvailableUntil, int? TimeLimitMinutes, int AttemptsUsed, int MaxAttempts);
 
@@ -162,7 +169,7 @@ public sealed record MobileReportCardLine(string Label, string Value, bool IsHea
 public interface IMobileQueries
 {
     /// <summary>Report cards of the student (or of a parent's linked child), newest first; null when not allowed.</summary>
-    Task<IReadOnlyList<MobileReportCard>?> ReportCardsAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default);
+    Task<IReadOnlyList<MobileReportCard>?> ReportCardsAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default, bool schoolReports = true);
 
     /// <summary>Published results of the student (or of a parent's linked child); null when not allowed.</summary>
     Task<IReadOnlyList<MobileResult>?> ResultsAsync(Guid userId, string role, Guid? studentProfileId, CancellationToken ct = default);

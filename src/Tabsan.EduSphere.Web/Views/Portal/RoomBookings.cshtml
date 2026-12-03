@@ -1,0 +1,279 @@
+@model Tabsan.EduSphere.Web.Models.Portal.RoomBookingsPageModel
+@using System.Globalization
+@using Tabsan.EduSphere.Application.Facilities
+@{
+    ViewData["Title"] = T.Text("Rooms & Equipment");
+    ViewData["ActivePage"] = "room_bookings";
+    string Iso(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string At(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
+    Microsoft.AspNetCore.Html.IHtmlContent Day(DateOnly d) => Html.Raw($"<time datetime=\"{Iso(d)}T00:00:00Z\" data-local-time=\"allday\">{d:dd MMM yyyy}</time>");
+    string Status(string s) => s switch { "Requested" => T.Text("Waiting for approval"), "Booked" => T.Text("Booked"), "Declined" => T.Text("Declined"), _ => T.Text("Cancelled") };
+    string StatusClass(string s) => s switch { "Requested" => "text-bg-warning", "Booked" => "text-bg-success", _ => "text-bg-secondary" };
+    var minTime = Model.From is { } f0 ? At(f0) : null;
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-rooms-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<h2 class="h3 mb-1">@T["Rooms & Equipment"]</h2>
+<p class="text-muted">@T["See what is free next to the timetable's lessons, and book it for a lesson, a meeting or every week."]</p>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(Model.Tab == "day" ? "active" : "")" aria-current="@(Model.Tab == "day" ? "page" : null)" asp-action="RoomBookings">@T["Book it"]</a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Tab == "mine" ? "active" : "")" aria-current="@(Model.Tab == "mine" ? "page" : null)" asp-action="RoomBookings" asp-route-tab="mine">@T["My bookings"]</a></li>
+    @if (Model.IsAdmin)
+    {
+        <li class="nav-item"><a class="nav-link @(Model.Tab == "waiting" ? "active" : "")" aria-current="@(Model.Tab == "waiting" ? "page" : null)" asp-action="RoomBookings" asp-route-tab="waiting">@T["To approve"] @if (Model.Waiting.Count > 0) { <span class="badge text-bg-warning">@Model.Waiting.Count</span> }</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.Tab == "manage" ? "active" : "")" aria-current="@(Model.Tab == "manage" ? "page" : null)" asp-action="RoomBookings" asp-route-tab="manage">@T["What can be booked"]</a></li>
+    }
+</ul>
+
+@if (Model.Tab == "day" && Model.Day is not null)
+{
+    var (first, last) = Model.Hours;
+    var minutes = (last - first) * 60.0;
+    string Left(TimeOnly t) => ((t.Hour * 60 + t.Minute - first * 60) / minutes * 100).ToString("0.##", CultureInfo.InvariantCulture);
+    string Width(TimeOnly a, TimeOnly b) => ((b - a).TotalMinutes / minutes * 100).ToString("0.##", CultureInfo.InvariantCulture);
+
+    <div class="card border-0 shadow-sm mb-3">
+        <form method="get" asp-action="RoomBookings" class="card-body row g-2 align-items-end" data-room-filter>
+            <div class="col-6 col-md-auto">
+                <label class="form-label small mb-1" for="rb-date">@T["Day"]</label>
+                <input id="rb-date" type="date" name="date" value="@Iso(Model.Date)" class="form-control form-control-sm" required />
+            </div>
+            <div class="col-6 col-md-auto">
+                <label class="form-label small mb-1" for="rb-kind">@T["Show"]</label>
+                <select id="rb-kind" name="kind" class="form-select form-select-sm"><option value="Room" selected="@(Model.Kind == "Room")">@T["Rooms"]</option><option value="Equipment" selected="@(Model.Kind == "Equipment")">@T["Equipment"]</option></select>
+            </div>
+            @if (Model.Campuses.Count > 1)
+            {
+                <div class="col-12 col-md-auto">
+                    <label class="form-label small mb-1" for="rb-campus">@T["Campus"]</label>
+                    <select id="rb-campus" name="campusId" class="form-select form-select-sm"><option value="">@T["All"]</option>@foreach (var c in Model.Campuses) { <option value="@c.Id" selected="@(c.Id == Model.CampusId)">@c.Name</option> }</select>
+                </div>
+            }
+            <div class="col-6 col-md-auto">
+                <label class="form-label small mb-1" for="rb-from">@T["From"]</label>
+                <input id="rb-from" type="time" name="from" value="@(Model.From is { } a ? At(a) : "")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-6 col-md-auto">
+                <label class="form-label small mb-1" for="rb-to">@T["To"]</label>
+                <input id="rb-to" type="time" name="to" value="@(Model.To is { } b ? At(b) : "")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto form-check ms-2 mb-1">
+                <input type="checkbox" class="form-check-input" id="rb-free" name="free" value="true" checked="@Model.OnlyFree" />
+                <label class="form-check-label small" for="rb-free">@T["Only what is free then"]</label>
+            </div>
+            <div class="col-auto"><button class="btn btn-sm btn-primary">@T["Show"]</button></div>
+            <div class="col-auto ms-md-auto">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="RoomBookings" asp-route-date="@Iso(Model.Date.AddDays(-1))" asp-route-kind="@Model.Kind" asp-route-campusId="@Model.CampusId" aria-label="@T["Previous day"]">&lsaquo;</a>
+                <span class="px-2 fw-semibold">@Day(Model.Date)</span>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="RoomBookings" asp-route-date="@Iso(Model.Date.AddDays(1))" asp-route-kind="@Model.Kind" asp-route-campusId="@Model.CampusId" aria-label="@T["Next day"]">&rsaquo;</a>
+            </div>
+        </form>
+    </div>
+
+    if (Model.Shown.Count == 0)
+    {
+        <div class="border rounded p-3 bg-light" role="status" data-no-rooms>
+            @if (Model.OnlyFree) { <text>@T["Nothing is free for the whole of that time."]</text> }
+            else if (Model.IsAdmin) { <text>@T["Nothing can be booked yet."] <a asp-action="RoomBookings" asp-route-tab="manage">@T["Choose what can be booked"]</a></text> }
+            else { <text>@T["Nothing can be booked yet. An admin chooses the rooms and equipment."]</text> }
+        </div>
+    }
+    else
+    {
+        <p class="small text-muted mb-2">
+            <span class="room-key room-lesson"></span> @T["Lesson"]
+            <span class="room-key room-booking ms-2"></span> @T["Booked"]
+            <span class="room-key room-waiting ms-2"></span> @T["Waiting for approval"]
+            <span class="room-key room-mine ms-2"></span> @T["Yours"]
+        </p>
+        <div class="room-day" dir="ltr" data-room-day>
+            <div class="room-row room-hours" aria-hidden="true">
+                <div></div>
+                <div class="room-line">@for (var h = first; h < last; h++) { <span style="left: @(((h - first) * 60 / minutes * 100).ToString("0.##", CultureInfo.InvariantCulture))%">@(h.ToString("00") + ":00")</span> }</div>
+            </div>
+            @foreach (var r in Model.Shown)
+            {
+                <div class="room-row" data-room="@r.Resource.Name">
+                    <div class="room-name" dir="auto">
+                        <button type="button" class="btn btn-link p-0 text-start fw-semibold" data-book="@r.Resource.Id" data-name="@r.Resource.Name" data-quantity="@r.Resource.Quantity" data-approval="@(r.Resource.NeedsApproval && !r.Resource.CanManage ? "true" : "false")" aria-label="@T["Book it"]: @r.Resource.Name">@r.Resource.Name</button>
+                        <span class="d-block small text-muted">
+                            @if (Model.Kind == "Equipment") { <text>@T.Format("{0} in all", r.Resource.Quantity)</text> } else if (r.Resource.Seats is { } seats) { <text>@T.Format("{0} seats", seats)</text> }
+                            @if (Model.Campuses.Count > 1 && Model.CampusId is null && r.Resource.Campus is not null) { <text> · @r.Resource.Campus</text> }
+                            @if (r.Resource.Details is not null) { <text> · @r.Resource.Details</text> }
+                        </span>
+                    </div>
+                    <div class="room-line" data-line data-first="@first" data-last="@last">
+                        @for (var h = first; h < last; h++) { <i style="left: @(((h - first) * 60 / minutes * 100).ToString("0.##", CultureInfo.InvariantCulture))%"></i> }
+                        @foreach (var u in r.Uses)
+                        {
+                            var what = u.Kind == "Lesson" ? T.Text("Lesson") : u.Waiting ? T.Text("Waiting for approval") : T.Text("Booked");
+                            var title = $"{At(u.Start)}–{At(u.End)} {u.Title}{(u.Who is null ? "" : " · " + u.Who)}{(Model.Kind == "Equipment" ? $" · {u.Quantity}" : "")} ({what})";
+                            <span class="room-use @(u.Kind == "Lesson" ? "room-lesson" : u.Mine ? "room-mine" : u.Waiting ? "room-waiting" : "room-booking") @(u.Waiting ? "room-striped" : "")" style="left: @Left(u.Start)%; width: @Width(u.Start, u.End)%" title="@title" data-use="@u.Kind">
+                                <span aria-hidden="true">@if (Model.Kind == "Equipment") { <b>@u.Quantity× </b> }@u.Title</span><span class="visually-hidden">@title</span>
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+        <p class="small text-muted mt-2">@T["Choose a room's name, or a free time in its row, to book it. Times are the school's, as in the timetable."]</p>
+
+        <div class="modal fade" id="book-room" tabindex="-1" aria-labelledby="book-room-title" aria-hidden="true">
+            <div class="modal-dialog">
+                <form method="post" asp-action="BookRoom" class="modal-content" data-book-form>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="resourceId" /><input type="hidden" name="kind" value="@Model.Kind" /><input type="hidden" name="campusId" value="@Model.CampusId" />
+                    <div class="modal-header">
+                        <h3 class="modal-title h5" id="book-room-title">@T["Book it"]: <span data-book-name></span></h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@T["Close"]"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-12"><label class="form-label" for="bk-purpose">@T["What it is for"]</label><input id="bk-purpose" name="purpose" class="form-control" maxlength="200" required /></div>
+                        <div class="col-12 col-sm-5"><label class="form-label" for="bk-date">@T["Day"]</label><input id="bk-date" type="date" name="date" class="form-control" required value="@Iso(Model.Date)" /></div>
+                        <div class="col-6 col-sm"><label class="form-label" for="bk-start">@T["From"]</label><input id="bk-start" type="time" name="start" class="form-control" required value="@(minTime ?? "")" /></div>
+                        <div class="col-6 col-sm"><label class="form-label" for="bk-end">@T["To"]</label><input id="bk-end" type="time" name="end" class="form-control" required value="@(Model.To is { } e0 ? At(e0) : "")" /></div>
+                        @if (Model.Kind == "Equipment")
+                        {
+                            <div class="col-12"><label class="form-label" for="bk-quantity">@T["How many"]</label><input id="bk-quantity" type="number" name="quantity" class="form-control" min="1" value="1" required /></div>
+                        }
+                        <div class="col-12">
+                            <label class="form-label" for="bk-repeat">@T["Every week until (optional)"]</label>
+                            <input id="bk-repeat" type="date" name="repeatUntil" class="form-control" />
+                            <div class="form-check mt-1"><input type="checkbox" class="form-check-input" id="bk-skip" name="skipTaken" value="true" checked /><label class="form-check-label small" for="bk-skip">@T["Leave out the weeks in which it is taken"]</label></div>
+                        </div>
+                        <p class="col-12 small text-muted mb-0" data-book-approval hidden>@T["An admin approves this booking; the time is held for you until then."]</p>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@T["Cancel"]</button><button class="btn btn-primary">@T["Book it"]</button></div>
+                </form>
+            </div>
+        </div>
+    }
+}
+else if (Model.Tab is "mine" or "waiting")
+{
+    var list = Model.Tab == "mine" ? Model.Mine : Model.Waiting;
+    if (list.Count == 0)
+    {
+        <div class="border rounded p-3 bg-light" role="status">@(Model.Tab == "mine" ? T["You have no bookings from today on."] : T["No booking is waiting for you."])</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th scope="col">@T["What"]</th><th scope="col" class="text-nowrap">@T["When"]</th><th scope="col">@T["For"]</th><th scope="col">@(Model.Tab == "mine" ? T["Status"] : T["By"])</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var b in list)
+                    {
+                        <tr data-booking="@b.Id">
+                            <th scope="row" class="fw-semibold text-nowrap">@b.Resource @if (b.Kind == "Equipment") { <span class="text-muted fw-normal">× @b.Quantity</span> }</th>
+                            <td class="text-nowrap">@Day(b.Date)<span class="d-block small" dir="ltr">@At(b.Start)–@At(b.End)</span></td>
+                            <td>@b.Purpose @if (b.Repeats) { <span class="badge text-bg-light border">@T["Every week"]</span> }</td>
+                            <td>@if (Model.Tab == "mine") { <span class="badge @StatusClass(b.Status)">@Status(b.Status)</span> if (b.DecisionNote is not null) { <span class="small text-muted d-block">@b.DecisionNote</span> } } else { @b.By }</td>
+                            <td class="text-end">
+                                @if (Model.Tab == "waiting")
+                                {
+                                    <form method="post" asp-action="DecideRoomBooking" class="d-flex flex-wrap gap-1 justify-content-end">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@b.Id" />
+                                        <input name="note" maxlength="500" class="form-control form-control-sm" style="max-width: 14rem" placeholder="@T["Note (optional)"]" aria-label="@T["Note (optional)"]: @b.Resource" />
+                                        <button name="approve" value="true" class="btn btn-sm btn-success">@(b.Repeats ? T["Approve all weeks"] : T["Approve"])</button>
+                                        <button name="approve" value="false" class="btn btn-sm btn-outline-danger">@T["Decline"]</button>
+                                    </form>
+                                }
+                                else if (b.CanCancel)
+                                {
+                                    <form method="post" asp-action="CancelRoomBooking" class="d-flex flex-wrap gap-1 justify-content-end" data-confirm="@T["Cancel this booking?"]">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@b.Id" /><input type="hidden" name="tab" value="mine" />
+                                        <button class="btn btn-sm btn-outline-danger" aria-label="@T["Cancel"]: @b.Resource">@T["Cancel"]</button>
+                                        @if (b.Repeats) { <button name="following" value="true" class="btn btn-sm btn-outline-danger">@T["Cancel this and later weeks"]</button> }
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else if (Model.Tab == "manage" && Model.Manage is { } m)
+{
+    @if (m.OtherRooms.Count > 0)
+    {
+        <form method="post" asp-action="AddTimetableRooms" class="card border-0 shadow-sm mb-3" data-add-rooms>
+            <div class="card-body">
+                @Html.AntiForgeryToken()
+                <h3 class="h5">@T["Rooms of the timetable"]</h3>
+                <p>@T.Format("{0} rooms of the timetable cannot be booked yet.", m.OtherRooms.Count) @T["Add them all at once; switch off later what should not be booked."]</p>
+                <div class="d-flex flex-wrap align-items-end gap-3">
+                    <div>
+                        <label class="form-label small mb-1" for="ar-campus">@T["Campus"]</label>
+                        <select id="ar-campus" name="campusId" class="form-select form-select-sm">@if (m.Campuses.Count != 1) { <option value="">@T["All"]</option> }@foreach (var c in m.Campuses) { <option value="@c.Id">@c.Name</option> }</select>
+                    </div>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" id="ar-approval" name="needsApproval" value="true" /><label class="form-check-label" for="ar-approval">@T["An admin approves each booking"]</label></div>
+                    <button class="btn btn-primary btn-sm">@T["Add these rooms"]</button>
+                </div>
+            </div>
+        </form>
+    }
+    <form method="post" asp-action="SaveResource" class="card border-0 shadow-sm mb-3" data-add-resource>
+        <div class="card-body">
+            @Html.AntiForgeryToken()
+            <h3 class="h5">@T["Add equipment or another place"]</h3>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-2"><label class="form-label small mb-1" for="nr-kind">@T["Kind"]</label><select id="nr-kind" name="kind" class="form-select form-select-sm"><option value="Equipment">@T["Equipment"]</option><option value="Room">@T["Room or place"]</option></select></div>
+                <div class="col-md-3"><label class="form-label small mb-1" for="nr-name">@T["Name"]</label><input id="nr-name" name="name" class="form-control form-control-sm" maxlength="120" required placeholder="@T["e.g. Laptops, Sports hall"]" /></div>
+                <div class="col-md-1"><label class="form-label small mb-1" for="nr-quantity">@T["How many"]</label><input id="nr-quantity" name="quantity" type="number" min="1" max="10000" value="1" class="form-control form-control-sm" /></div>
+                <div class="col-md-3"><label class="form-label small mb-1" for="nr-details">@T["Details (optional)"]</label><input id="nr-details" name="details" class="form-control form-control-sm" maxlength="500" /></div>
+                <div class="col-md-3"><label class="form-label small mb-1" for="nr-campus">@T["Campus"]</label><select id="nr-campus" name="campusId" class="form-select form-select-sm">@if (m.WholeSchool) { <option value="">@T["Whole school"]</option> }@foreach (var c in m.Campuses) { <option value="@c.Id">@c.Name</option> }</select></div>
+                <div class="col-auto form-check ms-2"><input type="checkbox" class="form-check-input" id="nr-approval" name="needsApproval" value="true" /><label class="form-check-label" for="nr-approval">@T["An admin approves each booking"]</label></div>
+                <div class="col-auto"><button class="btn btn-sm btn-primary">@T["Add"]</button></div>
+            </div>
+        </div>
+    </form>
+    @if (m.Resources.Count > 0)
+    {
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <h3 class="h5">@T["What can be booked"]</h3>
+            <div class="list-group list-group-flush">
+                @foreach (var r in m.Resources)
+                {
+                    <details class="list-group-item px-0" data-resource="@r.Name">
+                        <summary>
+                            <span class="fw-semibold">@r.Name</span>
+                            <span class="small text-muted">@(r.Kind == "Room" ? T["Room"] : T["Equipment"]) @if (r.Kind == "Equipment") { <text> · @r.Quantity</text> } @if (r.Campus is not null) { <text> · @r.Campus</text> }</span>
+                            @if (r.NeedsApproval) { <span class="badge text-bg-light border">@T["With approval"]</span> }
+                            @if (!r.IsActive) { <span class="badge text-bg-secondary">@T["Off"]</span> }
+                        </summary>
+                        <form method="post" asp-action="SaveResource" class="row g-2 align-items-end mt-1">
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="kind" value="@r.Kind" />
+                            <div class="col-md-3"><label class="form-label small mb-1" for="n-@r.Id">@T["Name"]</label><input id="n-@r.Id" name="name" value="@r.Name" class="form-control form-control-sm" maxlength="120" required /></div>
+                            @if (r.Kind == "Equipment") { <div class="col-md-2"><label class="form-label small mb-1" for="q-@r.Id">@T["How many"]</label><input id="q-@r.Id" name="quantity" type="number" min="1" max="10000" value="@r.Quantity" class="form-control form-control-sm" /></div> }
+                            <div class="col-md-3"><label class="form-label small mb-1" for="d-@r.Id">@T["Details (optional)"]</label><input id="d-@r.Id" name="details" value="@r.Details" class="form-control form-control-sm" maxlength="500" /></div>
+                            <div class="col-auto form-check ms-2"><input type="checkbox" class="form-check-input" id="a-@r.Id" name="needsApproval" value="true" checked="@r.NeedsApproval" /><label class="form-check-label small" for="a-@r.Id">@T["An admin approves each booking"]</label></div>
+                            <div class="col-auto form-check ms-2"><input type="checkbox" class="form-check-input" id="o-@r.Id" name="isActive" value="true" checked="@r.IsActive" /><label class="form-check-label small" for="o-@r.Id">@T["Can be booked"]</label></div>
+                            <div class="col-auto"><button class="btn btn-sm btn-outline-primary">@T["Save"]</button></div>
+                        </form>
+                    </details>
+                }
+            </div>
+        </div></div>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-life.js" asp-append-version="true" defer></script>
+}

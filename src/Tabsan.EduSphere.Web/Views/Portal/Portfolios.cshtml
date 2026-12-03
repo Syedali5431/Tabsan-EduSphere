@@ -1,0 +1,87 @@
+@model Tabsan.EduSphere.Web.Models.Portal.PortfoliosPageModel
+@using Tabsan.EduSphere.Domain.Achievements
+@{
+    ViewData["Title"] = T.Text("Portfolios");
+    ViewData["ActivePage"] = "portfolio";
+
+    string VisibilityLabel(string v) => v switch
+    {
+        "School" => T.Text("Shared with the school's staff"),
+        "Link" => T.Text("Shared by link"),
+        _ => T.Text("Only you")
+    };
+}
+
+<div class="mb-3">
+    <h2 class="h3 mb-1">@(Model.IsStaff ? T.Text("Students' portfolios") : T.Text("My portfolios"))</h2>
+    <p class="text-muted mb-0">@(Model.IsStaff
+        ? T.Text("Portfolios that students shared with the school's staff.")
+        : T.Text("Collect your best work, what you learned and your badges. Keep a portfolio to yourself, share it with your teachers, or share it by link."))</p>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (Model.IsStaff)
+{
+    <form method="get" asp-action="Portfolios" class="d-flex gap-2 mb-3">
+        <label class="visually-hidden" for="portfolio-search">@T["Search"]</label>
+        <input class="form-control" id="portfolio-search" name="search" value="@Model.Search" placeholder="@T["Find by student or title"]" style="max-width: 24rem;" />
+        <button class="btn btn-outline-secondary">@T["Find"]</button>
+    </form>
+    @if (Model.Shared.Count == 0)
+    {
+        <p class="text-muted">@T["No portfolios have been shared yet."]</p>
+    }
+    else
+    {
+        <ul class="list-group mb-3" data-shared-portfolios>
+            @foreach (var p in Model.Shared)
+            {
+                <li class="list-group-item d-flex flex-wrap align-items-center gap-2" data-portfolio="@p.Id">
+                    <div class="me-auto"><a asp-action="Portfolio" asp-route-id="@p.Id"><strong>@p.Title</strong></a> <span class="text-muted">· @p.Owner</span>
+                        <div class="small text-muted">@T.Format("{0} item(s)", p.Entries) · @p.UpdatedAt.ToString("dd MMM yyyy")</div></div>
+                </li>
+            }
+        </ul>
+    }
+}
+else
+{
+    @if (Model.Mine.Count > 0)
+    {
+        <ul class="list-group mb-3" data-my-portfolios>
+            @foreach (var p in Model.Mine)
+            {
+                <li class="list-group-item d-flex flex-wrap align-items-center gap-2" data-portfolio="@p.Id">
+                    <div class="me-auto"><a asp-action="Portfolio" asp-route-id="@p.Id"><strong>@p.Title</strong></a>
+                        <div class="small text-muted">@VisibilityLabel(p.Visibility) · @T.Format("{0} item(s)", p.Entries)</div></div>
+                </li>
+            }
+        </ul>
+    }
+    <section class="card border-0 shadow-sm" aria-labelledby="new-portfolio-title">
+        <div class="card-body">
+            <h3 class="h5" id="new-portfolio-title">@T["New portfolio"]</h3>
+            <form method="post" asp-action="CreatePortfolio" class="row g-2">
+                @Html.AntiForgeryToken()
+                <div class="col-md-6">
+                    <label class="form-label" for="portfolio-title">@T["Title"]</label>
+                    <input class="form-control" id="portfolio-title" name="title" required maxlength="@Portfolio.MaxTitleLength" placeholder="@T["e.g. My Year 9 science"]" />
+                </div>
+                <div class="col-12"><button class="btn btn-primary">@T["Make the portfolio"]</button></div>
+            </form>
+        </div>
+    </section>
+}

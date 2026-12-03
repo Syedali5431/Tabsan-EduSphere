@@ -1,0 +1,159 @@
+@model Tabsan.EduSphere.Web.Models.Portal.SportsPageModel
+@using Tabsan.EduSphere.Application.Sports
+@{
+    ViewData["Title"] = T.Text("Sports");
+    ViewData["ActivePage"] = "sports";
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime d) => Html.Raw($"<time datetime=\"{DateTime.SpecifyKind(d, DateTimeKind.Utc):o}\" data-local-time=\"short\">{d:dd MMM yyyy HH:mm} UTC</time>");
+    string Outcome(string? o) => o switch { "Won" => T.Text("Won"), "Lost" => T.Text("Lost"), "Drawn" => T.Text("Drawn"), _ => "" };
+    string OutcomeClass(string? o) => o switch { "Won" => "text-bg-success", "Lost" => "text-bg-danger", _ => "text-bg-secondary" };
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-sports-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected || Model.Overview is not { } o)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<h2 class="h3 mb-1">@T["Sports"]</h2>
+<p class="text-muted">@T["The school's teams and activities, with their matches and results."]</p>
+
+@foreach (var r in Model.MyRounds)
+{
+    <section class="card border-0 shadow-sm mb-3 border-start border-4 border-primary" data-my-sport="@r.RoundId">
+        <div class="card-body">
+            <h3 class="h5">@r.Name</h3>
+            @if (r.Details is not null) { <p class="mb-2">@r.Details</p> }
+            @if (r.Published)
+            {
+                if (r.Given is not null) { <p class="fs-5 mb-0" data-my-sport-given>@T["Your sport:"] <strong>@r.Given</strong> @if (r.TeamId is { } team) { <a class="small" asp-action="SportsTeam" asp-route-id="@team">@T["Open the team"]</a> }</p> }
+                else { <p class="text-muted mb-0">@T["You have no sport yet. Ask the school."]</p> }
+            }
+            else if (!r.TakesChoices)
+            {
+                <p class="text-muted mb-0">@T["Choosing has closed. You will see your sport here when the school publishes it."]</p>
+            }
+            else
+            {
+                <p>@T.Format("Choose up to {0}, best first, until", r.ChoicesEach) <strong>@When(r.ClosesAt)</strong>.</p>
+                <form method="post" asp-action="ChooseSports" class="row g-2 align-items-end" data-choose-sports>
+                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.RoundId" />
+                    @for (var i = 0; i < r.ChoicesEach; i++)
+                    {
+                        var chosen = r.Chosen.ElementAtOrDefault(i);
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label small mb-1" for="sp-@r.RoundId-@i">@T.Format("Choice {0}", i + 1)</label>
+                            <select id="sp-@r.RoundId-@i" name="optionIds" class="form-select" required="@(i == 0)">
+                                <option value="">@(i == 0 ? T["Choose…"] : T["None"])</option>
+                                @foreach (var x in r.Options) { <option value="@x.Id" selected="@(x.Id == chosen)">@x.Name</option> }
+                            </select>
+                        </div>
+                    }
+                    <div class="col-auto"><button class="btn btn-primary">@T["Save my choices"]</button></div>
+                </form>
+                <details class="mt-2"><summary class="small">@T["About the sports"]</summary><ul class="small mb-0">@foreach (var x in r.Options) { <li><strong>@x.Name</strong>@if (x.Details is not null) { <text>: @x.Details</text> } @if (x.Places is { } p) { <span class="text-muted">(@T.Format("{0} places", p))</span> }</li> }</ul></details>
+            }
+        </div>
+    </section>
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <section class="card border-0 shadow-sm h-100" aria-labelledby="upcoming-title"><div class="card-body">
+            <h3 class="h5" id="upcoming-title">@T["Coming up"]</h3>
+            @if (o.Upcoming.Count == 0) { <p class="text-muted mb-0">@T["Nothing in the next two months."]</p> }
+            <ul class="list-group list-group-flush">
+                @foreach (var f in o.Upcoming.Take(12))
+                {
+                    <li class="list-group-item px-0" data-fixture>
+                        <a asp-action="SportsTeam" asp-route-id="@f.TeamId" asp-fragment="fixture-@f.Id" class="text-decoration-none">
+                            <span class="fw-semibold">@if (f.Kind == "Match") { <text>@f.Team <span class="text-muted fw-normal">@T["v"]</span> @f.Title</text> } else { <text>@f.Team: @(f.Title ?? T.Text("Training"))</text> }</span>
+                        </a>
+                        @if (f.MyAnswers.Any(a => a.Coming is null) && f.AsksWhoIsComing) { <span class="badge text-bg-warning">@T["Are you coming?"]</span> }
+                        <span class="small text-muted d-block">@When(f.StartsAt)@if (f.Kind == "Match") { <text> · @(f.IsHome ? T["Home"] : T["Away"])</text> }@if (f.Place is not null) { <text> · @f.Place</text> }</span>
+                    </li>
+                }
+            </ul>
+        </div></section>
+    </div>
+    <div class="col-lg-6">
+        <section class="card border-0 shadow-sm h-100" aria-labelledby="results-title"><div class="card-body">
+            <h3 class="h5" id="results-title">@T["Results"]</h3>
+            @if (o.Results.Count == 0) { <p class="text-muted mb-0">@T["No results yet."]</p> }
+            <ul class="list-group list-group-flush">
+                @foreach (var f in o.Results.Take(12))
+                {
+                    <li class="list-group-item px-0" data-result>
+                        <a asp-action="SportsTeam" asp-route-id="@f.TeamId" asp-fragment="fixture-@f.Id" class="text-decoration-none fw-semibold">@f.Team @if (f.Kind == "Match") { <text><span class="text-muted fw-normal">@T["v"]</span> @f.Title</text> }</a>
+                        @if (f.Outcome is not null) { <span class="badge @OutcomeClass(f.Outcome)">@Outcome(f.Outcome) <span dir="ltr">@f.OurScore–@f.TheirScore</span></span> }
+                        <span class="small text-muted d-block">@When(f.StartsAt)</span>
+                    </li>
+                }
+            </ul>
+        </div></section>
+    </div>
+</div>
+
+<section aria-labelledby="teams-title">
+    <h3 class="h5" id="teams-title">@T["Teams"]</h3>
+    @if (o.Teams.Count == 0) { <p class="text-muted">@T["There are no teams yet."]</p> }
+    <div class="row g-3 mb-3">
+        @foreach (var t in o.Teams)
+        {
+            <div class="col-sm-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100 @(t.IsActive ? "" : "opacity-75")" data-team="@t.Name"><div class="card-body">
+                    <h4 class="h6 mb-1"><a asp-action="SportsTeam" asp-route-id="@t.Id">@t.Name</a> @if (t.Mine) { <span class="badge text-bg-primary">@T["Your team"]</span> } @if (!t.IsActive) { <span class="badge text-bg-secondary">@T["Closed"]</span> }</h4>
+                    <div class="small text-muted">@t.Sport@if (t.Season is not null) { <text> · @t.Season</text> }@if (t.Campus is not null) { <text> · @t.Campus</text> }</div>
+                    <div class="small">@(t.Coach is null ? T.Text("No coach yet") : T.Text("Coach") + ": " + t.Coach) · @T.Format("{0} students", t.Members)</div>
+                    @if (t.Won + t.Drawn + t.Lost > 0) { <div class="small mt-1">@T["Won"] <strong>@t.Won</strong> · @T["Drawn"] <strong>@t.Drawn</strong> · @T["Lost"] <strong>@t.Lost</strong></div> }
+                </div></div>
+            </div>
+        }
+    </div>
+</section>
+
+@if (Model.IsAdmin)
+{
+    <section class="card border-0 shadow-sm mb-3" aria-labelledby="choices-title"><div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div><h3 class="h5 mb-0" id="choices-title">@T["Choice of sports"]</h3><span class="small text-muted">@T["Students choose a sport for the season; you give out the places and make the teams."]</span></div>
+            <a class="btn btn-sm btn-primary" asp-action="SportChoice">@T["New choice"]</a>
+        </div>
+        <ul class="list-group list-group-flush">
+            @foreach (var r in Model.Rounds)
+            {
+                <li class="list-group-item px-0" data-round="@r.Name">
+                    <a class="fw-semibold" asp-action="SportChoice" asp-route-id="@r.Id">@r.Name</a>
+                    <span class="badge @(r.Status == "Published" ? "text-bg-success" : r.TakesChoices ? "text-bg-info" : "text-bg-secondary")">@(r.Status == "Published" ? T["Published"] : r.TakesChoices ? T["Open"] : r.Status == "Draft" ? T["Draft"] : T["Closed"])</span>
+                    <span class="small text-muted d-block">@T.Format("Years {0}–{1}", r.LevelFrom, r.LevelTo)@if (r.Campus is not null) { <text> · @r.Campus</text> } · @T.Format("{0} of {1} students chose", r.Chose, r.Students)</span>
+                </li>
+            }
+        </ul>
+    </div></section>
+
+    <form method="post" asp-action="SaveTeam" class="card border-0 shadow-sm" data-new-team>
+        <div class="card-body">
+            @Html.AntiForgeryToken()
+            <h3 class="h5">@T["New team"]</h3>
+            <div class="row g-2">
+                <div class="col-md-4"><label class="form-label" for="nt-name">@T["Name"]</label><input id="nt-name" name="name" class="form-control" maxlength="100" required placeholder="@T["e.g. Under 15 Cricket"]" /></div>
+                <div class="col-md-4"><label class="form-label" for="nt-sport">@T["Sport or activity"]</label><input id="nt-sport" name="sport" class="form-control" maxlength="60" required /></div>
+                <div class="col-md-4"><label class="form-label" for="nt-season">@T["Season (optional)"]</label><input id="nt-season" name="season" class="form-control" maxlength="60" /></div>
+                <div class="col-md-4"><label class="form-label" for="nt-campus">@T["Campus"]</label><select id="nt-campus" name="campusId" class="form-select">@if (o.WholeSchool) { <option value="">@T["Whole school"]</option> }@foreach (var c in o.Campuses) { <option value="@c.Id">@c.Name</option> }</select></div>
+                <div class="col-md-4"><label class="form-label" for="nt-coach">@T["Coach"]</label><select id="nt-coach" name="coachUserId" class="form-select"><option value="">@T["Nobody yet"]</option>@foreach (var c in o.Coaches) { <option value="@c.UserId">@c.Name</option> }</select></div>
+                <div class="col-md-4"><label class="form-label" for="nt-assistant">@T["Second coach (optional)"]</label><select id="nt-assistant" name="assistantUserId" class="form-select"><option value="">@T["Nobody"]</option>@foreach (var c in o.Coaches) { <option value="@c.UserId">@c.Name</option> }</select></div>
+            </div>
+            <button class="btn btn-primary mt-3">@T["Make the team"]</button>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

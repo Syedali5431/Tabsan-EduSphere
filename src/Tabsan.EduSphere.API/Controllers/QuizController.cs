@@ -728,7 +728,12 @@ public sealed class QuizController : ControllerBase
                 return (null, null, Forbid());
 
             if (effectiveCampusId.HasValue && offeringScope.CampusId != effectiveCampusId.Value)
-                return (null, null, Forbid());
+            {
+                // A campus the caller asked for must match; their own campus gives way to an admin running the course's department.
+                if (requestedCampusId.HasValue || !await _accessScope.CoversOfferingAsync(requestedCourseOfferingId.Value, offeringScope.CampusId, ct))
+                    return (null, null, Forbid());
+                effectiveCampusId = offeringScope.CampusId;
+            }
 
             effectiveTenantId ??= offeringScope.TenantId;
             effectiveCampusId ??= offeringScope.CampusId;
@@ -744,7 +749,7 @@ public sealed class QuizController : ControllerBase
                     _db.CourseOfferings.AsNoTracking(),
                     q => q.CourseOfferingId,
                     o => o.Id,
-                    (_, o) => new { o.TenantId, o.CampusId })
+                    (_, o) => new { o.Id, o.TenantId, o.CampusId })
                 .FirstOrDefaultAsync(ct);
 
             if (quizScope is null)
@@ -754,7 +759,11 @@ public sealed class QuizController : ControllerBase
                 return (null, null, Forbid());
 
             if (effectiveCampusId.HasValue && quizScope.CampusId != effectiveCampusId.Value)
-                return (null, null, Forbid());
+            {
+                if (requestedCampusId.HasValue || !await _accessScope.CoversOfferingAsync(quizScope.Id, quizScope.CampusId, ct))
+                    return (null, null, Forbid());
+                effectiveCampusId = quizScope.CampusId;
+            }
 
             effectiveTenantId ??= quizScope.TenantId;
             effectiveCampusId ??= quizScope.CampusId;

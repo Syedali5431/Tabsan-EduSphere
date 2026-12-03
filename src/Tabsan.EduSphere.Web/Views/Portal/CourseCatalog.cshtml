@@ -1,0 +1,95 @@
+@model Tabsan.EduSphere.Web.Models.Portal.CourseCatalogPageModel
+@{
+    ViewData["Title"] = T.Text("Course Catalogue");
+    ViewData["ActivePage"] = "course_catalog";
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@T["Course Catalogue"]</h2>
+        <p class="text-muted mb-0">@T["Courses open for enrolment. Join one here, or type the join code your teacher gave you."]</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-catalog-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <form asp-action="JoinCourse" method="post" class="card border-0 shadow-sm h-100" data-join-form>
+            @Html.AntiForgeryToken()
+            <div class="card-body">
+                <label class="form-label fw-semibold" for="join-code">@T["Join with a code"]</label>
+                <div class="input-group">
+                    <input id="join-code" name="code" class="form-control text-uppercase" maxlength="14" autocomplete="off" required placeholder="ABC2345" />
+                    <button class="btn btn-primary">@T["Join"]</button>
+                </div>
+                <div class="form-text">@T["Your teacher shares the code in class or in an announcement."]</div>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-7">
+        <form asp-action="CourseCatalog" method="get" class="card border-0 shadow-sm h-100" role="search">
+            <div class="card-body">
+                <label class="form-label fw-semibold" for="catalog-search">@T["Find a course"]</label>
+                <div class="input-group">
+                    <input id="catalog-search" name="search" class="form-control" maxlength="100" value="@Model.Search" placeholder="@T["Course code, title or department"]" />
+                    <button class="btn btn-outline-primary">@T["Search"]</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Courses.Count == 0)
+{
+    <p class="text-muted" data-catalog-empty>@(string.IsNullOrWhiteSpace(Model.Search) ? T.Text("No courses are open for enrolment right now.") : T.Text("No open course matches your search."))</p>
+}
+else
+{
+    <div class="row g-3" data-catalog>
+        @foreach (var c in Model.Courses)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100" data-catalog-course="@c.OfferingId">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-start gap-2 mb-1">
+                            <h3 class="h6 mb-0 me-auto"><code>@c.CourseCode</code> @c.CourseTitle</h3>
+                            @if (c.MyStatus == "Active") { <span class="badge text-bg-success" data-enrolled>@T["Enrolled"]</span> }
+                            else if (c.MyStatus == "Waitlisted") { <span class="badge text-bg-warning" data-waitlisted>@T["Waiting list"]</span> }
+                        </div>
+                        <div class="small text-muted mb-2">
+                            @c.Department · @c.Term (@c.TermStart.ToString("d") – @c.TermEnd.ToString("d"))
+                        </div>
+                        <ul class="list-unstyled small mb-3">
+                            <li>@T["Teacher"]: @(c.Teacher ?? "—")</li>
+                            <li>@T.Format("{0} credit hours", c.CreditHours)</li>
+                            <li data-seats>@(c.SeatsLeft > 0 ? T.Format("{0} of {1} places left", c.SeatsLeft, c.Places) : T.Format("Full — joining puts you on the waiting list", c.Places))</li>
+                            @if (c.Prerequisites.Count > 0) { <li>@T["Needs"]: @string.Join(", ", c.Prerequisites)</li> }
+                        </ul>
+                        @if (c.MyStatus is null)
+                        {
+                            <form asp-action="CatalogEnroll" method="post" class="mt-auto">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="courseOfferingId" value="@c.OfferingId" />
+                                <input type="hidden" name="search" value="@Model.Search" />
+                                <button class="btn btn-sm btn-primary">@(c.SeatsLeft > 0 ? T.Text("Enrol") : T.Text("Join the waiting list"))</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

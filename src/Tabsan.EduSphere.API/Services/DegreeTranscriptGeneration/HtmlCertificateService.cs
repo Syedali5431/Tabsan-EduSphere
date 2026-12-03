@@ -37,9 +37,10 @@ public sealed class HtmlCertificateService
         html = html.Replace("{{FinalPercentage}}", data.FinalPercentage + "%");
         html = html.Replace("{{ClassesCompleted}}", data.ClassesCompleted.ToString());
         html = html.Replace("{{SubjectsPassed}}", data.SubjectsPassed.ToString());
-        html = html.Replace("{{AttendancePercent}}", data.AttendancePercent + "%");
-        html = html.Replace("{{Strengths}}", data.Strengths);
-        html = html.Replace("{{Remarks}}", data.Remarks);
+        html = html.Replace("{{AttendancePercent}}", data.AttendancePercent is null ? "—" : data.AttendancePercent + "%");
+        html = html.Replace("{{REMARKS}}", string.IsNullOrWhiteSpace(data.Remarks) ? ""
+            : $"<div class=\"section-title\">📝 Remarks</div><div style=\"padding:20px 40px;font-size:13px;line-height:1.8\">{Encode(data.Remarks).Replace("\n", "<br>")}</div>");
+        html = html.Replace("{{SUBJECT_HEADS}}", string.Concat(Subjects(data.ClassRows).Select(s => $"<th>{Encode(s)}</th>")));
         html = html.Replace("{{ACADEMIC_TABLE}}", BuildClasswiseTable(data.ClassRows));
         return html;
     }
@@ -87,20 +88,27 @@ public sealed class HtmlCertificateService
             .Replace("{{SerialNumber}}", data.SerialNumber);
     }
 
+    private static string Encode(string text) => System.Net.WebUtility.HtmlEncode(text);
+
+    /// <summary>The subjects of the student's classes, those of most classes first (as many as fit on the page).</summary>
+    private static List<string> Subjects(List<ClasswiseRow> rows)
+        => rows.SelectMany(r => r.Subjects.Keys).GroupBy(s => s, StringComparer.OrdinalIgnoreCase).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+            .Take(8).Select(g => g.Key).OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
+
     private static string BuildClasswiseTable(List<ClasswiseRow> rows)
     {
         var sb = new StringBuilder();
+        var subjects = Subjects(rows);
         foreach (var row in rows)
         {
             var gradeClass = row.Average >= 90 ? "grade-APlus" : row.Average >= 85 ? "grade-A" : row.Average >= 80 ? "grade-AMinus"
                 : row.Average >= 75 ? "grade-BPlus" : row.Average >= 70 ? "grade-B" : row.Average >= 65 ? "grade-BMinus"
                 : row.Average >= 60 ? "grade-CPlus" : row.Average >= 55 ? "grade-C" : row.Average >= 50 ? "grade-CMinus"
                 : row.Average >= 40 ? "grade-D" : "grade-F";
-            sb.AppendLine($"<tr><td><strong>{row.ClassName}</strong></td>" +
-                $"<td>{row.English}</td><td>{row.Math}</td><td>{row.Science}</td>" +
-                $"<td>{row.SocialStudies}</td><td>{row.Urdu}</td>" +
-                $"<td>{row.Average:F1}</td><td class=\"{gradeClass}\">{row.Grade}</td>" +
-                $"<td>{row.Attendance}%</td><td>✅ Passed</td></tr>");
+            sb.AppendLine($"<tr><td><strong>{Encode(row.ClassName)}</strong></td>" +
+                string.Concat(subjects.Select(s => $"<td>{(row.Subjects.TryGetValue(s, out var p) ? p.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%" : "—")}</td>")) +
+                $"<td>{row.Average.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}%</td><td class=\"{gradeClass}\">{row.Grade}</td>" +
+                $"<td>{(row.Attendance is { } a ? a + "%" : "—")}</td><td>{(row.Passed ? "✅ Passed" : "Not passed")}</td></tr>");
         }
         return sb.ToString();
     }
@@ -151,9 +159,10 @@ public sealed class HtmlCertificateService
         public string FinalPercentage { get; set; } = "";
         public int ClassesCompleted { get; set; }
         public int SubjectsPassed { get; set; }
-        public string AttendancePercent { get; set; } = "";
-        public string Strengths { get; set; } = "";
-        public string Remarks { get; set; } = "";
+        /// <summary>Null without attendance.</summary>
+        public string? AttendancePercent { get; set; }
+        /// <summary>The general comment of the latest published school report; null leaves the part out.</summary>
+        public string? Remarks { get; set; }
         public List<ClasswiseRow> ClassRows { get; set; } = new();
     }
 
@@ -181,14 +190,13 @@ public sealed class HtmlCertificateService
     public class ClasswiseRow
     {
         public string ClassName { get; set; } = "";
-        public int English { get; set; }
-        public int Math { get; set; }
-        public int Science { get; set; }
-        public int SocialStudies { get; set; }
-        public int Urdu { get; set; }
+        /// <summary>The percentage of each subject with results.</summary>
+        public Dictionary<string, decimal> Subjects { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public decimal Average { get; set; }
         public string Grade { get; set; } = "";
-        public int Attendance { get; set; }
+        public bool Passed { get; set; }
+        /// <summary>Null without attendance.</summary>
+        public int? Attendance { get; set; }
     }
 
     public class TranscriptSemester
@@ -263,9 +271,9 @@ with an Overall Percentage of<br>
 </div>
 <div style=""text-align:center;font-size:14px;color:#555;margin:15px 0"">Has demonstrated consistent academic performance and discipline throughout the school journey.</div>
 <div class=""signatures"">
-<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-name"">Dr. Sarah Khan</div><div class=""sig-role"">Principal</div></div>
-<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-name"">Mr. Bilal Ahmed</div><div class=""sig-role"">Class Teacher</div></div>
-<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-name"">Mrs. Fatima Noor</div><div class=""sig-role"">Examination Controller</div></div>
+<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-role"">Principal</div></div>
+<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-role"">Class Teacher</div></div>
+<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-role"">Examination Controller</div></div>
 </div>
 <div class=""date"">Issued on: {{IssueDate}} &nbsp;|&nbsp; Certificate No: {{SerialNumber}}</div>
 </div></body></html>";
@@ -326,16 +334,12 @@ with an Overall Percentage of<br>
 <div class=""summary-card""><div class=""value"">{{AttendancePercent}}</div><div class=""label"">Attendance</div></div>
 </div>
 <div class=""section-title"">📚 Class-wise Performance Summary</div>
-<div style=""overflow-x:auto""><table><thead><tr><th>Class</th><th>English</th><th>Mathematics</th><th>Science</th><th>Social Studies</th><th>Urdu</th><th>Average</th><th>Grade</th><th>Attendance</th><th>Status</th></tr></thead><tbody>{{ACADEMIC_TABLE}}</tbody></table></div>
-<div class=""section-title"">📋 Overall Assessment</div>
-<div style=""padding:20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:15px"">
-<div style=""font-size:13px;line-height:1.8""><strong>🏆 Strengths:</strong><br>{{Strengths}}</div>
-<div style=""font-size:13px;line-height:1.8""><strong>📝 Remarks:</strong><br>{{Remarks}}</div>
-</div>
+<div style=""overflow-x:auto""><table><thead><tr><th>Class</th>{{SUBJECT_HEADS}}<th>Average</th><th>Grade</th><th>Attendance</th><th>Status</th></tr></thead><tbody>{{ACADEMIC_TABLE}}</tbody></table></div>
+{{REMARKS}}
 <div style=""display:flex;justify-content:space-between;padding:25px 40px;border-top:1px solid #e8ecf1;margin-top:10px"">
-<div style=""text-align:center""><div style=""border-bottom:2px solid #1a3a5c;width:160px;margin:0 auto 5px""></div><div style=""font-size:13px;font-weight:600"">Dr. Sarah Khan</div><div style=""font-size:11px;color:#888"">Principal</div></div>
-<div style=""text-align:center""><div style=""border-bottom:2px solid #1a3a5c;width:160px;margin:0 auto 5px""></div><div style=""font-size:13px;font-weight:600"">Mr. Bilal Ahmed</div><div style=""font-size:11px;color:#888"">Class Teacher</div></div>
-<div style=""text-align:center""><div style=""border-bottom:2px solid #1a3a5c;width:160px;margin:0 auto 5px""></div><div style=""font-size:13px;font-weight:600"">Mrs. Fatima Noor</div><div style=""font-size:11px;color:#888"">Exam Controller</div></div>
+<div style=""text-align:center""><div style=""border-bottom:2px solid #1a3a5c;width:160px;margin:0 auto 5px""></div><div style=""font-size:11px;color:#888"">Principal</div></div>
+<div style=""text-align:center""><div style=""border-bottom:2px solid #1a3a5c;width:160px;margin:0 auto 5px""></div><div style=""font-size:11px;color:#888"">Class Teacher</div></div>
+<div style=""text-align:center""><div style=""border-bottom:2px solid #1a3a5c;width:160px;margin:0 auto 5px""></div><div style=""font-size:11px;color:#888"">Exam Controller</div></div>
 </div>
 <div class=""footer"">Generated by Tabsan EduSphere &nbsp;|&nbsp; {{IssueDate}} &nbsp;|&nbsp; {{SerialNumber}}<br>This is a computer-generated official document.</div>
 </div></body></html>";
@@ -384,9 +388,9 @@ having completed all prescribed requirements<br>with a Cumulative Grade Point Av
 <span>🎓 <strong>{{ProgramName}}</strong></span><span>📅 <strong>{{Duration}}</strong></span><span>📊 <strong>CGPA {{CGPA}}</strong></span><span>🏆 <strong>FYP: {{FypGrade}}</strong></span>
 </div><div class=""honors"">""{{FypTitle}}"" — Final Year Project</div>
 <div class=""signatures"">
-<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-name"">Prof. Dr. Hassan Raza</div><div class=""sig-role"">Vice Chancellor</div></div>
-<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-name"">Dr. Ayesha Siddiqui</div><div class=""sig-role"">Dean</div></div>
-<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-name"">Mr. Kamran Ali</div><div class=""sig-role"">Controller of Examinations</div></div>
+<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-role"">Vice Chancellor</div></div>
+<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-role"">Dean</div></div>
+<div class=""sig-block""><div class=""sig-line""></div><div class=""sig-role"">Controller of Examinations</div></div>
 </div>
 <div class=""date"">Conferred on: {{IssueDate}} &nbsp;|&nbsp; Degree No: {{SerialNumber}}</div>
 </div></body></html>";

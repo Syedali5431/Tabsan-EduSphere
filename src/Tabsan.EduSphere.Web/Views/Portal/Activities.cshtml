@@ -1,0 +1,80 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ActivitiesPageModel
+@using Tabsan.EduSphere.Domain.Lms
+@{
+    ViewData["Title"] = T.Text("Activities");
+    ViewData["ActivePage"] = Model.IsStaff ? "lms_manage" : "course_content";
+
+    string KindLabel(string kind) => kind switch
+    {
+        "Wiki" => T.Text("Wiki"), "Glossary" => T.Text("Glossary"), "Database" => T.Text("Database"), _ => T.Text("Lesson")
+    };
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@T["Wikis, glossaries, databases and lessons"]</h2>
+        <p class="text-muted mb-0">@T["A wiki the class writes together, a glossary of terms, a database of entries with your fields, and lessons whose answers lead to different pages. Add them to a module so students find them."]</p>
+    </div>
+    @if (Model.IsStaff) { <a asp-action="LmsManage" asp-route-offeringId="@Model.OfferingId" class="btn btn-sm btn-outline-secondary">@T["Back to course content"]</a> }
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (Model.Activities.Count == 0)
+{
+    <p class="text-muted">@T["No activities yet."]</p>
+}
+else
+{
+    <ul class="list-group mb-3" data-activity-list>
+        @foreach (var a in Model.Activities)
+        {
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-2" data-activity="@a.Id">
+                <span class="badge text-bg-light border">@KindLabel(a.Kind)</span>
+                <a class="me-auto" asp-action="Activity" asp-route-id="@a.Id"><strong>@a.Title</strong></a>
+                @if (!a.IsPublished) { <span class="badge bg-secondary">@T["Hidden from students"]</span> }
+                <span class="small text-muted">@T.Format("{0} item(s)", a.Count)</span>
+            </li>
+        }
+    </ul>
+}
+
+@if (Model.IsStaff)
+{
+    <section class="card border-0 shadow-sm" aria-labelledby="new-activity-title">
+        <div class="card-body">
+            <h3 class="h5" id="new-activity-title">@T["New activity"]</h3>
+            <form method="post" asp-action="CreateActivity" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                <div class="col-md-3">
+                    <label class="form-label" for="activity-kind">@T["Kind"]</label>
+                    <select class="form-select" id="activity-kind" name="kind">
+                        <option value="Wiki">@T["Wiki"]</option>
+                        <option value="Glossary">@T["Glossary"]</option>
+                        <option value="Database">@T["Database"]</option>
+                        <option value="Lesson">@T["Lesson"]</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="activity-title">@T["Title"]</label>
+                    <input class="form-control" id="activity-title" name="title" required maxlength="@CourseActivity.MaxTitleLength" />
+                </div>
+                <div class="col-md-3"><button class="btn btn-primary">@T["Make it"]</button></div>
+            </form>
+            <p class="small text-muted mt-2 mb-0">@T["A new activity is hidden from students until you publish it."]</p>
+        </div>
+    </section>
+}

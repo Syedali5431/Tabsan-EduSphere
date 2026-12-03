@@ -21,6 +21,7 @@
 }
 else
 {
+    @await Component.InvokeAsync("AiNotice")
     <div id="submission-page"
          data-file-url="@Url.Action("SubmissionFile", new { fileId = "__id__" })"
          data-annotated-url="@Url.Action("SubmissionFileAnnotated", new { fileId = "__id__" })"
@@ -62,13 +63,31 @@ else
                 }
                 @if (!string.IsNullOrWhiteSpace(v.Description))
                 {
-                    <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">@v.Description</div>
+                    <div class="p-3 bg-light rounded rich-content">@RichContent.Show(v.Description)</div>
                 }
             </div>
         </div>
 
         <div class="row g-3">
             <div class="col-lg-7">
+                @if (v.Settings.StarterDocument is { } starter)
+                {
+                    <div class="card border-0 shadow-sm mb-3" data-starter-document>
+                        <div class="card-body">
+                            <h3 class="h6">@T["Starting document"]</h3>
+                            @if (starter.CopyUrl is not null)
+                            {
+                                <p class="small mb-2">@T["Your teacher gave a document to start from. Make your own copy, work in it, then hand in its link below."]</p>
+                                <a class="btn btn-sm btn-primary" href="@starter.CopyUrl" target="_blank" rel="noopener noreferrer">@T["Make your own copy"] ↗</a>
+                            }
+                            else
+                            {
+                                <p class="small mb-2">@T["Your teacher gave a document to start from. Open it, choose File, then Save a copy, work in your copy, then hand in its link below."]</p>
+                                <a class="btn btn-sm btn-primary" href="@starter.Url" target="_blank" rel="noopener noreferrer">@T["Open the document"] ↗</a>
+                            }
+                        </div>
+                    </div>
+                }
                 @if (sub is not null)
                 {
                     <div class="card border-0 shadow-sm mb-3">
@@ -81,6 +100,10 @@ else
                                     @if (!string.IsNullOrWhiteSpace(attempt.TextContent))
                                     {
                                         <div class="small p-2 bg-light rounded my-1" style="white-space: pre-wrap;">@attempt.TextContent</div>
+                                    }
+                                    @if (attempt.Document is { } handedIn)
+                                    {
+                                        <div class="small my-1" data-attempt-document><a href="@handedIn.Url" target="_blank" rel="noopener noreferrer">@T.Format("Your {0} document", handedIn.Provider) ↗</a></div>
                                     }
                                     <div class="d-flex flex-wrap gap-1 mt-1">
                                         @foreach (var f in attempt.Files)
@@ -131,6 +154,9 @@ else
                                 <label class="form-label small fw-semibold" for="submit-files">@T["Files"]</label>
                                 <input id="submit-files" type="file" name="files" multiple accept="@accept" class="form-control" />
                                 <div class="form-text">@T.Format("Up to 10 files, {0} MB each. Accepted: {1}", v.Settings.MaxFileSizeMb, string.Join(", ", v.Settings.AllowedFileTypes))</div>
+                                <label class="form-label small fw-semibold mt-2" for="submit-document">@T["Or a Google or Microsoft document (optional)"]</label>
+                                <input id="submit-document" type="url" name="documentUrl" maxlength="1000" class="form-control" placeholder="https://docs.google.com/… or https://…sharepoint.com/…" aria-describedby="submit-document-hint" />
+                                <div class="form-text" id="submit-document-hint">@T["Paste the link to your Google Doc, Sheet or Slides, or your Word, Excel or PowerPoint file in OneDrive. Share it so your teacher can open it (anyone at school with the link can view)."]</div>
                                 <label class="form-label small fw-semibold mt-2" for="submit-text">@T["Text (optional)"]</label>
                                 <textarea id="submit-text" name="textContent" rows="4" maxlength="8000" class="form-control"></textarea>
                                 <button class="btn btn-primary mt-2" onclick="return confirm('@T.Js("Submit now?")');">@T["Submit"]</button>

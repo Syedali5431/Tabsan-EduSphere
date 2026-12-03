@@ -45,7 +45,7 @@ public sealed class StudyPlanRepository : IStudyPlanRepository
         => await _db.StudyPlans.AddAsync(plan, ct);
 
     /// <inheritdoc />
-    public void Update(StudyPlan plan) => _db.StudyPlans.Update(plan);
+    public void Update(StudyPlan plan) => _db.UpdateWithNew(plan, plan.Courses);
 
     /// <inheritdoc />
     public async Task<int> GetPlannedCreditHoursAsync(Guid studentProfileId, string semesterName, CancellationToken ct = default)

@@ -19,4 +19,14 @@ public interface ILlmClient
         string                                     systemPrompt,
         IEnumerable<(string Role, string Content)> messages,
         CancellationToken                          ct = default);
+
+    /// <summary>
+    /// Like <see cref="SendAsync"/>, for a reply that must be one JSON object. Providers with a JSON mode (OpenAI-compatible
+    /// services such as Ollama) are asked to keep to valid JSON, which small local models often break otherwise.
+    /// </summary>
+    Task<(string Reply, int TokensUsed)> SendJsonAsync(
+        string                                     systemPrompt,
+        IEnumerable<(string Role, string Content)> messages,
+        CancellationToken                          ct = default)
+        => SendAsync(systemPrompt, messages, ct);
 }

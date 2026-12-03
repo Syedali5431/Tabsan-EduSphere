@@ -1,4 +1,5 @@
 using Tabsan.EduSphere.Domain.Common;
+using Tabsan.EduSphere.Domain.Enums;
 
 namespace Tabsan.EduSphere.Domain.Academic;
 
@@ -67,10 +68,12 @@ public class Timetable : AuditableEntity
 
     /// <summary>
     /// Returns the auto-generated display title.
-    /// Requires AcademicProgram navigation property to be loaded.
+    /// Requires the AcademicProgram (and, for a school's or college's "Class 9", the Department) navigation property to be loaded.
     /// </summary>
     public string GetTitle() =>
-        $"Timetable for {Ordinal(SemesterNumber)} Semester of {AcademicProgram?.Code ?? "?"}. Effective {EffectiveDate:dd-MMM-yyyy}";
+        Department is { InstitutionType: not InstitutionType.University }
+            ? $"Timetable for Class {SemesterNumber} of {AcademicProgram?.Code ?? "?"}. Effective {EffectiveDate:dd-MMM-yyyy}"
+            : $"Timetable for {Ordinal(SemesterNumber)} Semester of {AcademicProgram?.Code ?? "?"}. Effective {EffectiveDate:dd-MMM-yyyy}";
 
     private static string Ordinal(int n) => n switch
     {

@@ -1,0 +1,23 @@
+@model Tabsan.EduSphere.Application.Notifications.EmailDigestPreview?
+@{ ViewData["Title"] = T.Text("Email summary preview"); }
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <a asp-action="Notifications" fragment="email-summary" class="btn btn-sm btn-outline-secondary">← @T["Notifications"]</a>
+    <div class="small text-muted">@T["What your next email summary would look like if it went out now."]</div>
+</div>
+
+@if (ViewData["Message"] is string message)
+{
+    <div class="alert alert-warning">@T.Text(message)</div>
+}
+else if (Model is not null)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="small text-muted">@T["Subject"]</div>
+            <div class="fw-semibold mb-3" data-digest-subject>@Model.Subject</div>
+            @* The email is shown in a sandboxed frame: no scripts, no access to this page. *@
+            <iframe title="@T["Email summary preview"]" sandbox srcdoc="@Model.Html" class="w-100 border rounded" style="height: 70vh;"></iframe>
+        </div>
+    </div>
+}

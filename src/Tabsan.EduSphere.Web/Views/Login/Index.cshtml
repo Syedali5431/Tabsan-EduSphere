@@ -34,11 +34,11 @@
     <title>@T["Login — Tabsan EduSphere"]</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    @* By a script, so that a slow or missing internet connection never holds the page up (see fonts.js). *@
+    <script src="~/js/fonts.js" asp-append-version="true" data-fonts="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap@(T.IsRtl ? " https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" : "")"></script>
     @if (T.IsRtl)
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     }
     else
     {
@@ -277,6 +277,7 @@
                     <h2 class="h5 mb-1">@T["Sign in to your account"]</h2>
                     <p class="auth-subhead mb-4">@T["Enter your credentials to continue."]</p>
 
+                    <partial name="_LicenseNotice" model="true" />
                     @if (!string.IsNullOrWhiteSpace(error))
                     {
                         <div class="alert alert-danger py-2 small mb-3" role="alert">@T.Text(error)</div>
@@ -383,6 +384,8 @@
                             <span data-auth-submit-label>@T["Sign In"]</span>
                         </button>
                     </form>
+
+                    <a class="btn btn-link w-100 mt-2" href="/Login/Card" data-card-sign-in>@T["Sign in with a card"]</a>
 
                     @if (ssoProviders.Count > 0)
                     {

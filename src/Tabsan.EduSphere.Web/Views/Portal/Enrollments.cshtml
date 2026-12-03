@@ -466,6 +466,43 @@ else
             </div>
         </form>
 
+        @* ── Join code for one course ── *@
+        @if (selectedOffering is not null && Model.CanManageJoinCode)
+        {
+            <div class="page-section-card card border-0 shadow-sm mb-3" id="join-code" data-join-code-card>
+                <div class="card-body d-flex flex-wrap align-items-center gap-2">
+                    <div class="me-auto">
+                        <h2 class="h6 mb-1">@T["Join code"]</h2>
+                        @if (Model.JoinCode is { } code)
+                        {
+                            <p class="small mb-0">@T["Students type this code on their Course Catalogue page to join. Seats and prerequisites still apply."] <code class="fs-5 ms-1" data-join-code>@code</code></p>
+                        }
+                        else
+                        {
+                            <p class="small text-muted mb-0">@T["Turn on a join code to let students join this course themselves, even while it is closed for enrolment."]</p>
+                        }
+                    </div>
+                    <form method="post" asp-action="SetJoinCode">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="offeringId" value="@selectedOffering.Id" />
+                        <input type="hidden" name="on" value="true" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button class="btn btn-sm btn-outline-primary">@(Model.JoinCode is null ? T.Text("Turn on a join code") : T.Text("Make a new code"))</button>
+                    </form>
+                    @if (Model.JoinCode is not null)
+                    {
+                        <form method="post" asp-action="SetJoinCode">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="offeringId" value="@selectedOffering.Id" />
+                            <input type="hidden" name="on" value="false" />
+                            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                            <button class="btn btn-sm btn-outline-secondary">@T["Turn the code off"]</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+
         @* ── Roster for one course ── *@
         @if (selectedOffering is not null)
         {

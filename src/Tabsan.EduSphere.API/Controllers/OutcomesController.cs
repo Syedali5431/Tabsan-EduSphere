@@ -98,7 +98,7 @@ public sealed class OutcomesController : ControllerBase
 
     [HttpGet("programs")]
     [Authorize(Roles = "SuperAdmin,Admin,Faculty")]
-    public async Task<IActionResult> Programs(CancellationToken ct) => Ok(await _repo.GetProgramsAsync(null, null, ct));
+    public async Task<IActionResult> Programs(CancellationToken ct) => Ok(await _repo.GetProgramsOfSchoolAsync(_scope.IsSuperAdmin() ? null : _scope.GetTenantId(), ct));
 
     [HttpGet("available")]
     [Authorize(Roles = "SuperAdmin,Admin,Faculty")]
@@ -201,7 +201,8 @@ public sealed class OutcomesController : ControllerBase
     {
         var offering = await _repo.GetOfferingAsync(offeringId, ct);
         if (offering is null) return NotFound();
-        return Outside(offering.TenantId, offering.CampusId, checkCampus: true) ? Forbid() : null;
+        if (Outside(offering.TenantId, null, checkCampus: false)) return Forbid();
+        return await _scope.CoversOfferingAsync(offeringId, offering.CampusId, ct) ? null : Forbid();
     }
 
     private async Task<IActionResult?> TargetDeniedAsync(string? targetType, Guid targetId, CancellationToken ct)

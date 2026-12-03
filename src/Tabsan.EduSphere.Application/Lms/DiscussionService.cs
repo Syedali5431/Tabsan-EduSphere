@@ -34,8 +34,8 @@ public sealed class DiscussionService : IDiscussionService
         foreach (var t in threads)
         {
             var author = await _users.GetByIdAsync(t.AuthorId, ct);
-            var resolvedByName = t.ResolvedBy.HasValue ? (await _users.GetByIdAsync(t.ResolvedBy.Value, ct))?.Username ?? "Unknown" : null;
-            dtos.Add(MapThread(t, author?.Username ?? "Unknown", [], resolvedByName));
+            var resolvedByName = t.ResolvedBy.HasValue ? NameOf(await _users.GetByIdAsync(t.ResolvedBy.Value, ct)) : null;
+            dtos.Add(MapThread(t, NameOf(author), [], resolvedByName));
         }
         return dtos;
     }
@@ -46,14 +46,14 @@ public sealed class DiscussionService : IDiscussionService
         if (thread is null) return null;
 
         var author  = await _users.GetByIdAsync(thread.AuthorId, ct);
-        var resolvedByName = thread.ResolvedBy.HasValue ? (await _users.GetByIdAsync(thread.ResolvedBy.Value, ct))?.Username ?? "Unknown" : null;
+        var resolvedByName = thread.ResolvedBy.HasValue ? NameOf(await _users.GetByIdAsync(thread.ResolvedBy.Value, ct)) : null;
         var replies = new List<DiscussionReplyDto>(thread.Replies.Count);
         foreach (var r in thread.Replies.Where(r => !r.IsDeleted))
         {
             var replyAuthor = await _users.GetByIdAsync(r.AuthorId, ct);
-            replies.Add(MapReply(r, replyAuthor?.Username ?? "Unknown"));
+            replies.Add(MapReply(r, NameOf(replyAuthor)));
         }
-        return MapThread(thread, author?.Username ?? "Unknown", replies, resolvedByName);
+        return MapThread(thread, NameOf(author), replies, resolvedByName);
     }
 
     public async Task<DiscussionThreadDto> CreateThreadAsync(
@@ -83,7 +83,7 @@ public sealed class DiscussionService : IDiscussionService
         await _repo.AddThreadAsync(thread, ct);
         await _repo.SaveChangesAsync(ct);
         
-        return MapThread(thread, authorUsername, [], null);
+        return MapThread(thread, NameOf(author), [], null);
     }
 
     public async Task SetPinnedAsync(Guid threadId, bool pinned, CancellationToken ct = default)
@@ -176,7 +176,7 @@ public sealed class DiscussionService : IDiscussionService
         await _repo.AddReplyAsync(reply, ct);
         await _repo.SaveChangesAsync(ct);
         var author = await _users.GetByIdAsync(reply.AuthorId, ct);
-        return MapReply(reply, author?.Username ?? "Unknown");
+        return MapReply(reply, NameOf(author));
     }
 
     public async Task DeleteReplyAsync(
@@ -202,6 +202,10 @@ public sealed class DiscussionService : IDiscussionService
     }
 
     // ── Mappers ────────────────────────────────────────────────────────────────
+
+    /// <summary>The name people see: the person's full name ("Mr. Ali Siddiqui"), or their username when they have none.</summary>
+    private static string NameOf(Tabsan.EduSphere.Domain.Identity.User? user)
+        => !string.IsNullOrWhiteSpace(user?.FullName) ? user!.FullName! : user?.Username ?? "Unknown";
 
     private static DiscussionThreadDto MapThread(
         DiscussionThread t, string authorName, List<DiscussionReplyDto> replies, string? resolvedByName = null) => new()

@@ -339,7 +339,8 @@ FROM @Campus c CROSS JOIN @Class cl
 WHERE NOT EXISTS (SELECT 1 FROM timetables t WHERE t.DepartmentId = c.DepartmentId AND t.SemesterId = cl.SemesterId AND t.IsDeleted = 0);
 PRINT CONCAT(N'Timetables added: ', @@ROWCOUNT);
 
--- Monday to Friday (1-5), five periods; the subject of each period rotates through the week.
+-- Monday to Friday (1-5), five periods; the subject of each period rotates through the week and from class to class.
+-- Class 6 to 10 in the morning, Class 1 to 5 in the afternoon: no teacher, room or lab has two classes at once.
 -- Science and Physics in the Science Lab, Computer Science in the Computer Lab, the rest in the class's own room.
 INSERT INTO timetable_entries (Id, TimetableId, DayOfWeek, StartTime, EndTime, SubjectName, RoomNumber, FacultyName, RoomId, BuildingId, CourseId, FacultyUserId, CreatedAt)
 SELECT NEWID(), tt.Id, d.d, p.StartTime, p.EndTime, s.Title, rm.Number, tu.FullName, rm.Id, b.Id, x.Id, tu.Id, @Now
@@ -347,15 +348,17 @@ FROM @Campus c
 CROSS JOIN @Class cl
 JOIN timetables tt ON tt.DepartmentId = c.DepartmentId AND tt.SemesterId = cl.SemesterId AND tt.IsDeleted = 0
 CROSS JOIN (VALUES (1),(2),(3),(4),(5)) d(d)
-CROSS JOIN (VALUES (1, CAST('08:00' AS TIME), CAST('08:40' AS TIME)), (2, '08:45', '09:25'), (3, '09:30', '10:10'), (4, '10:30', '11:10'), (5, '11:15', '11:55')) p(Period, StartTime, EndTime)
-JOIN @Subject s ON s.Band = cl.Band AND s.Slot = ((p.Period + d.d - 2) % 5) + 1
+JOIN (VALUES (1, 1, CAST('08:00' AS TIME), CAST('08:40' AS TIME)), (1, 2, '08:45', '09:25'), (1, 3, '09:30', '10:10'), (1, 4, '10:30', '11:10'), (1, 5, '11:15', '11:55'),
+             (2, 1, '12:30', '13:10'), (2, 2, '13:15', '13:55'), (2, 3, '14:00', '14:40'), (2, 4, '15:00', '15:40'), (2, 5, '15:45', '16:25')) p(Shift, Period, StartTime, EndTime)
+  ON p.Shift = CASE WHEN cl.Lvl >= 6 THEN 1 ELSE 2 END
+JOIN @Subject s ON s.Band = cl.Band AND s.Slot = ((p.Period + d.d + cl.Lvl - 2) % 5) + 1
 JOIN courses x ON x.Code = CONCAT(c.CampusCode, N'-', s.Code, RIGHT(CONCAT(N'0', cl.Lvl), 2)) AND x.IsDeleted = 0
 JOIN @Teacher t ON t.CampusSeq = c.Seq AND t.Slot = s.Slot
 JOIN users tu ON tu.Username = t.Username
 JOIN buildings b ON b.Code = CONCAT(c.CampusCode, N'-MB') AND b.IsDeleted = 0
 JOIN rooms rm ON rm.BuildingId = b.Id AND rm.IsDeleted = 0
            AND rm.Number = CASE WHEN s.Code IN (N'SCI', N'PHY') AND cl.Lvl >= 6 THEN N'Science Lab' WHEN s.Code = N'CSC' THEN N'Computer Lab' ELSE CONCAT(N'Room ', cl.Lvl) END
-WHERE NOT EXISTS (SELECT 1 FROM timetable_entries e WHERE e.TimetableId = tt.Id AND e.DayOfWeek = d.d AND e.StartTime = p.StartTime);
+WHERE NOT EXISTS (SELECT 1 FROM timetable_entries e WHERE e.TimetableId = tt.Id AND e.DayOfWeek = d.d AND (e.StartTime = p.StartTime OR e.CourseId = x.Id));
 PRINT CONCAT(N'Timetable periods added: ', @@ROWCOUNT);
 
 -- ═════════════════════════════════════════════════════════════════════════════════════

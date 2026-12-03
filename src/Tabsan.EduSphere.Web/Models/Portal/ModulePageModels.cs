@@ -20,6 +20,8 @@ public sealed class ModuleItemPageModel
     public ModuleItemNavResponse? Nav { get; set; }
     public string? Message { get; set; }
     public bool IsStaff { get; set; }
+    /// <summary>A video item's captions and questions.</summary>
+    public Tabsan.EduSphere.Application.Lms.Activities.VideoExtrasDto? VideoExtras { get; set; }
 }
 
 public sealed class ModuleProgressPageModel
@@ -58,6 +60,55 @@ public static class ModuleItemText
         "ExternalUrl" => "Link",
         "ExternalTool" => "External tool",
         "ScormPackage" => "SCORM package",
+        "Activity" => "Wiki, glossary, database or lesson",
         _ => type
     };
+}
+
+/// <summary>A course's wikis, glossaries, databases and lessons.</summary>
+public sealed class ActivitiesPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public Guid OfferingId { get; set; }
+    public bool IsStaff { get; set; }
+    public List<Tabsan.EduSphere.Application.Lms.Activities.ActivitySummaryDto> Activities { get; set; } = [];
+}
+
+/// <summary>One activity with what it holds.</summary>
+public sealed class ActivityPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public Guid? ModuleItem { get; set; }
+    public Tabsan.EduSphere.Application.Lms.Activities.ActivityDetailDto? Detail { get; set; }
+}
+
+public sealed class WikiPagePageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public Guid ActivityId { get; set; }
+    public bool CanEdit { get; set; }
+    public Tabsan.EduSphere.Application.Lms.Activities.WikiPageDto? Page { get; set; }
+    public List<Tabsan.EduSphere.Application.Lms.Activities.WikiPageSummaryDto> Pages { get; set; } = [];
+    /// <summary>Text the person wrote that could not be saved (shown again so it is not lost).</summary>
+    public string? Draft { get; set; }
+    public int? OldVersion { get; set; }
+    public string? OldBody { get; set; }
+}
+
+public sealed class LessonPageModel
+{
+    public bool IsConnected { get; set; }
+    public string? Message { get; set; }
+    public Tabsan.EduSphere.Application.Lms.Activities.LessonPlayDto? Play { get; set; }
+}
+
+/// <summary>An answer row of the lesson page form.</summary>
+public sealed class LessonChoiceForm
+{
+    public string? Text { get; set; }
+    public bool Correct { get; set; }
+    public string? Next { get; set; }
 }

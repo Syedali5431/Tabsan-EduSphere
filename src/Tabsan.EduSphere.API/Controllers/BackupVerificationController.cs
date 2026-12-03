@@ -23,7 +23,7 @@ public class BackupVerificationController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateVerificationRequest r, CancellationToken ct)
     {
-        var result = await _service.CreateAsync(r, ct);
-        return CreatedAtAction(nameof(GetAll), null, result);
+        try { return CreatedAtAction(nameof(GetAll), null, await _service.CreateAsync(r, ct)); }
+        catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }
     }
 }

@@ -6,7 +6,7 @@
     string ScopeName(Tabsan.EduSphere.Application.Lti.LtiDeploymentResponse d) => d.Scope switch
     {
         "Department" => "Department: " + (Model.Departments.FirstOrDefault(x => x.Id == d.ScopeId)?.Name ?? d.ScopeId?.ToString()),
-        "CourseOffering" => "Course: " + (Model.Offerings.FirstOrDefault(x => x.Id == d.ScopeId) is { } o ? $"{o.CourseCode} {o.CourseTitle} ({o.SemesterName})" : d.ScopeId?.ToString()),
+        "CourseOffering" => "Course: " + (Model.Offerings.FirstOrDefault(x => x.Id == d.ScopeId) is { } o ? $"{o.CourseCode} {Tabsan.EduSphere.Web.Services.CourseLabel.For(o.CourseTitle, o.SemesterName)}" : d.ScopeId?.ToString()),
         _ => "Whole installation"
     };
 }

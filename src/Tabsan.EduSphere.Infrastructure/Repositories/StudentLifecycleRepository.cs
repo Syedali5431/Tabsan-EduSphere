@@ -24,6 +24,17 @@ public class StudentLifecycleRepository : IStudentLifecycleRepository
         _accessScope = accessScope;
     }
 
+    /// <summary>Requests of the caller's own school only; every one for a SuperAdmin.</summary>
+    private IQueryable<AdminChangeRequest> ChangeRequestsInScope()
+        => _accessScope is null || _accessScope.IsSuperAdmin() || _accessScope.GetTenantId() is not { } tenant
+            ? _db.AdminChangeRequests
+            : _db.AdminChangeRequests.Where(r => _db.Users.Any(u => u.Id == r.RequestorUserId && u.TenantId == tenant));
+
+    private IQueryable<TeacherModificationRequest> ModificationRequestsInScope()
+        => _accessScope is null || _accessScope.IsSuperAdmin() || _accessScope.GetTenantId() is not { } tenant
+            ? _db.TeacherModificationRequests
+            : _db.TeacherModificationRequests.Where(r => _db.Users.Any(u => u.Id == r.TeacherUserId && u.TenantId == tenant));
+
     private IQueryable<StudentProfile> ApplyStudentAccessScope(IQueryable<StudentProfile> query)
     {
         if (_accessScope?.IsSuperAdmin() == true)
@@ -147,7 +158,7 @@ public class StudentLifecycleRepository : IStudentLifecycleRepository
     public async Task<IList<AdminChangeRequest>> GetPendingChangeRequestsAsync(
         CancellationToken ct = default)
     {
-        return await _db.AdminChangeRequests
+        return await ChangeRequestsInScope()
             .AsNoTracking()
             .Where(acr => acr.Status == ChangeRequestStatus.Pending)
             .Include(acr => acr.Requestor)
@@ -170,7 +181,7 @@ public class StudentLifecycleRepository : IStudentLifecycleRepository
         Guid requestId,
         CancellationToken ct = default)
     {
-        return await _db.AdminChangeRequests
+        return await ChangeRequestsInScope()
             .Include(acr => acr.Requestor)
             .Include(acr => acr.ReviewedByUser)
             .FirstOrDefaultAsync(acr => acr.Id == requestId, ct);
@@ -203,7 +214,7 @@ public class StudentLifecycleRepository : IStudentLifecycleRepository
     public async Task<IList<TeacherModificationRequest>> GetPendingModificationRequestsAsync(
         CancellationToken ct = default)
     {
-        return await _db.TeacherModificationRequests
+        return await ModificationRequestsInScope()
             .AsNoTracking()
             .Where(tmr => tmr.Status == ModificationRequestStatus.Pending)
             .Include(tmr => tmr.Teacher)
@@ -226,7 +237,7 @@ public class StudentLifecycleRepository : IStudentLifecycleRepository
         Guid requestId,
         CancellationToken ct = default)
     {
-        return await _db.TeacherModificationRequests
+        return await ModificationRequestsInScope()
             .Include(tmr => tmr.Teacher)
             .Include(tmr => tmr.ReviewedByUser)
             .FirstOrDefaultAsync(tmr => tmr.Id == requestId, ct);
@@ -331,7 +342,9 @@ public class StudentLifecycleRepository : IStudentLifecycleRepository
     public Task<bool> ReceiptNoExistsAsync(string receiptNo, Guid? excludeReceiptId = null, CancellationToken ct = default)
     {
         var normalized = receiptNo.Trim();
-        var query = ApplyPaymentAccessScope(_db.PaymentReceipts.AsNoTracking())
+        // Receipt numbers are unique across the installation (index ix_pr_receipt_no), so look beyond the caller's school:
+        // a number used by another school ended in a raw database error instead of "already exists" (found 2026-11-30).
+        var query = _db.PaymentReceipts.IgnoreQueryFilters().AsNoTracking()
             .Where(pr => pr.ReceiptNo == normalized);
 
         if (excludeReceiptId.HasValue)

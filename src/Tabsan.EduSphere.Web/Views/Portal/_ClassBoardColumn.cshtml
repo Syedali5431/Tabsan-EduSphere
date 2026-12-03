@@ -1,0 +1,62 @@
+@* Plan M19.9: one class of the board (Class null = the students without one). *@
+@using Tabsan.EduSphere.Application.Classes
+@model (ClassPlanBoardDto Board, PlannedClassDto? Class, IReadOnlyList<ClassPlanStudentDto> Students)
+@{
+    var (board, c, students) = Model;
+    var draft = board.Plan.Status == "Draft";
+    string Average(decimal? a) => a is null ? "—" : board.AverageOutOf == 4 ? a.Value.ToString("0.00") : a.Value.ToString("0.#") + "%";
+    var heading = "class-" + (c?.Id.ToString("N") ?? "none");
+}
+<section class="class-column @(c is null ? "class-column-none" : "")" aria-labelledby="@heading" data-class-column="@c?.Id">
+    <header class="mb-2">
+        <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <h3 class="h6 mb-0" id="@heading">@(c is null ? T.Text("Without a class") : c.Name)</h3>
+            <span class="small @(c is not null && students.Count > board.MaxSize ? "text-danger fw-semibold" : "text-muted")" dir="ltr">@students.Count@(c is null ? "" : " / " + board.MaxSize)</span>
+        </div>
+        @if (c is not null)
+        {
+            <div class="small text-muted">@(c.Teacher ?? T.Text("No teacher yet"))</div>
+            <div class="small text-muted">
+                @T["Average"] @Average(c.Average) · @T["Support plans"] @c.SupportPlans@foreach (var l in c.Labels) { <text> · @l.Label @l.Count</text> }
+            </div>
+        }
+    </header>
+    <div class="class-cards">
+        @foreach (var s in students)
+        {
+            <article class="class-card @(s.Locked ? "class-card-locked" : "")" data-student="@s.StudentProfileId" data-class="@c?.Id" data-locked="@(s.Locked ? "true" : "false")" draggable="@(draft ? "true" : "false")">
+                <div class="d-flex justify-content-between gap-2">
+                    <span class="fw-semibold">@s.Name</span>
+                    @if (s.Locked) { <span title="@T["Stays in this class when you balance"]" aria-label="@T["Stays in this class when you balance"]" role="img">🔒</span> }
+                </div>
+                <div class="small text-muted">@s.RegistrationNumber</div>
+                <div class="d-flex flex-wrap gap-1 mt-1">
+                    <span class="badge text-bg-light border">@Average(s.Average)</span>
+                    @if (s.FriendsAsked > 0) { <span class="badge @(s.FriendsMet > 0 ? "text-bg-success" : c is null ? "text-bg-light border" : "text-bg-warning")">@T.Format("Friends {0}/{1}", s.FriendsMet, s.FriendsAsked)</span> }
+                    @if (s.SupportPlan) { <span class="badge text-bg-info">@T["Support plan"]</span> }
+                    @if (s.Label is not null) { <span class="badge text-bg-secondary">@s.Label</span> }
+                </div>
+                @if (draft)
+                {
+                    <details class="mt-1" data-card-menu>
+                        <summary class="small" aria-label="@T["Change"]: @s.Name">@T["Change"]</summary>
+                        <label class="form-label small mb-0 mt-1" for="to-@s.StudentProfileId">@T["Class"]</label>
+                        <select id="to-@s.StudentProfileId" class="form-select form-select-sm" data-move>
+                            <option value="" selected="@(c is null)">@T["Without a class"]</option>
+                            @foreach (var o in board.Classes) { <option value="@o.Id" selected="@(o.Id == c?.Id)">@o.Name</option> }
+                        </select>
+                        <label class="form-label small mb-0 mt-1" for="label-@s.StudentProfileId">@T["Group to spread over the classes"]</label>
+                        <input id="label-@s.StudentProfileId" class="form-control form-control-sm" maxlength="30" list="class-labels" value="@s.Label" data-label />
+                        @if (c is not null)
+                        {
+                            <div class="form-check mt-1">
+                                <input type="checkbox" class="form-check-input" id="lock-@s.StudentProfileId" data-lock checked="@s.Locked" />
+                                <label class="form-check-label small" for="lock-@s.StudentProfileId">@T["Stays in this class when you balance"]</label>
+                            </div>
+                        }
+                    </details>
+                }
+            </article>
+        }
+    </div>
+</section>
