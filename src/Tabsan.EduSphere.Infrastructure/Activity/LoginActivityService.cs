@@ -11,14 +11,29 @@ public class LoginActivityService : ILoginActivityService
 {
     private readonly ApplicationDbContext _db;
 
-    public LoginActivityService(ApplicationDbContext db) => _db = db;
+    private readonly IAccessScopeResolver? _scope;
+
+    public LoginActivityService(ApplicationDbContext db, IAccessScopeResolver? scope = null)
+    {
+        _db = db;
+        _scope = scope;
+    }
+
+    /// <summary>The sign-ins an administrator may see: those of the accounts of their own school (and campus); every one for a SuperAdmin.</summary>
+    private IQueryable<LoginActivityLog> InScope()
+    {
+        var logs = _db.LoginActivityLogs.AsNoTracking();
+        if (_scope is null || _scope.IsSuperAdmin() || _scope.GetTenantId() is not { } tenant) return logs;
+        var campus = _scope.GetCampusId();
+        return logs.Where(x => _db.Users.Any(u => u.Id == x.UserId && u.TenantId == tenant && (campus == null || u.CampusId == campus)));
+    }
 
     public async Task<PagedLoginActivityResult> GetActivityAsync(LoginActivityFilterDto filter, CancellationToken ct = default)
     {
         if (filter.Page < 1) filter.Page = 1;
         filter.PageSize = Math.Clamp(filter.PageSize, 1, 200);
 
-        IQueryable<LoginActivityLog> query = _db.LoginActivityLogs.AsNoTracking();
+        var query = InScope();
 
         if (filter.UserId.HasValue)
             query = query.Where(x => x.UserId == filter.UserId.Value);
@@ -82,8 +97,7 @@ public class LoginActivityService : ILoginActivityService
         var start = fromUtc ?? DateTime.UtcNow.AddDays(-30);
         var end = toUtc ?? DateTime.UtcNow;
 
-        var data = await _db.LoginActivityLogs
-            .AsNoTracking()
+        var data = await InScope()
             .Where(x => x.AttemptedAt >= start && x.AttemptedAt <= end)
             .ToListAsync(ct);
 

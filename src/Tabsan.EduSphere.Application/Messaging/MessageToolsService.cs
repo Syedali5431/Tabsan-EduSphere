@@ -58,7 +58,7 @@ public sealed class MessageToolsService(IMessageToolsStore store, IMessagingQuer
                 store.Add(t);
             }
         }
-        catch (ArgumentException ex) { return MessagingResult<MessageTemplateDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return MessagingResult<MessageTemplateDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return MessagingResult<MessageTemplateDto>.Success(Dto(t, userId, role));
     }
@@ -144,7 +144,7 @@ public sealed class MessageToolsService(IMessageToolsStore store, IMessagingQuer
                 store.Add(g);
             }
         }
-        catch (ArgumentException ex) { return MessagingResult<MessageGroupDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return MessagingResult<MessageGroupDto>.Invalid(ex.Plain()); }
         if (kind != MessageGroupKind.Chosen) foreach (var m in members) store.Remove(m);
         else if (wanted is not null)
         {

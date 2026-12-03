@@ -135,6 +135,7 @@ Many lists show a coloured status badge. The most common ones are:
 - New accounts start with a temporary password (the username) and must choose a new password at first sign-in.
 - Two-factor authentication adds a 6-digit code from an authenticator app to sign-in (see Two-Factor Authentication).
 - Your institution may let you sign in with its own account (Microsoft, Google or another single sign-on service) instead of an EduSphere password. It may also require it, in which case password sign-in is turned off for your account.
+- Several schools can share one installation. Each school sees only its own records: an address, a link or a program that asks for a record of another school gets the answer "You do not have access to this record." Students reach only their own record, parents only their children’s, and staff of a campus only that campus’s students and the departments assigned to them.
 - Every sign-in and every important change is recorded in the audit log, including how you signed in (password or single sign-on).
 
 ## Getting Started
@@ -208,6 +209,8 @@ Every page shares the same layout, so once you know one page you know them all.
 Most pages start with a row of filters, such as Institute, Campus, Department, Course and Offering. Choose them from left to right; each choice refreshes the next list and the data below.
 
 The **Institute** filter (University, School or College) appears for users who can see more than one type of institution, such as SuperAdmin. Choosing an institute limits every list and drop-down on the page to it: only that institute's departments, programs, courses, classes or semesters and students are offered. Switching institute clears the department, course and other choices made for the previous one. Users who belong to a single institute do not see this filter; they only ever see their own institute's data.
+
+Pages about one course or department, such as Assignments, Results, Course Content, Discussion, Announcements and the timetables, open with your busiest course (a teacher’s own courses come first; for a SuperAdmin, their own school). Choose another one in the filters whenever you like. A filter you empty stays empty.
 
 Tables can be long. Use the browser's find feature (Ctrl+F, or Cmd+F on a Mac) to locate a name quickly, or narrow the filters.
 
@@ -1429,6 +1432,8 @@ For: SuperAdmin, Admin, Faculty, Student, Finance.
 
 Helpdesk is the place to ask the institution for help, for example about a timetable clash, a missing mark or a sign-in problem. Each request is a ticket that staff answer and track until it is resolved. All messages in a ticket are kept together.
 
+You see the tickets you sent and those assigned to you. Admins see the tickets of their own school: those of their departments, and those without a department.
+
 1. Open **Helpdesk**. Use the status tabs (All, Open, InProgress, Resolved, Closed) to filter your tickets.
 2. Click **New Ticket**.
 3. Choose the **Department** (optional) and **Category**, enter a short **Subject** and the **Details**, and click **Submit Ticket**.
@@ -1471,7 +1476,7 @@ The SuperAdmin Dashboard explains the workspace modes and holds the API connecti
 
 For: SuperAdmin.
 
-A tenant is a separate institution in the installation, for example the University, the College and the School, each with its own users and data. Each tenant has one or more campuses.
+A tenant is a separate institution in the installation, for example the University, the College and the School, each with its own users and data. Each tenant has one or more campuses. Nobody except a SuperAdmin can open, change or find records of another tenant; accounts, sign-in lists, API tokens, helpdesk tickets and change requests are separate too. Semesters, academic deadlines, policy documents, incidents and accreditation templates belong to the whole installation and are shared by its tenants.
 
 1. In **Tenant Management**, enter a **Code** and **Name** and click **Create Tenant**.
 2. Click **Manage Campuses**, choose the tenant, enter the campus **Code** and **Name**, and click **Create**.
@@ -2167,7 +2172,7 @@ Build your own reports about **students, enrolments, attendance, assignment work
 
 The Tabsan EduSphere app (Android; iPhone builds need a Mac) is for students, parents, teachers and the school's admins. Install it, type the server address the school gives you, and sign in with the same username and password as the portal. The *Mobile App Connection Guide* explains the first start in detail.
 
-For students, parents and teachers the tabs are Home, Timetable, Courses, Homework and More (Calendar, Attendance, Results, School, Messages, Notifications and Settings; teachers have no Results, and their Attendance is for taking attendance). Admins and SuperAdmins have Home (students, teachers, courses and today's attendance, for all campuses or one), School, Messages, Notifications and Settings.
+For students, parents and teachers the tabs are Home, Timetable, Courses, Homework and More (Calendar, Attendance, Results, School, Messages, Notifications and Settings; teachers have no Results, and their Attendance is for taking attendance). A teacher’s Home shows today’s classes and, under **Due**, the live classes, homework and quizzes of the coming seven days. Admins and SuperAdmins have Home (students, teachers, courses and today's attendance, for all campuses or one), School, Messages, Notifications and Settings.
 
 The app is in English. It follows the phone's light or dark theme unless you choose one under **Settings**.
 
@@ -2193,7 +2198,7 @@ A course in the app has **Take attendance**, **New announcement**, **Pastoral no
 
 For: Student, Parent, Faculty.
 
-Students hand in homework with an answer, photos, files or (when the teacher allows it) a link to a Google or Microsoft document. In **Messages**, tap someone else's message to report it to the school.
+Students hand in homework with an answer, photos, files or (when the teacher allows it) a link to a Google or Microsoft document. Work that has marks opens with the marks and the teacher’s feedback; **Hand in again** shows the form once more. Work done in a SCORM package opens in the browser instead. In **Messages**, tap someone else's message to report it to the school.
 
 ## Troubleshooting and FAQ
 
@@ -2232,7 +2237,7 @@ Students hand in homework with an answer, photos, files or (when the teacher all
 | Problem | What to do |
 |---|---|
 | I was returned to the Helpdesk with a message. | The page is not available to your role. The message explains why. Ask your administrator if you need access. |
-| A list is empty. | Check the filters at the top of the page. Most pages need a department, course or offering selected first. |
+| A list is empty. | Check the filters at the top of the page. Choose another department, course or class; pages that show one course open with your busiest one. |
 | Save buttons return "read-only mode". | The license is missing or expired. A SuperAdmin must upload a valid license in License Update. |
 | A student cannot enrol in a course. | The enrollment summary on the Enrollments page gives the reason for each student: an unmet prerequisite, a timetable clash, a closed course or semester, or a student from another institute. A full course puts the student on the waitlist instead. |
 | Results are not visible to students. | Results appear only after the teacher clicks Publish All in Enter Results. |

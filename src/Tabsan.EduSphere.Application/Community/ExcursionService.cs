@@ -141,7 +141,7 @@ public sealed class ExcursionService
             _store.Add(x);
         }
         try { x.Edit(r.Purpose, r.RiskAssessment, r.Transport, r.Supervision, r.Cost, r.PaymentDueAt, r.ConsentText); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<ExcursionTrackingDto>.Invalid(ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<ExcursionTrackingDto>.Invalid(ex.Plain()); }
         if (r.PaymentDueAt is { } due && due > e!.StartsAt) return CommunityResult<ExcursionTrackingDto>.Invalid("Payment is due before the excursion.");
         await _store.SaveAsync(ct);
         await AuditAsync(id is null ? "ExcursionCreated" : "ExcursionUpdated", x.Id, m, ct);
@@ -156,7 +156,7 @@ public sealed class ExcursionService
         if (!Manages(x!, e!, m)) return CommunityResult<ExcursionTrackingDto>.Forbidden("Only the teacher who planned it sends it for approval.");
         if (e!.StartsAt <= now) return CommunityResult<ExcursionTrackingDto>.Invalid("The event has already started.");
         try { x!.Submit(now); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<ExcursionTrackingDto>.Invalid(ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<ExcursionTrackingDto>.Invalid(ex.Plain()); }
         foreach (var old in await _store.ApprovalsAsync([x.Id], ct)) _store.Remove(old);
         var steps = Steps();
         for (var i = 0; i < steps.Count; i++) _store.Add(new ExcursionApproval(x.Id, i + 1, steps[i]));
@@ -180,7 +180,7 @@ public sealed class ExcursionService
             step.Decide(r.Approve, r.Note, m.UserId, now);
             if (!r.Approve) x.Reject(r.Note);
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<ExcursionTrackingDto>.Invalid(ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<ExcursionTrackingDto>.Invalid(ex.Plain()); }
         var next = approvals.Where(a => a.Decision == ApprovalDecision.Pending).OrderBy(a => a.Order).FirstOrDefault();
         if (r.Approve && next is null) x.Approve(now);
         await _store.SaveAsync(ct);
@@ -217,7 +217,7 @@ public sealed class ExcursionService
         if (!Manages(x!, e!, m) && !(m.IsManager && CommunityService.Sees(e!, m))) return CommunityResult<ExcursionTrackingDto>.Forbidden("You cannot cancel this excursion.");
         var wasOpen = x!.Status == ExcursionStatus.Approved;
         try { x.Cancel(r.Reason); }
-        catch (ArgumentException ex) { return CommunityResult<ExcursionTrackingDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<ExcursionTrackingDto>.Invalid(ex.Plain()); }
         await _store.SaveAsync(ct);
         await AuditAsync("ExcursionCancelled", x.Id, m, ct);
         if (wasOpen)
@@ -254,7 +254,7 @@ public sealed class ExcursionService
         if (error is not null) return CommunityResult<ExcursionFamilyRowDto>.NotFound(error);
         if (!Enum.TryParse<ExcursionPayment>(r.Status, true, out var status)) return CommunityResult<ExcursionFamilyRowDto>.Invalid("Choose paid, waived or not paid.");
         try { p!.RecordPayment(status, r.Amount, r.Reference, x!.Cost, m.UserId, now); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<ExcursionFamilyRowDto>.Invalid(ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<ExcursionFamilyRowDto>.Invalid(ex.Plain()); }
         await _store.SaveAsync(ct);
         await AuditAsync("ExcursionPaymentRecorded", x.Id, m, ct);
         return CommunityResult<ExcursionFamilyRowDto>.Success((await RowsAsync(x, e!, [p], ct))[0]);
@@ -332,7 +332,7 @@ public sealed class ExcursionService
         if (!string.IsNullOrWhiteSpace(r.PayMethod) && (!Enum.TryParse(r.PayMethod, true, out method) || !Enum.IsDefined(method)))
             return CommunityResult<FamilyExcursionDto>.Invalid("Choose how you will pay.");
         try { p.Answer(r.Consent, r.SignedName, r.Note, r.MedicalConfirmed, method, r.Reference, x.Cost, m.UserId, now); }
-        catch (ArgumentException ex) { return CommunityResult<FamilyExcursionDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<FamilyExcursionDto>.Invalid(ex.Plain()); }
         await _store.SaveAsync(ct);
         await AuditAsync(r.Consent ? "ExcursionConsentGiven" : "ExcursionConsentDeclined", x.Id, m, ct);
         return CommunityResult<FamilyExcursionDto>.Success(Family(x, e, p, child.Name, now));

@@ -123,6 +123,12 @@ public class StudentController : ControllerBase
             students = students.Where(sp => allowedDepartmentIds.Contains(sp.DepartmentId)).ToList();
         }
 
+        // Finance: the students of their own school (and campus).
+        if (!User.IsInRole("SuperAdmin") && Claim("tenant_id", "tenantId") is { } tenant)
+            students = students.Where(sp => sp.Department?.TenantId is null || sp.Department.TenantId == tenant).ToList();
+        if (User.IsInRole("Finance") && Claim("campus_id", "campusId") is { } campus)
+            students = students.Where(sp => sp.Department?.CampusId is null || sp.Department.CampusId == campus).ToList();
+
         if (callerInstitutionType.HasValue)
         {
             students = students
@@ -206,6 +212,8 @@ public class StudentController : ControllerBase
     }
 
     // ── Helper ─────────────────────────────────────────────────────────────────
+    private Guid? Claim(params string[] types) => types.Select(t => User.FindFirstValue(t)).FirstOrDefault(v => v is not null) is { } raw && Guid.TryParse(raw, out var id) ? id : null;
+
     private Guid GetUserId()
     {
         var raw = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;

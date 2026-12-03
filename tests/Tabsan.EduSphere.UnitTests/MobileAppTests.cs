@@ -715,6 +715,21 @@ public class MobileAppTests
     }
 
     [Fact]
+    public void Homework_WithMarksShowsThemFirst_AndScormWorkOpensThePortal()
+    {
+        static SubmitAssignmentViewModel Page(HomeworkItem h) => new(null!, null!) { Assignment = h.ToAssignment(), PortalBaseUrl = () => "https://school.example/" };
+        var open = Page(new HomeworkItem { Title = "Letter" });
+        Assert.True(open.ShowsForm);
+        Assert.False(open.IsInPortal);
+        var marked = Page(new HomeworkItem { Title = "Letter", Submitted = true, Marks = 18, Feedback = "Well done" });
+        Assert.False(marked.ShowsForm);
+        Assert.Equal("Well done", marked.Assignment!.Feedback);
+        var scorm = Page(new HomeworkItem { Title = "Practice", PortalPath = "/Portal/Scorm/1" });
+        Assert.True(scorm.IsInPortal);
+        Assert.False(scorm.ShowsForm);
+    }
+
+    [Fact]
     public void Homework_StillToDoComesFirst_AndEachRoleReadsItsState()
     {
         var now = new DateTime(2026, 10, 31, 12, 0, 0, DateTimeKind.Utc);

@@ -102,6 +102,7 @@ module.exports = [
         title: 'Helpdesk', roles: ALL, index: ['Helpdesk', 'Support tickets'],
         intro: [
           'Helpdesk is the place to ask the institution for help, for example about a timetable clash, a missing mark or a sign-in problem. Each request is a ticket that staff answer and track until it is resolved. All messages in a ticket are kept together.',
+          'You see the tickets you sent and those assigned to you. Admins see the tickets of their own school: those of their departments, and those without a department.',
         ],
         steps: [
           'Open **Helpdesk**. Use the status tabs (All, Open, InProgress, Resolved, Closed) to filter your tickets.',
@@ -146,7 +147,7 @@ module.exports = [
       { title: 'Dashboard', roles: 'SuperAdmin', index: ['Dashboard'], intro: ['The SuperAdmin Dashboard explains the workspace modes and holds the API connection settings (API Base URL, access token and default department). These settings connect the portal to its back-end service. Change them only on instruction from your technical team.'], figs: [['superadmin:Dashboard', 'SuperAdmin Dashboard']] },
       {
         title: 'Tenant and Campus Management', roles: 'SuperAdmin', index: ['Tenants', 'Campuses'],
-        intro: ['A tenant is a separate institution in the installation, for example the University, the College and the School, each with its own users and data. Each tenant has one or more campuses.'],
+        intro: ['A tenant is a separate institution in the installation, for example the University, the College and the School, each with its own users and data. Each tenant has one or more campuses. Nobody except a SuperAdmin can open, change or find records of another tenant; accounts, sign-in lists, API tokens, helpdesk tickets and change requests are separate too. Semesters, academic deadlines, policy documents, incidents and accreditation templates belong to the whole installation and are shared by its tenants.'],
         steps: [
           'In **Tenant Management**, enter a **Code** and **Name** and click **Create Tenant**.',
           'Click **Manage Campuses**, choose the tenant, enter the campus **Code** and **Name**, and click **Create**.',
@@ -354,7 +355,7 @@ module.exports = [
           head: ['Problem', 'What to do'], widths: [3300, 6000],
           rows: [
             ['I was returned to the Helpdesk with a message.', 'The page is not available to your role. The message explains why. Ask your administrator if you need access.'],
-            ['A list is empty.', 'Check the filters at the top of the page. Most pages need a department, course or offering selected first.'],
+            ['A list is empty.', 'Check the filters at the top of the page. Choose another department, course or class; pages that show one course open with your busiest one.'],
             ['Save buttons return "read-only mode".', 'The license is missing or expired. A SuperAdmin must upload a valid license in License Update.'],
             ['A student cannot enrol in a course.', 'The enrollment summary on the Enrollments page gives the reason for each student: an unmet prerequisite, a timetable clash, a closed course or semester, or a student from another institute. A full course puts the student on the waitlist instead.'],
             ['Results are not visible to students.', 'Results appear only after the teacher clicks Publish All in Enter Results.'],

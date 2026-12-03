@@ -33,7 +33,7 @@ public sealed class AppShell : Shell
 		{
 			tabs.Items.Add(Tab("Timetable", new TimetablePage(new TimetableViewModel(client, selection), selection)));
 			tabs.Items.Add(Tab("Courses", new CoursesPage(new CoursesViewModel(client, selection), selection, client, launcher, pickers, () => portal)));
-			tabs.Items.Add(Tab("Homework", new HomeworkPage(new HomeworkViewModel(client, selection), selection, client, pickers)));
+			tabs.Items.Add(Tab("Homework", new HomeworkPage(new HomeworkViewModel(client, selection), selection, client, pickers, launcher, () => portal)));
 			tabs.Items.Add(Tab("Calendar", new CalendarPage(new CalendarViewModel(client, selection, launcher), selection)));
 			tabs.Items.Add(Tab("Attendance", new AttendancePage(new AttendanceScreenViewModel(client, selection), selection, client)));
 		}

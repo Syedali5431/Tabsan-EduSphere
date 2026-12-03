@@ -156,6 +156,7 @@ file sealed class StubCourseRepository : ICourseRepository
     public Task<IReadOnlyList<CourseOffering>> GetOfferingsBySemesterAsync(Guid semesterId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<CourseOffering>>([_offering]);
     public Task<IReadOnlyList<CourseOffering>> GetOfferingsByDepartmentAsync(Guid departmentId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<CourseOffering>>([_offering]);
     public Task<IReadOnlyList<CourseOffering>> GetOfferingsByFacultyAsync(Guid facultyUserId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<CourseOffering>>([_offering]);
+    public Task<Guid?> GetBusiestOfferingAsync(IReadOnlyCollection<Guid> offeringIds, CancellationToken ct = default) => Task.FromResult<Guid?>(_offering.Id);
     public Task<CourseOffering?> GetOfferingByIdAsync(Guid offeringId, CancellationToken ct = default) => Task.FromResult<CourseOffering?>(offeringId == _offering.Id ? _offering : null);
     public Task<int> GetEnrollmentCountAsync(Guid offeringId, CancellationToken ct = default) => Task.FromResult(offeringId == _offering.Id ? _currentEnrollmentCount : 0);
     public Task AddOfferingAsync(CourseOffering offering, CancellationToken ct = default) => Task.CompletedTask;

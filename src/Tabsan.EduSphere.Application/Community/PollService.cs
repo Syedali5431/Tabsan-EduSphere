@@ -139,7 +139,7 @@ public sealed class PollService
             if (post is not null) p.SetAudience(post.TenantId, post.CampusId, post.SemesterId, post.CourseOfferingId, post.Roles);
             else if (await _service.ApplyAudienceAsync(p, m, r.Audience, ct) is { } error) return CommunityResult<PollDto>.Invalid(error);
         }
-        catch (ArgumentException ex) { return CommunityResult<PollDto>.Invalid(ex.Message.Split(" (Parameter")[0]); }
+        catch (ArgumentException ex) { return CommunityResult<PollDto>.Invalid(ex.Plain()); }
 
         var sameAnswers = old.Count == options.Count && old.OrderBy(o => o.Position).Select(o => o.Text).SequenceEqual(options.Select(o => o.Text));
         if (!sameAnswers)

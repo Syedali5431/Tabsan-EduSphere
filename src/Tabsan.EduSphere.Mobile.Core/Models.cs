@@ -503,12 +503,15 @@ public sealed class HomeworkItem
     public string? Status { get; set; }
     /// <summary>Teachers: handed-in work without marks yet.</summary>
     public int ToGrade { get; set; }
+    public string? Feedback { get; set; }
+    /// <summary>Work done in the portal instead of handed in (a SCORM package).</summary>
+    public string? PortalPath { get; set; }
 
     /// <summary>The same homework as the course page's assignment (to open hand-in or grading).</summary>
     public CourseAssignment ToAssignment() => new()
     {
         Id = AssignmentId, Title = Title, Description = Description, DueDate = DueDate, MaxMarks = MaxMarks,
-        Submitted = Submitted, Marks = Marks, Status = Status, ToGrade = ToGrade
+        Submitted = Submitted, Marks = Marks, Status = Status, ToGrade = ToGrade, Feedback = Feedback, PortalPath = PortalPath
     };
 }
 
@@ -587,6 +590,8 @@ public sealed class CourseAssignment
     public string? Status { get; set; }
     /// <summary>Teachers: handed-in work without marks yet (null from an API that does not count it).</summary>
     public int? ToGrade { get; set; }
+    /// <summary>Work done in the portal instead of handed in (a SCORM package).</summary>
+    public string? PortalPath { get; set; }
 }
 
 public sealed class CourseQuiz

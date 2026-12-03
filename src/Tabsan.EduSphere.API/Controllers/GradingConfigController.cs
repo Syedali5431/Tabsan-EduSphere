@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Tabsan.EduSphere.Application.DTOs.Academic;
 using Tabsan.EduSphere.Application.Interfaces;
@@ -41,6 +42,6 @@ public class GradingConfigController : ControllerBase
             return Ok(result);
         }
         catch (InvalidOperationException ex) { return NotFound(ex.Message); }
-        catch (ArgumentException ex)         { return BadRequest(ex.Message); }
+        catch (ArgumentException ex)         { return BadRequest(ex.Plain()); }
     }
 }

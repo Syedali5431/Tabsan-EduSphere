@@ -38,6 +38,8 @@ const strips = [
   ['school-report', ['app-results.png', 'app-report.png', 'app-report2.png']],
   // The server's licence: on the sign-in page, for a parent, and for a SuperAdmin.
   ['licence', ['lic-signin.png', 'lic-restored.png', 'lic-missing-sa.png']],
+  // Homework: the list, and work that has marks.
+  ['homework-marks', ['hw2.png', 'hw1.png']],
 ];
 const out = 'flows/school-app';
 if (!only.length) fs.rmSync(out, { recursive: true, force: true });

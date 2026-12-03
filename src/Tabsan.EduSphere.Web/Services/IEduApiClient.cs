@@ -228,6 +228,8 @@ public partial interface IEduApiClient
     Task<List<CourseItem>> GetCourseDetailsByTypeAsync(bool hasSemesters, CancellationToken ct);
     Task<List<CourseOfferingItem>> GetCourseOfferingsAsync(Guid? departmentId, Guid? tenantId, Guid? campusId, int? institutionType, CancellationToken ct);
     Task<List<LookupItem>> GetMyOfferingsAsync(CancellationToken ct);
+    /// <summary>The course a page opens with when none is chosen; null when the user has none.</summary>
+    Task<SuggestedOfferingItem?> GetSuggestedOfferingAsync(CancellationToken ct);
     // Final-Touches Phase 19 Stage 19.1/19.2 — extended create with semester/duration/grading
     Task CreateCourseAsync(string code, string title, int creditHours, Guid departmentId, bool hasSemesters, int? totalSemesters, int? durationValue, string? durationUnit, string? gradingType, Guid? tenantId, Guid? campusId, int? institutionType, CancellationToken ct);
     Task CreateCourseAsync(string code, string title, int creditHours, Guid departmentId, bool hasSemesters, int? totalSemesters, int? durationValue, string? durationUnit, string? gradingType, CancellationToken ct);
@@ -1952,7 +1954,12 @@ public partial class EduApiClient : IEduApiClient
             return new ApiRateLimitedException();
 
         var message = string.IsNullOrWhiteSpace(body)
-            ? $"API request failed with status {(int)statusCode}."
+            ? statusCode switch
+            {
+                System.Net.HttpStatusCode.Forbidden => "Your account does not allow this.",
+                System.Net.HttpStatusCode.NotFound => "This was not found. It may have been removed.",
+                _ => $"API request failed with status {(int)statusCode}."
+            }
             : TryExtractApiErrorMessage(body) ?? body;
         return new InvalidOperationException(message);
     }
@@ -1980,6 +1987,15 @@ public partial class EduApiClient : IEduApiClient
                 if (!string.IsNullOrWhiteSpace(message))
                     return message;
             }
+
+            if (root.TryGetProperty("error", out var errorElement) && errorElement.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(errorElement.GetString()))
+                return errorElement.GetString();
+
+            // Which field was wrong says more than "One or more validation errors occurred."
+            if (root.TryGetProperty("errors", out var errorsElement) && errorsElement.ValueKind == JsonValueKind.Object)
+                foreach (var field in errorsElement.EnumerateObject())
+                    if (field.Value.ValueKind == JsonValueKind.Array && field.Value.GetArrayLength() > 0 && field.Value[0].ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(field.Value[0].GetString()))
+                        return field.Value[0].GetString();
 
             if (root.TryGetProperty("title", out var titleElement))
             {
@@ -3056,6 +3072,12 @@ public partial class EduApiClient : IEduApiClient
             SemesterName = o.SemesterName ?? "",
             IsActive     = o.IsActive
         }).OrderBy(o => o.CourseCode).ThenBy(o => o.SemesterName).ToList();
+    }
+
+    public async Task<SuggestedOfferingItem?> GetSuggestedOfferingAsync(CancellationToken ct)
+    {
+        try { return await GetAsync<SuggestedOfferingItem>("api/v1/course/offerings/my/suggested" + (PageInstitutionType is int type ? $"?institutionType={type}" : ""), ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return null; } // the page then opens without a choice, as before
     }
 
     public async Task<List<LookupItem>> GetMyOfferingsAsync(CancellationToken ct)

@@ -245,6 +245,9 @@ public sealed class OutcomeRepository : IOutcomeRepository
         return await Project(q.OrderBy(p => p.Code)).ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<OutcomeProgramInfo>> GetProgramsOfSchoolAsync(Guid? tenantId, CancellationToken ct = default)
+        => await Project(ProgramSource().Where(p => tenantId == null || p.Department.TenantId == null || p.Department.TenantId == tenantId).OrderBy(p => p.Code)).ToListAsync(ct);
+
     public Task<OutcomeProgramInfo?> FindProgramByCodeAsync(string code, CancellationToken ct = default)
         => Project(ProgramSource().Where(p => p.Code == code)).FirstOrDefaultAsync(ct);
 

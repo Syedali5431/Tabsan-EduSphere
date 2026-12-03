@@ -73,6 +73,16 @@ else
                     break;
                 default:
                     <p class="text-muted">@T["This item opens on its own page."]</p>
+                    @if (Model.IsStaff && item.TargetId is { } target && item.ItemType switch
+                    {
+                        "Assignment" => $"/Portal/GradingWorkspace?assignmentId={target}",
+                        "Quiz" => $"/Portal/QuizBuilder?quizId={target}",
+                        "ScormPackage" => $"/Portal/ScormReport?packageId={target}",
+                        _ => null
+                    } is { } staffPage)
+                    {
+                        <a class="btn btn-primary" href="@staffPage">@T["Open"]</a>
+                    }
                     break;
             }
         </div>

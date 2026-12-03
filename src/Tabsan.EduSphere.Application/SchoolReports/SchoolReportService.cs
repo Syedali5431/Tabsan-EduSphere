@@ -159,7 +159,7 @@ public sealed partial class SchoolReportService(ISchoolReportStore store, ICommu
                 store.Add(round);
             }
         }
-        catch (ArgumentException ex) { return CommunityResult<ReportBoardDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<ReportBoardDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return CommunityResult<ReportBoardDto>.Success(await BoardAsync(round, m, ct), id is null ? 201 : 200);
     }
@@ -209,7 +209,7 @@ public sealed partial class SchoolReportService(ISchoolReportStore store, ICommu
         if (error is not null) return error;
         if (r!.DueAt <= now) return CommunityResult<ReportBoardDto>.Invalid("The day the comments are due has passed.");
         try { r.Open(); }
-        catch (ArgumentException ex) { return CommunityResult<ReportBoardDto>.Conflict(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<ReportBoardDto>.Conflict(ex.Plain()); }
         await store.SaveAsync(ct);
         if (q.Tell) await TellTeachersAsync(r, await LoadAsync(r, ct), m, "Reports to write", $"{r.Name}: write your comments by {r.DueAt:d MMMM yyyy}.", ct);
         return CommunityResult<ReportBoardDto>.Success(await BoardAsync(r, m, ct));

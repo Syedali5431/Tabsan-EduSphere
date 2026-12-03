@@ -1,6 +1,7 @@
 // Final-Touches Phase 16 Stage 16.2 — Rubric controller
 
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Tabsan.EduSphere.Application.DTOs.Assignments;
 using Tabsan.EduSphere.Application.Interfaces;
@@ -47,7 +48,7 @@ public class RubricController : ControllerBase
             var id = await _service.CreateAsync(request, userId, ct);
             return Ok(new { rubricId = id });
         }
-        catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        catch (ArgumentException ex) { return BadRequest(ex.Plain()); }
         catch (InvalidOperationException ex) { return Conflict(ex.Message); }
     }
 
@@ -67,7 +68,7 @@ public class RubricController : ControllerBase
             return NoContent();
         }
         catch (KeyNotFoundException) { return NotFound(); }
-        catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        catch (ArgumentException ex) { return BadRequest(ex.Plain()); }
     }
 
     // ── Delete ────────────────────────────────────────────────────────────────

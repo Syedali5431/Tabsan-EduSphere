@@ -137,7 +137,7 @@ else
 
     <div class="d-flex gap-2 flex-wrap">
         @* A teacher resolves only the tickets assigned to them (as the API decides); the button was shown to every teacher. *@
-        @if (isStaff || (isFaculty && ticket.AssignedToId == Model.CallerId))
+        @if (ticket.Status is TicketStatusWeb.Open or TicketStatusWeb.InProgress && (isStaff || (isFaculty && ticket.AssignedToId == Model.CallerId)))
         {
             <form asp-action="HelpdeskResolve" method="post">
                 @Html.AntiForgeryToken()
@@ -146,7 +146,7 @@ else
             </form>
         }
 
-        @if (isStaff)
+        @if (isStaff && ticket.Status != TicketStatusWeb.Closed)
         {
             <form asp-action="HelpdeskClose" method="post">
                 @Html.AntiForgeryToken()

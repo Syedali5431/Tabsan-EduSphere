@@ -102,11 +102,9 @@ public sealed class ReportBuilderStore(ApplicationDbContext db) : IReportBuilder
                         Status = e.Status == EnrollmentStatus.Active ? "Active" : e.Status == EnrollmentStatus.Waitlisted ? "Waitlisted"
                             : e.Status == EnrollmentStatus.Dropped ? "Dropped" : "Cancelled",
                         EnrolledOn = e.EnrolledAt,
-                        AttendancePercent = db.AttendanceRecords.Count(a => a.StudentProfileId == e.StudentProfileId && a.CourseOfferingId == e.CourseOfferingId && a.Status != AttendanceStatus.Excused) == 0
-                            ? null
-                            : (decimal?)(100m * db.AttendanceRecords.Count(a => a.StudentProfileId == e.StudentProfileId && a.CourseOfferingId == e.CourseOfferingId
-                                                                               && (a.Status == AttendanceStatus.Present || a.Status == AttendanceStatus.Late))
-                                         / db.AttendanceRecords.Count(a => a.StudentProfileId == e.StudentProfileId && a.CourseOfferingId == e.CourseOfferingId && a.Status != AttendanceStatus.Excused)),
+                        AttendancePercent = db.AttendanceRecords // one look at the records (an average of 100s and 0s): counting them three times made a filtered report slow
+                            .Where(a => a.StudentProfileId == e.StudentProfileId && a.CourseOfferingId == e.CourseOfferingId && a.Status != AttendanceStatus.Excused)
+                            .Average(a => (decimal?)(a.Status == AttendanceStatus.Present || a.Status == AttendanceStatus.Late ? 100m : 0m)),
                         HandedIn = db.AssignmentSubmissions.Count(s => s.StudentProfileId == e.StudentProfileId && s.Assignment.CourseOfferingId == e.CourseOfferingId && !s.IsMissing),
                         AverageMark = db.AssignmentSubmissions
                             .Where(s => s.StudentProfileId == e.StudentProfileId && s.Assignment.CourseOfferingId == e.CourseOfferingId && s.MarksAwarded != null && s.Assignment.MaxMarks > 0)

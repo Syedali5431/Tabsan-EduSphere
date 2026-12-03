@@ -150,7 +150,7 @@ public sealed class AbsenceAlertService(IAbsenceStore store, INotificationServic
         if (!Enum.TryParse<AbsenceReason>(request.Reason, true, out var reason) || !Enum.IsDefined(reason))
             return AbsenceResult<AbsenceNoticeDto>.Invalid("Choose a reason.");
         try { notice.Explain(reason, request.Note, actor.UserId, now); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return AbsenceResult<AbsenceNoticeDto>.Invalid(ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return AbsenceResult<AbsenceNoticeDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return AbsenceResult<AbsenceNoticeDto>.Success((await DtosAsync(actor, [notice], ct))[0]);
     }
@@ -162,7 +162,7 @@ public sealed class AbsenceAlertService(IAbsenceStore store, INotificationServic
         var notice = await store.NoticeAsync(id, ct);
         if (notice is null || !await CanSeeAsync(actor, notice, ct)) return AbsenceResult<AbsenceNoticeDto>.NotFound("Absence not found.");
         try { notice.Review(request.Accept, request.Note, actor.UserId, now); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return AbsenceResult<AbsenceNoticeDto>.Invalid(ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return AbsenceResult<AbsenceNoticeDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         if (request.Accept)
             await store.ExcuseAsync(notice.StudentProfileId, notice.Date, actor.UserId, "Explanation accepted: " + (notice.Reason?.ToString() ?? ""), ct);

@@ -79,7 +79,7 @@ public sealed class NotebookService(INotebookStore store)
                 store.Add(note);
             }
         }
-        catch (ArgumentException ex) { return NoteResult<NoteDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return NoteResult<NoteDto>.Fail(400, ex.Plain()); }
         await store.SaveAsync(ct);
         return NoteResult<NoteDto>.Success(Dto(note, names), id is null ? 201 : 200);
     }

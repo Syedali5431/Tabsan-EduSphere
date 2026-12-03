@@ -180,7 +180,11 @@ public class PortalLandingWebIntegrationTests : IClassFixture<WebApplicationFact
         var api = new FakeApi("Faculty", visibleMenus: Menu("assignments"));
         var (client, _) = await SignInAsync(api);
 
-        var html = await client.GetStringAsync("/Portal/Assignments");
+        // The page opens with the teacher's own course.
+        var first = await client.GetAsync("/Portal/Assignments");
+        Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
+        Assert.Contains("offeringId=", first.Headers.Location!.ToString(), StringComparison.Ordinal);
+        var html = await client.GetStringAsync(first.Headers.Location);
 
         Assert.Contains("Due Date (UTC)", html, StringComparison.Ordinal);
         Assert.DoesNotContain("aria-label=\"Due Date\"", html, StringComparison.Ordinal);

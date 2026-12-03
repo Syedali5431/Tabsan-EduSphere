@@ -431,7 +431,7 @@ module.exports = [
     chapter: 'The Mobile App',
     intro: [
       'The Tabsan EduSphere app (Android; iPhone builds need a Mac) is for students, parents, teachers and the school\'s admins. Install it, type the server address the school gives you, and sign in with the same username and password as the portal. The *Mobile App Connection Guide* explains the first start in detail.',
-      'For students, parents and teachers the tabs are Home, Timetable, Courses, Homework and More (Calendar, Attendance, Results, School, Messages, Notifications and Settings; teachers have no Results, and their Attendance is for taking attendance). Admins and SuperAdmins have Home (students, teachers, courses and today\'s attendance, for all campuses or one), School, Messages, Notifications and Settings.',
+      'For students, parents and teachers the tabs are Home, Timetable, Courses, Homework and More (Calendar, Attendance, Results, School, Messages, Notifications and Settings; teachers have no Results, and their Attendance is for taking attendance). A teacher’s Home shows today’s classes and, under **Due**, the live classes, homework and quizzes of the coming seven days. Admins and SuperAdmins have Home (students, teachers, courses and today\'s attendance, for all campuses or one), School, Messages, Notifications and Settings.',
       'The app is in English. It follows the phone\'s light or dark theme unless you choose one under **Settings**.',
     ],
     sections: [
@@ -452,8 +452,8 @@ module.exports = [
       },
       {
         title: 'Handing in work and messages', roles: 'Student, Parent, Faculty', index: ['Mobile app: homework', 'Mobile app: messages'],
-        intro: ['Students hand in homework with an answer, photos, files or (when the teacher allows it) a link to a Google or Microsoft document. In **Messages**, tap someone else\'s message to report it to the school.'],
-        figs: [['flow:school-app/4', 'Handing in with a document link, and a conversation']],
+        intro: ['Students hand in homework with an answer, photos, files or (when the teacher allows it) a link to a Google or Microsoft document. Work that has marks opens with the marks and the teacher’s feedback; **Hand in again** shows the form once more. Work done in a SCORM package opens in the browser instead. In **Messages**, tap someone else\'s message to report it to the school.'],
+        figs: [['flow:school-app/4', 'Handing in with a document link, and a conversation'], ['flow:school-app/20', 'The homework list, and homework with marks and feedback']],
       },
     ],
   },

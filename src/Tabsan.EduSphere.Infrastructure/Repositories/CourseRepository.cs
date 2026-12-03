@@ -46,6 +46,28 @@ public class CourseRepository : ICourseRepository
                     .OrderBy(o => o.Course.Code)
                     .ToListAsync(ct);
 
+    public async Task<Guid?> GetBusiestOfferingAsync(IReadOnlyCollection<Guid> offeringIds, CancellationToken ct = default)
+    {
+        if (offeringIds.Count == 0) return null;
+        var kinds = new[]
+        {
+            _db.Assignments.Where(x => offeringIds.Contains(x.CourseOfferingId)).Select(x => x.CourseOfferingId),
+            _db.Quizzes.Where(x => offeringIds.Contains(x.CourseOfferingId)).Select(x => x.CourseOfferingId),
+            _db.CourseContentModules.Where(x => offeringIds.Contains(x.OfferingId)).Select(x => x.OfferingId),
+            _db.DiscussionThreads.Where(x => offeringIds.Contains(x.OfferingId)).Select(x => x.OfferingId),
+            _db.CourseAnnouncements.Where(x => x.OfferingId != null && offeringIds.Contains(x.OfferingId.Value)).Select(x => x.OfferingId!.Value),
+            _db.CourseActivities.Where(x => offeringIds.Contains(x.OfferingId)).Select(x => x.OfferingId),
+            _db.GroupSets.Where(x => offeringIds.Contains(x.CourseOfferingId)).Select(x => x.CourseOfferingId),
+            _db.Results.Where(x => offeringIds.Contains(x.CourseOfferingId)).Select(x => x.CourseOfferingId)
+        };
+        // A course where every page shows something comes before one with very much of one kind.
+        var score = offeringIds.Distinct().ToDictionary(id => id, _ => 0L);
+        foreach (var kind in kinds)
+            foreach (var row in await kind.GroupBy(id => id).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(ct))
+                if (score.ContainsKey(row.Key)) score[row.Key] += 100_000 + Math.Min(row.Count, 10_000);
+        return offeringIds.MaxBy(id => score[id]);
+    }
+
     /// <summary>Returns all offerings for a semester with Course, Semester navigation loaded, ordered by course code.</summary>
     public async Task<IReadOnlyList<CourseOffering>> GetOfferingsBySemesterAsync(Guid semesterId, CancellationToken ct = default)
         => await _db.CourseOfferings

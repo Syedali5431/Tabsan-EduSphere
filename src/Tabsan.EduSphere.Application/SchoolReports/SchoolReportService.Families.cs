@@ -105,7 +105,7 @@ public sealed partial class SchoolReportService
         if (r!.Status == ReportRoundStatus.Writing && waiting + general > 0 && !q.AcceptMissing)
             return CommunityResult<ReportBoardDto>.Conflict($"Not everything is finished: {waiting} courses are not approved and {general} general comments are missing.");
         try { r.Publish(now); }
-        catch (ArgumentException ex) { return CommunityResult<ReportBoardDto>.Conflict(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<ReportBoardDto>.Conflict(ex.Plain()); }
 
         var contents = await ContentsAsync(d, d.Students, ct);
         var finished = d.Offerings.Where(o => d.StatusOf(o.Id) is ReportCourseStatus.HandedIn or ReportCourseStatus.Approved).Select(o => o.Id).ToHashSet();
@@ -137,7 +137,7 @@ public sealed partial class SchoolReportService
         var report = ReportOf(d, studentProfileId);
         var release = report.Held && !q.Held;
         try { report.Hold(q.Held, q.Reason); }
-        catch (ArgumentException ex) { return CommunityResult<ReportBoardDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<ReportBoardDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         if (release && report.IsWithFamily) await TellFamiliesAsync(r!, [student], "A report is ready", s => $"{r!.Name}: the report of {s.Name} is ready to read.", ct);
         return CommunityResult<ReportBoardDto>.Success(await BoardAsync(r!, m, ct));
@@ -166,7 +166,7 @@ public sealed partial class SchoolReportService
             // The class teacher's comment stays theirs when the school changes a word of it.
             WriteGeneral(d, studentProfileId, q.GeneralComment, d.Reports.GetValueOrDefault(studentProfileId)?.GeneralByUserId ?? m.UserId);
         }
-        catch (ArgumentException ex) { return CommunityResult<StudentReportDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<StudentReportDto>.Invalid(ex.Plain()); }
 
         var report = ReportOf(d, studentProfileId);
         if (r.Status == ReportRoundStatus.Published)

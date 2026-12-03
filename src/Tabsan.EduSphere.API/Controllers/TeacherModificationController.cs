@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Tabsan.EduSphere.Application.Dtos;
 using Tabsan.EduSphere.Application.Interfaces;
@@ -47,7 +48,7 @@ public class TeacherModificationController : ControllerBase
         }
         catch (ArgumentException e)
         {
-            return BadRequest(new { message = e.Message });
+            return BadRequest(new { message = e.Plain() });
         }
     }
 
@@ -82,7 +83,10 @@ public class TeacherModificationController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
-        var request = await _service.GetModificationRequestByIdAsync(id, ct);
+        // Everybody but the administrators reads only their own requests.
+        var request = User.IsInRole("Admin") || User.IsInRole("SuperAdmin")
+            ? await _service.GetModificationRequestByIdAsync(id, ct)
+            : (await _service.GetModificationRequestsByTeacherAsync(GetUserId(), ct)).FirstOrDefault(r => r.Id == id);
         if (request is null) return NotFound();
         return Ok(request);
     }

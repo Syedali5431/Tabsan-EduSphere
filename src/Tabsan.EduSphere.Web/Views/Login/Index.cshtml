@@ -34,11 +34,11 @@
     <title>@T["Login — Tabsan EduSphere"]</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    @* By a script, so that a slow or missing internet connection never holds the page up (see fonts.js). *@
+    <script src="~/js/fonts.js" asp-append-version="true" data-fonts="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap@(T.IsRtl ? " https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" : "")"></script>
     @if (T.IsRtl)
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     }
     else
     {

@@ -109,9 +109,10 @@ public partial class PortalController
         {
             switch (item.ItemType)
             {
-                case "Assignment":
+                // Those two pages are for students; staff stay on the item, which leads on to grading and to the quiz builder.
+                case "Assignment" when !model.IsStaff:
                     return Redirect($"/Portal/AssignmentSubmission?assignmentId={target}&moduleItem={id}");
-                case "Quiz":
+                case "Quiz" when !model.IsStaff:
                     return Redirect($"/Portal/TakeQuiz?quizId={target}&moduleItem={id}");
                 case "Discussion":
                     return Redirect($"/Portal/DiscussionThreadDetail?threadId={target}&offeringId={item.CourseOfferingId}&moduleItem={id}");

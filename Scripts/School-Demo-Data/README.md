@@ -12,16 +12,18 @@ Fills the schools added by `../Schools-And-Campuses` with a term's worth of demo
 | 4 | `04-Demo-Login-Accounts.sql` | sqlcmd | The accounts for the single `demo` sign-in and the demo parent (see *Demo sign-in* below). |
 | 5 | `05-School-Life-Demo.mjs` | Node.js, through the API | School life and the Plan M18 features in Tabsan Model School, Gulberg (Class 9 Mathematics: teacher `tmsgul.maths`, student `tmsgul.c9s1`, parent `demo.parent`). **House points:** four houses (Iqbal, Jinnah, Fatima, Sir Syed) with every student of the school sorted into one, points from the teacher (one deduction) and a house prize from the admin. **Bookings:** parent–teacher interviews (parents book; the demo parent has booked for the child) and online office hours (the student has booked). **School news and events:** a news post with a picture and comments from the student and the parent; *Sports day* with replies open and the parent's reply. **Badges:** *Maths star*, given to three students, and a course-completion badge that issues a certificate. **Course activities:** a class wiki, a glossary (new entries need approval) and a branching lesson. **Practice quiz:** three questions and three attempts (to try quizzes in the app). **Students at risk:** a fresh check of every course and the teacher's follow-up of one student. **Pastoral care:** a praise note shared with the family. A **join code** for the class, and three **saved reports** (two by the admin, one of them shared with teachers and emailed weekly; one by the teacher). |
 | 6 | `06-School-Reports-Demo.mjs` | Node.js, through the API | School reports (Plan M20.1) in Tabsan Model School, Gulberg, Class 7 to 9. **Mid-year report:** comments and ratings in every course, general comments by the class teacher (`tmsgul.maths`), published to the students and parents (nobody is notified). **End-of-term report:** being written; the teacher still has Mathematics (Class 7) and the general comments of Class 7 to finish, the other courses wait for the admin's approval. The teacher also gets three sentences to use again. |
+| 7 | `07-More-Demo-Data.mjs` | Node.js, through the API | Everything the others leave empty, in Tabsan Model School, Gulberg. **Messages:** conversations between the office, the finance officer, the teacher and the parent, templates and groups. **Health:** medical records, medicines at school (one expires soon), sick bay visits. **Excursions:** a museum trip approved and answered by the family, a planetarium visit waiting for approval. **Polls** with votes, and a form that students fill in. **Sports:** a cricket team with results, a training and a match, and choosing a sport for next spring. **Rooms and equipment** with bookings (one waits for approval). **Students:** notebook notes, portfolios with work and badges, a study plan. **Course:** late policy, project groups, question bank, a class survey, a video with a question, homework comments, an announcement, a course template, sign-in cards. **Next year's classes** with wishes. **Office:** academic deadlines, a school badge, helpdesk tickets, policy documents, incidents, data classification, a change request, grading bands, an accreditation template, a saved report and questions to the AI. **Also in the course:** booking times of the teacher, work marked missing and an external tool. |
+| 8 | `08-Timetable-Without-Clashes.sql` | sqlcmd | Only for databases filled before 3 December 2026, where all classes of a campus had their lessons at the same times: Class 6 to 10 in the morning (08:00 to 11:55), Class 1 to 5 in the afternoon (12:30 to 16:25), so that no teacher, room or lab has two classes at once. Script 1 does this by itself now. |
 
-Run them after the `Schools-And-Campuses` scripts. Scripts 2, 5 and 6 sign in as the teachers, students and admins that script 1 creates (5 and 6 also as `demo.admin`, and 5 as `demo.parent`, from script 4), so the API must be running and scripts 1 and 4 must have run first.
+Run them after the `Schools-And-Campuses` scripts. Scripts 2 and 5 to 7 sign in as the teachers, students and admins that script 1 creates (5 to 7 also as `demo.admin`, and 5 and 7 as `demo.parent`, from script 4; 7 also as `superadmin`, with the same demo password), so the API must be running and scripts 1 and 4 must have run first.
 
 ```powershell
 cd Scripts\School-Demo-Data
 .\Run-School-Demo-Data.ps1                                  # localhost\SQLEXPRESS, database Tabsan-EduSphere, API on http://localhost:5181
 .\Run-School-Demo-Data.ps1 -Server "myserver" -Database "Tabsan-EduSphere" -Api "https://myserver/api/v1"
 .\Run-School-Demo-Data.ps1 -RecordsOnly                     # only 01 (no API needed)
-.\Run-School-Demo-Data.ps1 -ActivityOnly                    # only the API scripts, 02, 05 and 06
-.\Run-School-Demo-Data.ps1 -SkipSchoolLife                  # without 05 and 06
+.\Run-School-Demo-Data.ps1 -ActivityOnly                    # only the API scripts, 02 and 05 to 07
+.\Run-School-Demo-Data.ps1 -SkipSchoolLife                  # without 05 to 07
 ```
 
 or one at a time:
@@ -32,9 +34,10 @@ node Scripts\School-Demo-Data\02-Learning-Activity.mjs http://localhost:5181/api
 node Scripts\School-Demo-Data\02-Learning-Activity.mjs http://localhost:5181/api/v1 TMS-GUL    # one campus only
 node Scripts\School-Demo-Data\05-School-Life-Demo.mjs http://localhost:5181/api/v1
 node Scripts\School-Demo-Data\06-School-Reports-Demo.mjs http://localhost:5181/api/v1
+node Scripts\School-Demo-Data\07-More-Demo-Data.mjs http://localhost:5181/api/v1
 ```
 
-All are safe to re-run. Script 1 skips rows that exist (keyed on usernames, codes, registration and receipt numbers); scripts 2, 5 and 6 skip anything they find by title or name, so a run that stopped part-way can simply be started again. Script 2 needs Node.js 18 or later and takes a few minutes; campuses run in parallel.
+All are safe to re-run. Script 1 skips rows that exist (keyed on usernames, codes, registration and receipt numbers); scripts 2 and 5 to 7 skip anything they find by title or name, so a run that stopped part-way can simply be started again. Script 2 needs Node.js 18 or later and takes a few minutes; campuses run in parallel.
 
 Restart the API and the portal afterwards (or wait a few minutes) so cached menus, dashboards and settings pick up the new data.
 
@@ -46,7 +49,7 @@ On a database built from scratch: run `02-Seed-Core.sql`, the `Schools-And-Campu
 
 | Sign in as | Account | Shows |
 |---|---|---|
-| SuperAdmin | `superadmin` | every school and campus |
+| SuperAdmin | `superadmin` | every school and campus; pages that show one school show Tabsan Model School |
 | Admin | `demo.admin` | Tabsan Model School, all three campuses |
 | Teacher (`Faculty`) | `tmsgul.maths` | Mathematics in Class 1 to 10, Gulberg |
 | Student | `tmsgul.c9s1` | Class 9, Gulberg |

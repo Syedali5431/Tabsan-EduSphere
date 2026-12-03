@@ -115,7 +115,7 @@ public sealed class FacilityService(IFacilityStore store, ICommunityStore commun
             Guid? series = dates.Count > 1 ? Guid.NewGuid() : null;
             List<ResourceBooking> made;
             try { made = dates.Except(taken).Select(d => new ResourceBooking(resource.Id, m.UserId, d, r.Start, r.End, quantity, r.Purpose, series, approval)).ToList(); }
-            catch (ArgumentException ex) { return CommunityResult<BookedDto>.Invalid(ex.Message); }
+            catch (ArgumentException ex) { return CommunityResult<BookedDto>.Invalid(ex.Plain()); }
             foreach (var b in made) store.Add(b);
             await store.SaveAsync(ct);
             return CommunityResult<BookedDto>.Success(new BookedDto(made.Select(b => Dto(b, resource, m, m.Name)).ToList(), taken), 201);
@@ -162,7 +162,7 @@ public sealed class FacilityService(IFacilityStore store, ICommunityStore commun
         if (booking.Status != ResourceBookingStatus.Requested) return CommunityResult<bool>.Conflict("This booking is not waiting for approval.");
         var all = booking.SeriesId is { } s ? (await store.SeriesAsync(s, ct)).Where(b => b.Status == ResourceBookingStatus.Requested).ToList() : [booking];
         try { foreach (var b in all) b.Decide(r.Approve, r.Note, m.UserId); }
-        catch (ArgumentException ex) { return CommunityResult<bool>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<bool>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         if (booking.ByUserId != m.UserId)
             await TellAsync([booking.ByUserId], r.Approve ? $"Booking approved: {resource.Name}" : $"Booking declined: {resource.Name}",
@@ -179,7 +179,7 @@ public sealed class FacilityService(IFacilityStore store, ICommunityStore commun
         if (!booking.Holds) return CommunityResult<bool>.Conflict("This booking has already been cancelled or declined.");
         var all = r.Following && booking.SeriesId is { } s ? (await store.SeriesAsync(s, ct)).Where(b => b.Holds && b.Date >= booking.Date).ToList() : [booking];
         try { foreach (var b in all) b.Cancel(r.Note, m.UserId); }
-        catch (ArgumentException ex) { return CommunityResult<bool>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<bool>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         if (booking.ByUserId != m.UserId)
             await TellAsync([booking.ByUserId], $"Booking cancelled: {resource.Name}",
@@ -236,7 +236,7 @@ public sealed class FacilityService(IFacilityStore store, ICommunityStore commun
                 store.Add(resource);
             }
         }
-        catch (ArgumentException ex) { return CommunityResult<ResourceDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<ResourceDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return CommunityResult<ResourceDto>.Success((await DtosAsync([resource], m, ct))[0], id is null ? 201 : 200);
     }

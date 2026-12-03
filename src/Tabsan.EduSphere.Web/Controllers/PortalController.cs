@@ -613,7 +613,48 @@ public partial class PortalController : Controller
             }
         }
 
+        if (await SuggestedStartAsync(context, action) is { } start)
+        {
+            context.Result = start;
+            return;
+        }
+
         await base.OnActionExecutionAsync(context, next);
+    }
+
+    /// <summary>
+    /// Pages that show one course, department or teacher and used to open empty until one was chosen. Opened without any choice
+    /// they start with the user's busiest course; as soon as something is in the address (also an emptied filter), that counts.
+    /// </summary>
+    private static readonly Dictionary<string, (bool StudentsToo, Func<SuggestedOfferingItem, bool, object> Route)> SuggestedStarts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [nameof(Assignments)] = (false, (s, all) => new { offeringId = s.Id, departmentId = s.DepartmentId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(Results)] = (false, (s, all) => new { offeringId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(EnterResults)] = (false, (s, all) => new { offeringId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(Announcements)] = (false, (s, _) => new { departmentId = s.DepartmentId }),
+        [nameof(Discussion)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(LmsManage)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(CourseCopy)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(Activities)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(ModuleProgress)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(AssignmentPolicies)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(StudentLifecycle)] = (false, (s, all) => new { departmentId = s.DepartmentId, semester = ExtractFirstInteger(s.SemesterName) ?? 1, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(TimetableAdmin)] = (false, (s, all) => new { departmentId = s.DepartmentId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(TimetableStudent)] = (false, (s, all) => new { departmentId = s.DepartmentId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(TimetableTeacher)] = (false, (s, _) => new { departmentId = s.DepartmentId, tenantId = s.TenantId, campusId = s.CampusId, facultyUserId = s.FacultyUserId })
+    };
+
+    private async Task<IActionResult?> SuggestedStartAsync(ActionExecutingContext context, string? action)
+    {
+        var request = context.HttpContext.Request;
+        if (!HttpMethods.IsGet(request.Method) || request.Query.Count > 0 || context.RouteData.Values.ContainsKey("id") || action is null
+            || !SuggestedStarts.TryGetValue(action, out var page) || !_api.IsConnected() || _api.GetSessionIdentity() is not { } identity)
+            return null;
+        var staff = identity.IsFaculty || identity.IsAdmin || identity.IsSuperAdmin;
+        if (!staff && !(page.StudentsToo && identity.IsStudent)) return null;
+        if (identity.IsFaculty && !identity.IsAdmin && !identity.IsSuperAdmin && string.Equals(action, nameof(TimetableTeacher), StringComparison.OrdinalIgnoreCase)) return null; // their own
+        return await _api.GetSuggestedOfferingAsync(context.HttpContext.RequestAborted) is { } suggested
+            ? RedirectToAction(action, page.Route(suggested, identity.IsSuperAdmin)) : null;
     }
 
     private bool ShouldBlockFinanceAcademicAction(string? actionName)
@@ -3094,6 +3135,11 @@ public partial class PortalController : Controller
     {
         if (_api.IsConnected())
         {
+            if (_api.GetSessionIdentity()?.IsSuperAdmin == true && (tenantId is null || campusId is null))
+            {
+                TempData["PortalMessage"] = "Choose the school and the campus at the top of the page first.";
+                return RedirectToAction(nameof(Departments), new { tenantId, campusId });
+            }
             try { await _api.CreateDepartmentAsync(name, code, institutionType, tenantId, campusId, ct); TempData["PortalMessage"] = $"Department '{name}' created."; }
             catch (Exception ex) { TempData["PortalMessage"] = $"Error: {ex.Message}"; }
         }
@@ -3933,7 +3979,7 @@ public partial class PortalController : Controller
         [
             BuildInstitutionSection(1, "School Grading", 40m, 0m, 100m, profiles),
             BuildInstitutionSection(2, "College Grading", 40m, 0m, 100m, profiles),
-            BuildInstitutionSection(3, "University Grading", 2m, 0m, 4m, profiles)
+            BuildInstitutionSection(0, "University Grading", 2m, 0m, 4m, profiles)
         ];
     }
 

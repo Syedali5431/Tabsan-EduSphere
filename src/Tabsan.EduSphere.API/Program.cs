@@ -955,6 +955,7 @@ builder.Services.AddScoped<IPolicyDocumentService, Tabsan.EduSphere.Infrastructu
 builder.Services.AddScoped<IPolicyDocumentRepository, Tabsan.EduSphere.Infrastructure.Repositories.PolicyDocumentRepository>();
 // Phase 8: Backup Verification
 builder.Services.AddScoped<IBackupVerificationRepository, Tabsan.EduSphere.Infrastructure.Repositories.BackupVerificationRepository>();
+builder.Services.AddScoped<IBackupVerificationService, Tabsan.EduSphere.Infrastructure.Backup.BackupVerificationService>();
 // Phase 9: Data Integrity
 builder.Services.AddScoped<IDataIntegrityService, Tabsan.EduSphere.Infrastructure.Integrity.DataIntegrityService>();
 // Phase 10: Compliance Dashboard
@@ -995,6 +996,8 @@ builder.Services.AddControllersWithViews(options =>
     {
         // Plan M11 — messages and validation errors in the caller's language.
         options.Filters.Add<LocalizedResponseFilter>();
+        // Nobody opens or changes another school's records, and students and parents only reach their own (see SchoolBoundaryFilter).
+        options.Filters.Add<Tabsan.EduSphere.API.Authorization.SchoolBoundaryFilter>();
     })
     .AddJsonOptions(options =>
     {

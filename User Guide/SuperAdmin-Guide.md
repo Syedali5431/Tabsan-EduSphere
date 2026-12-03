@@ -525,6 +525,14 @@ This runbook helps execute predictable and auditable governance changes.
 3. Validate no unauthorized privilege expansion.
 4. Confirm audit logs captured change events.
 
+## 15.4 Schools kept apart, and choosing the school first (December 2026)
+
+- **One border for all pages:** the API checks the school of every record that an address or a form names. Admins, finance officers, teachers, students and parents get "You do not have access to this record." for another school's records. Only SuperAdmins work across schools.
+- **Shared by design:** semesters, academic deadlines, policy documents, incidents and accreditation templates belong to the whole installation and can be read by the admins of every school. Do not put one school's confidential details there.
+- **Choose the school and the campus at the top of the page** before creating a department; the page asks for it when they are missing.
+- **Grading Config:** the sections for School, College and University are each saved on their own (University, on a scale of 0 to 4, could not be saved before).
+- **Backup Verification** keeps a record of each backup you checked or restored as a test (who, when, how long, what was found). Entries cannot be changed later.
+
 ## 16. Audit and Compliance Rhythm
 
 ### 16.1 Daily

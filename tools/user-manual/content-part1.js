@@ -168,6 +168,7 @@ module.exports = [
           'New accounts start with a temporary password (the username) and must choose a new password at first sign-in.',
           'Two-factor authentication adds a 6-digit code from an authenticator app to sign-in (see Two-Factor Authentication).',
           'Your institution may let you sign in with its own account (Microsoft, Google or another single sign-on service) instead of an EduSphere password. It may also require it, in which case password sign-in is turned off for your account.',
+          'Several schools can share one installation. Each school sees only its own records: an address, a link or a program that asks for a record of another school gets the answer "You do not have access to this record." Students reach only their own record, parents only their children’s, and staff of a campus only that campus’s students and the departments assigned to them.',
           'Every sign-in and every important change is recorded in the audit log, including how you signed in (password or single sign-on).',
         ],
       },
@@ -253,6 +254,7 @@ module.exports = [
         intro: [
           'Most pages start with a row of filters, such as Institute, Campus, Department, Course and Offering. Choose them from left to right; each choice refreshes the next list and the data below.',
           'The **Institute** filter (University, School or College) appears for users who can see more than one type of institution, such as SuperAdmin. Choosing an institute limits every list and drop-down on the page to it: only that institute\'s departments, programs, courses, classes or semesters and students are offered. Switching institute clears the department, course and other choices made for the previous one. Users who belong to a single institute do not see this filter; they only ever see their own institute\'s data.',
+          'Pages about one course or department, such as Assignments, Results, Course Content, Discussion, Announcements and the timetables, open with your busiest course (a teacher’s own courses come first; for a SuperAdmin, their own school). Choose another one in the filters whenever you like. A filter you empty stays empty.',
           'Tables can be long. Use the browser\'s find feature (Ctrl+F, or Cmd+F on a Mac) to locate a name quickly, or narrow the filters.',
         ],
         figs: [

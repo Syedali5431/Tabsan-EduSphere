@@ -13,7 +13,21 @@ public class UserSessionRepository : IUserSessionRepository
 {
     private readonly ApplicationDbContext _db;
 
-    public UserSessionRepository(ApplicationDbContext db) => _db = db;
+    private readonly IAccessScopeResolver? _scope;
+
+    public UserSessionRepository(ApplicationDbContext db, IAccessScopeResolver? scope = null)
+    {
+        _db = db;
+        _scope = scope;
+    }
+
+    /// <summary>The sessions an administrator may see and end: those of their own school (and campus); every one for a SuperAdmin.</summary>
+    private IQueryable<UserSession> InScope()
+    {
+        if (_scope is null || _scope.IsSuperAdmin() || _scope.GetTenantId() is not { } tenant) return _db.UserSessions;
+        var campus = _scope.GetCampusId();
+        return _db.UserSessions.Where(s => s.User.TenantId == tenant && (campus == null || s.User.CampusId == campus));
+    }
 
     /// <summary>
     /// Returns the session whose token hash matches AND has not been revoked.
@@ -53,10 +67,10 @@ public class UserSessionRepository : IUserSessionRepository
     // ── Phase 2 - ISO Security: Session management ─────────────────────────
 
     public Task<UserSession?> GetByIdAsync(Guid sessionId, CancellationToken ct = default)
-        => _db.UserSessions.FirstOrDefaultAsync(s => s.Id == sessionId, ct);
+        => InScope().FirstOrDefaultAsync(s => s.Id == sessionId, ct);
 
     public async Task<IList<UserSession>> GetActiveSessionsAsync(CancellationToken ct = default)
-        => await _db.UserSessions
+        => await InScope()
             .Where(s => s.RevokedAt == null && s.ExpiresAt > DateTime.UtcNow)
             .Include(s => s.User).ThenInclude(u => u.Role)
             .OrderByDescending(s => s.LastActivityAt ?? s.CreatedAt)

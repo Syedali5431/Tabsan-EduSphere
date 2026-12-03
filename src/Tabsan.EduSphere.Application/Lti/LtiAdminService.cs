@@ -86,7 +86,7 @@ public sealed class LtiAdminService
             var deployment = tool.AddDeployment(scope, request.ScopeId);
             _repo.Add(deployment);
         }
-        catch (ArgumentException ex) { return LtiResult<LtiToolResponse>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return LtiResult<LtiToolResponse>.Fail(400, ex.Plain()); }
         await _repo.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("LtiDeploymentAdded", "LtiTool", tool.Id.ToString(), actorUserId: actorUserId, newValuesJson: $"{{\"scope\":\"{scope}\",\"scopeId\":\"{request.ScopeId}\"}}"), ct);
         return LtiResult<LtiToolResponse>.Success(ToResponse(tool));

@@ -1,5 +1,9 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-03 — Product Requirements Synchronization (every page and button checked; schools kept apart everywhere; more demo data)
+- **Added** §28a.26: one border between the schools of an installation for every API address; pages that open with the user's busiest course; buttons shown only where they apply; plain messages; the app's homework with marks and feedback; script 07 for demo data on every page.
+- **User Manual 2.8**; Admin, Faculty and SuperAdmin guides and the scripts' README updated.
+
 ### 2026-12-03 — Product Requirements Synchronization (rooms, message tools, sports, notebook, sign-in cards)
 - **Added** §28a.16–28a.21 (Plans M19.10–M19.14): booking rooms and equipment next to the timetable; message templates and groups, with messages also by email and SMS; sports teams, fixtures, results and choosing a sport; the student's private notebook; signing in with a card (QR code) for young students. This completes the M19 roadmap.
 - **User Manual 2.5** with screenshots of the portal and the app; all role guides updated.
@@ -1864,7 +1868,7 @@
 # Product Requirements Document (PRD)
 ## University Portal (License-Based, Department-Oriented System)
 
-**Version:** 1.77 (Plans K–M, School installations, Parent Links, the mobile app for every institute, and school reports)  
+**Version:** 1.78 (Plans K–M, School installations, Parent Links, the mobile app for every institute, and school reports)  
 **Status:** Approved  
 **Prepared By:** Product Team  
 **Last Updated:** 3 December 2026  
@@ -6801,6 +6805,17 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 - **FR-LIC.4** Signing in and uploading a licence always work. Whether saving is refused without a valid licence stays a setting (`Licensing:EnforceReadOnlyWhenUnlicensed`, on by default); the messages are shown either way. They disappear as soon as a valid licence is uploaded.
 - **FR-LIC.5** The state can be read without signing in (`GET /api/v1/license/notice`, `GET /api/v1/mobile/config`) and contains no dates or other details. When the licence cannot be read for a moment, the last known state is used and nobody is told that it is wrong.
 - Evidence: a licence file with each of its 775 bytes changed, a changed date signed with other keys, and changed database values were all refused or undone, and the same file showed the same date on a second server; unit tests for each state, address and setting; portal tests; on a copy of the demo database the sign-in page, the banner and the app (Android emulator) were seen with no licence, an expired one (the clock's record moved past its last day) and a valid one uploaded while running, and the server's answer at another address.
+
+### 28a.26 Every page and button checked; schools kept apart everywhere (3 December 2026)
+- **FR-QA.1 One border between schools.** Several schools can share one installation. For every request the API finds the school of each record named in the address or in the request and refuses other schools' records ("You do not have access to this record."), in one place (`SchoolBoundaryFilter`) for all modules. Lists (sign-in sessions, login activity, API tokens, learning outcomes, helpdesk, filters, change requests, users and students) return the own school's rows only. SuperAdmins work across schools.
+- **FR-QA.2** Shared by design and readable by the admins of every school: semesters, academic deadlines, policy documents, incidents and accreditation templates.
+- **FR-QA.3 No empty first page.** Pages that work with one course (assignments, results, announcements, discussions, course content, course copy, activities, progress, policies, student lifecycle, timetables) open with the user's course that has the most students (`GET /api/v1/course/offerings/my/suggested`); the filters still choose any other.
+- **FR-QA.4 Only buttons that apply.** Promoting students is offered to admins only; finished helpdesk tickets have no Resolve or Close; teachers who open an assignment, quiz or SCORM item of a module see it with an Open button that leads to grading, the quiz builder or the report.
+- **FR-QA.5 Plain messages.** Messages no longer contain technical words (parameter names, "Forbidden", "Conflict"); a code or name that is taken, a missing record, a missing permission and a missing school each have their own sentence, in English, Urdu and Arabic.
+- **FR-QA.6 The app's homework** shows marks and the teacher's feedback first once they are released, with **Hand in again** as a separate step, and opens work done in a SCORM package in the portal instead of asking for an answer. A teacher’s home page also lists the homework and quizzes of the coming seven days.
+- **FR-QA.7 Grading Config:** the University section (scale 0 to 4) can be saved; it was sent with a kind of institution that does not exist.
+- **FR-QA.8 Demo data:** `Scripts/School-Demo-Data/07-More-Demo-Data.mjs` fills the pages the other scripts leave empty, for every role, through the API; running it again adds nothing. The demo timetables have no clashes: Class 6 to 10 in the morning, Class 1 to 5 in the afternoon (script 01; `08-Timetable-Without-Clashes.sql` for databases filled before).
+- Evidence: on a copy of the demo database, six demo accounts (SuperAdmin, admin, finance officer, teacher, student, parent) opened 683 portal pages without a page error, and 1,843 buttons and links were pressed by five of them; a test that asks for another school's records with every address of the API found none left that should be closed; `SchoolBoundaryIntegrationTests`; in the app on an Android emulator five accounts (SuperAdmin, admin, teacher, student, parent) opened 137 screens without an error message or a crash.
 
 ## 29. Approval
 

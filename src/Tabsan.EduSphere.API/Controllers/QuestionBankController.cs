@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -61,7 +62,7 @@ public sealed class QuestionBankController : ControllerBase
             var id = await _banks.CreateAsync(request, CallerTenant(), CurrentUserId(), ct);
             return Ok(new { bankId = id });
         }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Plain() }); }
     }
 
     [HttpPut("{bankId:guid}")]

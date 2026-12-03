@@ -205,7 +205,7 @@ public sealed class PeerReviewService
         }
         if (score is { } s && (s < 0 || s > a.MaxMarks)) return PolicyResult<PeerReviewTaskDto>.Fail(400, $"The score must be between 0 and {a.MaxMarks:0.##}.");
         try { review.Complete(score, r.Comment, rubricJson, DateTime.UtcNow); }
-        catch (ArgumentException ex) { return PolicyResult<PeerReviewTaskDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return PolicyResult<PeerReviewTaskDto>.Fail(400, ex.Plain()); }
         await _repo.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("PeerReviewCompleted", "PeerReview", review.Id.ToString(),
             newValuesJson: $"{{\"score\":{(score?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null")}}}"), ct);

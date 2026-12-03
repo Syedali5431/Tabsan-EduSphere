@@ -101,7 +101,7 @@ public sealed class HousePointsService(IHouseStore store)
             }
             house.Update(request.Name, request.Colour, request.Motto, request.IsActive);
         }
-        catch (ArgumentException ex) { return PastoralResult<HouseDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return PastoralResult<HouseDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return PastoralResult<HouseDto>.Success(new HouseDto(house.Id, house.Name, house.Colour, house.Motto, house.IsActive, 0, 0), id is null ? 201 : 200);
     }
@@ -183,7 +183,7 @@ public sealed class HousePointsService(IHouseStore store)
                 awards.Add(new HousePointAward(house.Id, id, request.Points, request.Reason, actor.UserId, request.OfferingId, now));
             }
         }
-        catch (ArgumentException ex) { return PastoralResult<AwardResultDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return PastoralResult<AwardResultDto>.Invalid(ex.Plain()); }
         foreach (var a in awards) store.Add(a);
         await store.SaveAsync(ct);
         return PastoralResult<AwardResultDto>.Success(new AwardResultDto(awards.Count, skipped), awards.Count > 0 ? 201 : 200);

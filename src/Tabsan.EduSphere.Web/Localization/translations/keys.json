@@ -2893,6 +2893,9 @@
  "Choose the package's zip file.": [
   "Controllers/PortalController.Scorm.cs"
  ],
+ "Choose the school and the campus at the top of the page first.": [
+  "Controllers/PortalController.cs"
+ ],
  "Choose the start date and time.": [
   "Controllers"
  ],
@@ -15569,6 +15572,9 @@
  "This activity is not available.": [
   "Controllers"
  ],
+ "This already exists: the code or name is used by another entry.": [
+  "Services/IEduApiClient.cs"
+ ],
  "This announcement will be posted to all offerings in the selected department.": [
   "Views/Portal/Announcements.cshtml"
  ],
@@ -15783,6 +15789,9 @@
  ],
  "This video has no address.": [
   "Views/Portal/ModuleItem.cshtml"
+ ],
+ "This was not found. It may have been removed.": [
+  "Services/IEduApiClient.cs"
  ],
  "Those weeks are already scheduled.": [
   "Controllers"
@@ -17387,6 +17396,9 @@
  ],
  "Your EduSphere account is inactive or locked. Contact your administrator.": [
   "Controllers"
+ ],
+ "Your account does not allow this.": [
+  "Services/IEduApiClient.cs"
  ],
  "Your account has no email address. Ask the school office to add one.": [
   "Views/Portal/Notifications.cshtml"

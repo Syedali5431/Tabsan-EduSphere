@@ -106,7 +106,7 @@ public sealed class ReportBuilderService
             report.Share(shared);
             if (schedule != report.Schedule || id is null) report.SetSchedule(schedule, now);
         }
-        catch (ArgumentException ex) { return ActivityResult<CustomReportDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<CustomReportDto>.Invalid(ex.Plain()); }
         await _store.SaveAsync(ct);
         var owners = await _store.NamesAsync([actor.UserId], ct);
         return ActivityResult<CustomReportDto>.Success(ToDto(report, actor, owners), id is null ? 201 : 200);

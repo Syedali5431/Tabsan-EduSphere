@@ -541,6 +541,12 @@ Use this sequence to avoid publication mistakes.
 - Include clear correction reason and source evidence.
 - Verify corrected rows are republished where policy requires.
 
+## Pages that open with your course (December 2026)
+
+- Assignments, Enter Results, Announcements, Discussions, Course Content, Activities, Module Progress and the timetable open with your course that has the most students, instead of an empty page. Choose another one with the filters at the top.
+- **Course pages:** opening an assignment, a quiz or a SCORM item shows the page your students see, with an **Open** button that leads to grading, the quiz builder or the report.
+- **Promoting students** is done by administrators; **Enter Results** no longer offers it to teachers.
+
 ## 16. Faculty Communication Playbook
 
 Use concise, action-driven communication templates.

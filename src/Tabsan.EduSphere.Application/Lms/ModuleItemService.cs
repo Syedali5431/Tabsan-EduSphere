@@ -74,7 +74,7 @@ public sealed class ModuleItemService
             item.Update(item.Title, r.Url, r.Body, r.IndentLevel);
             item.SetRequirement(ParseRequirement(r.RequirementType), r.MinScorePercent);
         }
-        catch (ArgumentException ex) { return ModuleResult<ModuleItemResponse>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return ModuleResult<ModuleItemResponse>.Fail(400, ex.Plain()); }
         _repo.Add(item);
         await _repo.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("ModuleItemAdded", "ModuleItem", item.Id.ToString(), actorUserId: actorUserId,
@@ -93,7 +93,7 @@ public sealed class ModuleItemService
             requirementChanged = item.SetRequirement(ParseRequirement(r.RequirementType), r.MinScorePercent);
             if (item.IsPublished != r.IsPublished) item.SetPublished(r.IsPublished);
         }
-        catch (ArgumentException ex) { return ModuleResult<ModuleItemResponse>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return ModuleResult<ModuleItemResponse>.Fail(400, ex.Plain()); }
         if (requirementChanged)
             foreach (var p in await _repo.GetProgressForItemAsync(itemId, ct)) p.ResetCompletion(); // re-evaluated against the new requirement
         await _repo.SaveChangesAsync(ct);

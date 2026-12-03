@@ -150,7 +150,7 @@ public sealed partial class SportsService(ISportsStore store, ICommunityStore co
                 store.Add(team);
             }
         }
-        catch (ArgumentException ex) { return CommunityResult<TeamDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<TeamDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return await TeamAsync(m, team.Id, now, ct);
     }
@@ -205,7 +205,7 @@ public sealed partial class SportsService(ISportsStore store, ICommunityStore co
         if (error is not null) return error;
         if ((await store.MembersAsync([id], ct)).FirstOrDefault(x => x.StudentProfileId == studentProfileId) is not { } member) return CommunityResult<TeamDto>.NotFound("The student is not in this team.");
         try { member.Edit(r.Position, r.IsCaptain); }
-        catch (ArgumentException ex) { return CommunityResult<TeamDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<TeamDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return await TeamAsync(m, id, now, ct);
     }
@@ -243,7 +243,7 @@ public sealed partial class SportsService(ISportsStore store, ICommunityStore co
             }
             else store.Add(f = new Fixture(teamId, kind, r.Title, r.IsHome, starts, ends, r.Place, r.Notes, r.AsksWhoIsComing));
         }
-        catch (ArgumentException ex) { return CommunityResult<TeamDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<TeamDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         if (r.Tell && ends > now && (id is null || moved))
             await TellTeamAsync(t!, m.UserId, id is null ? $"{t!.Name}: {What(f)}" : $"{t!.Name}: {What(f)} changed",
@@ -269,7 +269,7 @@ public sealed partial class SportsService(ISportsStore store, ICommunityStore co
         var (t, error) = await ForCoachAsync(m, f.TeamId, ct);
         if (error is not null) return error;
         try { f.Cancel(r.Reason); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<TeamDto>.Invalid(ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<TeamDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         if (f.EndsAt > now) await TellTeamAsync(t!, m.UserId, $"{t!.Name}: {What(f)} cancelled", $"{When(f, now)}.{(f.CancelReason is null ? "" : " " + f.CancelReason)}", ct);
         return await TeamAsync(m, f.TeamId, now, ct);
@@ -283,7 +283,7 @@ public sealed partial class SportsService(ISportsStore store, ICommunityStore co
         if (error is not null) return error;
         if (f.StartsAt > now) return CommunityResult<TeamDto>.Invalid("It has not started yet.");
         try { f.Record(r.OurScore, r.TheirScore, r.Report); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<TeamDto>.Invalid(ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return CommunityResult<TeamDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         if (r.Tell) await TellTeamAsync(t!, m.UserId, $"{t!.Name}: result", (f.OurScore is null ? What(f) : $"{What(f)}: {f.Outcome} {f.OurScore}–{f.TheirScore}") + ".", ct);
         return await TeamAsync(m, f.TeamId, now, ct);
@@ -305,7 +305,7 @@ public sealed partial class SportsService(ISportsStore store, ICommunityStore co
             if ((await store.RepliesAsync([fixtureId], ct)).FirstOrDefault(x => x.StudentProfileId == s) is { } reply) reply.Set(answer, r.Note, m.UserId);
             else store.Add(new FixtureReply(fixtureId, s, answer, r.Note, m.UserId));
         }
-        catch (ArgumentException ex) { return CommunityResult<TeamDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<TeamDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return await TeamAsync(m, f.TeamId, now, ct);
     }

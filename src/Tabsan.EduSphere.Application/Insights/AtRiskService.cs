@@ -64,7 +64,7 @@ public sealed class AtRiskService
         if (flag is null || student is null) return ActivityResult<StudentRiskDto>.NotFound("This student is not in this course.");
         try { flag.Acknowledge(actor.UserId, note, now); }
         catch (InvalidOperationException ex) { return ActivityResult<StudentRiskDto>.Invalid(ex.Message); }
-        catch (ArgumentException ex) { return ActivityResult<StudentRiskDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<StudentRiskDto>.Invalid(ex.Plain()); }
         await _store.SaveAsync(ct);
         var names = await _store.NamesAsync([actor.UserId], ct);
         return ActivityResult<StudentRiskDto>.Success(ToStudentDto(student, flag, RiskModel.Assess(student.Signals, now, _options), names));

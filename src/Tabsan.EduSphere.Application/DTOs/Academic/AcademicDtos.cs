@@ -83,6 +83,9 @@ public sealed record MyOfferingResponse(
     int MaxEnrollment,
     bool IsOpen);
 
+/// <summary>The course a page opens with when none is chosen, and where it belongs.</summary>
+public sealed record SuggestedOfferingResponse(Guid Id, Guid CourseId, Guid DepartmentId, Guid? TenantId, Guid? CampusId, Guid? FacultyUserId, string SemesterName);
+
 // ── Enrollment DTOs ───────────────────────────────────────────────────────────
 
 /// <summary>Request body for enrolling a student into a course offering.</summary>

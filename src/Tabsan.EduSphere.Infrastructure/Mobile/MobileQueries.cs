@@ -65,7 +65,19 @@ public sealed class MobileQueries : IMobileQueries
                 .OrderBy(s => s.StartsAt).Take(5)
                 .Select(s => new { s.Id, OfferingId = s.CourseOfferingId, s.Title, s.StartsAt }).ToListAsync(ct);
             var courseTitles = await CourseTitlesAsync(teaching, ct);
-            var due = live.Select(s => new MobileDue("LiveClass", s.Id, s.OfferingId, s.Title, courseTitles.GetValueOrDefault(s.OfferingId), s.StartsAt, false)).ToList();
+            // What the teacher's classes have to hand in this week.
+            var homework = await _db.Assignments.AsNoTracking()
+                .Where(a => teaching.Contains(a.CourseOfferingId) && a.IsPublished && a.DueDate >= now && a.DueDate <= now.AddDays(7))
+                .OrderBy(a => a.DueDate).Take(15)
+                .Select(a => new { a.Id, OfferingId = a.CourseOfferingId, a.Title, a.DueDate }).ToListAsync(ct);
+            var closing = await _db.Quizzes.AsNoTracking()
+                .Where(q => teaching.Contains(q.CourseOfferingId) && q.IsPublished && q.IsActive && q.AvailableUntil >= now && q.AvailableUntil <= now.AddDays(7))
+                .OrderBy(q => q.AvailableUntil).Take(15)
+                .Select(q => new { q.Id, OfferingId = q.CourseOfferingId, q.Title, Due = q.AvailableUntil!.Value }).ToListAsync(ct);
+            var due = live.Select(s => new MobileDue("LiveClass", s.Id, s.OfferingId, s.Title, courseTitles.GetValueOrDefault(s.OfferingId), s.StartsAt, false))
+                .Concat(homework.Select(a => new MobileDue("Assignment", a.Id, a.OfferingId, a.Title, courseTitles.GetValueOrDefault(a.OfferingId), a.DueDate, false)))
+                .Concat(closing.Select(q => new MobileDue("Quiz", q.Id, q.OfferingId, q.Title, courseTitles.GetValueOrDefault(q.OfferingId), q.Due, false)))
+                .OrderBy(d => d.DueAt).ToList();
             return new MobileHomeResponse("Faculty", name, unread, classes, due, await AnnouncementsAsync(teaching, ct), null,
                 new MobileTeacherSummary(teaching.Count, toGrade, classes.Count), null);
         }
@@ -161,7 +173,7 @@ public sealed class MobileQueries : IMobileQueries
             .OrderBy(a => a.DueDate)
             .Select(a => new
             {
-                a.Id, a.Title, a.Description, a.DueDate, a.MaxMarks,
+                a.Id, a.Title, a.Description, a.DueDate, a.MaxMarks, Scorm = _db.ScormPackages.Where(p => p.AssignmentId == a.Id && !p.IsRemoved).Select(p => (Guid?)p.Id).FirstOrDefault(),
                 Mine = _db.AssignmentSubmissions.Where(s => s.AssignmentId == a.Id && s.StudentProfileId == profileId && !s.IsMissing)
                     .Select(s => new { s.MarksAwarded, s.Feedback, s.Status, s.PostedAt }).FirstOrDefault(),
                 ToGrade = isTeacher ? _db.AssignmentSubmissions.Count(s => s.AssignmentId == a.Id && s.Status == SubmissionStatus.Submitted && s.MarksAwarded == null) : 0
@@ -179,7 +191,7 @@ public sealed class MobileQueries : IMobileQueries
         return new MobileCourseResponse(course, materials,
             assignments.Select(a => new MobileAssignment(a.Id, a.Title, a.Description, a.DueDate, a.MaxMarks, a.Mine is not null,
                 a.Mine?.PostedAt != null ? a.Mine.MarksAwarded : null, a.Mine?.PostedAt != null ? a.Mine.Feedback : null, a.Mine?.Status.ToString(),
-                a.ToGrade)).ToList(),
+                a.ToGrade, ScormPath(a.Scorm))).ToList(),
             quizzes.Select(q => new MobileQuiz(q.Id, q.Title, q.AvailableFrom, q.AvailableUntil, q.TimeLimitMinutes, q.Used, q.MaxAttempts)).ToList(),
             await AnnouncementsAsync([offeringId], ct), isTeacher);
     }
@@ -252,6 +264,8 @@ public sealed class MobileQueries : IMobileQueries
         return await AnnouncementsAsync(offerings.Select(o => o.OfferingId).ToList(), ct, take: 20);
     }
 
+    private static string? ScormPath(Guid? packageId) => packageId is { } id ? $"/Portal/Scorm/{id}" : null;
+
     public async Task<IReadOnlyList<MobileHomework>?> HomeworkAsync(Guid userId, string role, Guid? studentProfileId = null, CancellationToken ct = default)
     {
         var courses = await CoursesAsync(userId, role, studentProfileId, ct);
@@ -265,9 +279,9 @@ public sealed class MobileQueries : IMobileQueries
             .Where(a => ids.Contains(a.CourseOfferingId) && (a.IsPublished || isTeacher))
             .Select(a => new
             {
-                a.Id, a.CourseOfferingId, a.Title, a.Description, a.DueDate, a.MaxMarks,
+                a.Id, a.CourseOfferingId, a.Title, a.Description, a.DueDate, a.MaxMarks, Scorm = _db.ScormPackages.Where(p => p.AssignmentId == a.Id && !p.IsRemoved).Select(p => (Guid?)p.Id).FirstOrDefault(),
                 Mine = _db.AssignmentSubmissions.Where(s => s.AssignmentId == a.Id && s.StudentProfileId == profileId && !s.IsMissing)
-                    .Select(s => new { s.MarksAwarded, s.Status, s.PostedAt }).FirstOrDefault(),
+                    .Select(s => new { s.MarksAwarded, s.Feedback, s.Status, s.PostedAt }).FirstOrDefault(),
                 ToGrade = isTeacher ? _db.AssignmentSubmissions.Count(s => s.AssignmentId == a.Id && s.Status == SubmissionStatus.Submitted && s.MarksAwarded == null) : 0
             })
             .ToListAsync(ct);
@@ -275,7 +289,8 @@ public sealed class MobileQueries : IMobileQueries
             {
                 var c = byOffering[a.CourseOfferingId];
                 return new MobileHomework(a.Id, a.CourseOfferingId, c.CourseCode, c.CourseTitle, c.SemesterName, a.Title, a.Description, a.DueDate,
-                    a.MaxMarks, a.Mine is not null, a.Mine?.PostedAt != null ? a.Mine.MarksAwarded : null, a.Mine?.Status.ToString(), a.ToGrade);
+                    a.MaxMarks, a.Mine is not null, a.Mine?.PostedAt != null ? a.Mine.MarksAwarded : null, a.Mine?.Status.ToString(), a.ToGrade,
+                    a.Mine?.PostedAt != null ? a.Mine.Feedback : null, ScormPath(a.Scorm));
             })
             .OrderBy(h => h.DueDate).ToList();
     }

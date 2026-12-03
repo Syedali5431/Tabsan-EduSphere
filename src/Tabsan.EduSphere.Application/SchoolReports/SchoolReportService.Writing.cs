@@ -73,7 +73,7 @@ public sealed partial class SchoolReportService
                 Write(d, o.Id, w.StudentProfileId, w.Comment, effort, behaviour, m.UserId);
             }
         }
-        catch (ArgumentException ex) { return CommunityResult<SubjectReportsDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<SubjectReportsDto>.Invalid(ex.Plain()); }
 
         var course = d.Courses.GetValueOrDefault(o.Id);
         if (course is null) { store.Add(course = new ReportCourse(id, o.Id)); d.Courses[o.Id] = course; }
@@ -110,7 +110,7 @@ public sealed partial class SchoolReportService
             if (q.Approve) course.Approve(m.UserId);
             else course.SendBack(q.Note, m.UserId);
         }
-        catch (ArgumentException ex) { return CommunityResult<SubjectReportsDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<SubjectReportsDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         if (!q.Approve && o!.TeacherUserId is { } teacher && teacher != m.UserId) await TellAsync([teacher], "Reports sent back to you", $"{d.Round.Name}, {o.Title}: {course.Note}", ct);
         return CommunityResult<SubjectReportsDto>.Success(await CourseReportsAsync(m, d, o!, ct));
@@ -167,7 +167,7 @@ public sealed partial class SchoolReportService
                 WriteGeneral(d, w.StudentProfileId, w.Comment, m.UserId);
             }
         }
-        catch (ArgumentException ex) { return CommunityResult<GeneralCommentsDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<GeneralCommentsDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return CommunityResult<GeneralCommentsDto>.Success(await ClassReportsAsync(m, d, ClassDtos(d, m).First(x => x.DepartmentId == c!.DepartmentId && x.Level == c.Level), students, ct));
     }
@@ -203,7 +203,7 @@ public sealed partial class SchoolReportService
             var phrase = new ReportPhrase(m.UserId, q.Text);
             if (mine.All(p => p.Text != phrase.Text)) store.Add(phrase);
         }
-        catch (ArgumentException ex) { return CommunityResult<IReadOnlyList<ReportPhraseDto>>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<IReadOnlyList<ReportPhraseDto>>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return CommunityResult<IReadOnlyList<ReportPhraseDto>>.Success(await PhrasesAsync(m, ct));
     }

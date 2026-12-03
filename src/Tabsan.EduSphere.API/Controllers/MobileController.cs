@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Tabsan.EduSphere.Application.Interfaces;
@@ -37,7 +38,7 @@ public sealed class MobileController : ControllerBase
     public async Task<IActionResult> CreateHandoff([FromBody] HandoffRequest request, CancellationToken ct)
     {
         try { return Ok(await _mobile.CreateHandoffAsync(UserId(), request, ct)); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Plain() }); }
     }
 
     /// <summary>The app exchanges the one-time code (with its PKCE verifier) for its own tokens.</summary>
@@ -137,7 +138,7 @@ public sealed class MobileController : ControllerBase
     public async Task<IActionResult> RegisterDevice([FromBody] RegisterDeviceRequest request, CancellationToken ct)
     {
         try { return Ok(await _mobile.RegisterDeviceAsync(UserId(), request, ct)); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Plain() }); }
     }
 
     /// <summary>Stops push to this phone (sign-out).</summary>
@@ -151,7 +152,7 @@ public sealed class MobileController : ControllerBase
     public async Task<IActionResult> CrashReport([FromBody] CrashReportRequest request, CancellationToken ct)
     {
         try { return Ok(new { id = await _mobile.ReportCrashAsync(UserId(), request, ct) }); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Plain() }); }
     }
 
     private Guid UserId()

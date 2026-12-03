@@ -94,7 +94,7 @@ public sealed partial class SportsService
                 else store.Add(new SportOption(round.Id, w.Name, w.Details, w.Places, i));
             }
         }
-        catch (ArgumentException ex) { return CommunityResult<SportRoundDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<SportRoundDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return await RoundAsync(m, round.Id, now, ct);
     }
@@ -191,7 +191,7 @@ public sealed partial class SportsService
                 made++;
             }
         }
-        catch (ArgumentException ex) { return CommunityResult<SportRoundDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return CommunityResult<SportRoundDto>.Invalid(ex.Plain()); }
         if (made == 0) return CommunityResult<SportRoundDto>.Conflict("The teams have been made already.");
         await store.SaveAsync(ct);
         return await RoundAsync(m, id, now, ct);

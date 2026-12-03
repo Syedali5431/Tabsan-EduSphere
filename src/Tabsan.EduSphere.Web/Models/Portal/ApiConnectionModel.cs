@@ -10,6 +10,9 @@ public class ApiConnectionModel
     public Guid? DefaultDepartmentId { get; set; }
 }
 
+/// <summary>The course a page opens with when none is chosen, and where it belongs.</summary>
+public sealed record SuggestedOfferingItem(Guid Id, Guid CourseId, Guid DepartmentId, Guid? TenantId, Guid? CampusId, Guid? FacultyUserId, string? SemesterName);
+
 public class LookupItem
 {
     public Guid Id { get; set; }

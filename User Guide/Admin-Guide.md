@@ -571,6 +571,14 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - **Medical Alerts:** the allergies, conditions that need attention and medicines kept at school of every student who has any, with what to do. Teachers see the same for the students they teach (they cannot open Medical Records).
 - **Excursions:** teachers plan a trip for an event; you decide the approval steps (**Approve**, or **Do not approve** with a reason). You cannot decide a step for a trip you planned, nor two steps of the same trip — another administrator (or the SuperAdmin) decides the next one. Once approved, parents give consent and pay in the app; on the trip's page **Confirm paid** a bank transfer, **Mark paid** cash at the office, or **Waive** the cost. **Remind families who have not answered or paid**, **Download (CSV)** and the **Roll on the day** (cleared students only, with their medical alerts) are on the same page.
 
+## Your school's records only (December 2026)
+
+- **Several schools on one installation:** you see and change the records of your own school only. This now covers every page: helpdesk tickets, change requests, sign-in sessions and login activity, API tokens, learning outcomes and the lists in filters. An address copied from another school answers "You do not have access to this record."
+- **Pages open with a course:** Assignments, Results, Enter Results, Announcements, Discussions, Course Content, Course Copy, Activities, Module Progress, Assignment Policies, Student Lifecycle and the timetables open with the course that has the most students. Choose another one with the filters at the top.
+- **Promoting students** (Results) is done by admins; teachers no longer see the button.
+- **Helpdesk:** **Resolve** and **Close** are shown only while they make sense. A closed ticket can be reopened by the person who wrote it.
+- **Messages:** when a code or name is taken, the page says "This already exists: the code or name is used by another entry."
+
 ## 17. Admin Handover Template
 
 Use this at shift handover or weekly closure.

@@ -94,7 +94,7 @@ public sealed class ClassPlanService(IClassPlanStore store, IActivityStore peopl
             store.Add(plan);
             for (var i = 0; i < names.Count; i++) store.Add(new PlannedClass(plan.Id, names[i], null, i));
         }
-        catch (ArgumentException ex) { return ActivityResult<ClassPlanBoardDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<ClassPlanBoardDto>.Invalid(ex.Plain()); }
         foreach (var s in students) store.Add(new ClassPlanStudent(plan.Id, s));
         await store.SaveAsync(ct);
         return ActivityResult<ClassPlanBoardDto>.Success(await BoardAsync(plan, now, ct), 201);
@@ -126,7 +126,7 @@ public sealed class ClassPlanService(IClassPlanStore store, IActivityStore peopl
         if (wanted.Any(c => c.TeacherUserId is { } t && !teachers.Contains(t) && classes.All(x => x.TeacherUserId != t)))
             return ActivityResult<ClassPlanBoardDto>.Invalid("Choose a teacher of this department.");
         try { plan.Edit(r.Name, r.MaxSize, r.FriendsEach); }
-        catch (ArgumentException ex) { return ActivityResult<ClassPlanBoardDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<ClassPlanBoardDto>.Invalid(ex.Plain()); }
 
         var members = await store.MembersAsync([id], ct);
         foreach (var gone in classes.Where(c => wanted.All(w => w.Id != c.Id)).ToList())
@@ -201,7 +201,7 @@ public sealed class ClassPlanService(IClassPlanStore store, IActivityStore peopl
         if ((await store.MembersAsync([id], ct)).FirstOrDefault(m => m.StudentProfileId == studentProfileId) is not { } member)
             return ActivityResult<ClassPlanBoardDto>.NotFound("The student is not in this plan.");
         try { member.Edit(r.Locked, r.Label); }
-        catch (ArgumentException ex) { return ActivityResult<ClassPlanBoardDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<ClassPlanBoardDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return ActivityResult<ClassPlanBoardDto>.Success(await BoardAsync(plan!, now, ct));
     }
@@ -420,7 +420,7 @@ public sealed class ClassPlanService(IClassPlanStore store, IActivityStore peopl
             store.Add(new ClassRequest(id, r.StudentProfileId, other, name, kind,
                 actor.Role == "Student" ? ClassRequestSource.Student : actor.Role == "Parent" ? ClassRequestSource.Parent : ClassRequestSource.Staff, actor.UserId, r.Note, !family && r.Must));
         }
-        catch (ArgumentException ex) { return ActivityResult<bool>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<bool>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         return ActivityResult<bool>.Success(true, 201);
     }

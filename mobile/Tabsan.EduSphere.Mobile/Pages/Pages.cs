@@ -888,7 +888,7 @@ public sealed class CoursePage : ContentPage
 			tap.Tapped += async (_, _) =>
 			{
 				if (d.IsTeacher) await Navigation.PushAsync(new GradingPage(new GradingViewModel(_client), a, _offeringId));
-				else if (!parent) await Navigation.PushAsync(new SubmitPage(new SubmitAssignmentViewModel(_client, _pickers) { Assignment = a }));
+				else if (!parent) await Navigation.PushAsync(new SubmitPage(_vm.HandIn(a, _pickers)));
 			};
 			card.GestureRecognizers.Add(tap);
 			_body.Add(card);
@@ -956,13 +956,32 @@ public sealed class SubmitPage : ContentPage
 		var details = Ui.Lines(Ui.Title(vm.Assignment?.Title), Ui.Body(vm.Assignment?.Description));
 		if (vm.Assignment is { } a) details.Add(Ui.Chip($"{Ui.T("Due")}: {Ui.Date(a.DueDate)}", Ui.Accent));
 		var about = Ui.Card(details);
-		var page = Ui.Page(Title, vm,
-			about,
-			Ui.Field(text),
-			Ui.Field(document),
-			Ui.Stats(photo, file),
-			files,
-			handIn);
+		// Marks and the teacher's words, once they are released; work without marks yet says so.
+		if (vm.Assignment is { Submitted: true } or { Marks: not null })
+		{
+			details.Add(Ui.Chip(CourseViewModel.AssignmentState(vm.Assignment, false), vm.Assignment.Marks is null ? Ui.Sky : Ui.Good));
+			if (!string.IsNullOrWhiteSpace(vm.Assignment.Feedback))
+			{
+				details.Add(Ui.Title(Ui.T("Feedback")));
+				details.Add(Ui.Body(PlainText.Of(vm.Assignment.Feedback)));
+			}
+		}
+		var form = new VerticalStackLayout { Spacing = 12, IsVisible = vm.ShowsForm, Children = { Ui.Field(text), Ui.Field(document), Ui.Stats(photo, file), files, handIn } };
+		var parts = new List<View> { about, form };
+		if (vm.IsInPortal)
+		{
+			parts.Insert(1, Ui.Body(Ui.T("DoneInPortal")));
+			var open = Ui.Primary(Ui.T("ContinueInBrowser"));
+			open.Clicked += async (_, _) => await vm.OpenInPortalAsync();
+			parts.Insert(2, open);
+		}
+		else if (!vm.ShowsForm)
+		{
+			var again = Ui.Secondary(Ui.T("HandInAgain"));
+			again.Clicked += (_, _) => { form.IsVisible = true; again.IsVisible = false; };
+			parts.Insert(1, again);
+		}
+		var page = Ui.Page(Title, vm, parts.ToArray());
 		Content = page.Content;
 		Ui.ApplyDirection(this);
 	}
@@ -1701,7 +1720,7 @@ public sealed class HomeworkPage : ContentPage
 {
 	private readonly HomeworkViewModel _vm;
 
-	public HomeworkPage(HomeworkViewModel vm, Selection selection, EduSphereClient client, IPickers pickers)
+	public HomeworkPage(HomeworkViewModel vm, Selection selection, EduSphereClient client, IPickers pickers, ILauncherService launcher, Func<string?> portal)
 	{
 		_vm = vm;
 		BindingContext = vm;
@@ -1741,7 +1760,7 @@ public sealed class HomeworkPage : ContentPage
 			if (e.CurrentSelection.FirstOrDefault() is not HomeworkItem h) return;
 			list.SelectedItem = null;
 			if (selection.IsTeacher) await Navigation.PushAsync(new GradingPage(new GradingViewModel(client), h.ToAssignment(), h.OfferingId));
-			else if (!selection.IsParent) await Navigation.PushAsync(new SubmitPage(new SubmitAssignmentViewModel(client, pickers) { Assignment = h.ToAssignment() }));
+			else if (!selection.IsParent) await Navigation.PushAsync(new SubmitPage(new SubmitAssignmentViewModel(client, pickers) { Assignment = h.ToAssignment(), Launcher = launcher, PortalBaseUrl = portal }));
 		};
 		var refresh = new RefreshView { Content = list, Command = vm.LoadCommand };
 		refresh.SetBinding(RefreshView.IsRefreshingProperty, nameof(PageViewModel.IsBusy));

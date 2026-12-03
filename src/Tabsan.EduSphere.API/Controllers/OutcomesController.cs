@@ -98,7 +98,7 @@ public sealed class OutcomesController : ControllerBase
 
     [HttpGet("programs")]
     [Authorize(Roles = "SuperAdmin,Admin,Faculty")]
-    public async Task<IActionResult> Programs(CancellationToken ct) => Ok(await _repo.GetProgramsAsync(null, null, ct));
+    public async Task<IActionResult> Programs(CancellationToken ct) => Ok(await _repo.GetProgramsOfSchoolAsync(_scope.IsSuperAdmin() ? null : _scope.GetTenantId(), ct));
 
     [HttpGet("available")]
     [Authorize(Roles = "SuperAdmin,Admin,Faculty")]

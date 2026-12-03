@@ -111,8 +111,15 @@ public class CalendarController : ControllerBase
         if (string.IsNullOrWhiteSpace(request.Title))
             return BadRequest("Title is required.");
 
-        var created = await _calendar.CreateAsync(request, ct);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        try
+        {
+            var created = await _calendar.CreateAsync(request, ct);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException) // the term does not exist
+        {
+            return BadRequest(new { message = "Choose a term." });
+        }
     }
 
     /// <summary>Updates an existing academic deadline.</summary>

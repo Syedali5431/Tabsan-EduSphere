@@ -655,6 +655,10 @@ public sealed class CourseViewModel : PageViewModel
     public Task OpenQuizAsync(CourseQuiz quiz)
         => _portalBaseUrl() is { } portal ? _launcher.OpenAsync(new Uri($"{portal.TrimEnd('/')}/Portal/TakeQuiz?quizId={quiz.Id}")) : Task.CompletedTask;
 
+    /// <summary>The page to hand in an assignment of the course (or to see its marks).</summary>
+    public SubmitAssignmentViewModel HandIn(CourseAssignment assignment, IPickers pickers)
+        => new(_client, pickers) { Assignment = assignment, Launcher = _launcher, PortalBaseUrl = _portalBaseUrl };
+
     /// <summary>An attempt started in the app that has to continue in the browser (questions the app cannot show).</summary>
     public Task OpenAttemptInBrowserAsync(Guid attemptId)
         => _portalBaseUrl() is { } portal ? _launcher.OpenAsync(new Uri($"{portal.TrimEnd('/')}/Portal/TakeQuizAttempt?attemptId={attemptId}")) : Task.CompletedTask;
@@ -687,6 +691,22 @@ public sealed class SubmitAssignmentViewModel : PageViewModel
     }
 
     public CourseAssignment? Assignment { get; set; }
+    /// <summary>How pages of the portal are opened (null without one).</summary>
+    public ILauncherService? Launcher { get; init; }
+    public Func<string?>? PortalBaseUrl { get; init; }
+
+    /// <summary>The work is done in the portal (a SCORM package): nothing is handed in here.</summary>
+    public bool IsInPortal => !string.IsNullOrWhiteSpace(Assignment?.PortalPath);
+    /// <summary>Work that has marks shows them first; handing in again is a separate step.</summary>
+    public bool ShowsForm => !IsInPortal && Assignment?.Marks is null;
+
+    /// <summary>Opens the work in the browser (a message when the school has not set the portal's address for phones).</summary>
+    public async Task OpenInPortalAsync()
+    {
+        if (Launcher is null || PortalBaseUrl?.Invoke() is not { Length: > 0 } portal || Assignment?.PortalPath is not { Length: > 0 } path) { Error = AppText.Get("PortalNotSet"); return; }
+        await Launcher.OpenAsync(new Uri(portal.TrimEnd('/') + path));
+    }
+
     public string Text { get => _text; set => Set(ref _text, value); }
     /// <summary>A link to the student's Google or Microsoft document (optional).</summary>
     public string DocumentUrl { get => _documentUrl; set => Set(ref _documentUrl, value); }

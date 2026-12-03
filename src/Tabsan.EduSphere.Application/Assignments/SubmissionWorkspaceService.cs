@@ -104,7 +104,7 @@ public sealed partial class SubmissionWorkspaceService : ISubmissionWorkspaceSer
         }
         catch (ArgumentException ex)
         {
-            return WorkspaceResult<AssignmentSettingsResponse>.Fail(WorkspaceError.Invalid, ex.Message);
+            return WorkspaceResult<AssignmentSettingsResponse>.Fail(WorkspaceError.Invalid, ex.Plain());
         }
 
         await _repo.SaveChangesAsync(ct);

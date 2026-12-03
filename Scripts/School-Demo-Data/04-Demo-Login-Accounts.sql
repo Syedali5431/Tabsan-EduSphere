@@ -6,6 +6,8 @@
     demo         the shared sign-in itself (password EduSphere147); a Parent with no children, so on its own it opens nothing
     demo.admin   Admin of Tabsan Model School, assigned to all of its campuses (Gulberg, Johar Town, DHA)
     demo.parent  Parent of tmsgul.c9s1 (Gulberg, Class 9) and tmsjt.c4s2 (Johar Town, Class 4)
+  It also makes Tabsan Model School the superadmin's own school: a SuperAdmin sees every school anyway, but pages that show one school
+  (house points, badges, sports, health, rooms) show that one, and were empty while it was the installation's empty Default Tenant.
   The other roles open existing accounts: SuperAdmin superadmin, teacher tmsgul.maths, student tmsgul.c9s1.
   API settings (environment variables of the API, or the DemoLogin section of its appsettings):
     DemoLogin__Enabled=true
@@ -51,6 +53,12 @@ PRINT CONCAT(N'Demo accounts added: ', @@ROWCOUNT);
 UPDATE u SET [PasswordHash] = @Hash, [RoleId] = a.[RoleId], [IsActive] = 1, [IsDeleted] = 0, [MustChangePassword] = 0,
              [FailedLoginAttempts] = 0, [IsLockedOut] = 0, [LockedOutUntil] = NULL, [UpdatedAt] = @Now
 FROM [users] u JOIN @Accounts a ON a.[Username] = u.[Username];
+
+-- superadmin: opens the demo school (only from no school or the Default Tenant; a school chosen on purpose stays).
+UPDATE u SET [TenantId] = @Tenant, [CampusId] = @Campus, [UpdatedAt] = @Now
+FROM [users] u LEFT JOIN [tenants] t ON t.[Id] = u.[TenantId]
+WHERE u.[Username] = N'superadmin' AND (u.[TenantId] IS NULL OR t.[Code] = N'DEFAULT');
+PRINT CONCAT(N'superadmin now opens Tabsan Model School: ', @@ROWCOUNT);
 
 -- demo.admin: every active department (campus School section) of Tabsan Model School.
 DECLARE @DemoAdmin UNIQUEIDENTIFIER = (SELECT [Id] FROM [users] WHERE [Username] = N'demo.admin');

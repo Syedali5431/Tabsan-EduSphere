@@ -87,7 +87,7 @@ public sealed class QuestionBankService : IQuestionBankService
         var bank = await _repo.GetBankAsync(bankId, false, ct);
         if (bank is null) return "Question bank not found.";
         try { bank.Update(request.Title, request.Description, request.IsShared); }
-        catch (ArgumentException ex) { return ex.Message; }
+        catch (ArgumentException ex) { return ex.Plain(); }
         await _repo.SaveChangesAsync(ct);
         return null;
     }

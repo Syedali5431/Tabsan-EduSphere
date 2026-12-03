@@ -123,7 +123,7 @@ public sealed class MedicalRecordService(IMedicalStore store, INotificationServi
         var profile = await store.ProfileAsync(studentProfileId, ct);
         if (profile is null) { profile = new MedicalProfile(studentProfileId); store.Add(profile); }
         try { profile.Edit(r.DoctorName, r.DoctorPhone, r.Notes, actor.UserId); }
-        catch (ArgumentException ex) { return MedicalResult<MedicalRecordDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return MedicalResult<MedicalRecordDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         await AuditAsync("MedicalProfileSaved", "MedicalRecord", studentProfileId, actor, ct);
         return MedicalResult<MedicalRecordDto>.Success(await BuildAsync(actor, student, staff, now, ct));
@@ -148,7 +148,7 @@ public sealed class MedicalRecordService(IMedicalStore store, INotificationServi
             }
             else store.Add(new MedicalCondition(studentProfileId, kind, r.Name ?? "", severity, r.Symptoms, r.CarePlan, r.Notes, actor.UserId, fromParent: !staff));
         }
-        catch (ArgumentException ex) { return MedicalResult<MedicalRecordDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return MedicalResult<MedicalRecordDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         await AuditAsync("MedicalConditionSaved", "MedicalRecord", studentProfileId, actor, ct);
         return MedicalResult<MedicalRecordDto>.Success(await BuildAsync(actor, student, staff, now, ct));
@@ -184,7 +184,7 @@ public sealed class MedicalRecordService(IMedicalStore store, INotificationServi
             }
             else store.Add(new StudentMedication(studentProfileId, r.Name ?? "", r.Dosage, r.Instructions, r.HeldAtSchool, r.ExpiresOn, actor.UserId, fromParent: !staff));
         }
-        catch (ArgumentException ex) { return MedicalResult<MedicalRecordDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return MedicalResult<MedicalRecordDto>.Invalid(ex.Plain()); }
         await store.SaveAsync(ct);
         await AuditAsync("MedicationSaved", "MedicalRecord", studentProfileId, actor, ct);
         return MedicalResult<MedicalRecordDto>.Success(await BuildAsync(actor, student, staff, now, ct));
@@ -228,7 +228,7 @@ public sealed class MedicalRecordService(IMedicalStore store, INotificationServi
         if (!Enum.TryParse<SickBayOutcome>(r.Outcome, true, out var outcome) || !Enum.IsDefined(outcome)) return MedicalResult<MedicalRecordDto>.Invalid("Choose how the visit ended.");
         SickBayVisit visit;
         try { visit = new SickBayVisit(studentProfileId, r.VisitedAt ?? now, r.Complaint ?? "", r.Treatment, outcome, actor.UserId, now); }
-        catch (ArgumentException ex) { return MedicalResult<MedicalRecordDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return MedicalResult<MedicalRecordDto>.Invalid(ex.Plain()); }
         store.Add(visit);
         await store.SaveAsync(ct);
         var parents = await store.ParentUserIdsAsync(studentProfileId, ct);

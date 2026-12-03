@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tabsan.EduSphere.API.Services;
@@ -59,7 +60,7 @@ public class ResultController : ControllerBase
             var result = await _service.CreateAsync(request, ct);
             return Ok(result);
         }
-        catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        catch (ArgumentException ex) { return BadRequest(ex.Plain()); }
         catch (InvalidOperationException ex) { return Conflict(ex.Message); }
     }
 

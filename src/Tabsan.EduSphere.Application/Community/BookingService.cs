@@ -80,7 +80,7 @@ public sealed class BookingService
             }
             schedule.Update(request.Title, request.Details, audience, request.Location, request.MeetingLink, request.ClosesAt, request.IsOpen);
         }
-        catch (ArgumentException ex) { return ActivityResult<BookingScheduleDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<BookingScheduleDto>.Invalid(ex.Plain()); }
         await _store.SaveAsync(ct);
         return await ScheduleAsync(actor, schedule.Id, now, ct) is { Ok: true } dto ? ActivityResult<BookingScheduleDto>.Success(dto.Value!, id is null ? 201 : 200) : throw new InvalidOperationException();
     }
@@ -95,7 +95,7 @@ public sealed class BookingService
         if (from < now) return ActivityResult<int>.Invalid("The first time must be in the future.");
         IReadOnlyList<(DateTime Start, DateTime End)> plan;
         try { plan = BookingSlot.Plan(from, until, request.Minutes, request.GapMinutes); }
-        catch (ArgumentException ex) { return ActivityResult<int>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<int>.Invalid(ex.Plain()); }
         var existing = await _store.SlotsAsync([scheduleId], ct);
         if (existing.Count + plan.Count > 300) return ActivityResult<int>.Invalid("A set of bookings can have up to 300 times.");
         var added = 0;
@@ -277,7 +277,7 @@ public sealed class BookingService
         previous?.Cancel(actor.UserId, now);
         SlotBooking booking;
         try { booking = new SlotBooking(slotId, schedule.Id, studentId, actor.UserId, request.Note, now); }
-        catch (ArgumentException ex) { return ActivityResult<BookingDto>.Invalid(ex.Message); }
+        catch (ArgumentException ex) { return ActivityResult<BookingDto>.Invalid(ex.Plain()); }
         _store.Add(booking);
         if (!await _store.TrySaveBookingAsync(ct)) return ActivityResult<BookingDto>.Conflict("That time was just booked. Choose another.");
 

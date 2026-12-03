@@ -1,6 +1,7 @@
 // Final-Touches Phase 17 Stage 17.1/17.2/17.3 — Degree Audit API controller
 
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Tabsan.EduSphere.Application.DTOs.Academic;
 using Tabsan.EduSphere.Application.Interfaces;
@@ -357,7 +358,7 @@ public class DegreeAuditController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(ex.Message);
+            return BadRequest(ex.Plain());
         }
         catch (InvalidOperationException ex)
         {

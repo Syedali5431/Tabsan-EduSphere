@@ -140,20 +140,23 @@ public sealed class AchievementStore(ApplicationDbContext db) : IAchievementStor
             .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt).Take(limit).ToListAsync(ct);
     }
 
-    private IQueryable<PortfolioWorkDto> Work()
+    // The filters come before the DTO is made: the database cannot sort or filter by the properties of a record's constructor.
+    private IQueryable<PortfolioWorkDto> Work(Guid? userId, List<Guid>? submissionIds)
         => from s in db.AssignmentSubmissions.AsNoTracking()
            join p in db.StudentProfiles.AsNoTracking() on s.StudentProfileId equals p.Id
            join a in db.Assignments.AsNoTracking() on s.AssignmentId equals a.Id
            join o in db.CourseOfferings.AsNoTracking() on a.CourseOfferingId equals o.Id
+           where (userId == null || p.UserId == userId) && (submissionIds == null || submissionIds.Contains(s.Id))
+           orderby s.SubmittedAt descending
            select new PortfolioWorkDto(s.Id, p.UserId, a.Title, o.Course.Code + " — " + o.Course.Title, s.SubmittedAt, s.TextContent, s.FileUrl, s.MarksAwarded, a.MaxMarks);
 
     public async Task<IReadOnlyList<PortfolioWorkDto>> WorkOfAsync(Guid userId, CancellationToken ct = default)
-        => await Work().Where(w => w.UserId == userId).OrderByDescending(w => w.SubmittedAt).Take(200).ToListAsync(ct);
+        => await Work(userId, null).Take(200).ToListAsync(ct);
 
     public async Task<IReadOnlyDictionary<Guid, PortfolioWorkDto>> WorkAsync(IReadOnlyCollection<Guid> submissionIds, CancellationToken ct = default)
     {
         var ids = submissionIds.ToList();
-        return ids.Count == 0 ? new Dictionary<Guid, PortfolioWorkDto>() : await Work().Where(w => ids.Contains(w.SubmissionId)).ToDictionaryAsync(w => w.SubmissionId, ct);
+        return ids.Count == 0 ? new Dictionary<Guid, PortfolioWorkDto>() : await Work(null, ids).ToDictionaryAsync(w => w.SubmissionId, ct);
     }
 
     public async Task<IReadOnlyDictionary<Guid, EditorImage>> FilesAsync(IReadOnlyCollection<Guid> fileIds, CancellationToken ct = default)

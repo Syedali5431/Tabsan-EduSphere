@@ -68,7 +68,7 @@ public sealed class LiveClassService
         var providerChanged = setting is not null && setting.Provider != provider;
         setting ??= new ConferenceSetting(tenantId);
         try { setting.Configure(provider, r.IsEnabled, r.BaseUrl, r.AccountId, r.ClientId, r.OrganizerUserId, r.JoinEarlyMinutes); }
-        catch (ArgumentException ex) { return LiveResult<ConferenceSettingsDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return LiveResult<ConferenceSettingsDto>.Fail(400, ex.Plain()); }
         if (!string.IsNullOrWhiteSpace(r.Secret)) setting.SetEncryptedSecret(_encryption.Encrypt(r.Secret.Trim()));
         else if (providerChanged || provider == ConferenceProviderType.ExternalLink) setting.SetEncryptedSecret(null); // never reuse one service's secret for another
         if (r.IsEnabled && !setting.IsComplete)
@@ -186,7 +186,7 @@ public sealed class LiveClassService
             session = new LiveSession(offering.OfferingId, title, description, provider, startsAt, duration, autoAttendance, minimumMinutes, timetableEntryId, actor,
                 Password(), Password());
         }
-        catch (ArgumentException ex) { return LiveResult<LiveSession>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return LiveResult<LiveSession>.Fail(400, ex.Plain()); }
 
         if (pasted is not null) session.SetMeeting(null, pasted, null);
         else
@@ -217,7 +217,7 @@ public sealed class LiveClassService
         if (s.Status == LiveSessionStatus.Cancelled) return LiveResult<LiveSessionDto>.Fail(409, "This class was cancelled.");
         var moved = Utc(r.StartsAt) != s.StartsAt;
         try { s.Reschedule(r.Title, r.Description, Utc(r.StartsAt), r.DurationMinutes, r.AutoAttendance, r.MinimumMinutes); }
-        catch (ArgumentException ex) { return LiveResult<LiveSessionDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return LiveResult<LiveSessionDto>.Fail(400, ex.Plain()); }
         if (s.Provider == ConferenceProviderType.ExternalLink && !string.IsNullOrWhiteSpace(r.MeetingUrl))
         {
             if (!Uri.TryCreate(r.MeetingUrl.Trim(), UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps) return LiveResult<LiveSessionDto>.Fail(400, "Paste the meeting's https link.");
