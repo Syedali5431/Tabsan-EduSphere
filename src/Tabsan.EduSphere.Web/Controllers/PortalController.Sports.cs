@@ -23,8 +23,8 @@ public partial class PortalController
             var raw = await _api.SendV1Async(HttpMethod.Get, "sports", null, ct);
             if (raw.Ok) model.Overview = ReadJson<SportsOverviewDto>(raw.Body);
             else model.Message ??= raw.Message ?? "The sports could not be loaded.";
-            if (model.IsAdmin) model.Rounds = ReadJson<List<SportRoundSummaryDto>>((await _api.SendV1Async(HttpMethod.Get, "sports/choices", null, ct)).Body) ?? [];
-            else if (who is { IsStudent: true }) model.MyRounds = ReadJson<List<MySportRoundDto>>((await _api.SendV1Async(HttpMethod.Get, "sports/choices/mine", null, ct)).Body) ?? [];
+            if (model.IsAdmin) model.Rounds = ReadJson<List<SportRoundSummaryDto>>(await _api.SendV1Async(HttpMethod.Get, "sports/choices", null, ct)) ?? [];
+            else if (who is { IsStudent: true }) model.MyRounds = ReadJson<List<MySportRoundDto>>(await _api.SendV1Async(HttpMethod.Get, "sports/choices/mine", null, ct)) ?? [];
         }
         catch (Exception ex) when (ex is not OperationCanceledException) { model.Message ??= ex.Message; }
         return View(model);
@@ -39,8 +39,8 @@ public partial class PortalController
         var who = _api.GetSessionIdentity();
         var model = new SportsTeamPageModel { Team = team, Message = TempData["PortalMessage"]?.ToString(), Search = search, EditFixtureId = fixture, IsAdmin = who is { IsAdmin: true } or { IsSuperAdmin: true } };
         if (team.CanCoach && !string.IsNullOrWhiteSpace(search))
-            model.Found = ReadJson<List<SportsStudentDto>>((await _api.SendV1Async(HttpMethod.Get, $"sports/teams/{id}/students?search={Uri.EscapeDataString(search.Trim())}", null, ct)).Body) ?? [];
-        if (team.Team.CanManage) model.Coaches = ReadJson<SportsOverviewDto>((await _api.SendV1Async(HttpMethod.Get, "sports", null, ct)).Body)?.Coaches.ToList() ?? [];
+            model.Found = ReadJson<List<SportsStudentDto>>(await _api.SendV1Async(HttpMethod.Get, $"sports/teams/{id}/students?search={Uri.EscapeDataString(search.Trim())}", null, ct)) ?? [];
+        if (team.Team.CanManage) model.Coaches = ReadJson<SportsOverviewDto>(await _api.SendV1Async(HttpMethod.Get, "sports", null, ct))?.Coaches.ToList() ?? [];
         return View(model);
     }
 
@@ -107,7 +107,7 @@ public partial class PortalController
             model.Round = raw.Ok ? ReadJson<SportRoundDto>(raw.Body) : null;
             if (model.Round is null) return SportsDone(raw.Message ?? "Not found.");
         }
-        var overview = ReadJson<SportsOverviewDto>((await _api.SendV1Async(HttpMethod.Get, "sports", null, ct)).Body);
+        var overview = ReadJson<SportsOverviewDto>(await _api.SendV1Async(HttpMethod.Get, "sports", null, ct));
         model.Campuses = overview?.Campuses.ToList() ?? [];
         model.WholeSchool = overview?.WholeSchool == true;
         return View(model);
