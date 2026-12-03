@@ -105,6 +105,7 @@ public partial class App : Application
 			Children = { new Image { Source = "tabsan_mark.png", HeightRequest = 96 }, new ActivityIndicator { IsRunning = true, Color = Colors.White } }
 		};
 		_window = new Window(new ContentPage { BackgroundColor = Ui.Brand, Content = starting });
+		_window.Resumed += (_, _) => { if (_client.Session is not null && DateTime.UtcNow - _licenseCheckedAt > TimeSpan.FromHours(1)) _ = CheckLicenseAsync(); };
 		_ = StartAsync();
 		return _window;
 	}
@@ -158,8 +159,26 @@ public partial class App : Application
 	{
 		_pendingCard = null;
 		SetRoot(new AppShell(_services));
+		_ = CheckLicenseAsync();
 		_ = AfterSignInAsync();
 		if (_pendingScreen is not null) MainThread.BeginInvokeOnMainThread(() => _ = GoToPendingAsync());
+	}
+
+	private DateTime _licenseCheckedAt;
+
+	/// <summary>
+	/// Asks the server for its licence after every sign-in, when the app starts with a saved session, and when somebody comes back
+	/// to the app after an hour or more; says so when there is none, it has expired, or it is not valid.
+	/// </summary>
+	private async Task CheckLicenseAsync()
+	{
+		_licenseCheckedAt = DateTime.UtcNow;
+		try
+		{
+			if ((await _client.GetConfigAsync())?.License is not { IsProblem: true } license || _client.Session is not { } session) return;
+			await MainThread.InvokeOnMainThreadAsync(() => _window?.Page is { } page ? page.DisplayAlert(license.Title, license.Text(session.Role), "OK") : Task.CompletedTask);
+		}
+		catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException) { /* not connected: the pages say so */ }
 	}
 
 	private async Task AfterSignInAsync()

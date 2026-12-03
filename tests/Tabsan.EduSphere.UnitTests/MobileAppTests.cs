@@ -322,6 +322,31 @@ public class MobileAppTests
         Assert.Equal($"?schoolReports=false&studentProfileId={child}", api.Calls.Last().Request.RequestUri!.Query);
     }
 
+    [Theory]
+    [InlineData("Missing", "has no EduSphere licence", "get a licence")]
+    [InlineData("Expired", "has expired", "renew it")]
+    [InlineData("Invalid", "not valid for this server", "get a licence")]
+    public async Task TheSignInPage_SaysThatTheServerHasNoValidLicence(string status, string what, string todo)
+    {
+        var (client, api, _) = Client();
+        api.On("GET /api/v1/mobile/config", HttpStatusCode.OK, JsonSerializer.Serialize(new { institutionName = "X", minimumVersion = "1.0.0", latestVersion = "1.0.0", license = new { status, readOnly = true } }));
+        var config = (await client.GetConfigAsync())!;
+        Assert.True(config.License!.IsProblem);
+        Assert.Contains(what, config.License.Text(null));
+        Assert.Contains(todo, config.License.Text("Parent"));
+        Assert.EndsWith("nothing can be saved.", config.License.Text("Parent"));
+        Assert.Contains("License Update", config.License.Text("SuperAdmin")); // only they can upload it
+    }
+
+    [Fact]
+    public async Task AServerWithALicence_OrThatDoesNotSay_ShowsNothing()
+    {
+        var (client, api, _) = Client();
+        api.On("GET /api/v1/mobile/config", HttpStatusCode.OK, JsonSerializer.Serialize(new { institutionName = "X", license = new { status = "Active", readOnly = false } }));
+        Assert.False((await client.GetConfigAsync())!.License!.IsProblem);
+        Assert.Null(JsonSerializer.Deserialize<MobileConfig>("{}")!.License);
+    }
+
     [Fact]
     public async Task SchoolReports_AreListed_Read_AndFetchedAsPdf()
     {

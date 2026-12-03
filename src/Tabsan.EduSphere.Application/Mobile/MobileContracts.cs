@@ -1,3 +1,4 @@
+using Tabsan.EduSphere.Application.Interfaces;
 using Tabsan.EduSphere.Domain.Notifications;
 
 namespace Tabsan.EduSphere.Application.Mobile;
@@ -56,7 +57,9 @@ public sealed record MobileConfigResponse(
     string DefaultLanguage, IReadOnlyList<MobileLanguage> Languages,
     IReadOnlyList<MobileSsoProvider> SsoProviders, bool PushEnabled,
     // Demo installations only (DemoLogin:Enabled): the shared demo username and the roles it can open, in order.
-    string? DemoUsername = null, IReadOnlyList<string>? DemoRoles = null);
+    string? DemoUsername = null, IReadOnlyList<string>? DemoRoles = null,
+    // Whether the server has a valid licence; the app tells people when it has not.
+    LicenseNotice? License = null);
 
 public sealed record MobileClass(int DayOfWeek, string Day, string Start, string End, string Subject, string? CourseCode, string? Room,
     string? Building, string? Teacher, Guid? CourseId, Guid? OfferingId);

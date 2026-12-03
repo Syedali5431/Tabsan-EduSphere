@@ -1135,6 +1135,7 @@
                 @await Component.InvokeAsync("UpcomingLiveClasses", new { banner = true })
                 @* Plan M7 — previous/next bar when a page was opened from a course module (?moduleItem=…). *@
                 @await Component.InvokeAsync("ModuleNav")
+                <partial name="_LicenseNotice" model="false" />
                 @RenderBody()
             </main>
 
@@ -1208,7 +1209,7 @@
     <script>
     (function () {
         document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('.alert').forEach(function (alertEl) {
+            document.querySelectorAll('.alert:not([data-license-notice])').forEach(function (alertEl) {
                 if (alertEl.classList.contains('alert-dismissible')) return;
                 if (alertEl.querySelector('.btn-close[data-bs-dismiss="alert"], .btn-close[data-bs-dismiss]')) return;
 

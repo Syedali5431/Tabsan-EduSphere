@@ -6794,6 +6794,14 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 - **FR-M20.15** `School-Demo-Data/06-School-Reports-Demo.mjs` adds a published and an unfinished set of reports to the demo school, without notifying anybody, and can be run again safely.
 - Evidence: scripts 01, 02, 03, 04, 05 and 07 ran without errors on a new database (237 tables, 113 migrations), the API started on it, and all checks passed; script 06 was run twice on the copy of the demo database.
 
+### 28a.25 The licence when connecting and signing in (3 December 2026)
+- **FR-LIC.1** The licence file carries its expiry as a fixed date, encrypted and signed; the same file gives the same date on every server, whenever it is activated, and a file or database value that was changed has no effect.
+- **FR-LIC.2** The app asks the server for its licence when it connects, after every sign-in (password, single sign-on, card), when it starts with a saved sign-in, and when somebody returns to it after an hour or more. The portal asks whenever its sign-in page is opened and, with an answer at most 20 seconds old, on every page.
+- **FR-LIC.3** When there is no licence, it has expired, or it is not valid for the server (changed, or for another address), the sign-in pages, every portal page and the app say which, and ask to get or renew it (English, Urdu, Arabic). SuperAdmins are sent to License Update; everybody else is asked to tell the school.
+- **FR-LIC.4** Signing in and uploading a licence always work. Whether saving is refused without a valid licence stays a setting (`Licensing:EnforceReadOnlyWhenUnlicensed`, on by default); the messages are shown either way. They disappear as soon as a valid licence is uploaded.
+- **FR-LIC.5** The state can be read without signing in (`GET /api/v1/license/notice`, `GET /api/v1/mobile/config`) and contains no dates or other details. When the licence cannot be read for a moment, the last known state is used and nobody is told that it is wrong.
+- Evidence: a licence file with each of its 775 bytes changed, a changed date signed with other keys, and changed database values were all refused or undone, and the same file showed the same date on a second server; unit tests for each state, address and setting; portal tests; on a copy of the demo database the sign-in page, the banner and the app (Android emulator) were seen with no licence, an expired one (the clock's record moved past its last day) and a valid one uploaded while running, and the server's answer at another address.
+
 ## 29. Approval
 
 | Name | Role | Signature | Date |

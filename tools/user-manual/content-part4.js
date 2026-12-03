@@ -186,12 +186,13 @@ module.exports = [
         title: 'License Update', roles: 'SuperAdmin', index: ['License'],
         intro: ['License Update shows the current product license (status, type, activation date and expiry date) and lets you upload a new or renewed license file supplied by Tabsan.'],
         steps: ['Open **License Update**.', 'Under **Upload License File**, choose the .tablic file supplied by Tabsan.', 'Click **Upload & Activate**. The Current License table updates and the license status shows Active.'],
-        figs: [['flow:license/1', 'License Update']],
+        figs: [['flow:license/1', 'License Update'], ['flow:licence-notice/1', 'The sign-in page of a server whose licence has expired'], ['flow:school-app/19', 'In the app: on the sign-in page, for a parent (expired), and for a SuperAdmin (no licence)']],
         tables: [{
           title: 'License statuses', head: ['Status', 'Meaning'], widths: [2200, 7100], rows: [
             ['Active', 'The license is valid; the portal works normally.'],
             ['Expired', 'The expiry date has passed; the portal is read-only until a new license is uploaded.'],
             ['Invalid', 'No license, or the stored license failed its security checks; the portal is read-only.'],
+            ['Messages to people', 'Whenever somebody connects the app, signs in or opens the app again, EduSphere checks the license. When there is none, it has expired, or it is for another address, the sign-in page, every page of the portal and the app say so, and ask for a license or a renewal. Signing in still works, so that a SuperAdmin can upload the new file; the messages then disappear at once.'],
           ],
         }],
         notes: [['important', 'License files are encrypted and digitally signed. A file that has been edited in any way is rejected. The expiry date is fixed inside the file and is the same on every server it is activated on. Each license file can be activated only once.']],

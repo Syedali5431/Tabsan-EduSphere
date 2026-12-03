@@ -66,6 +66,8 @@ public class Phase31Stage2SecurityHardeningTests
             // Plan M9: Copyleaks calls back without a user; each check has its own one-time token (stored hashed).
             "SimilarityController.CopyleaksWebhook",
             // Plan M11: the login page needs the institution's default language before anyone signs in (read-only).
+            "LicenseController.Notice", // only whether there is a valid licence, for the sign-in pages
+
             "LocalizationController.Get",
             // Plan M12: the app reads branding/versions before sign-in, and redeems its one-time sign-in code
             // (single use, bound to the app's PKCE verifier).

@@ -97,6 +97,17 @@ public class LicenseController : ControllerBase
         return Ok(new { status = status.ToString() });
     }
 
+    // ── GET /api/v1/license/notice ────────────────────────────────────────────
+
+    /// <summary>
+    /// Whether this server has a valid licence, and what to tell people when it has not. The portal and the app ask this before
+    /// anybody signs in, so it says nothing else about the licence.
+    /// </summary>
+    [HttpGet("notice")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Notice([FromServices] ILicenseNotice license, CancellationToken ct)
+        => Ok(await license.CurrentAsync(Request.Host.Host, ct));
+
     // ── GET /api/v1/license/details ───────────────────────────────────────────
 
     /// <summary>

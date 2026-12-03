@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Tabsan.EduSphere.Application.Interfaces;
 using Tabsan.EduSphere.Application.Mobile;
 
 namespace Tabsan.EduSphere.API.Controllers;
@@ -28,8 +29,8 @@ public sealed class MobileController : ControllerBase
     /// <summary>Branding, versions, languages and sign-in options — the app reads this before anyone signs in.</summary>
     [HttpGet("config")]
     [AllowAnonymous]
-    public async Task<IActionResult> Config([FromQuery] string? tenant, CancellationToken ct)
-        => Ok(await _mobile.GetConfigAsync(tenant, ct));
+    public async Task<IActionResult> Config([FromQuery] string? tenant, [FromServices] ILicenseNotice license, CancellationToken ct)
+        => Ok(await _mobile.GetConfigAsync(tenant, ct) with { License = await license.CurrentAsync(Request.Host.Host, ct) });
 
     /// <summary>The portal, right after a single sign-on started from the app, asks for a one-time code for the app.</summary>
     [HttpPost("handoff")]

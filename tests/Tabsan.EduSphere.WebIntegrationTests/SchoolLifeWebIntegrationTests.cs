@@ -69,6 +69,28 @@ public class SchoolLifeWebIntegrationTests : IClassFixture<WebApplicationFactory
         Assert.Equal((Course, 9, "Level"), (group.ProgramId, group.Level, group.Kind));
     }
 
+    // ── The server's licence ──
+
+    [Fact]
+    public async Task WithoutAValidLicence_TheSignInPageAndEveryPageSaySo_UntilThereIsOne()
+    {
+        var api = new FakeApi("SuperAdmin") { License = new("Missing", true, "This school's server has no EduSphere licence. The school needs to get one.") };
+        using var client = await SignedInClientAsync(api);
+        var page = await PageAsync(client, "/Portal/SchoolReports");
+        Assert.Contains("data-license-notice=\"Missing\"", page);
+        Assert.Contains("nothing can be saved", page);
+        Assert.Contains("Upload a licence", page); // a SuperAdmin
+        api.License = new("Expired", false, "The EduSphere licence of this school has expired. The school needs to renew it.");
+        using var visitor = Client(api, out _);
+        var signIn = await PageAsync(visitor, "/Login");
+        Assert.Contains("Licence expired", signIn);
+        Assert.DoesNotContain("nothing can be saved", signIn); // not enforced here
+        api.License = new("Active", false, null);
+        Assert.DoesNotContain("data-license-notice", await PageAsync(visitor, "/Login"));
+        api.License = null; // the API does not answer that
+        Assert.DoesNotContain("data-license-notice", await PageAsync(visitor, "/Login"));
+    }
+
     // ── Plan M20.1: school reports ──
 
     [Fact]
@@ -260,6 +282,7 @@ public class SchoolLifeWebIntegrationTests : IClassFixture<WebApplicationFactory
         private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
         public List<(string Method, string Path, string Body)> Writes { get; } = [];
         public string? Refuse { get; set; }
+        public Tabsan.EduSphere.Application.Interfaces.LicenseNotice? License { get; set; }
         public string Body(string method, string path) => Writes.Last(w => w.Method == method && w.Path == path).Body;
         public T Sent<T>(string method, string path) => JsonSerializer.Deserialize<T>(Body(method, path), Web)!;
 
@@ -298,6 +321,7 @@ public class SchoolLifeWebIntegrationTests : IClassFixture<WebApplicationFactory
             return path switch
             {
                 "/api/v1/auth/login" or "/api/v1/auth/card" => Json(Session()),
+                "/api/v1/license/notice" => License is null ? new HttpResponseMessage(HttpStatusCode.NotFound) : Json(License),
                 "/api/v1/sidebar-menu/my-visible" => Json(new[] { "dashboard", "room_bookings", "messages", "sports", "notebook", "sign_in_cards", "school_reports", "course_content", "lms" }.Select(Menu)),
                 "/api/v1/facilities/day" => Json(new FacilityDayDto(new(2026, 12, 7), [new(new(Room, "Room", "Room 1", null, 1, 35, false, true, Campus, "Gulberg", Guid.NewGuid(), false),
                     [new("Lesson", new(8, 0), new(8, 40), "English", "Ms Khan", 1, false, null, false), new("Booking", new(15, 0), new(16, 0), "<Chess> club", "Mr Iqbal", 1, true, Guid.NewGuid(), false)])], false)),

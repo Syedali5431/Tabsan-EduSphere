@@ -326,7 +326,7 @@ module.exports = [
         intro: [
           'If you open a page your role cannot use (for example from an old bookmark), the portal returns you to your landing page with a short message explaining why. Nothing is changed. Ask your administrator if you believe you need access.',
         ],
-        notes: [['important', 'If the product license is missing, expired or invalid, the portal switches to read-only mode: you can still view information, but saving, creating and deleting are blocked until a SuperAdmin uploads a valid license (see License Update).']],
+        notes: [['important', 'If the product license is missing, expired or invalid, the sign-in page, the portal and the app say so, and the portal switches to read-only mode: you can still view information, but saving, creating and deleting are blocked until a SuperAdmin uploads a valid license (see License Update).']],
       },
     ],
   },

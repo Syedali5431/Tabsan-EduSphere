@@ -92,6 +92,12 @@ Operational controls:
 - Store generated licenses in secure vaults.
 - Track renewal windows proactively.
 
+What people are told (December 2026):
+- The server's licence is checked whenever the app connects, at every sign-in (portal and app), when the app is opened with a saved sign-in, and when somebody returns to it after an hour or more.
+- **No licence**, **Licence expired** or **Licence not valid** (changed, or for another address) is shown on the sign-in page, as a banner on every page of the portal, and as a message in the app. SuperAdmins get a link to **License Update**; others are asked to tell the school.
+- Signing in stays possible. With `Licensing:EnforceReadOnlyWhenUnlicensed` on (the default) nothing can be saved until there is a valid licence; with it off only the messages are shown.
+- `GET /api/v1/license/notice` gives the state without signing in (no dates or other details). The expiry is compared with the clock every time; the signed file is verified again at least every five minutes.
+
 ## 5. Module Governance
 
 Path: Sidebar > System Settings > Module Settings

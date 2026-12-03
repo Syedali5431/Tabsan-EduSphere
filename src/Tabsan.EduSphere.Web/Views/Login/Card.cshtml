@@ -26,6 +26,7 @@
             <div class="d-flex justify-content-center">@await Html.PartialAsync("_LanguageSwitcher")</div>
         </div>
         <div class="card border-0 shadow-sm"><div class="card-body p-4">
+            <partial name="_LicenseNotice" model="true" />
             @if (!string.IsNullOrWhiteSpace(error)) { <div class="alert alert-danger" role="alert">@T.Text(error)</div> }
             @if (!string.IsNullOrEmpty(signedInAs)) { <div class="alert alert-warning small">@T.Format("{0} is signed in on this device. Your card signs you in instead.", signedInAs)</div> }
             <form method="post" action="/Login/Card" autocomplete="off" data-card-form>

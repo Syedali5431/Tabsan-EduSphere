@@ -103,12 +103,20 @@ public sealed class SignInPage : ContentPage
 		var server = Ui.Server(vm.Server, vm.CanChangeServer ? () => ChangeServer?.Invoke(this, EventArgs.Empty) : null);
 		server.Margin = new Thickness(0, 4, 0, 0);
 
+		// The server has no valid licence: said as soon as the app has connected.
+		var license = Ui.Body();
+		license.TextColor = Ui.Bad;
+		license.AutomationId = "license-message";
+		license.SetBinding(Label.TextProperty, nameof(SignInViewModel.LicenseMessage));
+		license.IsVisible = vm.LicenseMessage is not null;
+		vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SignInViewModel.LicenseMessage)) license.IsVisible = vm.LicenseMessage is not null; };
+
 		var form = Ui.Card(new VerticalStackLayout
 		{
 			Spacing = 12,
 			Children =
 			{
-				Ui.Title(Ui.T("SignInTitle"), 20), Ui.Small(Ui.T("SignInHint")), Ui.Busy(), Ui.Status(vm), Ui.Notice(),
+				Ui.Title(Ui.T("SignInTitle"), 20), license, Ui.Small(Ui.T("SignInHint")), Ui.Busy(), Ui.Status(vm), Ui.Notice(),
 				Ui.Field(username), Ui.Field(password), demoField, mfaField, newPasswordField, confirmField, signIn, card, or, providers, update, server
 			}
 		}, padding: 20);

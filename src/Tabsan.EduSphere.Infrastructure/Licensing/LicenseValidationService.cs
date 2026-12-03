@@ -170,7 +170,7 @@ public class LicenseValidationService
                     new ConsumedVerificationKey(payload.VerificationKeyHash), ct);
             }
             await _licenseRepo.SaveChangesAsync(ct);
-            _statusCache.Set(state.Status, state.ExpiresAt);
+            _statusCache.Set(state.Status, state.ExpiresAt, state.ActivatedDomain);
 
             await _institutionPolicy.SavePolicyAsync(new SaveInstitutionPolicyCommand(
                 payload.IncludeSchool,
@@ -213,7 +213,7 @@ public class LicenseValidationService
         if (state is null)
         {
             _logger.LogWarning("No license found. Portal will operate in read-only mode.");
-            _statusCache.Set(LicenseStatus.Invalid, null);
+            _statusCache.Set(LicenseStatus.Invalid, null, missing: true);
             return LicenseStatus.Invalid;
         }
 
@@ -272,7 +272,7 @@ public class LicenseValidationService
         state.ApplySeal(ComputeSeal(state));
         _licenseRepo.Update(state);
         await _licenseRepo.SaveChangesAsync(ct);
-        _statusCache.Set(state.Status, state.ExpiresAt);
+        _statusCache.Set(state.Status, state.ExpiresAt, state.ActivatedDomain);
 
         if (state.Status == LicenseStatus.Active)
         {

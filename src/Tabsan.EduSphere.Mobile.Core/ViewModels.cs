@@ -83,8 +83,11 @@ public sealed class SignInViewModel : PageViewModel
             if (!Set(ref _config, value)) return;
             OnPropertyChanged(nameof(DemoRoles));
             OnPropertyChanged(nameof(IsDemo));
+            OnPropertyChanged(nameof(LicenseMessage));
         }
     }
+    /// <summary>The server has no valid licence: shown above the form, which still works (a SuperAdmin has to get in to renew it).</summary>
+    public string? LicenseMessage => Config?.License is { IsProblem: true } license ? license.Text(null) : null;
     public VersionPolicy.State VersionState { get => _version; private set => Set(ref _version, value); }
     public ObservableCollection<SsoProvider> Providers { get; } = [];
     /// <summary>The institute's server, as shown under the form (with "Change server" unless the build is locked to it).</summary>

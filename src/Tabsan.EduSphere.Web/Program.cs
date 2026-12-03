@@ -181,6 +181,7 @@ builder.Services.AddHttpClient("EduApi");
 builder.Services.AddHttpClient(Tabsan.EduSphere.Web.Services.EduApiClient.ScormUploadClient, c => c.Timeout = TimeSpan.FromMinutes(30));
 // Plan M11 — portal languages (English, Urdu, Arabic): translations keyed by the English text.
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<Tabsan.EduSphere.Web.Services.LicenseNoticeClient>();
 builder.Services.AddSingleton<TranslationStore>();
 builder.Services.AddSingleton<IPortalText, PortalText>();
 // Urdu and Arabic text is written as text, not as &#x…; entities (Razor's default encoder only passes Basic Latin).

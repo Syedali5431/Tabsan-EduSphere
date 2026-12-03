@@ -61,6 +61,28 @@ public sealed class MobileConfig
     public string? DemoUsername { get; set; }
     /// <summary>Demo installations only: the roles the demo sign-in can open, in order (Admin, Faculty, Student, Parent).</summary>
     public List<string>? DemoRoles { get; set; }
+    /// <summary>Whether the server has a valid licence (null from servers that do not say).</summary>
+    public LicenseState? License { get; set; }
+}
+
+/// <summary>The licence of the institute's server, as the app tells people about it.</summary>
+public sealed class LicenseState
+{
+    /// <summary>Active, Missing, Expired or Invalid.</summary>
+    public string Status { get; set; } = "Active";
+    /// <summary>Nothing can be saved until there is a valid licence.</summary>
+    public bool ReadOnly { get; set; }
+
+    public bool IsProblem => Status != "Active";
+    public string Title => AppText.Get(Status switch { "Missing" => "LicenseMissingTitle", "Expired" => "LicenseExpiredTitle", _ => "LicenseInvalidTitle" });
+
+    /// <summary>What is wrong and what to do: SuperAdmins upload the licence, everybody else asks the school.</summary>
+    public string Text(string? role)
+    {
+        var what = AppText.Get(Status switch { "Missing" => "LicenseMissing", "Expired" => "LicenseExpired", _ => "LicenseInvalid" });
+        var who = AppText.Get(role == "SuperAdmin" ? Status == "Expired" ? "LicenseRenewHere" : "LicenseGetHere" : Status == "Expired" ? "LicenseAskRenew" : "LicenseAskGet");
+        return string.Join(" ", new[] { what, who, ReadOnly ? AppText.Get("LicenseReadOnly") : null }.Where(x => x is not null));
+    }
 }
 
 public sealed class ClassSlot

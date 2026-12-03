@@ -24,7 +24,10 @@ public class LicenseDomainMiddleware
     [
         "/api/v1/auth/login",
         "/api/v1/license/upload",
-        "/api/v1/license/status"
+        "/api/v1/license/status",
+        // These say that the licence is for another address, which people would otherwise not learn.
+        "/api/v1/license/notice",
+        "/api/v1/mobile/config"
     ];
 
     public LicenseDomainMiddleware(RequestDelegate next) => _next = next;

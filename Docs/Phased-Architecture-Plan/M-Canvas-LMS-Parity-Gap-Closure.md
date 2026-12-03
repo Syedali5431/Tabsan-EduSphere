@@ -1118,6 +1118,9 @@ Reason: a comparison on 3 December 2026 with School Bytes, Schoolbox 26.1, Canva
 - New: tables `report_rounds`, `report_courses`, `subject_reports`, `student_reports`, `report_class_teachers`, `report_phrases` (migration `SchoolReports`); `/api/v1/school-reports`; menu `school_reports`; notification type `Reports`.
 - Fixed with it: completion certificates always showed 2016 and 2026; report cards invented marks and attendance that were not recorded, stock remarks, and the names of people who sign; the app's report cards were empty because nothing in the portal made them.
 
+### Licence messages ✅ (2026-12-03)
+- [x] The portal and the app check the server's licence when connecting and signing in and say when it is missing, expired or not valid (`/api/v1/license/notice`, `mobile/config`).
+
 ### Open gaps (not started)
 - **Next:** online fee payment (needs a payment provider), AI study tools for students (flashcards, practice quizzes, summaries), AI feedback drafts for marking, planned absences with late arrival and early leaving.
 - **Then:** AI discussion activities, classroom photos and notes for parents, translating messages and news, form approvals and public forms, staff meetings and tasks, suspension records, built-in H5P, averaging several markers, an accessibility checker.

@@ -7210,6 +7210,12 @@
  "Library configuration saved.": [
   "Controllers"
  ],
+ "Licence expired": [
+  "Views/Shared/_LicenseNotice.cshtml"
+ ],
+ "Licence not valid": [
+  "Views/Shared/_LicenseNotice.cshtml"
+ ],
  "License": [
   "Views/Portal/PortalCapabilityMatrix.cshtml"
  ],
@@ -8633,6 +8639,9 @@
  ],
  "No items yet. Add assignments, quizzes, discussions, tools, videos, pages and links below; students work through them in this order.": [
   "Views/Portal/_ModuleItemsEditor.cshtml"
+ ],
+ "No licence": [
+  "Views/Shared/_LicenseNotice.cshtml"
  ],
  "No license information available.": [
   "Views/Portal/LicenseUpdate.cshtml"
@@ -11417,6 +11426,9 @@
  ],
  "Rename": [
   "Views/Portal/Programs.cshtml"
+ ],
+ "Renew the licence": [
+  "Views/Shared/_LicenseNotice.cshtml"
  ],
  "Reopen": [
   "Views/Portal/HelpdeskDetail.cshtml"
@@ -14439,6 +14451,12 @@
  "The Development environment shouldn't be enabled for deployed applications.": [
   "Views/Shared/Error.cshtml"
  ],
+ "The EduSphere licence of this school has expired. The school needs to renew it.": [
+  "Views/Shared/_LicenseNotice.cshtml"
+ ],
+ "The EduSphere licence of this school is not valid for this server. The school needs to get a new one.": [
+  "Views/Shared/_LicenseNotice.cshtml"
+ ],
  "The External Tools module is not active.": [
   "Views/Portal/LtiTools.cshtml"
  ],
@@ -15743,6 +15761,9 @@
   "Controllers",
   "Views/Portal/PeerReview.cshtml"
  ],
+ "This school's server has no EduSphere licence. The school needs to get one.": [
+  "Views/Shared/_LicenseNotice.cshtml"
+ ],
  "This section is available only for Faculty, Admin, or SuperAdmin.": [
   "Controllers"
  ],
@@ -16349,6 +16370,9 @@
  "Until": [
   "Views/Portal/PrintSignInCards.cshtml"
  ],
+ "Until then you can look at everything, but nothing can be saved.": [
+  "Views/Shared/_LicenseNotice.cshtml"
+ ],
  "Up to 10 files, {0} MB each. Accepted: {1}": [
   "Views/Portal/AssignmentSubmission.cshtml"
  ],
@@ -16418,6 +16442,9 @@
  ],
  "Upload a SCORM package": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
+ ],
+ "Upload a licence": [
+  "Views/Shared/_LicenseNotice.cshtml"
  ],
  "Upload a plain .txt or .csv file. No JSON needed.": [
   "Views/Portal/AccreditationTemplates.cshtml"

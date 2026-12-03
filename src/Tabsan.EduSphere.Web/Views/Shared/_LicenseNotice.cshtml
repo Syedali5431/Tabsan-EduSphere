@@ -1,0 +1,14 @@
+@* The server has no valid licence: on the sign-in page, and on every page after signing in. The model is true on the sign-in page. *@
+@model bool
+@inject Tabsan.EduSphere.Web.Services.LicenseNoticeClient License
+@inject Tabsan.EduSphere.Web.Services.IEduApiClient Api
+@if (await License.ProblemAsync(fresh: Model, Context.RequestAborted) is { } problem)
+{
+    var superAdmin = !Model && Api.GetSessionIdentity() is { IsSuperAdmin: true };
+    <div class="alert alert-danger @(Model ? "" : "mb-3")" role="alert" data-license-notice="@problem.Status">
+        <strong>@(problem.Status switch { "Missing" => T["No licence"], "Expired" => T["Licence expired"], _ => T["Licence not valid"] }).</strong>
+        @T.Text(problem.Message ?? "")
+        @if (problem.ReadOnly) { <span>@T["Until then you can look at everything, but nothing can be saved."]</span> }
+        @if (superAdmin) { <a class="alert-link" asp-controller="Portal" asp-action="LicenseUpdate">@(problem.Status == "Expired" ? T["Renew the licence"] : T["Upload a licence"])</a> }
+    </div>
+}

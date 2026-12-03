@@ -108,7 +108,8 @@
 				}
 			});
 
-			document.querySelectorAll('.alert, .validation-summary-errors, .field-validation-error').forEach(function (node) {
+			// The licence banner stays where it is: it is not a passing message.
+			document.querySelectorAll('.alert:not([data-license-notice]), .validation-summary-errors, .field-validation-error').forEach(function (node) {
 				var text = (node.textContent || '').trim();
 				if (!text) {
 					return;

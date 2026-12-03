@@ -391,6 +391,7 @@ builder.Services.AddScoped<QRCodeService>();
 builder.Services.AddScoped<TwoFactorSetupService>();
 builder.Services.AddScoped<LicenseValidationService>();
 builder.Services.AddSingleton<Tabsan.EduSphere.Infrastructure.Licensing.LicenseStatusCache>();
+builder.Services.AddSingleton<ILicenseNotice, Tabsan.EduSphere.Infrastructure.Licensing.LicenseNoticeReader>();
 
 // ── Module entitlement ──────────────────────────────────────────────────────────
 builder.Services.AddMemoryCache();

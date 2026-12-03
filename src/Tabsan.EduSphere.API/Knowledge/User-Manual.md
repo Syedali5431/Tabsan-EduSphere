@@ -261,7 +261,7 @@ Note: Custom branding colours chosen by an institution are not covered by these 
 
 If you open a page your role cannot use (for example from an old bookmark), the portal returns you to your landing page with a short message explaining why. Nothing is changed. Ask your administrator if you believe you need access.
 
-Note: If the product license is missing, expired or invalid, the portal switches to read-only mode: you can still view information, but saving, creating and deleting are blocked until a SuperAdmin uploads a valid license (see License Update).
+Note: If the product license is missing, expired or invalid, the sign-in page, the portal and the app say so, and the portal switches to read-only mode: you can still view information, but saving, creating and deleting are blocked until a SuperAdmin uploads a valid license (see License Update).
 
 ## Quick Start by Role
 
@@ -1546,6 +1546,7 @@ License statuses:
 | Active | The license is valid; the portal works normally. |
 | Expired | The expiry date has passed; the portal is read-only until a new license is uploaded. |
 | Invalid | No license, or the stored license failed its security checks; the portal is read-only. |
+| Messages to people | Whenever somebody connects the app, signs in or opens the app again, EduSphere checks the license. When there is none, it has expired, or it is for another address, the sign-in page, every page of the portal and the app say so, and ask for a license or a renewal. Signing in still works, so that a SuperAdmin can upload the new file; the messages then disappear at once. |
 
 Note: License files are encrypted and digitally signed. A file that has been edited in any way is rejected. The expiry date is fixed inside the file and is the same on every server it is activated on. Each license file can be activated only once.
 
