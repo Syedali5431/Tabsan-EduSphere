@@ -43,6 +43,7 @@ public sealed class DiscussionRepository : IDiscussionRepository
     public async Task<IReadOnlyList<DiscussionThread>> GetThreadsByOfferingAsync(
         Guid offeringId, CancellationToken ct = default)
         => await ApplyTenantCampusScope(_db.DiscussionThreads)
+                    .Include(t => t.Replies)
                     .Where(t => t.OfferingId == offeringId)
                     .OrderByDescending(t => t.IsPinned)
                     .ThenByDescending(t => t.CreatedAt)

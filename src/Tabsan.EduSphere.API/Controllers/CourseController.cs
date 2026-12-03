@@ -227,6 +227,7 @@ public class CourseController : ControllerBase
     /// <summary>Returns all offerings for the given semester or department. Returns all when no filter is provided.</summary>
     [HttpGet("offerings")]
     public async Task<IActionResult> GetOfferings(
+        [FromServices] IUserRepository users,
         [FromQuery] Guid? semesterId,
         [FromQuery] Guid? departmentId,
         [FromQuery] Guid? tenantId,
@@ -277,11 +278,12 @@ public class CourseController : ControllerBase
         }
 
         offerings = await ApplyStudentStreamFilteringAsync(offerings, ct);
+        var teachers = await users.GetDisplayNamesAsync(offerings.Where(o => o.FacultyUserId.HasValue).Select(o => o.FacultyUserId!.Value).ToList(), ct);
 
         return Ok(offerings
             .OrderBy(o => o.Course.Code)
             .ThenBy(o => o.Semester.StartDate)
-            .Select(MapCourseOfferingResponse));
+            .Select(o => MapCourseOfferingResponse(o) with { FacultyName = o.FacultyUserId is { } f ? teachers.GetValueOrDefault(f) : null }));
     }
 
     // ── GET /api/v1/course/offerings/my ───────────────────────────────────────
@@ -326,7 +328,7 @@ public class CourseController : ControllerBase
 
         var id = await _repo.GetBusiestOfferingAsync(offerings.Select(o => o.Id).ToList(), ct);
         return offerings.FirstOrDefault(o => o.Id == id) is { } best
-            ? Ok(new SuggestedOfferingResponse(best.Id, best.CourseId, best.Course.DepartmentId, best.TenantId, best.CampusId, best.FacultyUserId, best.Semester.Name))
+            ? Ok(new SuggestedOfferingResponse(best.Id, best.CourseId, best.Course.DepartmentId, best.TenantId, best.CampusId, best.FacultyUserId, best.Semester.Name, best.SemesterId, (int)best.InstitutionType))
             : NoContent();
     }
 

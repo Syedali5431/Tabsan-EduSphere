@@ -15,12 +15,11 @@ public class ResultsPageModelTests
             SelectedCourseId = Guid.NewGuid(),
             SelectedSubjectOfferingId = null,
             SelectedSemesterName = "Semester 1",
-            SelectedExamType = "Midterm",
-            SelectedAssessmentComponent = "Theory"
+            SelectedExamType = "Midterm"
         };
 
         model.CanWriteResults.Should().BeFalse();
-        model.SaveResultDisabledReason.Should().ContainEquivalentOf("Select department, course, subject, exam type, and assessment component");
+        model.SaveResultDisabledReason.Should().ContainEquivalentOf("Select department, course and subject");
     }
 
     [Fact]
@@ -33,8 +32,7 @@ public class ResultsPageModelTests
             SelectedCourseId = Guid.NewGuid(),
             SelectedSubjectOfferingId = Guid.NewGuid(),
             SelectedSemesterName = "Semester 1",
-            SelectedExamType = "Final",
-            SelectedAssessmentComponent = "Theory"
+            SelectedExamType = "Final"
         };
 
         model.CanWriteResults.Should().BeTrue();
@@ -51,8 +49,7 @@ public class ResultsPageModelTests
             SelectedCourseId = Guid.NewGuid(),
             SelectedSubjectOfferingId = Guid.NewGuid(),
             SelectedSemesterName = "Semester 1",
-            SelectedExamType = "Final",
-            SelectedAssessmentComponent = "Theory"
+            SelectedExamType = "Final"
         };
 
         model.CanPublishResults.Should().BeFalse();
@@ -70,8 +67,7 @@ public class ResultsPageModelTests
             SelectedCourseId = Guid.NewGuid(),
             SelectedSubjectOfferingId = Guid.NewGuid(),
             SelectedSemesterName = "Semester 1",
-            SelectedExamType = "Final",
-            SelectedAssessmentComponent = "Theory"
+            SelectedExamType = "Final"
         };
 
         model.CanPublishResults.Should().BeTrue();

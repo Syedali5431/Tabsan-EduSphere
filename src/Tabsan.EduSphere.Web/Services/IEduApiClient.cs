@@ -342,6 +342,8 @@ public partial interface IEduApiClient
     // Results
     Task<List<ResultItem>> GetMyResultsAsync(Guid? tenantId, Guid? campusId, CancellationToken ct);
     Task<List<ResultItem>> GetResultsByOfferingAsync(Guid offeringId, Guid? tenantId, Guid? campusId, CancellationToken ct);
+    /// <summary>The exam types whose marks can be entered for the course (set up in Result Calculation).</summary>
+    Task<List<string>> GetResultTypesAsync(Guid offeringId, CancellationToken ct);
     Task CreateResultAsync(Guid studentProfileId, Guid courseOfferingId, string resultType, decimal marksObtained, decimal maxMarks, Guid? tenantId, Guid? campusId, CancellationToken ct);
     Task CorrectResultAsync(Guid studentProfileId, Guid courseOfferingId, string resultType, decimal newMarksObtained, decimal newMaxMarks, string reason, Guid? tenantId, Guid? campusId, CancellationToken ct);
     Task PublishAllResultsAsync(Guid courseOfferingId, Guid? tenantId, Guid? campusId, CancellationToken ct);
@@ -824,6 +826,7 @@ public partial class EduApiClient : IEduApiClient
         {
             Id = raw.Id,
             RegistrationNumber = raw.RegistrationNumber ?? "",
+            FullName = raw.FullName,
             DepartmentId = raw.DepartmentId,
             DepartmentName = raw.DeptName ?? "",
             CurrentSemesterNumber = raw.CurrentSemesterNumber,
@@ -3096,9 +3099,7 @@ public partial class EduApiClient : IEduApiClient
         return raw.Select(o => new LookupItem
         {
             Id = o.Id,
-            Name = string.IsNullOrWhiteSpace(o.SemesterName)
-                ? o.CourseTitle ?? "Offering"
-                : $"{o.CourseTitle ?? "Offering"} ({o.SemesterName})"
+            Name = CourseLabel.For(o.CourseTitle ?? "Offering", o.SemesterName)
         }).ToList();
     }
 
@@ -3116,8 +3117,12 @@ public partial class EduApiClient : IEduApiClient
     }
 
     // Final-Touches Phase 19 Stage 19.4 — get grading config
-    public Task<GradingConfigApiModel?> GetCourseGradingConfigAsync(Guid courseId, CancellationToken ct)
-        => GetAsync<GradingConfigApiModel>($"api/v1/grading-config/{courseId}", ct);
+    public async Task<GradingConfigApiModel?> GetCourseGradingConfigAsync(Guid courseId, CancellationToken ct)
+    {
+        // A course without grading of its own (404) uses the defaults the page shows.
+        try { return await GetAsync<GradingConfigApiModel>($"api/v1/grading-config/{courseId}", ct); }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("Not Found", StringComparison.OrdinalIgnoreCase) || ex.Message.Contains("404")) { return null; }
+    }
 
     // Final-Touches Phase 19 Stage 19.4 — save grading config
     public async Task<GradingConfigApiModel?> SaveCourseGradingConfigAsync(Guid courseId, decimal passThreshold, string gradingType, string? gradeRangesJson, CancellationToken ct)
@@ -3629,6 +3634,7 @@ public partial class EduApiClient : IEduApiClient
     {
         public Guid Id { get; set; }
         public string? RegistrationNumber { get; set; }
+        public string? FullName { get; set; }
         public Guid DepartmentId { get; set; }
         public string? DeptName { get; set; }
         public int CurrentSemesterNumber { get; set; }
@@ -3888,7 +3894,7 @@ public partial class EduApiClient : IEduApiClient
             .GroupBy(c => c.CourseOfferingId)
             .ToDictionary(g => g.Key, g => g.First());
         var profile = await GetMyStudentProfileAsync(ct);
-        var studentName = GetSessionIdentity()?.UserName ?? string.Empty;
+        var studentName = profile?.FullName ?? GetSessionIdentity()?.UserName ?? string.Empty;
 
         return records
             .GroupBy(r => r.CourseOfferingId)
@@ -4046,6 +4052,9 @@ public partial class EduApiClient : IEduApiClient
     }
 
     // ── Result write methods ──────────────────────────────────────────────────
+
+    public async Task<List<string>> GetResultTypesAsync(Guid offeringId, CancellationToken ct)
+        => await GetAsync<List<string>>($"api/v1/result/types/{offeringId}", ct) ?? new();
 
     public Task CreateResultAsync(Guid studentProfileId, Guid courseOfferingId,
         string resultType, decimal marksObtained, decimal maxMarks, Guid? tenantId, Guid? campusId, CancellationToken ct)

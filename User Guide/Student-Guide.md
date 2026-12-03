@@ -88,7 +88,7 @@ Best practice: compare your course load and GPA trend at least once per week.
 Path: Sidebar > Assignments
 
 Typical flow:
-1. Open a course assignment (**Submit** or **Open** in the list).
+1. The page lists the work of all your courses, what is due next first; choose a course to see only that one. Open an assignment (**Submit** or **Open** in the list).
 2. Read instructions, due date, accepted file types and size limit.
 3. Attach up to 10 files and/or type your answer, then **Submit**.
 4. Your attempt appears under *Your submission* with its time; click a file to preview it.

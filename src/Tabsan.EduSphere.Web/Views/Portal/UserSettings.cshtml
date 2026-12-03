@@ -106,7 +106,10 @@
                     <div class="d-flex flex-wrap gap-2">
                         <span class="badge rounded-pill text-bg-light text-dark">@T["Self-service profile updates"]</span>
                         <span class="badge rounded-pill text-bg-light text-dark">@T["Password change with current password"]</span>
-                        <span class="badge rounded-pill text-bg-light text-dark">@T["Reset password to EduSphere147"]</span>
+                        @if (Model.CanResetPasswords)
+                        {
+                            <span class="badge rounded-pill text-bg-light text-dark">@T["Reset Password"]</span>
+                        }
                     </div>
                 </div>
             </div>
@@ -321,8 +324,6 @@
                                 <div class="detail-item"><div class="detail-label">@T["Father Name"]</div><div class="detail-value">@(selectedUser.FatherName ?? T.Text("Not assigned"))</div></div>
                                 <div class="detail-item"><div class="detail-label">@T["Department"]</div><div class="detail-value">@(selectedUser.DepartmentName ?? T.Text("Not assigned"))</div></div>
                                 <div class="detail-item"><div class="detail-label">@T["Course"]</div><div class="detail-value">@(selectedUser.CourseName ?? T.Text("Not assigned"))</div></div>
-                                <div class="detail-item"><div class="detail-label">@T["Tenant"]</div><div class="detail-value">@(selectedUser.TenantId?.ToString() ?? T.Text("Not assigned"))</div></div>
-                                <div class="detail-item"><div class="detail-label">@T["Campus"]</div><div class="detail-value">@(selectedUser.CampusId?.ToString() ?? T.Text("Not assigned"))</div></div>
                             </div>
 
                             <form asp-action="UpdateUserSettings" method="post" class="mb-3">

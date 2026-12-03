@@ -238,7 +238,7 @@ module.exports = [
         bullets: [
           '**Sidebar** (left) – the menus your role can use, grouped into sections: Overview, Setup Flow, Faculty Related, Student Related, Academic Related, Settings Related and Financial Related. The highlighted item is the current page. Click the menu button (three lines) to collapse the sidebar to icons and give the page more room.',
           '**Page header** – the page title and the workspace name.',
-          '**Search** – type part of a page or feature name, such as "attendance", and click **Go** to jump straight to it.',
+          '**Search** – type a person’s name, sign-in name or registration number, a course, or part of a page or feature name, such as "attendance", and click **Go** to jump straight to it.',
           '**Language** – switches the portal between English, Urdu and Arabic.',
           '**Notifications** – opens your notification inbox. A green dot means you have unread notifications.',
           '**Live now banner** – while one of your live classes is running, a banner with a **Join** button appears at the top of every page.',
@@ -254,7 +254,7 @@ module.exports = [
         intro: [
           'Most pages start with a row of filters, such as Institute, Campus, Department, Course and Offering. Choose them from left to right; each choice refreshes the next list and the data below.',
           'The **Institute** filter (University, School or College) appears for users who can see more than one type of institution, such as SuperAdmin. Choosing an institute limits every list and drop-down on the page to it: only that institute\'s departments, programs, courses, classes or semesters and students are offered. Switching institute clears the department, course and other choices made for the previous one. Users who belong to a single institute do not see this filter; they only ever see their own institute\'s data.',
-          'Pages about one course or department, such as Assignments, Results, Course Content, Discussion, Announcements and the timetables, open with your busiest course (a teacher’s own courses come first; for a SuperAdmin, their own school). Choose another one in the filters whenever you like. A filter you empty stays empty.',
+          'Pages about one course or department, such as Assignments, Attendance, Enrollments, Gradebook, Results, Course Content, Discussion, Announcements, the reports and the timetables, open with your busiest course (a teacher’s own courses come first; for a SuperAdmin, their own school). Choose another one in the filters whenever you like. A filter you empty stays empty.',
           'Tables can be long. Use the browser\'s find feature (Ctrl+F, or Cmd+F on a Mac) to locate a name quickly, or narrow the filters.',
         ],
         figs: [

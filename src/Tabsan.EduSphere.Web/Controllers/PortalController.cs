@@ -633,7 +633,25 @@ public partial class PortalController : Controller
         [nameof(EnterResults)] = (false, (s, all) => new { offeringId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
         [nameof(Announcements)] = (false, (s, _) => new { departmentId = s.DepartmentId }),
         [nameof(Discussion)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(Gradebook)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(RubricManage)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(Quizzes)] = (false, (s, all) => new { offeringId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
         [nameof(LmsManage)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(CourseLms)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(Attendance)] = (false, (s, all) => new { offeringId = s.Id, departmentId = s.DepartmentId, courseId = s.CourseId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(EnterAttendance)] = (false, (s, all) => new { offeringId = s.Id, departmentId = s.DepartmentId, courseId = s.CourseId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(LiveClasses)] = (true, (s, _) => new { offeringId = s.Id }),
+        [nameof(Bookings)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(Badges)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(AiUse)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(OutcomeMastery)] = (false, (s, _) => new { offeringId = s.Id }),
+        [nameof(Enrollments)] = (false, (s, all) => new { departmentId = s.DepartmentId, semesterId = s.SemesterId, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(GradingConfig)] = (false, (s, all) => new { institutionType = s.InstitutionType, departmentId = s.DepartmentId, courseId = s.CourseId, semesterId = s.SemesterId, subjectOfferingId = s.Id, tenantId = all ? s.TenantId : null, campusId = all ? s.CampusId : null }),
+        [nameof(ReportAttendance)] = (false, (s, _) => new { departmentId = s.DepartmentId, offeringId = s.Id }),
+        [nameof(ReportResults)] = (false, (s, _) => new { departmentId = s.DepartmentId, offeringId = s.Id }),
+        [nameof(ReportEnrollment)] = (false, (s, _) => new { departmentId = s.DepartmentId }),
+        [nameof(ReportSemesterResults)] = (false, (s, _) => new { departmentId = s.DepartmentId, semesterId = s.SemesterId }),
+        [nameof(ReportLowAttendance)] = (false, (s, _) => new { departmentId = s.DepartmentId }),
         [nameof(CourseCopy)] = (false, (s, _) => new { offeringId = s.Id }),
         [nameof(Activities)] = (true, (s, _) => new { offeringId = s.Id }),
         [nameof(ModuleProgress)] = (false, (s, _) => new { offeringId = s.Id }),
@@ -653,6 +671,7 @@ public partial class PortalController : Controller
         var staff = identity.IsFaculty || identity.IsAdmin || identity.IsSuperAdmin;
         if (!staff && !(page.StudentsToo && identity.IsStudent)) return null;
         if (identity.IsFaculty && !identity.IsAdmin && !identity.IsSuperAdmin && string.Equals(action, nameof(TimetableTeacher), StringComparison.OrdinalIgnoreCase)) return null; // their own
+        if ((identity.IsAdmin || identity.IsSuperAdmin) && string.Equals(action, nameof(Badges), StringComparison.OrdinalIgnoreCase)) return null; // the school's badges
         return await _api.GetSuggestedOfferingAsync(context.HttpContext.RequestAborted) is { } suggested
             ? RedirectToAction(action, page.Route(suggested, identity.IsSuperAdmin)) : null;
     }
@@ -1294,8 +1313,8 @@ public partial class PortalController : Controller
             {
                 Id = o.Id,
                 Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                    ? $"{o.CourseTitle} ({o.SemesterName})"
-                    : $"{o.CourseCode} — {o.CourseTitle} ({o.SemesterName})"
+                    ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                    : $"{o.CourseCode} — {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
             }).ToList();
         }
 
@@ -1369,7 +1388,7 @@ public partial class PortalController : Controller
     // -- Dashboard / Connection ----------------------------------------------
 
     [HttpGet]
-    public IActionResult Dashboard()
+    public async Task<IActionResult> Dashboard(CancellationToken ct)
     {
         var identity = _api.GetSessionIdentity();
         if (identity?.IsSuperAdmin != true)
@@ -1384,7 +1403,16 @@ public partial class PortalController : Controller
         }
 
         ViewData["Title"] = "Dashboard";
-        var vm = _api.GetConnection();
+        var vm = new DashboardPageModel { Connection = _api.GetConnection() };
+        if (_api.IsConnected())
+        {
+            // The figures are a help, not the page: one that cannot be had is left out.
+            async Task<T?> Try<T>(Task<T?> load) where T : class { try { return await load; } catch (Exception) when (!ct.IsCancellationRequested) { return null; } }
+            var performance = Try(_api.GetPerformanceAnalyticsAsync(null, null, null, null, null, null, ct));
+            var attendance = Try(_api.GetAttendanceAnalyticsAsync(null, null, null, null, null, null, ct));
+            var payments = Try(_api.GetPaymentStatusAnalyticsAsync(null, null, null, null, null, null, ct));
+            (vm.Performance, vm.Attendance, vm.Payments) = (await performance, await attendance, await payments);
+        }
         return View(vm);
     }
 
@@ -1747,7 +1775,10 @@ public partial class PortalController : Controller
             }
 
             vm.Timetables = await _api.GetTimetablesByDepartmentAsync(vm.DepartmentId.Value, effectiveTenantId, effectiveCampusId, ct);
-            var activeTimetableId = vm.SelectedTimetableId ?? vm.Timetables.FirstOrDefault()?.Id;
+            // A student's own class (or semester) comes first.
+            var ownLevel = identity?.IsStudent == true ? (await _api.GetMyStudentProfileAsync(ct))?.CurrentSemesterNumber : null;
+            var activeTimetableId = vm.SelectedTimetableId
+                ?? vm.Timetables.OrderByDescending(t => t.SemesterNumber == ownLevel).ThenByDescending(t => t.IsPublished).FirstOrDefault()?.Id; // the list is ordered by class
             vm.SelectedTimetableId = activeTimetableId;
             if (activeTimetableId.HasValue)
             {
@@ -3817,8 +3848,8 @@ public partial class PortalController : Controller
                             {
                                 Id = o.Id,
                                 Name = string.IsNullOrWhiteSpace(o.FacultyName)
-                                    ? $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
-                                    : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName}) [{o.FacultyName}]"
+                                    ? $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
+                                    : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)} [{o.FacultyName}]"
                             })
                             .ToList();
 
@@ -4111,20 +4142,23 @@ public partial class PortalController : Controller
                 {
                     model.Assignments = await _api.GetAssignmentsByOfferingAsync(offeringId.Value, false, model.SelectedTenantId, model.SelectedCampusId, ct);
                 }
-                else if (!string.IsNullOrWhiteSpace(semesterName))
+                else
                 {
-                    var assignmentBatches = await Task.WhenAll(
-                        model.CourseOfferings.Select(o => _api.GetAssignmentsByOfferingAsync(o.Id, false, model.SelectedTenantId, model.SelectedCampusId, ct)));
+                    // Without a chosen course: the work of all their courses, what is due next first.
+                    var assignmentBatches = await Task.WhenAll(model.CourseOfferings.Select(async o =>
+                    {
+                        var work = await _api.GetAssignmentsByOfferingAsync(o.Id, false, model.SelectedTenantId, model.SelectedCampusId, ct);
+                        foreach (var a in work) a.CourseOfferingTitle = o.Name;
+                        return work;
+                    }));
 
                     model.Assignments = assignmentBatches
                         .SelectMany(a => a)
                         .GroupBy(a => a.Id)
                         .Select(g => g.First())
+                        .OrderBy(a => a.DueDate is null || a.DueDate < DateTime.UtcNow)
+                        .ThenBy(a => a.DueDate is { } due ? Math.Abs((due - DateTime.UtcNow).Ticks) : 0)
                         .ToList();
-                }
-                else
-                {
-                    model.Assignments = await _api.GetMyAssignmentsAsync(ct);
                 }
 
                 var mySubmissions = await _api.GetMyAssignmentSubmissionsAsync(ct);
@@ -4172,6 +4206,9 @@ public partial class PortalController : Controller
 
                 model.SemesterOptions = BuildSemesterOptions(model.CourseOfferings);
             }
+
+            if (offeringId is { } chosen && model.CourseOfferings.FirstOrDefault(o => o.Id == chosen)?.Name is { } chosenName)
+                foreach (var a in model.Assignments.Where(a => string.IsNullOrEmpty(a.CourseOfferingTitle))) a.CourseOfferingTitle = chosenName;
         }
         catch (Exception ex) { model.Message = ex.Message; }
         return View(model);
@@ -4350,8 +4387,8 @@ public partial class PortalController : Controller
                     {
                         Id = o.Id,
                         Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                            ? $"{o.CourseTitle} ({o.SemesterName})"
-                            : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
+                            ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                            : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
                     })
                     .ToList();
 
@@ -4445,7 +4482,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -4460,7 +4496,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch,
@@ -4479,7 +4514,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -4494,7 +4528,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch,
@@ -4512,7 +4545,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -4537,7 +4569,6 @@ public partial class PortalController : Controller
             SelectedCourseId = courseId,
             SelectedSubjectOfferingId = subjectOfferingId,
             SelectedExamType = examType,
-            SelectedAssessmentComponent = assessmentComponent,
             SelectedStudentId = studentId,
             SelectedSection = section,
             SelectedBatch = batch,
@@ -4701,8 +4732,8 @@ public partial class PortalController : Controller
                     {
                         Id = o.Id,
                         Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                            ? $"{o.CourseTitle} ({o.SemesterName})"
-                            : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
+                            ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                            : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
                     })
                     .ToList();
 
@@ -4807,6 +4838,18 @@ public partial class PortalController : Controller
 
                 var allOfferings = await _api.GetCourseOfferingsAsync(model.SelectedDepartmentId, effectiveTenantId, effectiveCampusId, null, ct);
 
+                // A subject belongs to one department and course: chosen on its own, it fills in both.
+                model.SelectedOfferingId = model.SelectedSubjectOfferingId ?? model.SelectedOfferingId;
+                if (allOfferings.FirstOrDefault(o => o.Id == model.SelectedOfferingId) is { } chosen)
+                {
+                    model.SelectedCourseId ??= chosen.CourseId;
+                    if (!model.SelectedDepartmentId.HasValue && model.Departments.Any(d => d.Id == chosen.DepartmentId))
+                    {
+                        model.SelectedDepartmentId = chosen.DepartmentId;
+                        allOfferings = allOfferings.Where(o => o.DepartmentId == chosen.DepartmentId).ToList();
+                    }
+                }
+
                 model.Courses = allOfferings
                     .GroupBy(o => o.CourseId)
                     .Select(g => g.First())
@@ -4845,6 +4888,10 @@ public partial class PortalController : Controller
                     ? courseFilteredOfferings.Where(o => string.Equals(o.SemesterName, model.SelectedSemesterName, StringComparison.OrdinalIgnoreCase)).ToList()
                     : courseFilteredOfferings;
 
+                // The subject of another course is let go; a course with one subject has nothing to choose.
+                if (model.SelectedCourseId.HasValue && semesterFilteredOfferings.All(o => o.Id != model.SelectedOfferingId))
+                    model.SelectedSubjectOfferingId = model.SelectedOfferingId = semesterFilteredOfferings.Count == 1 ? semesterFilteredOfferings[0].Id : null;
+
                 model.Subjects = semesterFilteredOfferings
                     .OrderBy(o => o.CourseCode)
                     .ThenBy(o => o.CourseTitle)
@@ -4874,8 +4921,8 @@ public partial class PortalController : Controller
                     {
                         Id = o.Id,
                         Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                            ? $"{o.CourseTitle} ({o.SemesterName})"
-                            : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
+                            ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                            : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
                     })
                     .ToList();
 
@@ -4887,17 +4934,14 @@ public partial class PortalController : Controller
                         : model.Message;
                 }
 
+                // Only the exam types the school set up in Result Calculation can be saved.
+                if (model.SelectedOfferingId is { } typesOf && await _api.GetResultTypesAsync(typesOf, ct) is { Count: > 0 } types)
+                    model.ExamTypeOptions = types.Select(t => new LookupItem { Id = Guid.Empty, Name = t }).ToList();
+
                 if (!string.IsNullOrWhiteSpace(model.SelectedExamType)
                     && !model.ExamTypeOptions.Any(x => string.Equals(x.Name, model.SelectedExamType, StringComparison.OrdinalIgnoreCase)))
                 {
                     model.SelectedExamType = null;
-                }
-
-                model.AssessmentComponentOptions = BuildAssessmentComponentOptions(model.SelectedExamType);
-                if (!string.IsNullOrWhiteSpace(model.SelectedAssessmentComponent)
-                    && !model.AssessmentComponentOptions.Any(x => string.Equals(x.Name, model.SelectedAssessmentComponent, StringComparison.OrdinalIgnoreCase)))
-                {
-                    model.SelectedAssessmentComponent = null;
                 }
 
                 if (model.SelectedOfferingId.HasValue)
@@ -5342,7 +5386,7 @@ public partial class PortalController : Controller
                 var roster = await _api.GetEnrollmentRosterAsync(offeringId.Value, effectiveTenantId, effectiveCampusId, ct);
                 rows = roster
                     .Take(2)
-                    .Select(r => (r.Id, r.StudentName))
+                    .Select(r => (r.StudentProfileId, r.StudentName))
                     .ToList();
             }
             catch
@@ -5512,7 +5556,7 @@ public partial class PortalController : Controller
             return RedirectWithContext();
         }
 
-        var rosterIds = roster.Select(r => r.Id).ToHashSet();
+        var rosterIds = roster.Select(r => r.StudentProfileId).ToHashSet();
         if (rosterIds.Count == 0)
         {
             TempData["PortalMessage"] = "No students found in the selected offering roster.";
@@ -5789,7 +5833,7 @@ public partial class PortalController : Controller
 
                     if (!TryNormalizeAttendanceStatus(statuses[i], out var normalizedStatus))
                     {
-                        TempData["PortalMessage"] = "Invalid attendance status. Allowed values: Present or Absent.";
+                        TempData["PortalMessage"] = "Invalid attendance status. Allowed values: Present, Absent, Late or Excused.";
                         return RedirectToAction(ResolveAttendanceEntryAction(entryPoint), new { offeringId, tenantId, campusId, departmentId, courseId, studentId, semesterName });
                     }
 
@@ -5861,7 +5905,7 @@ public partial class PortalController : Controller
 
                 if (!TryNormalizeAttendanceStatus(newStatus, out var normalizedStatus))
                 {
-                    TempData["PortalMessage"] = "Invalid attendance status. Allowed values: Present or Absent.";
+                    TempData["PortalMessage"] = "Invalid attendance status. Allowed values: Present, Absent, Late or Excused.";
                     return RedirectToAction(ResolveAttendanceEntryAction(entryPoint), new { offeringId, tenantId, campusId, departmentId, courseId, studentId, semesterName });
                 }
 
@@ -5888,7 +5932,7 @@ public partial class PortalController : Controller
     private async Task<HashSet<Guid>> GetRosterIdsAsync(Guid offeringId, Guid? tenantId, Guid? campusId, CancellationToken ct)
     {
         var roster = await _api.GetEnrollmentRosterAsync(offeringId, tenantId, campusId, ct);
-        return roster.Select(r => r.Id).ToHashSet();
+        return roster.Select(r => r.StudentProfileId).ToHashSet();
     }
 
     private async Task<(bool Allowed, string Message)> ValidateAttendanceWriteScopeAsync(
@@ -6015,6 +6059,13 @@ public partial class PortalController : Controller
             return true;
         }
 
+        foreach (var other in new[] { "Late", "Excused" })
+        {
+            if (!string.Equals(input?.Trim(), other, StringComparison.OrdinalIgnoreCase)) continue;
+            normalizedStatus = other;
+            return true;
+        }
+
         normalizedStatus = string.Empty;
         return false;
     }
@@ -6046,19 +6097,6 @@ public partial class PortalController : Controller
             new LookupItem { Id = Guid.Empty, Name = "Internal" }
         };
 
-    private static List<LookupItem> BuildAssessmentComponentOptions(string? examType)
-    {
-        var options = string.Equals(examType, "Quiz", StringComparison.OrdinalIgnoreCase)
-            ? new[] { "Theory", "Internal" }
-            : string.Equals(examType, "Assignment", StringComparison.OrdinalIgnoreCase)
-                ? new[] { "Internal", "Practical" }
-                : new[] { "Theory", "Practical", "Internal" };
-
-        return options
-            .Select(x => new LookupItem { Id = Guid.Empty, Name = x })
-            .ToList();
-    }
-
     private static string ResolveResultsEntryAction(string? entryPoint)
         => string.Equals(entryPoint, nameof(EnterResults), StringComparison.OrdinalIgnoreCase)
             ? nameof(EnterResults)
@@ -6070,8 +6108,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? semesterName,
-        string? examType,
-        string? assessmentComponent,
         Guid? effectiveTenantId,
         Guid? effectiveCampusId,
         SessionIdentity? identity,
@@ -6083,10 +6119,9 @@ public partial class PortalController : Controller
         if (!effectiveTenantId.HasValue || !effectiveCampusId.HasValue)
             return (false, "Tenant and campus scope is required for result write operations.");
 
-        if (!departmentId.HasValue || !courseId.HasValue || !subjectOfferingId.HasValue
-            || string.IsNullOrWhiteSpace(examType) || string.IsNullOrWhiteSpace(assessmentComponent))
+        if (!departmentId.HasValue || !courseId.HasValue || !subjectOfferingId.HasValue)
         {
-            return (false, "Select department, course, subject, exam type, and assessment component before performing result write operations.");
+            return (false, "Select department, course and subject before performing result write operations.");
         }
 
         if (subjectOfferingId.Value != offeringId)
@@ -6117,7 +6152,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -6136,7 +6170,6 @@ public partial class PortalController : Controller
                 courseId,
                 subjectOfferingId,
                 examType,
-                assessmentComponent,
                 studentId,
                 section,
                 batch
@@ -6175,7 +6208,7 @@ public partial class PortalController : Controller
 
             foreach (var student in roster.OrderBy(x => x.StudentName, StringComparer.OrdinalIgnoreCase))
             {
-                builder.Append(EscapeCsvField(student.Id.ToString()));
+                builder.Append(EscapeCsvField(student.StudentProfileId.ToString()));
                 builder.Append(',');
                 builder.Append(EscapeCsvField(student.StudentName ?? string.Empty));
                 builder.Append(',');
@@ -6205,7 +6238,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -6224,7 +6256,6 @@ public partial class PortalController : Controller
                     courseId,
                     subjectOfferingId,
                     examType,
-                    assessmentComponent,
                     studentId,
                     section,
                     batch
@@ -6256,7 +6287,6 @@ public partial class PortalController : Controller
         Guid? courseId,
         Guid? subjectOfferingId,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -6310,7 +6340,6 @@ public partial class PortalController : Controller
                 courseId,
                 subjectOfferingId,
                 examType,
-                assessmentComponent,
                 studentId,
                 section,
                 batch
@@ -6362,8 +6391,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             semesterName,
-            examType,
-            assessmentComponent,
             effectiveTenantId,
             effectiveCampusId,
             sessionId,
@@ -6376,7 +6403,7 @@ public partial class PortalController : Controller
         }
 
         var roster = await _api.GetEnrollmentRosterAsync(offeringId.Value, effectiveTenantId, effectiveCampusId, ct);
-        var rosterById = roster.ToDictionary(x => x.Id, x => x.StudentName ?? string.Empty);
+        var rosterById = roster.ToDictionary(x => x.StudentProfileId, x => x.StudentName ?? string.Empty);
 
         var validationErrors = new List<string>();
         var parsedRows = new List<(int RowNumber, Guid StudentId, string ResultType, decimal MarksObtained, decimal MaxMarks)>();
@@ -6530,10 +6557,10 @@ public partial class PortalController : Controller
                     continue;
                 }
 
-                var duplicateKey = $"{parsedStudentId:D}|{resultTypeRaw}|{assessmentComponent}";
+                var duplicateKey = $"{parsedStudentId:D}|{resultTypeRaw}";
                 if (!seen.Add(duplicateKey))
                 {
-                    var reason = $"Row {rowNumber}: duplicate StudentId + ResultType + AssessmentComponent entry.";
+                    var reason = $"Row {rowNumber}: duplicate StudentId + ResultType entry.";
                     validationErrors.Add(reason);
                     reportRow.Outcome = "Skipped";
                     reportRow.Reason = reason;
@@ -6632,7 +6659,7 @@ public partial class PortalController : Controller
         Guid studentProfileId, Guid offeringId,
         string resultType, decimal marksObtained, decimal maxMarks,
         bool promote, Guid? tenantId, Guid? campusId,
-        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType, string? assessmentComponent,
+        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType,
         Guid? studentId, string? section, string? batch,
         string? entryPoint,
         CancellationToken ct)
@@ -6655,7 +6682,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6678,7 +6704,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6691,8 +6716,6 @@ public partial class PortalController : Controller
                     courseId,
                     subjectOfferingId,
                     semesterName,
-                    examType,
-                    assessmentComponent,
                     effectiveTenantId,
                     effectiveCampusId,
                     sessionId,
@@ -6717,14 +6740,13 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
                     });
                 }
 
-                var effectiveResultType = string.IsNullOrWhiteSpace(examType) ? resultType : examType;
+                var effectiveResultType = string.IsNullOrWhiteSpace(resultType) ? examType ?? string.Empty : resultType;
 
                 await _api.CreateResultAsync(studentProfileId, offeringId, effectiveResultType, marksObtained, maxMarks, effectiveTenantId, effectiveCampusId, ct);
                 _logger.LogInformation(
@@ -6739,6 +6761,7 @@ public partial class PortalController : Controller
                 // unchecked checkboxes send nothing, so promote defaults to false.
                 if (promote)
                     await _api.PromoteStudentAsync(studentProfileId, effectiveTenantId, effectiveCampusId, ct);
+                TempData["PortalMessage"] = "Result saved.";
             }
             catch (Exception ex) { TempData["PortalMessage"] = $"Error: {ex.Message}"; }
         }
@@ -6752,11 +6775,58 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
         });
+    }
+
+    /// <summary>Saves the marks typed into the class grid: one exam type, one maximum; students left empty are skipped.</summary>
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveClassResults(
+        Guid offeringId, string? examType, string? maxMarks, Dictionary<Guid, string?>? marks,
+        Guid? tenantId, Guid? campusId, Guid? departmentId, Guid? courseId, string? semesterName, CancellationToken ct)
+    {
+        IActionResult Back(string message, IEnumerable<string>? details = null)
+        {
+            TempData["PortalMessage"] = message;
+            if (details is not null) TempData["PortalMessageDetails"] = string.Join('\n', details.Take(20));
+            return RedirectToAction(nameof(EnterResults), new { offeringId, semesterName, tenantId, campusId, departmentId, courseId, subjectOfferingId = offeringId, examType });
+        }
+        static bool Number(string? text, out decimal value) => decimal.TryParse(text?.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+
+        if (!_api.IsConnected()) return RedirectToAction(nameof(Dashboard));
+        var identity = _api.GetSessionIdentity();
+        if (identity is null || identity.IsStudent) return Back("Students can only view their own results. Result write actions are not allowed.");
+        if (string.IsNullOrWhiteSpace(examType)) return Back("Choose an exam type to enter the marks of the whole class.");
+        if (!Number(maxMarks, out var max) || max <= 0) return Back("Max Marks must be above 0.");
+
+        var typed = (marks ?? new()).Where(m => !string.IsNullOrWhiteSpace(m.Value)).ToList();
+        if (typed.Count == 0) return Back("No marks were entered.");
+        if (typed.Any(m => !Number(m.Value, out var mark) || mark < 0 || mark > max))
+            return Back("Marks must be within valid range (0 <= Marks Obtained <= Max Marks, and Max Marks > 0).");
+
+        try
+        {
+            var tenant = identity.IsSuperAdmin ? tenantId : identity.TenantId;
+            var campus = identity.IsSuperAdmin ? campusId : identity.CampusId;
+            var scope = await ValidateResultWriteScopeAsync(offeringId, departmentId, courseId, offeringId, semesterName, tenant, campus, identity, ct);
+            if (!scope.Allowed) return Back(scope.Message);
+
+            var roster = (await _api.GetEnrollmentRosterAsync(offeringId, tenant, campus, ct)).ToDictionary(x => x.StudentProfileId, x => x.StudentName);
+            if (typed.Any(m => !roster.ContainsKey(m.Key))) return Back("The marks are of students outside this class.");
+
+            var (saved, problems) = (0, new List<string>());
+            foreach (var (student, text) in typed)
+            {
+                Number(text, out var mark);
+                try { await _api.CreateResultAsync(student, offeringId, examType, mark, max, tenant, campus, ct); saved++; }
+                catch (Exception ex) { problems.Add($"{roster[student]}: {ex.Message}"); }
+            }
+            _logger.LogInformation("Class results saved. offeringId={OfferingId}; saved={Saved}; refused={Refused}; actor={Actor}", offeringId, saved, problems.Count, identity.UserName);
+            return Back($"Results saved: {saved}.", problems.Count > 0 ? problems : null);
+        }
+        catch (Exception ex) { return Back($"Error: {ex.Message}"); }
     }
 
     // Standalone per-row Promote button in the Results table.
@@ -6765,7 +6835,7 @@ public partial class PortalController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> PromoteStudentFromResult(
         Guid studentProfileId, Guid? offeringId, Guid? tenantId, Guid? campusId,
-        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType, string? assessmentComponent,
+        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType,
         Guid? studentId, string? section, string? batch,
         string? entryPoint,
         CancellationToken ct)
@@ -6788,7 +6858,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6812,7 +6881,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
@@ -6823,7 +6891,7 @@ public partial class PortalController : Controller
     public async Task<IActionResult> CorrectResult(
         Guid studentProfileId, Guid offeringId, string resultType,
         decimal newMarksObtained, decimal newMaxMarks, string reason, Guid? tenantId, Guid? campusId,
-        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType, string? assessmentComponent,
+        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType,
         Guid? studentId, string? section, string? batch,
         string? entryPoint,
         CancellationToken ct)
@@ -6846,7 +6914,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6869,7 +6936,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6889,7 +6955,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6902,8 +6967,6 @@ public partial class PortalController : Controller
                     courseId,
                     subjectOfferingId,
                     semesterName,
-                    examType,
-                    assessmentComponent,
                     effectiveTenantId,
                     effectiveCampusId,
                     sessionId,
@@ -6928,7 +6991,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -6956,7 +7018,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
@@ -6966,7 +7027,7 @@ public partial class PortalController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> PublishAllResults(
         Guid offeringId, Guid? tenantId, Guid? campusId,
-        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType, string? assessmentComponent,
+        Guid? departmentId, Guid? courseId, Guid? subjectOfferingId, string? semesterName, string? examType,
         Guid? studentId, string? section, string? batch,
         string? entryPoint,
         CancellationToken ct)
@@ -6989,7 +7050,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -7014,7 +7074,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -7030,8 +7089,6 @@ public partial class PortalController : Controller
                     courseId,
                     subjectOfferingId,
                     semesterName,
-                    examType,
-                    assessmentComponent,
                     effectiveTenantId,
                     effectiveCampusId,
                     sessionId,
@@ -7055,7 +7112,6 @@ public partial class PortalController : Controller
                         courseId,
                         subjectOfferingId,
                         examType,
-                        assessmentComponent,
                         studentId,
                         section,
                         batch
@@ -7081,7 +7137,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
@@ -7104,7 +7159,6 @@ public partial class PortalController : Controller
         Guid? subjectOfferingId,
         string? semesterName,
         string? examType,
-        string? assessmentComponent,
         Guid? studentId,
         string? section,
         string? batch,
@@ -7149,7 +7203,6 @@ public partial class PortalController : Controller
             courseId,
             subjectOfferingId,
             examType,
-            assessmentComponent,
             studentId,
             section,
             batch
@@ -9869,8 +9922,15 @@ public partial class PortalController : Controller
         {
             var students = await _api.GetStudentsAsync(null, ct);
             model.Students = students.Select(s => new LookupItem { Id = s.Id, Name = $"{s.FullName} ({s.RegistrationNumber})" }).ToList();
-            if (studentProfileId.HasValue)
-                model.Report = await _api.GetStudentTranscriptReportAsync(studentProfileId.Value, ct);
+            // Without a choice: a student of the busiest course, who has results to show.
+            if (studentProfileId is null && await _api.GetSuggestedOfferingAsync(ct) is { } course)
+            {
+                try { model.StudentProfileId = (await _api.GetGradebookAsync(course.Id, ct))?.Rows.FirstOrDefault()?.StudentProfileId; }
+                catch (Exception ex) when (ex is not OperationCanceledException) { } // then the first student
+            }
+            model.StudentProfileId ??= students.FirstOrDefault()?.Id;
+            if (model.StudentProfileId is { } chosen)
+                model.Report = await _api.GetStudentTranscriptReportAsync(chosen, ct);
         }
         catch (Exception ex) { model.Message = ex.Message; }
         return View(model);
@@ -10079,18 +10139,15 @@ public partial class PortalController : Controller
             model.Departments = FilterDepartmentsByInstitution(model.Departments, selectedInstitutionType);
             model.Courses = await _api.GetCoursesAsync(departmentId, ct);
 
-            if (year.HasValue || month.HasValue || semesterId.HasValue || departmentId.HasValue || courseId.HasValue || levelNumber.HasValue)
-            {
-                model.Report = await _api.GetPaymentSummaryReportAsync(
-                    year,
-                    month,
-                    semesterId,
-                    departmentId,
-                    courseId,
-                    levelNumber,
-                    selectedInstitutionType,
-                    ct);
-            }
+            model.Report = await _api.GetPaymentSummaryReportAsync(
+                year,
+                month,
+                semesterId,
+                departmentId,
+                courseId,
+                levelNumber,
+                selectedInstitutionType,
+                ct);
         }
         catch (Exception ex) { model.Message = ex.Message; }
 
@@ -11098,6 +11155,13 @@ public partial class PortalController : Controller
             if (offeringId.HasValue)
             {
                 model.Assignments = await _api.GetAssignmentsByOfferingAsync(offeringId.Value, ct);
+                // Without a chosen assignment: the first one that has a rubric.
+                if (assignmentId is null && !Request.Query.ContainsKey("assignmentId"))
+                    foreach (var a in model.Assignments.Take(10))
+                    {
+                        try { if (await _api.GetRubricByAssignmentAsync(a.Id, ct) is not null) { assignmentId = a.Id; break; } }
+                        catch (Exception ex) when (ex is not OperationCanceledException) { } // no rubric yet
+                    }
                 model.SelectedAssignment = assignmentId;
                 if (assignmentId.HasValue)
                 {
@@ -12338,6 +12402,18 @@ public partial class PortalController : Controller
                 true,
                 ct);
 
+            // A student sees what belongs to their own courses (and what belongs to no course).
+            if (session?.IsStudent == true)
+            {
+                var mine = (await _api.GetMyEnrollmentsAsync(ct)).Select(e => e.CourseOfferingId).ToHashSet();
+                var myCourses = scopedOfferings.Where(o => mine.Contains(o.Id)).Select(o => o.CourseId).ToHashSet();
+                if (myCourses.Count > 0)
+                {
+                    materials = materials.Where(m => m.CourseId == Guid.Empty || myCourses.Contains(m.CourseId)).ToList();
+                    model.Courses = model.Courses.Where(c => myCourses.Contains(c.Id)).ToList();
+                }
+            }
+
             model.Materials = materials.Select(m => new CourseMaterialItem
             {
                 Id = m.Id,
@@ -12856,8 +12932,8 @@ public partial class PortalController : Controller
                     {
                         Id = o.Id,
                         Name = string.IsNullOrWhiteSpace(o.CourseCode)
-                            ? $"{o.CourseTitle} ({o.SemesterName})"
-                            : $"{o.CourseCode} - {o.CourseTitle} ({o.SemesterName})"
+                            ? CourseLabel.For(o.CourseTitle, o.SemesterName)
+                            : $"{o.CourseCode} - {CourseLabel.For(o.CourseTitle, o.SemesterName)}"
                     })
                     .ToList();
 

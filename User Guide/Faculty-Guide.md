@@ -172,10 +172,10 @@ Correction flow:
 Path: Sidebar > Results
 
 Typical flow:
-1. Select offering.
-2. Enter marks for result type (for example Midterm, Final).
-3. Verify mark limits.
-4. Publish when approved.
+1. Open **Enter Results**: it starts with your busiest subject. Choose another at the top.
+2. Choose the **Exam Type** (the components of Result Calculation, for example Quiz, Midterm, Final).
+3. Type the marks of the class in the **Result Entry Grid**, with one **Max Marks** for all, and press **Save marks**. Empty students are skipped. **+ Enter Result** (one student) and **Import Results** (CSV) do the same.
+4. An Admin publishes with **Publish All**. A mistake in published marks: **Request Modify**.
 
 Important:
 - Published results become student-visible.
@@ -543,6 +543,10 @@ Use this sequence to avoid publication mistakes.
 
 ## Pages that open with your course (December 2026)
 
+- Attendance, Enter Attendance, Gradebook, Live Classes, Bookings, AI Use, Outcome Mastery and the reports do this too. **Rubrics** opens with the first assignment that has one.
+- Students are listed with their names in the Gradebook, Analytics and the student lists; the discussion list shows how many replies each thread has.
+- **Attendance:** saving, **Correct** (Present, Absent, Late, Excused) and the CSV import record the student; a student who is not enrolled in the course is refused.
+- **Enter Results:** the marks of a whole class are typed and saved in one go (see *Results and Publishing*).
 - Assignments, Enter Results, Announcements, Discussions, Course Content, Activities, Module Progress and the timetable open with your course that has the most students, instead of an empty page. Choose another one with the filters at the top.
 - **Course pages:** opening an assignment, a quiz or a SCORM item shows the page your students see, with an **Open** button that leads to grading, the quiz builder or the report.
 - **Promoting students** is done by administrators; **Enter Results** no longer offers it to teachers.

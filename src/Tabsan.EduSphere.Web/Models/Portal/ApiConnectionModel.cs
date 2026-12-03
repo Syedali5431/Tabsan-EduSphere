@@ -11,7 +11,7 @@ public class ApiConnectionModel
 }
 
 /// <summary>The course a page opens with when none is chosen, and where it belongs.</summary>
-public sealed record SuggestedOfferingItem(Guid Id, Guid CourseId, Guid DepartmentId, Guid? TenantId, Guid? CampusId, Guid? FacultyUserId, string? SemesterName);
+public sealed record SuggestedOfferingItem(Guid Id, Guid CourseId, Guid DepartmentId, Guid? TenantId, Guid? CampusId, Guid? FacultyUserId, string? SemesterName, Guid SemesterId = default, int InstitutionType = 0);
 
 public class LookupItem
 {
@@ -38,6 +38,7 @@ public class TimetableSummaryItem
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
+    public int SemesterNumber { get; set; }
     public bool IsPublished { get; set; }
 }
 
@@ -419,6 +420,7 @@ public class StudentProfileSummaryItem
 {
     public Guid Id { get; set; }
     public string RegistrationNumber { get; set; } = "";
+    public string? FullName { get; set; }
     public Guid DepartmentId { get; set; }
     public string DepartmentName { get; set; } = "";
     public int CurrentSemesterNumber { get; set; }
@@ -1049,7 +1051,6 @@ public class ResultsPageModel
     public List<LookupItem> Courses { get; set; } = new();
     public List<LookupItem> Subjects { get; set; } = new();
     public List<LookupItem> ExamTypeOptions { get; set; } = new();
-    public List<LookupItem> AssessmentComponentOptions { get; set; } = new();
     public List<ResultItem>              Results  { get; set; } = new();
     public List<LookupItem>              Offerings { get; set; } = new();
     public List<LookupItem>              SemesterOptions { get; set; } = new();
@@ -1065,7 +1066,6 @@ public class ResultsPageModel
     public Guid? SelectedCourseId { get; set; }
     public Guid? SelectedSubjectOfferingId { get; set; }
     public string? SelectedExamType { get; set; }
-    public string? SelectedAssessmentComponent { get; set; }
     public Guid? SelectedStudentId { get; set; }
     public string? SelectedSection { get; set; }
     public string? SelectedBatch { get; set; }
@@ -1078,16 +1078,14 @@ public class ResultsPageModel
         SelectedOfferingId.HasValue
         && SelectedDepartmentId.HasValue
         && SelectedCourseId.HasValue
-        && SelectedSubjectOfferingId.HasValue
-        && !string.IsNullOrWhiteSpace(SelectedExamType)
-        && !string.IsNullOrWhiteSpace(SelectedAssessmentComponent);
+        && SelectedSubjectOfferingId.HasValue;
 
     public bool CanPublishResults =>
         CanWriteResults
         && (Identity?.IsAdmin == true || Identity?.IsSuperAdmin == true);
 
     public string SaveResultDisabledReason =>
-        "Select department, course, subject, exam type, and assessment component before result write actions.";
+        "Select department, course and subject to enter results.";
 
     public string PublishResultDisabledReason =>
         CanWriteResults
@@ -1266,6 +1264,15 @@ public class AnalyticsSummaryCard
     public string? SubText    { get; set; }
     public string  ColorClass { get; set; } = "text-primary";
     public string  Icon       { get; set; } = "📊";
+}
+
+/// <summary>The SuperAdmin's first page: the figures of every school, and the connection to the API.</summary>
+public class DashboardPageModel
+{
+    public ApiConnectionModel Connection { get; set; } = new();
+    public DepartmentPerformanceReport? Performance { get; set; }
+    public DepartmentAttendanceReport? Attendance { get; set; }
+    public PaymentStatusReport? Payments { get; set; }
 }
 
 // Final-Touches Phase 6 Stage 6.2 — replaced JSON string fields with typed DTO properties

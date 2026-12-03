@@ -14,7 +14,7 @@
 //
 // usage:  node 05-School-Life-Demo.mjs [apiBaseUrl]     (default http://localhost:5181/api/v1)
 // Safe to re-run: what already exists (found by its title or name) is left as it is.
-import zlib from 'node:zlib';
+import fs from 'node:fs';
 const API = (process.argv[2] ?? process.env.EDUSPHERE_API ?? 'http://localhost:5181/api/v1').replace(/\/$/, '');
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'EduSphere147';
 const ADMIN = 'demo.admin', TEACHER = 'tmsgul.maths', STUDENT = 'tmsgul.c9s1', PARENT = 'demo.parent';
@@ -63,23 +63,6 @@ const failures = [];
 const count = (key, n = 1) => { counts[key] = (counts[key] ?? 0) + n; };
 async function attempt(label, fn) {
   try { return await fn(); } catch (e) { failures.push(`${label}: ${e.message}`); return null; }
-}
-
-// A small banner picture (PNG) for the news post: three stripes in the school's colours.
-function banner(width = 480, height = 200) {
-  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  const crc = buf => { let c = 0xFFFFFFFF; for (const b of buf) c = crcTable[(c ^ b) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
-  const rows = [];
-  for (let y = 0; y < height; y++) {
-    const row = Buffer.alloc(1 + width * 3);
-    const [r, g, b] = y < height / 3 ? [37, 99, 235] : y < (2 * height) / 3 ? [16, 185, 129] : [245, 158, 11];
-    for (let x = 0; x < width; x++) { row[1 + x * 3] = r; row[2 + x * 3] = g; row[3 + x * 3] = b; }
-    rows.push(row);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4); ihdr[8] = 8; ihdr[9] = 2;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.concat(rows))), chunk('IEND', Buffer.alloc(0))]);
 }
 
 // ── The class: the teacher's course that the demo student is in ───────────────────────
@@ -159,7 +142,7 @@ await attempt('news', async () => {
   let post_ = managed.find(p => p.title === title);
   if (!post_) {
     const form = new FormData();
-    form.append('file', new Blob([banner()], { type: 'image/png' }), 'science-fair.png');
+    form.append('file', new Blob([fs.readFileSync(new URL('./pictures/science-fair.png', import.meta.url))], { type: 'image/png' }), 'science-fair.png');
     const picture = await upload(ADMIN, 'editor/images', form);
     post_ = await post(ADMIN, 'community/news', {
       title, summary: 'Congratulations to everyone who took part in this year\'s science fair.',

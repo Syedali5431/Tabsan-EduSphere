@@ -121,7 +121,7 @@ public class GraduationRepository : IGraduationRepository
 
     // ── Lookup helpers ────────────────────────────────────────────────────────
 
-    // Final-Touches Phase 18 Stage 18.1 — return Username as display name
+    // Final-Touches Phase 18 Stage 18.1 — the student's name (the username when it has none)
     public async Task<string> GetStudentDisplayNameAsync(
         Guid studentProfileId, CancellationToken ct = default)
     {
@@ -130,7 +130,7 @@ public class GraduationRepository : IGraduationRepository
             .Join(_db.Set<Domain.Identity.User>(),
                   sp => sp.UserId,
                   u  => u.Id,
-                  (sp, u) => u.Username)
+                  (sp, u) => u.FullName ?? u.Username)
             .FirstOrDefaultAsync(ct);
         return name ?? "Unknown";
     }

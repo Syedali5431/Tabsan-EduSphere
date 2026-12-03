@@ -4,6 +4,8 @@
 //
 // usage:  node 07-More-Demo-Data.mjs [apiBaseUrl]     (default http://localhost:5181/api/v1)
 // Safe to re-run: everything is found by its title or name first. Dates are set from today; nobody is notified by the script itself.
+import fs from 'node:fs';
+
 const API = (process.argv[2] ?? process.env.EDUSPHERE_API ?? 'http://localhost:5181/api/v1').replace(/\/$/, '');
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'EduSphere147';
 const SUPER = 'superadmin', ADMIN = 'demo.admin', FINANCE = 'finance.tmsgul', TEACHER = 'tmsgul.maths', STUDENT = 'tmsgul.c9s1', CLASSMATE = 'tmsgul.c9s2', PARENT = 'demo.parent';
@@ -154,6 +156,16 @@ await attempt('polls', async () => {
     [[STUDENT, 2], [CLASSMATE, 2], ['tmsgul.c9s3', 1], [PARENT, 2]]);
   await add(ADMIN, 'Which club should we start next term?', { description: 'For students, families and staff.', options: ['Chess', 'Coding', 'Drama', 'Gardening'], audience: { roles: ['Students', 'Parents', 'Staff'] } },
     [['tmsgul.c9s3', 1], [CLASSMATE, 0], ['tmsgul.c8s1', 1], ['tmsgul.c10s2', 2], ['tmsgul.english', 2], ['tmsgul.science', 3]]);
+  // one for each of the class's other courses, left for the student to answer
+  for (const [teacher, subject, question, options] of [
+    ['tmsgul.social', /^Computer/, 'What should we build in the last two weeks?', ['A quiz game', 'A calculator', 'A web page about our school']],
+    ['tmsgul.english', /^English/, 'Which book do we read next?', ['A detective story', 'A travel diary', 'Short stories']],
+    ['tmsgul.urdu', /^Urdu/, 'Which poet do we read at the next poetry hour?', ['Allama Iqbal', 'Faiz Ahmed Faiz', 'Parveen Shakir']],
+    ['tmsgul.science', /^Physics/, 'Which experiment do we repeat before the test?', ['Pendulum', 'Friction on a slope', 'Density of liquids']]])
+    await attempt(`poll of ${teacher}`, async () => {
+      const own = (await get(teacher, 'course/offerings/my')).find(o => subject.test(o.courseTitle) && /Class 9/.test(o.courseTitle));
+      if (own) await add(teacher, question, { description: 'Your answer helps me plan.', options, audience: { courseOfferingId: own.id, roles: ['Students', 'Parents'] } }, [[CLASSMATE, 0], ['tmsgul.c9s3', 1]]);
+    });
 });
 
 // ── Forms students fill in themselves (05 has the ones for families) ──────────────────
@@ -407,6 +419,17 @@ await attempt('times to book', async () => {
     }
     count('booking days', 4);
   }
+  // The student and the parent each have a time ahead: the bookings of script 05 are over after two weeks.
+  for (const [who, note] of [[PARENT, 'We would like to talk about algebra.'], [STUDENT, 'Question 4 of the homework'], [CLASSMATE, 'Help with fractions']]) {
+    const open = await get(who, 'bookings/open');
+    if (open.myBookings.some(b => new Date(/Z$/.test(b.startsAt) ? b.startsAt : b.startsAt + 'Z') > new Date())) continue;
+    for (const s of open.schedules) {
+      const slot = (await get(who, `bookings/schedules/${s.id}`)).slots.find(x => x.bookable);
+      if (!slot) continue;
+      await post(who, `bookings/slots/${slot.id}/book`, { studentProfileId: s.for?.find(f => !f.booking)?.studentProfileId ?? null, note }); count('bookings');
+      break;
+    }
+  }
 });
 await attempt('work marked missing', async () => {
   const policy = await get(TEACHER, `assignment/offerings/${course.id}/late-policy`);
@@ -433,6 +456,51 @@ await attempt('AI use', async () => {
   if (!(await get(TEACHER, 'ai/teacher/status')).available || (await get(SUPER, 'ai/log')).total) return; // only where the AI assistant is set up
   for (const [u, url, body] of [[TEACHER, 'ai/teacher/rewrite', { html: '<p>Do exercise 4 until Friday and bring your compass.</p>', action: 'simplify' }], [STUDENT, 'ai/message', { message: 'Where do I see my homework?' }]])
     try { await post(u, url, body); count('questions to the AI'); } catch (e) { console.log(`  (the AI did not answer: ${e.message.slice(0, 90)})`); }
+});
+
+// ── News with pictures, live classes that are still ahead, forms for the staff ─────────
+await attempt('news with pictures', async () => {
+  const managed = items(await get(ADMIN, 'community/news/manage'));
+  const picture = async name => {
+    const form = new FormData();
+    form.append('file', new Blob([fs.readFileSync(new URL(`./pictures/${name}.png`, import.meta.url))], { type: 'image/png' }), `${name}.png`);
+    return (await post(ADMIN, 'editor/images', form)).url;
+  };
+  const audience = { roles: ['Students', 'Parents', 'Staff'] };
+  const news = [
+    ['Sports day is next week', 'Races, relays and the inter-house tug of war. Families are welcome.', 'Please come in your house colours and bring water and a cap.\n\nThe gates open at 2:30 pm. Tell us in Events how many of you are coming.', 'sports-day', true],
+    ['Library week: read ten pages a day', 'Every class has its own shelf, and every book you finish earns house points.', 'Choose a book from your class shelf, read ten pages a day and tell your teacher about it on Friday.\n\nThe class that reads the most chooses the new books for the library.', 'library-week', false],
+    ['Our new computer lab is open', 'Thirty new computers for Classes 6 to 10.', 'Computer Science lessons take place in the new lab from this week.\n\nTeachers can book it for their own lessons under Rooms & Equipment.', 'computer-lab', false]
+  ];
+  for (const [title, summary, body, file, pinned] of news) {
+    if (managed.some(n => n.title === title)) continue;
+    await post(ADMIN, 'community/news', { title, summary, body, imageUrl: await picture(file), audience, pinned, publish: true, allowComments: true });
+    count('news with pictures');
+  }
+  // Databases filled before December 2026 have three coloured stripes (800 bytes) as the picture of the science fair.
+  const fair = managed.find(n => n.title === 'Science fair winners');
+  const full = fair && await get(ADMIN, `community/news/${fair.id}`);
+  const old = full?.imageUrl && await fetch(`${API}/editor/images/${full.imageUrl.split('/').pop()}`, { headers: { Authorization: `Bearer ${await login(ADMIN)}` } });
+  if (old?.ok && (await old.arrayBuffer()).byteLength < 2000 || old?.status === 404) {
+    await put(ADMIN, `community/news/${fair.id}`, { title: full.title, summary: full.summary, body: full.body, imageUrl: await picture('science-fair'), audience, pinned: full.isPinned ?? false, publish: true, allowComments: true });
+    count('picture of the science fair');
+  }
+});
+await attempt('live classes ahead', async () => {
+  for (const [title, description, day, hour] of [['Online help: word problems', 'Bring the questions of Homework 2 you are stuck on.', 2, 11], ['Revision before the algebra test', 'We solve last year\'s test together.', 5, 11]]) {
+    const all = items(await get(TEACHER, `live/offerings/${course.id}/sessions`));
+    if (all.some(x => x.title === title && new Date(/Z$/.test(x.startsAt) ? x.startsAt : x.startsAt + 'Z') > new Date())) continue;
+    await post(TEACHER, `live/offerings/${course.id}/sessions`, { title, description, startsAt: `${schoolDay(day)}T${hour}:00:00Z`, durationMinutes: 40, autoAttendance: true, minimumMinutes: 20, meetingUrl: 'https://meet.example.org/tabsan-maths-9' });
+    count('live classes ahead');
+  }
+});
+await attempt('form for the staff', async () => {
+  const title = 'Which training would help you most?';
+  if (items(await get(ADMIN, 'community/forms/manage')).some(f => f.title === title)) return;
+  await post(ADMIN, 'community/forms', { title, description: 'For the staff training day in January.', dueAt: at(25), audience: { roles: ['Staff'] }, open: true,
+    fields: [{ type: 'SingleChoice', label: 'Topic', help: null, required: true, options: ['First aid', 'Using AI in lessons', 'Working with parents', 'Excel for teachers'] },
+      { type: 'ShortText', label: 'Anything else?', help: null, required: false, options: [] }] });
+  count('forms for the staff');
 });
 
 console.log(Object.keys(counts).length ? '\nCreated:' : '\nNothing new: everything was already there.');

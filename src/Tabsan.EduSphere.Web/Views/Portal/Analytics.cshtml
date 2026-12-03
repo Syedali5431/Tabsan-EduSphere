@@ -1,6 +1,7 @@
 @* Plan D Phase 1 Stage 1.1 — Chart.js integration and sample chart rendering *@
 @model Tabsan.EduSphere.Web.Models.Portal.AnalyticsPageModel
-@{ ViewData["Title"] = T.Text("Analytics"); }
+@{
+    var byClass = Model.PeriodFilterLabel == "Class"; ViewData["Title"] = T.Text("Analytics"); }
 
 <div id="analyticsMessage" class="alert alert-info @(string.IsNullOrWhiteSpace(Model.Message) ? "d-none" : string.Empty)">@T.Text(Model.Message)</div>
 
@@ -185,7 +186,7 @@ else
         <div class="row g-3 mb-4" id="analyticsSummaryCards">
             @foreach (var card in Model.Cards)
             {
-                <div class="col-12 col-sm-6 col-xl-4">
+                <div class="col-12 col-sm-6 col-xl-3">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body">
                             <div class="text-muted small text-uppercase fw-semibold mb-1">@card.Icon @card.Label</div>
@@ -230,7 +231,7 @@ else
                     @if (!isFinanceOnly)
                     {
                         <div class="col-12 col-lg-6">
-                            <h6 class="fw-semibold mb-2">@T["Student Distribution by Semester"]</h6>
+                            <h6 class="fw-semibold mb-2">@T[byClass ? "Student Distribution by Class" : "Student Distribution by Semester"]</h6>
                             <div style="height:380px;"><canvas id="studentDistributionChart"></canvas></div>
                         </div>
                         <div class="col-12 col-lg-6">
@@ -242,7 +243,7 @@ else
                             <div style="height:220px;max-height:250px;"><canvas id="courseTrendChart"></canvas></div>
                         </div>
                         <div class="col-12 col-lg-6">
-                            <h6 class="fw-semibold mb-2">@T["Semester Performance & Attendance Trend"]</h6>
+                            <h6 class="fw-semibold mb-2">@T[byClass ? "Class Performance & Attendance Trend" : "Semester Performance & Attendance Trend"]</h6>
                             <div style="height:220px;max-height:250px;"><canvas id="semesterTrendChart"></canvas></div>
                         </div>
                     }
@@ -284,7 +285,7 @@ else
                                         <tr>
                                             <th>@T["Reg No."]</th>
                                             <th>@T["Name"]</th>
-                                            <th>@T["Semester"]</th>
+                                            <th>@T[byClass ? "Class" : "Semester"]</th>
                                             <th class="text-end">@T["Avg Marks"]</th>
                                             <th class="text-end">@T["Assignments"]</th>
                                             <th class="text-end">@T["Submitted"]</th>
@@ -296,7 +297,7 @@ else
                                             <tr>
                                                 <td class="font-monospace small">@s.RegistrationNumber</td>
                                                 <td>@s.FullName</td>
-                                                <td>@T.Format("Sem {0}", s.CurrentSemester)</td>
+                                                <td>@T.Format(byClass ? "Class {0}" : "Sem {0}", s.CurrentSemester)</td>
                                                 <td class="text-end fw-semibold">@s.AverageMarks.ToString("F1")%</td>
                                                 <td class="text-end">@s.TotalAssignments</td>
                                                 <td class="text-end">@s.SubmittedAssignments</td>
@@ -458,6 +459,8 @@ else
             var departmentSelect = document.getElementById('analyticsDepartmentId');
             var courseSelect = document.getElementById('analyticsCourseId');
             var semesterSelect = document.getElementById('analyticsSemesterId');
+            var allPeriods = semesterSelect && semesterSelect.options.length ? semesterSelect.options[0].text : 'All Semesters';
+            var periodWord = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(byClass ? "Class" : "Sem"));
             var messageEl = document.getElementById('analyticsMessage');
             var summaryCardsEl = document.getElementById('analyticsSummaryCards');
             var submitButton = filterForm ? filterForm.querySelector('button[type="submit"]') : null;
@@ -560,7 +563,7 @@ else
                 summaryCardsEl.innerHTML = '';
                 (cards || []).forEach(function (card) {
                     var col = document.createElement('div');
-                    col.className = 'col-12 col-sm-6 col-xl-4';
+                    col.className = 'col-12 col-sm-6 col-xl-3';
 
                     var cardWrap = document.createElement('div');
                     cardWrap.className = 'card border-0 shadow-sm h-100';
@@ -913,12 +916,12 @@ else
                 students.forEach(function (student) {
                     var semester = Number(prop(student, 'currentSemester', 'CurrentSemester', 0)) || 0;
                     if (semester <= 0) return;
-                    var key = 'Sem ' + semester;
+                    var key = periodWord + ' ' + semester;
                     grouped[key] = (grouped[key] || 0) + 1;
                 });
 
                 var labels = Object.keys(grouped).sort(function (a, b) {
-                    return Number(a.replace('Sem ', '')) - Number(b.replace('Sem ', ''));
+                    return Number(a.replace(/\D/g, '')) - Number(b.replace(/\D/g, ''));
                 });
                 var values = labels.map(function (key) { return grouped[key]; });
 
@@ -1241,11 +1244,14 @@ else
                     marksBySemester[sem].count += 1;
                 });
 
+                // The class of an attendance row is the class of its student.
+                var periodOfStudent = {};
+                students.forEach(function (student) {
+                    periodOfStudent[prop(student, 'studentProfileId', 'StudentProfileId', '')] = Number(prop(student, 'currentSemester', 'CurrentSemester', 0)) || 0;
+                });
                 var attendanceBySemester = {};
                 attendanceRows.forEach(function (row) {
-                    var courseName = prop(row, 'courseName', 'CourseName', '');
-                    var match = /sem(?:ester)?\s*(\d+)/i.exec(courseName);
-                    var sem = match ? Number(match[1]) : 0;
+                    var sem = periodOfStudent[prop(row, 'studentProfileId', 'StudentProfileId', '')] || 0;
                     if (sem <= 0) return;
                     if (!attendanceBySemester[sem]) {
                         attendanceBySemester[sem] = { sum: 0, count: 0 };
@@ -1271,7 +1277,7 @@ else
                     return;
                 }
 
-                var labels = semesters.map(function (s) { return 'Sem ' + s; });
+                var labels = semesters.map(function (s) { return periodWord + ' ' + s; });
                 var avgMarks = semesters.map(function (s) {
                     var cell = marksBySemester[s];
                     return cell && cell.count > 0 ? Number((cell.sum / cell.count).toFixed(2)) : null;
@@ -1340,7 +1346,7 @@ else
 
                 setSelectOptions(departmentSelect, prop(snapshot, 'departments', 'Departments', []), selectedDepartmentId, 'All Departments');
                 setSelectOptions(courseSelect, prop(snapshot, 'courses', 'Courses', []), selectedCourseId, 'All Courses');
-                setSelectOptions(semesterSelect, prop(snapshot, 'semesters', 'Semesters', []), selectedSemesterId, 'All Semesters');
+                setSelectOptions(semesterSelect, prop(snapshot, 'semesters', 'Semesters', []), selectedSemesterId, allPeriods);
 
                 renderSummaryCards(prop(snapshot, 'cards', 'Cards', []));
                 renderPaymentStatus(snapshot);

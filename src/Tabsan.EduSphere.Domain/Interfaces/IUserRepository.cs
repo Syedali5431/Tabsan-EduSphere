@@ -13,6 +13,9 @@ public interface IUserRepository
     /// <summary>Returns the user with the given ID, or null if not found.</summary>
     Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default);
 
+    /// <summary>The names of these accounts (the username where no name is set), by account id.</summary>
+    Task<Dictionary<Guid, string>> GetDisplayNamesAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) => Task.FromResult(new Dictionary<Guid, string>());
+
     /// <summary>Returns the user with the given username (case-insensitive), or null.</summary>
     Task<User?> GetByUsernameAsync(string username, CancellationToken ct = default);
 

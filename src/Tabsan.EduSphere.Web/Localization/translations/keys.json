@@ -300,9 +300,6 @@
  "A link shows its address. Use words that describe the page instead.": [
   "wwwroot/js/rich-editor.js"
  ],
- "A modern workspace for institutional operations": [
-  "Views/Portal/Dashboard.cshtml"
- ],
  "A new activity is hidden from students until you publish it.": [
   "Views/Portal/Activities.cshtml"
  ],
@@ -538,17 +535,11 @@
  "Academic Related": [
   "Sidebar"
  ],
- "Academic SaaS": [
-  "Views/Portal/Dashboard.cshtml"
- ],
  "Academic Trends": [
   "Views (inline expressions)"
  ],
  "Academic operations workspace": [
   "Views/Shared/_Layout.cshtml"
- ],
- "Academic readability": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Accept": [
   "Views/Portal/Absences.cshtml"
@@ -1254,7 +1245,8 @@
   "Views/Portal/TimetableTeacher.cshtml"
  ],
  "All courses": [
-  "Views/Portal/AtRiskCourse.cshtml"
+  "Views/Portal/AtRiskCourse.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "All day": [
   "Views/Portal/AcademicCalendar.cshtml",
@@ -1318,6 +1310,9 @@
  ],
  "All required courses have been planned or passed — no additional recommendations.": [
   "Views/Portal/StudyPlanRecommendations.cshtml"
+ ],
+ "All results entered so far": [
+  "Views/Portal/Dashboard.cshtml"
  ],
  "All results published.": [
   "Controllers"
@@ -1422,7 +1417,8 @@
  "Analytics": [
   "Sidebar",
   "Views/Portal/Analytics.cshtml",
-  "Views/Shared/_Layout.cshtml"
+  "Views/Shared/_Layout.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Analytics Overview": [
   "Views/Portal/Analytics.cshtml"
@@ -1965,6 +1961,9 @@
  "Average CGPA:": [
   "Views/Portal/ReportGpa.cshtml"
  ],
+ "Average attendance": [
+  "Views/Portal/Dashboard.cshtml"
+ ],
  "Average mark": [
   "Views/Portal/AtRiskCourse.cshtml"
  ],
@@ -1975,7 +1974,8 @@
   "Views (inline expressions)"
  ],
  "Average marks": [
-  "Views/Portal/QuizStatistics.cshtml"
+  "Views/Portal/QuizStatistics.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Average {0}": [
   "Views (inline expressions)",
@@ -2500,9 +2500,6 @@
  "Card": [
   "Views/Portal/SignInCards.cshtml"
  ],
- "Card-based layout aligned to the new design system": [
-  "Views/Portal/Dashboard.cshtml"
- ],
  "Cards work during lessons only. Ask your teacher to open signing in with cards.": [
   "Views/Login/Card.cshtml"
  ],
@@ -2679,6 +2676,9 @@
  "Check that the whole link was copied.": [
   "Views/Portal/../Credentials/Verify.cshtml"
  ],
+ "Check the code": [
+  "Views/Portal/TwoFactorSettings.cshtml"
+ ],
  "Check this badge": [
   "Views/Portal/_PortfolioEntries.cshtml"
  ],
@@ -2838,6 +2838,9 @@
  "Choose an assignment first.": [
   "Controllers"
  ],
+ "Choose an exam type to enter the marks of the whole class.": [
+  "Views/Portal/Results.cshtml"
+ ],
  "Choose an offering…": [
   "Views/Portal/Assignments.cshtml"
  ],
@@ -2965,7 +2968,8 @@
   "Views/Portal/ClassBuilder.cshtml",
   "Views/Portal/_ClassBoardColumn.cshtml",
   "Views/Portal/SportChoice.cshtml",
-  "Views/Portal/ReportRound.cshtml"
+  "Views/Portal/ReportRound.cshtml",
+  "Views/Portal/Analytics.cshtml"
  ],
  "Class 1 to 10": [
   "Views/Portal/Dashboard.cshtml"
@@ -2978,6 +2982,9 @@
  ],
  "Class Builder": [
   "Views/Portal/ClassBuilder.cshtml"
+ ],
+ "Class Performance & Attendance Trend": [
+  "Views/Portal/Analytics.cshtml"
  ],
  "Class Requests": [
   "Views/Portal/ClassRequests.cshtml"
@@ -3006,13 +3013,8 @@
   "Views/Portal/ReportRound.cshtml"
  ],
  "Class {0}": [
-  "Views/Portal/ParentLinks.cshtml"
- ],
- "Class-based progression with simplified aggregation semantics": [
-  "Views/Portal/Dashboard.cshtml"
- ],
- "Class-period labels and final-marks-friendly result flow": [
-  "Views/Portal/Dashboard.cshtml"
+  "Views/Portal/ParentLinks.cshtml",
+  "Views/Portal/Analytics.cshtml"
  ],
  "Classes": [
   "Views/Portal/LiveClasses.cshtml",
@@ -3021,13 +3023,13 @@
   "Views/Portal/SchoolReports.cshtml",
   "Views/Portal/ReportRound.cshtml"
  ],
+ "Classes by group, percentages and result cards": [
+  "Views/Portal/Dashboard.cshtml"
+ ],
  "Classes for": [
   "Views/Portal/ClassBuilder.cshtml"
  ],
- "Clean credential entry with stronger visual hierarchy": [
-  "Views/Portal/Dashboard.cshtml"
- ],
- "Clean navigation and card-based layout": [
+ "Classes, percentages and report cards": [
   "Views/Portal/Dashboard.cshtml"
  ],
  "Clear": [
@@ -3489,9 +3491,6 @@
  "Connected user": [
   "Views (inline expressions)",
   "Views/Shared/_Layout.cshtml"
- ],
- "Connection settings": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Consent": [
   "Views/Portal/Excursions.cshtml"
@@ -4480,9 +4479,6 @@
  "Deployment enabled.": [
   "Controllers"
  ],
- "Deployment fit": [
-  "Views/Portal/Dashboard.cshtml"
- ],
  "Dept": [
   "Views/Portal/Courses.cshtml"
  ],
@@ -4506,9 +4502,6 @@
  "Description (optional)": [
   "Views/Portal/LiveClasses.cshtml",
   "Views/Portal/ReportBuilderEdit.cshtml"
- ],
- "Design note": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Details": [
   "Views/Portal/BookingSchedule.cshtml",
@@ -4886,9 +4879,6 @@
  ],
  "Edit: {0}": [
   "Views/Portal/Buildings.cshtml"
- ],
- "Editable state": [
-  "Views/Portal/Results.cshtml"
  ],
  "EduApi:BaseUrl is invalid. Use a full URL such as https://localhost:7061.": [
   "Controllers"
@@ -5282,6 +5272,9 @@
  "Everyone, when the poll closes": [
   "Views/Portal/EditPoll.cshtml"
  ],
+ "Everything in one place": [
+  "Views/Portal/Dashboard.cshtml"
+ ],
  "Evidence ({0})": [
   "Views/Portal/MyOutcomes.cshtml"
  ],
@@ -5359,9 +5352,6 @@
  ],
  "Explanation accepted: the day's absences now count as excused.": [
   "Controllers/PortalController.Absences.cs"
- ],
- "Explore Portal Search": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Export CSV": [
   "Views/Portal/AuditLogs.cshtml",
@@ -5568,6 +5558,9 @@
  ],
  "Feature Modules": [
   "Views/Portal/ModuleSettings.cshtml"
+ ],
+ "Fee receipts paid": [
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Feedback": [
   "Views/Portal/Assignments.cshtml",
@@ -5833,6 +5826,9 @@
  "For students now": [
   "Views/Portal/AiUse.cshtml"
  ],
+ "For technical support only: it is set when you sign in.": [
+  "Views/Portal/Dashboard.cshtml"
+ ],
  "For tools that support LTI Dynamic Registration: paste the registration URL from the tool's set-up instructions. The tool reads EduSphere's details and registers itself; it is added switched off for you to review.": [
   "Views/Portal/LtiTools.cshtml"
  ],
@@ -5929,9 +5925,6 @@
  "From your teachers": [
   "Views/Portal/Wellbeing.cshtml"
  ],
- "Frontend-only redesign active": [
-  "Views/Portal/Dashboard.cshtml"
- ],
  "Full Name": [
   "Views/Portal/Students.cshtml",
   "Views/Portal/UserImport.cshtml",
@@ -5957,9 +5950,6 @@
  ],
  "GPA/CGPA is a University-only measure — School and College report percentage-based results instead. This report is always scoped to University departments.": [
   "Views/Portal/ReportGpa.cshtml"
- ],
- "GPA/CGPA path retained with semester/year flexibility": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Gated": [
   "Views (inline expressions)"
@@ -6087,7 +6077,7 @@
   "Views/Shared/_Layout.cshtml",
   "wwwroot/js/rich-editor.js"
  ],
- "Go To Timetable Admin": [
+ "Go to": [
   "Views/Portal/Dashboard.cshtml"
  ],
  "Go to my groups": [
@@ -6306,9 +6296,6 @@
  ],
  "Guests each person may bring": [
   "Views/Portal/EditEvent.cshtml"
- ],
- "Guidance state": [
-  "Views/Portal/Results.cshtml"
  ],
  "Hand in? You cannot change it until the school sends it back.": [
   "Views/Portal/ReportCourse.cshtml"
@@ -6736,6 +6723,9 @@
  "Institution policy saved.": [
   "Controllers"
  ],
+ "Institutions on this server": [
+  "Views/Portal/Dashboard.cshtml"
+ ],
  "Instructions": [
   "Views/Portal/EditForm.cshtml",
   "Views/Portal/Quizzes.cshtml"
@@ -6755,7 +6745,7 @@
  "Invalid CSV header. Expected: StudentId,StudentName,ResultType,MarksObtained,MaxMarks.": [
   "Controllers"
  ],
- "Invalid attendance status. Allowed values: Present or Absent.": [
+ "Invalid attendance status. Allowed values: Present, Absent, Late or Excused.": [
   "Controllers"
  ],
  "Invalid attendance submission: student and date counts do not match.": [
@@ -7374,9 +7364,6 @@
  "Login blocked by session risk controls. Retry from a trusted network or contact support.": [
   "Controllers"
  ],
- "Login challenge code": [
-  "Views/Portal/TwoFactorSettings.cshtml"
- ],
  "Login failed (HTTP {0}).": [
   "Controllers"
  ],
@@ -7504,9 +7491,6 @@
  ],
  "Make your own reports: choose what they are about, the columns, filters, sorting and totals. Save them, share them with colleagues, download them or have them sent to you. Everyone sees only the data they are allowed to see.": [
   "Views/Portal/ReportBuilder.cshtml"
- ],
- "Manage API connectivity, keep academic workflows in sync, and present a premium SaaS experience across school, college, and university deployments.": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Manage Buildings": [
   "Views/Portal/Rooms.cshtml"
@@ -7662,6 +7646,9 @@
  "Marks fell from {0}% to {1}% in the latest work": [
   "Views (inline expressions)"
  ],
+ "Marks of {0}": [
+  "Views/Portal/Results.cshtml"
+ ],
  "Marks out of": [
   "wwwroot/js/grading-workspace.js"
  ],
@@ -7721,6 +7708,9 @@
  "Max Marks": [
   "Views/Portal/Assignments.cshtml",
   "Views/Portal/Results.cshtml"
+ ],
+ "Max Marks must be above 0.": [
+  "Controllers/PortalController.cs"
  ],
  "Max file size (MB)": [
   "Views/Portal/_AssignmentSettingsForm.cshtml"
@@ -7926,9 +7916,6 @@
  ],
  "Mobile Number": [
   "Views/Portal/UserImport.cshtml"
- ],
- "Mode quick guide": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Moderate": [
   "Views (inline expressions)",
@@ -8671,6 +8658,9 @@
  "No longer shared as a template": [
   "Views/Portal/CourseCopy.cshtml"
  ],
+ "No marks were entered.": [
+  "Controllers/PortalController.cs"
+ ],
  "No matching sources were found.": [
   "Views/Portal/SimilarityReport.cshtml"
  ],
@@ -8854,9 +8844,6 @@
  "No rooms found. Select a building or add one below.": [
   "Views/Portal/Rooms.cshtml"
  ],
- "No roster rows available for the current selection.": [
-  "Views/Portal/Results.cshtml"
- ],
  "No rows match this report.": [
   "Views/Portal/_ReportResults.cshtml"
  ],
@@ -8886,6 +8873,9 @@
  ],
  "No student you teach or look after matches.": [
   "Views/Portal/Pastoral.cshtml"
+ ],
+ "No students are enrolled in this subject.": [
+  "Views/Portal/Results.cshtml"
  ],
  "No students available in the current scope. Change tenant/campus filters or verify student seed data.": [
   "Views/Portal/Payments.cshtml"
@@ -9644,6 +9634,9 @@
  "Only SuperAdmin can update institution grading sections.": [
   "Controllers"
  ],
+ "Only a SuperAdmin can change the grading.": [
+  "Views/Portal/GradingConfig.cshtml"
+ ],
  "Only admins set up pastoral care.": [
   "Controllers"
  ],
@@ -9743,9 +9736,6 @@
  ],
  "Open Link": [
   "Views/Portal/CourseMaterialStudent.cshtml"
- ],
- "Open Timetable Admin": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Open User Import": [
   "Views/Portal/ParentLinks.cshtml"
@@ -9870,9 +9860,6 @@
  ],
  "Opens:": [
   "Views/Portal/TakeQuiz.cshtml"
- ],
- "Operational checklist": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Opponent, or what it is": [
   "Views/Portal/SportsTeam.cshtml"
@@ -10232,7 +10219,8 @@
  ],
  "Payments": [
   "Sidebar",
-  "Views/Shared/_Layout.cshtml"
+  "Views/Shared/_Layout.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Payments is available only for Admin, SuperAdmin, or Finance users.": [
   "Controllers"
@@ -10558,9 +10546,6 @@
  "Present must be true/false, yes/no, 1/0, or present/absent.": [
   "Controllers"
  ],
- "Preserved submission flow and existing backend endpoints": [
-  "Views/Portal/Dashboard.cshtml"
- ],
  "Preview": [
   "Views/Portal/FormResponses.cshtml",
   "Views/Portal/Gradebook.cshtml",
@@ -10596,9 +10581,6 @@
  ],
  "Previous student (Alt+←)": [
   "Views/Portal/GradingWorkspace.cshtml"
- ],
- "Primary theme": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Print": [
   "Views/Portal/GenerateCertificates.cshtml",
@@ -11103,9 +11085,6 @@
  "Read what the teachers wrote, then add a comment about the student as a whole.": [
   "Views/Portal/ReportClass.cshtml"
  ],
- "Ready": [
-  "Views/Portal/Dashboard.cshtml"
- ],
  "Ready for a new conversation": [
   "Views/Shared/ChatPanel.cshtml",
   "wwwroot/js/site.js"
@@ -11482,7 +11461,8 @@
  "Report Center": [
   "Sidebar",
   "Views/Portal/ReportCenter.cshtml",
-  "Views/Shared/_Layout.cshtml"
+  "Views/Shared/_Layout.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Report Center → Attendance Summary": [
   "Views/Portal/Analytics.cshtml"
@@ -11619,14 +11599,14 @@
   "Views/Portal/AuditLogs.cshtml",
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
+ "Reset Password": [
+  "Views/Portal/UserSettings.cshtml"
+ ],
  "Reset Password to EduSphere147": [
   "Views/Portal/UserSettings.cshtml"
  ],
  "Reset Preview": [
   "Views/Portal/ThemeSettings.cshtml"
- ],
- "Reset password to EduSphere147": [
-  "Views/Portal/UserSettings.cshtml"
  ],
  "Resolve": [
   "Views/Portal/HelpdeskDetail.cshtml"
@@ -11642,9 +11622,6 @@
  ],
  "Resources": [
   "Views/Portal/LessonPlanner.cshtml"
- ],
- "Responsive controls optimized for desktop and mobile": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Rested, then went back to class": [
   "Views/Portal/MedicalRecords.cshtml"
@@ -11707,7 +11684,8 @@
   "Controllers"
  ],
  "Result saved.": [
-  "Views/Portal/SportsTeam.cshtml"
+  "Views/Portal/SportsTeam.cshtml",
+  "Controllers/PortalController.cs"
  ],
  "Result type": [
   "Views (inline expressions)"
@@ -11721,6 +11699,9 @@
  ],
  "Results and past fixtures": [
   "Views/Portal/SportsTeam.cshtml"
+ ],
+ "Results saved: {0}.": [
+  "Controllers/PortalController.cs"
  ],
  "Results summary": [
   "Views/Shared/ChatPanel.cshtml"
@@ -12179,7 +12160,8 @@
   "Views/Portal/Outcomes.cshtml"
  ],
  "Save marks": [
-  "Views/Portal/QuizGrading.cshtml"
+  "Views/Portal/QuizGrading.cshtml",
+  "Views/Portal/Results.cshtml"
  ],
  "Save my choices": [
   "Views/Portal/Sports.cshtml"
@@ -12311,14 +12293,16 @@
   "Views/Portal/Dashboard.cshtml"
  ],
  "School News": [
-  "Sidebar"
+  "Sidebar",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "School Reports": [
   "Views/Portal/SchoolReports.cshtml",
   "Views/Portal/ReportRound.cshtml",
   "Views/Portal/ReportCourse.cshtml",
   "Views/Portal/ReportClass.cshtml",
-  "Views/Portal/StudentReport.cshtml"
+  "Views/Portal/StudentReport.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "School badge": [
   "Views/Portal/Badges.cshtml"
@@ -12433,9 +12417,6 @@
  ],
  "Secure account protection": [
   "Views/Portal/TwoFactorSettings.cshtml"
- ],
- "Secure setup": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "See": [
   "Views/Portal/Analytics.cshtml"
@@ -12623,8 +12604,11 @@
   "Views/Portal/Results.cshtml",
   "Views/Portal/TimetableAdmin.cshtml"
  ],
- "Select department, course, subject, exam type, and assessment component before performing result write operations.": [
-  "Controllers"
+ "Select department, course and subject before performing result write operations.": [
+  "Controllers/PortalController.cs"
+ ],
+ "Select department, course and subject to enter results.": [
+  "Models/Portal/ApiConnectionModel.cs"
  ],
  "Select department...": [
   "Views/Portal/CourseMaterial.cshtml"
@@ -12781,6 +12765,9 @@
  "Semester/Year": [
   "Views/Portal/Dashboard.cshtml"
  ],
+ "Semesters, GPA and CGPA, transcripts": [
+  "Views/Portal/Dashboard.cshtml"
+ ],
  "Send": [
   "Views/Portal/AiChat.cshtml",
   "Views/Portal/MessageThread.cshtml",
@@ -12882,9 +12869,6 @@
  "Set aside": [
   "Views/Portal/_ClassBoard.cshtml"
  ],
- "Set the API base URL, a valid JWT access token, and an optional default department for timetable views.": [
-  "Views/Portal/Dashboard.cshtml"
- ],
  "Set the marks from the rubric total (scaled to": [
   "wwwroot/js/grading-workspace.js"
  ],
@@ -12900,6 +12884,9 @@
  ],
  "Set up the reports of a term, let the teachers write about each student, check them and give them to the families.": [
   "Views/Portal/SchoolReports.cshtml"
+ ],
+ "Set up the second check here, test a code, or turn it off.": [
+  "Views/Portal/TwoFactorSettings.cshtml"
  ],
  "Sets of times": [
   "Views/Portal/Bookings.cshtml"
@@ -13208,9 +13195,6 @@
   "Sidebar",
   "Views/Portal/SsoSettings.cshtml",
   "Views/Shared/_Layout.cshtml"
- ],
- "Single premium visual system": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Single sign-on": [
   "Views/Portal/TwoFactorSettings.cshtml"
@@ -13545,6 +13529,9 @@
  "Student (Optional)": [
   "Views/Portal/Attendance.cshtml"
  ],
+ "Student Distribution by Class": [
+  "Views/Portal/Analytics.cshtml"
+ ],
  "Student Distribution by Semester": [
   "Views/Portal/Analytics.cshtml"
  ],
@@ -13671,7 +13658,8 @@
   "Views/Portal/MessageTools.cshtml",
   "Views/Portal/SportChoice.cshtml",
   "Views/Portal/SignInCards.cshtml",
-  "Views/Portal/ReportRound.cshtml"
+  "Views/Portal/ReportRound.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Students add entries": [
   "Views/Portal/Activity.cshtml"
@@ -13691,7 +13679,8 @@
  "Students at risk": [
   "Views (inline expressions)",
   "Views/Portal/AtRisk.cshtml",
-  "Views/Portal/AtRiskCourse.cshtml"
+  "Views/Portal/AtRiskCourse.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Students at risk and the report builder are available to teachers and admins.": [
   "Controllers"
@@ -13808,6 +13797,9 @@
  ],
  "Students' results": [
   "Views/Portal/Activity.cshtml"
+ ],
+ "Students, attendance, marks and fees across every campus, as they are today.": [
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Students, parents and teachers then see the class. The students' present courses do not change.": [
   "Views/Portal/ClassBuilder.cshtml"
@@ -14343,6 +14335,9 @@
  "Terms": [
   "Views/Portal/Activity.cshtml"
  ],
+ "Test a code": [
+  "Views/Portal/TwoFactorSettings.cshtml"
+ ],
  "Test connection": [
   "Views/Portal/LiveClassSettings.cshtml",
   "Views/Portal/SimilaritySettings.cshtml",
@@ -14350,9 +14345,6 @@
  ],
  "Test sent — it should appear in a moment.": [
   "wwwroot/js/pwa.js"
- ],
- "Test the login hand-off": [
-  "Views/Portal/TwoFactorSettings.cshtml"
  ],
  "Text": [
   "Views/Portal/Activity.cshtml",
@@ -14946,6 +14938,9 @@
  "The mapping could not be saved.": [
   "Controllers"
  ],
+ "The marks are of students outside this class.": [
+  "Controllers/PortalController.cs"
+ ],
  "The maths could not be read: {0}": [
   "wwwroot/js/rich-editor.js"
  ],
@@ -15290,9 +15285,6 @@
  ],
  "The settings were not saved.": [
   "Controllers"
- ],
- "The setup flow stays additive, and the legacy login screen continues to work as before.": [
-  "Views/Portal/TwoFactorSettings.cshtml"
  ],
  "The starting document could not be saved.": [
   "Controllers"
@@ -15668,6 +15660,9 @@
  "This is a group assignment. Join a group before handing in work.": [
   "Views/Portal/AssignmentSubmission.cshtml"
  ],
+ "This is the same check you pass after your password when you sign in.": [
+  "Views/Portal/TwoFactorSettings.cshtml"
+ ],
  "This is your own copy: change it as you like.": [
   "Controllers"
  ],
@@ -15698,9 +15693,6 @@
  "This message was removed by the school.": [
   "Views/Portal/MessageThread.cshtml",
   "Views/Portal/Messages.cshtml"
- ],
- "This mirrors the plug-in login hand-off endpoint used after the password step.": [
-  "Views/Portal/TwoFactorSettings.cshtml"
  ],
  "This month": [
   "Views/Portal/AcademicCalendar.cshtml"
@@ -15750,9 +15742,6 @@
  "This quiz is not available.": [
   "Controllers",
   "Views/Portal/TakeQuiz.cshtml"
- ],
- "This redesign improves shell polish, dashboard presentation, tables, forms, alerts, and chatbot styling without changing business behavior.": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "This report is held back.": [
   "Views/Portal/StudentReport.cshtml"
@@ -15893,7 +15882,8 @@
   "Views/Shared/_Layout.cshtml"
  ],
  "Timetable Admin": [
-  "Sidebar"
+  "Sidebar",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "Timetable clash detected.": [
   "Views/Portal/ClassBuilder.cshtml"
@@ -16245,6 +16235,9 @@
  "Type name, registration, department, or program": [
   "Views/Portal/GenerateCertificates.cshtml"
  ],
+ "Type the marks and save. Students left empty are skipped; marks already entered are changed with the buttons in the list below.": [
+  "Views/Portal/Results.cshtml"
+ ],
  "Type the maths first.": [
   "wwwroot/js/rich-editor.js"
  ],
@@ -16519,12 +16512,6 @@
  "Use this": [
   "wwwroot/js/grading-workspace.js"
  ],
- "Use this as a quick visual reference while switching between School, College, and University operational flows.": [
-  "Views/Portal/Dashboard.cshtml"
- ],
- "Use this page to start setup, confirm the code, disable 2FA, or test the login hand-off.": [
-  "Views/Portal/TwoFactorSettings.cshtml"
- ],
  "Use your organization's SSO entry point or": [
   "Views/Login/Index.cshtml"
  ],
@@ -16606,9 +16593,6 @@
  ],
  "Verb": [
   "Views/Portal/XapiSettings.cshtml"
- ],
- "Verify Login Challenge": [
-  "Views/Portal/TwoFactorSettings.cshtml"
  ],
  "Verify and Enable": [
   "Views/Portal/TwoFactorSettings.cshtml"
@@ -16858,9 +16842,6 @@
  ],
  "What the tool learns about people": [
   "Views/Portal/LtiTools.cshtml"
- ],
- "What this page supports": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "What to change is required.": [
   "Views/Portal/ReportCourse.cshtml"
@@ -17116,9 +17097,6 @@
  ],
  "Workbook (.xlsx)": [
   "Views/Portal/Outcomes.cshtml"
- ],
- "Workspace status": [
-  "Views/Portal/Dashboard.cshtml"
  ],
  "Would like to talk": [
   "Views/Portal/Pastoral.cshtml",
@@ -17397,6 +17375,9 @@
  "Your EduSphere account is inactive or locked. Contact your administrator.": [
   "Controllers"
  ],
+ "Your account": [
+  "Views/Portal/TwoFactorSettings.cshtml"
+ ],
  "Your account does not allow this.": [
   "Services/IEduApiClient.cs"
  ],
@@ -17442,6 +17423,9 @@
  ],
  "Your calendar link is turned off. Calendars subscribed to it stop updating.": [
   "Controllers"
+ ],
+ "Your campus": [
+  "Views/Portal/TimetableAdmin.cshtml"
  ],
  "Your card was scanned.": [
   "Views/Login/Card.cshtml"
@@ -18226,7 +18210,8 @@
  "{0} of {1}": [
   "Views/Portal/CourseLms.cshtml",
   "Views/Portal/OutcomeMastery.cshtml",
-  "Views/Portal/Outcomes.cshtml"
+  "Views/Portal/Outcomes.cshtml",
+  "Views/Portal/Dashboard.cshtml"
  ],
  "{0} of {1} answered": [
   "Views/Portal/FormResponses.cshtml"
@@ -18352,6 +18337,9 @@
  ],
  "{0} seats": [
   "Views/Portal/RoomBookings.cshtml"
+ ],
+ "{0} still to be paid": [
+  "Views/Portal/Dashboard.cshtml"
  ],
  "{0} still to finish": [
   "Views/Portal/SchoolReports.cshtml"

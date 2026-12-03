@@ -73,7 +73,8 @@ public sealed record CourseOfferingResponse(
     string SemesterName,
     Guid? FacultyUserId,
     int MaxEnrollment,
-    bool IsActive);
+    bool IsActive,
+    string? FacultyName = null);
 
 /// <summary>Response payload for current user's offerings.</summary>
 public sealed record MyOfferingResponse(
@@ -84,7 +85,7 @@ public sealed record MyOfferingResponse(
     bool IsOpen);
 
 /// <summary>The course a page opens with when none is chosen, and where it belongs.</summary>
-public sealed record SuggestedOfferingResponse(Guid Id, Guid CourseId, Guid DepartmentId, Guid? TenantId, Guid? CampusId, Guid? FacultyUserId, string SemesterName);
+public sealed record SuggestedOfferingResponse(Guid Id, Guid CourseId, Guid DepartmentId, Guid? TenantId, Guid? CampusId, Guid? FacultyUserId, string SemesterName, Guid SemesterId, int InstitutionType);
 
 // ── Enrollment DTOs ───────────────────────────────────────────────────────────
 

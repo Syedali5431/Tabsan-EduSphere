@@ -64,6 +64,18 @@ public class ResultController : ControllerBase
         catch (InvalidOperationException ex) { return Conflict(ex.Message); }
     }
 
+    /// <summary>The exam types whose marks can be entered for the course: the active components of Result Calculation.</summary>
+    [HttpGet("types/{courseOfferingId:guid}")]
+    [Authorize(Roles = "SuperAdmin,Admin,Faculty")]
+    public async Task<IActionResult> Types(Guid courseOfferingId, CancellationToken ct)
+    {
+        var scope = await ResolveEffectiveScopeAsync(null, null, courseOfferingId, null, ct);
+        if (scope.Error is not null) return scope.Error;
+        return Ok(await _db.ResultComponentRules.AsNoTracking()
+            .Where(r => r.IsActive && _db.CourseOfferings.Any(o => o.Id == courseOfferingId && o.InstitutionType == r.InstitutionType))
+            .OrderBy(r => r.DisplayOrder).Select(r => r.Name).ToListAsync(ct));
+    }
+
     /// <summary>Bulk-creates draft result entries for an entire class in one call (Faculty/Admin).</summary>
     [HttpPost("bulk")]
     [Authorize(Roles = "SuperAdmin,Admin,Faculty")]

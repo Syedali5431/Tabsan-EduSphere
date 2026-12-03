@@ -5,7 +5,7 @@
     var canDownloadTemplate = Model.SelectedOfferingId.HasValue;
     var periodLabel = T.Text(string.IsNullOrWhiteSpace(Model.PeriodLabel) ? "Semester" : Model.PeriodLabel); // Plan M11: vocabulary, then language
     var semesterLabels = Model.SemesterOptions
-        .Select((s, index) => new { s.Name, Label = (index + 1).ToString() })
+        .Select((s, index) => new { s.Name, Label = System.Text.RegularExpressions.Regex.Match(s.Name, @"\d+") is { Success: true } number && number.Value.Length < 3 ? number.Value : (index + 1).ToString() })
         .ToDictionary(x => x.Name, x => x.Label, StringComparer.OrdinalIgnoreCase);
 
     string GetSemesterLabel(string? semesterName)
@@ -41,7 +41,8 @@
     string? GetGradeLabel(Tabsan.EduSphere.Web.Models.Portal.ResultItem result)
         => !string.IsNullOrWhiteSpace(result.LetterGrade)
             ? result.LetterGrade
-            : result.GradePoint?.ToString("0.00");
+            : result.GradePoint?.ToString("0.00")
+              ?? (result.MarksObtained.HasValue && result.MaxMarks > 0 ? $"{100 * result.MarksObtained.Value / result.MaxMarks:0}%" : null); // schools: no grade points
 
     string NormalizeProposedDataLabel(string key)
     {
@@ -277,17 +278,15 @@ else
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">@T["Exam Type"] <span class="text-danger">*</span></label>
+                            <label class="form-label">@T["Exam Type"]</label>
                             <select aria-label="@T["Exam Type"]" name="examType" class="form-select" onchange="this.form.submit()">
                                 <option value="">@T["Select exam type"]</option>
                                 @foreach (var e in Model.ExamTypeOptions)
                                 {
-                                    <option value="@e.Name" selected="@(string.Equals(Model.SelectedExamType, e.Name, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@e.Name</option>
+                                    <option value="@e.Name" selected="@(string.Equals(Model.SelectedExamType, e.Name, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@T[e.Name]</option>
                                 }
                             </select>
                         </div>
-
-                        <input type="hidden" name="offeringId" value="@Model.SelectedSubjectOfferingId" />
 
                         <div class="col-md-3">
                             <label class="form-label">@T["Student"]</label>
@@ -295,7 +294,7 @@ else
                                 <option value="">@T["All students"]</option>
                                 @foreach (var r in Model.Roster)
                                 {
-                                    <option value="@r.Id" selected="@(Model.SelectedStudentId == r.Id)">@r.StudentName (@r.RegistrationNumber)</option>
+                                    <option value="@r.StudentProfileId" selected="@(Model.SelectedStudentId == r.StudentProfileId)">@r.StudentName (@r.RegistrationNumber)</option>
                                 }
                             </select>
                         </div>
@@ -324,8 +323,8 @@ else
 
     <div class="page-section-card card border-0 shadow-sm">
         <div class="card-body">
-            <div class="section-head mb-3">
-                <h2 class="h5 mb-0">@T["Results"] <span class="badge bg-secondary ms-1">@Model.Results.Count</span></h2>
+            <div class="section-head flex-wrap mb-3">
+                <h2 class="h5 mb-0 text-nowrap">@T["Results"] <span class="badge bg-secondary ms-1">@Model.Results.Count</span></h2>
                 @if (string.Equals(currentAction, "EnterResults", StringComparison.OrdinalIgnoreCase) && (User.IsInRole("Faculty") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
                 {
                     <div class="responsive-action-group">
@@ -342,7 +341,6 @@ else
                             <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                             <input type="hidden" name="subjectOfferingId" value="@Model.SelectedSubjectOfferingId" />
                             <input type="hidden" name="examType" value="@Model.SelectedExamType" />
-                            <input type="hidden" name="assessmentComponent" value="@Model.SelectedAssessmentComponent" />
                             <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
                             <input type="hidden" name="section" value="@Model.SelectedSection" />
                             <input type="hidden" name="batch" value="@Model.SelectedBatch" />
@@ -364,7 +362,6 @@ else
                             <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                             <input type="hidden" name="subjectOfferingId" value="@Model.SelectedSubjectOfferingId" />
                             <input type="hidden" name="examType" value="@Model.SelectedExamType" />
-                            <input type="hidden" name="assessmentComponent" value="@Model.SelectedAssessmentComponent" />
                             <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
                             <input type="hidden" name="section" value="@Model.SelectedSection" />
                             <input type="hidden" name="batch" value="@Model.SelectedBatch" />
@@ -387,7 +384,6 @@ else
                                 <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                                 <input type="hidden" name="subjectOfferingId" value="@Model.SelectedSubjectOfferingId" />
                                 <input type="hidden" name="examType" value="@Model.SelectedExamType" />
-                                <input type="hidden" name="assessmentComponent" value="@Model.SelectedAssessmentComponent" />
                                 <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
                                 <input type="hidden" name="section" value="@Model.SelectedSection" />
                                 <input type="hidden" name="batch" value="@Model.SelectedBatch" />
@@ -405,7 +401,6 @@ else
                             <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                             <input type="hidden" name="subjectOfferingId" value="@Model.SelectedSubjectOfferingId" />
                             <input type="hidden" name="examType" value="@Model.SelectedExamType" />
-                            <input type="hidden" name="assessmentComponent" value="@Model.SelectedAssessmentComponent" />
                             <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
                             <input type="hidden" name="section" value="@Model.SelectedSection" />
                             <input type="hidden" name="batch" value="@Model.SelectedBatch" />
@@ -435,12 +430,12 @@ else
                             </button>
                         </form>
                     </div>
-                    <div class="text-muted small mt-1">
+                    <div class="text-muted small w-100">
                         @T["Template CSV includes 2 example rows for format guidance; those example rows are skipped during import. Import report links are one-time use and expire after 2 hours."]
                     </div>
                     @if (!Model.CanPublishResults && Model.CanWriteResults)
                     {
-                        <div class="text-muted small mt-1">@T["Publishing is approval-gated and available to Admin/SuperAdmin roles only."]</div>
+                        <div class="text-muted small w-100">@T["Publishing is approval-gated and available to Admin/SuperAdmin roles only."]</div>
                     }
                 }
                 else if (string.Equals(currentAction, "Results", StringComparison.OrdinalIgnoreCase) && Model.Results.Count > 0
@@ -475,73 +470,65 @@ else
 
             @if (string.Equals(currentAction, "EnterResults", StringComparison.OrdinalIgnoreCase) && (User.IsInRole("Faculty") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin")))
             {
-                <div class="border rounded p-3 mb-3">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                        <h3 class="h6 mb-0">@T["Result Entry Grid"]</h3>
-                        @if (!Model.CanWriteResults)
-                        {
-                            <span class="badge bg-warning text-dark">@T["Guidance state"]</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-success">@T["Editable state"]</span>
-                        }
-                    </div>
-                    <p class="text-muted small mb-2">
-                        @if (!Model.CanWriteResults)
-                        {
-                            @Model.SaveResultDisabledReason
-                        }
-                        else
-                        {
-                            @:Required filters are complete. Use this editable table to prepare row values before saving through Enter Result or CSV import.
-                        }
-                    </p>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-bordered align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>@T["Student ID"]</th>
-                                    <th>@T["Student Name"]</th>
-                                    <th>@T["Marks Obtained"]</th>
-                                    <th>@T["Max Marks"]</th>
-                                    <th>@T["Grade"]</th>
-                                    <th>@T["Remarks"]</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (Model.Roster.Count == 0)
-                                {
-                                    <tr>
-                                        <td colspan="6" class="text-muted">@T["No roster rows available for the current selection."]</td>
-                                    </tr>
-                                }
-                                else
-                                {
-                                    foreach (var row in Model.Roster.Take(10))
+                var entered = Model.Results.GroupBy(x => x.StudentProfileId).ToDictionary(g => g.Key, g => g.First());
+                <form asp-action="SaveClassResults" method="post" class="border rounded p-3 mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="offeringId" value="@Model.SelectedOfferingId" />
+                    <input type="hidden" name="semesterName" value="@Model.SelectedSemesterName" />
+                    <input type="hidden" name="tenantId" value="@Model.SelectedTenantId" />
+                    <input type="hidden" name="campusId" value="@Model.SelectedCampusId" />
+                    <input type="hidden" name="departmentId" value="@Model.SelectedDepartmentId" />
+                    <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
+                    <input type="hidden" name="examType" value="@Model.SelectedExamType" />
+                    <h3 class="h6 mb-2">@T["Result Entry Grid"]</h3>
+                    @if (!Model.CanWriteResults)
+                    {
+                        <p class="text-muted small mb-0">@T[Model.SaveResultDisabledReason]</p>
+                    }
+                    else if (string.IsNullOrWhiteSpace(Model.SelectedExamType))
+                    {
+                        <p class="text-muted small mb-0">@T["Choose an exam type to enter the marks of the whole class."]</p>
+                    }
+                    else if (Model.Roster.Count == 0)
+                    {
+                        <p class="text-muted small mb-0">@T["No students are enrolled in this subject."]</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-2">@T["Type the marks and save. Students left empty are skipped; marks already entered are changed with the buttons in the list below."]</p>
+                        <div class="row g-2 align-items-center mb-2">
+                            <label class="col-auto col-form-label" for="classMaxMarks">@T["Max Marks"]</label>
+                            <div class="col-auto"><input id="classMaxMarks" name="maxMarks" type="number" class="form-control form-control-sm" min="1" step="0.5" value="100" required /></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered align-middle mb-2">
+                                <thead class="table-light">
+                                    <tr><th>@T["Student ID"]</th><th>@T["Student Name"]</th><th>@T["Marks Obtained"]</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var row in Model.Roster.Where(s => !Model.SelectedStudentId.HasValue || s.StudentProfileId == Model.SelectedStudentId).OrderBy(s => s.RegistrationNumber))
                                     {
                                         <tr>
                                             <td>@row.RegistrationNumber</td>
                                             <td>@row.StudentName</td>
                                             <td>
-                                                <input aria-label="@T["Marks Obtained"]" type="number" class="form-control form-control-sm" min="0" step="0.5" placeholder="0" disabled="@(!Model.CanWriteResults)" />
-                                            </td>
-                                            <td>
-                                                <input aria-label="@T["Max Marks"]" type="number" class="form-control form-control-sm" min="1" step="0.5" placeholder="100" disabled="@(!Model.CanWriteResults)" />
-                                            </td>
-                                            <td>
-                                                <input aria-label="@T["Grade"]" type="text" class="form-control form-control-sm" maxlength="10" placeholder="A" disabled="@(!Model.CanWriteResults)" />
-                                            </td>
-                                            <td>
-                                                <input aria-label="@T["Remarks"]" type="text" class="form-control form-control-sm" maxlength="120" placeholder="@T["Optional note"]" disabled="@(!Model.CanWriteResults)" />
+                                                @if (entered.TryGetValue(row.StudentProfileId, out var done))
+                                                {
+                                                    <span class="text-muted">@GetMarksLabel(done)</span>
+                                                }
+                                                else
+                                                {
+                                                    <input aria-label="@T.Format("Marks of {0}", row.StudentName)" name="marks[@row.StudentProfileId]" type="number" class="form-control form-control-sm" min="0" step="0.5" style="max-width: 140px;" />
+                                                }
                                             </td>
                                         </tr>
                                     }
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm" disabled="@Model.Roster.All(s => entered.ContainsKey(s.StudentProfileId))">@T["Save marks"]</button>
+                    }
+                </form>
             }
 
             @if (Model.Results.Count == 0)
@@ -631,7 +618,6 @@ else
                                                     <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                                                     <input type="hidden" name="subjectOfferingId" value="@Model.SelectedSubjectOfferingId" />
                                                     <input type="hidden" name="examType" value="@Model.SelectedExamType" />
-                                                    <input type="hidden" name="assessmentComponent" value="@Model.SelectedAssessmentComponent" />
                                                     <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
                                                     <input type="hidden" name="section" value="@Model.SelectedSection" />
                                                     <input type="hidden" name="batch" value="@Model.SelectedBatch" />
@@ -679,7 +665,6 @@ else
                 <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                 <input type="hidden" name="subjectOfferingId" value="@Model.SelectedSubjectOfferingId" />
                 <input type="hidden" name="examType" value="@Model.SelectedExamType" />
-                <input type="hidden" name="assessmentComponent" value="@Model.SelectedAssessmentComponent" />
                 <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
                 <input type="hidden" name="section" value="@Model.SelectedSection" />
                 <input type="hidden" name="batch" value="@Model.SelectedBatch" />
@@ -695,17 +680,17 @@ else
                                 <option value="">@T["Select student…"]</option>
                                 @foreach (var s in Model.Roster)
                                 {
-                                    <option value="@s.Id">@s.StudentName (@s.RegistrationNumber)</option>
+                                    <option value="@s.StudentProfileId">@s.StudentName (@s.RegistrationNumber)</option>
                                 }
                             </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="resultType_select">@T["Result Type"] <span class="text-danger">*</span></label>
                             <select id="resultType_select" name="resultType" class="form-select" required>
-                                <option value="Midterm">@T["Midterm"]</option>
-                                <option value="Final">@T["Final"]</option>
-                                <option value="Quiz">@T["Quiz"]</option>
-                                <option value="Assignment">@T["Assignment"]</option>
+                                @foreach (var e in Model.ExamTypeOptions)
+                                {
+                                    <option value="@e.Name" selected="@string.Equals(Model.SelectedExamType, e.Name, StringComparison.OrdinalIgnoreCase)">@T[e.Name]</option>
+                                }
                             </select>
                         </div>
                         <div class="row g-2">
@@ -759,7 +744,6 @@ else
                 <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                 <input type="hidden" name="subjectOfferingId" value="@Model.SelectedSubjectOfferingId" />
                 <input type="hidden" name="examType" value="@Model.SelectedExamType" />
-                <input type="hidden" name="assessmentComponent" value="@Model.SelectedAssessmentComponent" />
                 <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
                 <input type="hidden" name="section" value="@Model.SelectedSection" />
                 <input type="hidden" name="batch" value="@Model.SelectedBatch" />
@@ -812,7 +796,6 @@ else
                 <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                 <input type="hidden" name="subjectOfferingId" value="@Model.SelectedSubjectOfferingId" />
                 <input type="hidden" name="examType" value="@Model.SelectedExamType" />
-                <input type="hidden" name="assessmentComponent" value="@Model.SelectedAssessmentComponent" />
                 <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
                 <input type="hidden" name="section" value="@Model.SelectedSection" />
                 <input type="hidden" name="batch" value="@Model.SelectedBatch" />
@@ -938,6 +921,7 @@ document.getElementById('resultType_select')?.addEventListener('change', functio
     var row = document.getElementById('promote_row');
     if (row) row.classList.toggle('d-none', this.value !== 'Final');
 });
+document.getElementById('resultType_select')?.dispatchEvent(new Event('change')); // the exam type chosen above may already be Final
 document.getElementById('correctResultModal')?.addEventListener('show.bs.modal', function (e) {
     var btn = e.relatedTarget;
     document.getElementById('correctResult_studentProfileId').value = btn.dataset.studentid;

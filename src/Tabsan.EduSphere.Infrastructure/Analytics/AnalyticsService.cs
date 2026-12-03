@@ -76,7 +76,7 @@ public sealed class AnalyticsService : IAnalyticsService
                     && (!accessScope.CampusId.HasValue || d.CampusId == accessScope.CampusId.Value)
                     && (!courseId.HasValue || c.Id == courseId.Value)
                     && (!semesterId.HasValue || co.SemesterId == semesterId.Value)
-            select new { sp.Id, sp.RegistrationNumber, DisplayName = u.Username, sp.CurrentSemesterNumber, OfferingId = co.Id };
+            select new { sp.Id, sp.RegistrationNumber, DisplayName = u.FullName ?? u.Username, sp.CurrentSemesterNumber, OfferingId = co.Id };
 
         var raw = await query.Distinct().ToListAsync(ct);
         if (!raw.Any()) return null;
@@ -87,14 +87,14 @@ public sealed class AnalyticsService : IAnalyticsService
 
         var resultRows = await _db.Results
             .AsNoTracking()
-            .Where(r => studentIds.Contains(r.StudentProfileId) && offeringIds.Contains(r.CourseOfferingId))
-            .Select(r => new { r.StudentProfileId, r.CourseOfferingId, r.MarksObtained })
+            .Where(r => r.MaxMarks > 0 && studentIds.Contains(r.StudentProfileId) && offeringIds.Contains(r.CourseOfferingId))
+            .Select(r => new { r.StudentProfileId, r.CourseOfferingId, Percentage = r.MarksObtained / r.MaxMarks * 100m })
             .ToListAsync(ct);
 
         var resultAveragesByStudent = resultRows
             .Where(r => enrollmentPairs.Contains((r.StudentProfileId, r.CourseOfferingId)))
             .GroupBy(r => r.StudentProfileId)
-            .ToDictionary(g => g.Key, g => Math.Round(g.Average(x => (double)x.MarksObtained), 2));
+            .ToDictionary(g => g.Key, g => Math.Round(g.Average(x => (double)x.Percentage), 2));
 
         var submissionsByStudent = await _db.AssignmentSubmissions
             .AsNoTracking()
@@ -122,7 +122,8 @@ public sealed class AnalyticsService : IAnalyticsService
         }
         students = students.OrderByDescending(s => s.AverageMarks).ToList();
         var report = new DepartmentPerformanceReport(departmentId ?? Guid.Empty, deptName,
-            students.Any() ? Math.Round(students.Average(s => s.AverageMarks), 2) : 0,
+            // Students without a result yet do not pull the average down.
+            resultAveragesByStudent.Count > 0 ? Math.Round(resultAveragesByStudent.Values.Average(), 2) : 0,
             students.Count, students);
 
         await _distributedCache.SetStringAsync(
@@ -175,7 +176,7 @@ public sealed class AnalyticsService : IAnalyticsService
                     && (!accessScope.CampusId.HasValue || d.CampusId == accessScope.CampusId.Value)
                     && (!courseId.HasValue || c.Id == courseId.Value)
                     && (!semesterId.HasValue || co.SemesterId == semesterId.Value)
-            select new { sp.Id, DisplayName = u.Username, CourseName = c.Title, ar.Status }
+            select new { sp.Id, DisplayName = u.FullName ?? u.Username, CourseName = c.Title, ar.Status }
         ).ToListAsync(ct);
 
         if (!rows.Any()) return null;
@@ -428,7 +429,7 @@ public sealed class AnalyticsService : IAnalyticsService
             {
                 sp.Id,
                 sp.RegistrationNumber,
-                FullName = u.Username,
+                FullName = u.FullName ?? u.Username,
                 DepartmentName = d.Name,
                 Percentage = (r.MarksObtained / r.MaxMarks) * 100m,
                 r.PublishedAt,

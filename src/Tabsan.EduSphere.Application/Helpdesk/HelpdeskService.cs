@@ -152,7 +152,7 @@ public sealed class HelpdeskService : IHelpdeskService
             await _ticketingProvider.NotifyTicketReplyAsync(
                 ticket.SubmitterId,
                 ticket.Subject,
-                author?.Username ?? "Staff",
+                author?.FullName ?? author?.Username ?? "Staff",
                 ct);
         }
 

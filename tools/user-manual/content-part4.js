@@ -61,6 +61,7 @@ module.exports = [
           'In your authenticator app, add an account and scan the QR code (or type the manual key).',
           'Enter the 6-digit code shown in the app to verify and enable 2FA.',
           'Write down the recovery codes shown and keep them somewhere safe. Each can be used once instead of a code if you lose your phone.',
+          'To try a code at any time, enter it under **Test a code** and click **Check the code**.',
           'To turn 2FA off later, return to this page, enter a current code and disable it. The old secret is deleted, so setting it up again needs a new QR code.',
         ],
         figs: [['testadmin:TwoFactorSettings', 'Two-Factor Authentication']],
@@ -144,7 +145,7 @@ module.exports = [
     chapter: 'SuperAdmin Administration',
     intro: ['The pages in this chapter are available only to SuperAdmin users. They control the whole installation, so changes here affect every user.'],
     sections: [
-      { title: 'Dashboard', roles: 'SuperAdmin', index: ['Dashboard'], intro: ['The SuperAdmin Dashboard explains the workspace modes and holds the API connection settings (API Base URL, access token and default department). These settings connect the portal to its back-end service. Change them only on instruction from your technical team.'], figs: [['superadmin:Dashboard', 'SuperAdmin Dashboard']] },
+      { title: 'Dashboard', roles: 'SuperAdmin', index: ['Dashboard'], intro: ['The SuperAdmin Dashboard shows today’s figures across every campus: students enrolled, average attendance, average marks and fee receipts paid. **Go to** opens the pages used most, such as Analytics, Students at risk, School Reports and Payments.', 'At the bottom, **API connection** holds the settings that connect the portal to its back-end service. They are set when you sign in; change them only on instruction from your technical team.'], figs: [['superadmin:Dashboard', 'SuperAdmin Dashboard']] },
       {
         title: 'Tenant and Campus Management', roles: 'SuperAdmin', index: ['Tenants', 'Campuses'],
         intro: ['A tenant is a separate institution in the installation, for example the University, the College and the School, each with its own users and data. Each tenant has one or more campuses. Nobody except a SuperAdmin can open, change or find records of another tenant; accounts, sign-in lists, API tokens, helpdesk tickets and change requests are separate too. Semesters, academic deadlines, policy documents, incidents and accreditation templates belong to the whole installation and are shared by its tenants.'],

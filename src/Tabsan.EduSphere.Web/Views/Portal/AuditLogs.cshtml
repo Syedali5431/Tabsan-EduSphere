@@ -107,13 +107,13 @@ else
                         <td>@log.OccurredAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
                         <td>@log.Action</td>
                         <td>@log.EntityName</td>
-                        <td class="text-break">@log.EntityId</td>
-                        <td class="text-break">@log.ActorUserId</td>
+                        <td class="text-break" style="min-width: 10rem;">@log.EntityId</td>
+                        <td class="text-break" style="min-width: 10rem;">@log.ActorUserId</td>
                         <td>@log.ActorRole</td>
                         <td>@log.IpAddress</td>
-                        <td class="text-break" style="max-width: 260px;">@log.UserAgent</td>
-                        <td class="text-break" style="max-width: 260px;">@log.OldValuesJson</td>
-                        <td class="text-break" style="max-width: 260px;">@log.NewValuesJson</td>
+                        <td class="text-break" style="min-width: 10rem; max-width: 260px;">@log.UserAgent</td>
+                        <td class="text-break" style="min-width: 10rem; max-width: 260px;">@log.OldValuesJson</td>
+                        <td class="text-break" style="min-width: 10rem; max-width: 260px;">@log.NewValuesJson</td>
                     </tr>
                 }
             }

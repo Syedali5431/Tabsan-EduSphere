@@ -272,6 +272,8 @@ public partial class PortalController
         ViewData["Title"] = "Wellbeing";
         var model = new WellbeingPageModel { IsConnected = _api.IsConnected(), Message = TempData["PortalMessage"]?.ToString() };
         if (!model.IsConnected) return View(model);
+        // The check-in is for students; a SuperAdmin, who sees every menu, gets the staff's page.
+        if (_api.GetSessionIdentity() is { IsStudent: false, IsSuperAdmin: true }) return RedirectToAction(nameof(Pastoral));
         var raw = await _api.PastoralSendAsync(HttpMethod.Get, "mine", null, ct);
         model.Mine = ReadPastoral<MyWellbeingDto>(raw);
         if (!raw.Ok) model.Message ??= raw.Message ?? "Your wellbeing page could not be loaded.";

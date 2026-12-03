@@ -525,6 +525,10 @@ This runbook helps execute predictable and auditable governance changes.
 3. Validate no unauthorized privilege expansion.
 4. Confirm audit logs captured change events.
 
+## 15.5 The Dashboard (December 2026)
+
+The Dashboard opens with today's figures for every campus: students enrolled, average attendance, average marks (a percentage) and fee receipts paid. **Go to** leads to Analytics, Students at risk, School Reports, the Report Center, News, Timetable Admin, Payments and Students. The API connection settings are folded up at the bottom; they are set when you sign in.
+
 ## 15.4 Schools kept apart, and choosing the school first (December 2026)
 
 - **One border for all pages:** the API checks the school of every record that an address or a form names. Admins, finance officers, teachers, students and parents get "You do not have access to this record." for another school's records. Only SuperAdmins work across schools.

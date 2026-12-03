@@ -571,6 +571,16 @@ Integrations (student information systems, reporting tools, scripts) call the Ed
 - **Medical Alerts:** the allergies, conditions that need attention and medicines kept at school of every student who has any, with what to do. Teachers see the same for the students they teach (they cannot open Medical Records).
 - **Excursions:** teachers plan a trip for an event; you decide the approval steps (**Approve**, or **Do not approve** with a reason). You cannot decide a step for a trip you planned, nor two steps of the same trip — another administrator (or the SuperAdmin) decides the next one. Once approved, parents give consent and pay in the app; on the trip's page **Confirm paid** a bank transfer, **Mark paid** cash at the office, or **Waive** the cost. **Remind families who have not answered or paid**, **Download (CSV)** and the **Roll on the day** (cleared students only, with their medical alerts) are on the same page.
 
+## Figures and names (December 2026)
+
+- **Names instead of sign-in names:** Students, Courses (the teacher), Gradebook, Student Lifecycle, Announcements, Helpdesk, Timetable Admin and Analytics show the full name. **Search** finds people by their name too.
+- **Average marks** (Analytics) is a percentage of the marks possible. Students without a result are left out. Earlier it was an average of raw marks, so the figure can differ from the one you noted before.
+- **Reports, Attendance, Enrollments, Gradebook, Grading Config** open with the course that has the most students; **Payment Summary** shows every receipt until you filter it.
+- **Timetables** of a school or college are called "Class 9 of …" and are listed class by class.
+- **Enter Results** works for a whole class: choose the exam type, type the marks in the grid and press **Save marks**; then **Publish All**. The exam types are the active components of Result Calculation. Schools see percentages as the grade.
+- **Attendance** is corrected with **Correct** (Present, Absent, Late, Excused).
+- **Grading Config:** the grading of a course is changed by a SuperAdmin; admins and teachers see it read-only.
+
 ## Your school's records only (December 2026)
 
 - **Several schools on one installation:** you see and change the records of your own school only. This now covers every page: helpdesk tickets, change requests, sign-in sessions and login activity, API tokens, learning outcomes and the lists in filters. An address copied from another school answers "You do not have access to this record."

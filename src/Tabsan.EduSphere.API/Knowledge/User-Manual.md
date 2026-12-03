@@ -196,7 +196,7 @@ Every page shares the same layout, so once you know one page you know them all.
 
 - **Sidebar** (left) – the menus your role can use, grouped into sections: Overview, Setup Flow, Faculty Related, Student Related, Academic Related, Settings Related and Financial Related. The highlighted item is the current page. Click the menu button (three lines) to collapse the sidebar to icons and give the page more room.
 - **Page header** – the page title and the workspace name.
-- **Search** – type part of a page or feature name, such as "attendance", and click **Go** to jump straight to it.
+- **Search** – type a person’s name, sign-in name or registration number, a course, or part of a page or feature name, such as "attendance", and click **Go** to jump straight to it.
 - **Language** – switches the portal between English, Urdu and Arabic.
 - **Notifications** – opens your notification inbox. A green dot means you have unread notifications.
 - **Live now banner** – while one of your live classes is running, a banner with a **Join** button appears at the top of every page.
@@ -210,7 +210,7 @@ Most pages start with a row of filters, such as Institute, Campus, Department, C
 
 The **Institute** filter (University, School or College) appears for users who can see more than one type of institution, such as SuperAdmin. Choosing an institute limits every list and drop-down on the page to it: only that institute's departments, programs, courses, classes or semesters and students are offered. Switching institute clears the department, course and other choices made for the previous one. Users who belong to a single institute do not see this filter; they only ever see their own institute's data.
 
-Pages about one course or department, such as Assignments, Results, Course Content, Discussion, Announcements and the timetables, open with your busiest course (a teacher’s own courses come first; for a SuperAdmin, their own school). Choose another one in the filters whenever you like. A filter you empty stays empty.
+Pages about one course or department, such as Assignments, Attendance, Enrollments, Gradebook, Results, Course Content, Discussion, Announcements, the reports and the timetables, open with your busiest course (a teacher’s own courses come first; for a SuperAdmin, their own school). Choose another one in the filters whenever you like. A filter you empty stays empty.
 
 Tables can be long. Use the browser's find feature (Ctrl+F, or Cmd+F on a Mac) to locate a name quickly, or narrow the filters.
 
@@ -495,7 +495,7 @@ Buildings and rooms describe where classes take place. They are used when adding
 
 For: SuperAdmin, Admin.
 
-Timetable Admin builds the weekly class timetable for each program level, for example "7th Semester of BBA". A timetable has an effective date and a list of entries; each entry is one class on one day.
+Timetable Admin builds the weekly class timetable for each program level, for example "Class 9 of Science" in a school or "7th Semester of BBA" in a university. A timetable has an effective date and a list of entries; each entry is one class on one day.
 
 Before you start:
 
@@ -541,7 +541,7 @@ For: SuperAdmin, Admin, Faculty, Student.
 
 Assignments are pieces of coursework set for an offering. Teachers create and publish them, students hand in text and/or files before the due date, and teachers mark each submission in the grading workspace with marks, a rubric, annotations and comments.
 
-1. Open **Assignments** and choose the department and offering.
+1. Open **Assignments** and choose the department and offering. Students see the work of all their courses together, what is due next first; choosing a course shows that course only.
 2. Faculty: create an assignment with a **Title**, **Description**, **Due Date** and **Max Marks**, then publish it so students can see it.
 3. Faculty: click **Options** next to the assignment to set when work can be handed in, give individual students their own dates, make it group work, add peer review or switch on similarity checking (Chapter 8).
 4. Students: open the assignment, type your answer and/or attach files, and hand in before the due date. If your teacher allows more than one attempt, each new hand-in is kept as a separate attempt.
@@ -591,7 +591,7 @@ Attendance statuses:
 
 Tip: Click **View Low Attendance (<75%)** to list students below the attendance threshold so you can follow up early.
 
-Tip: Mistakes can be corrected later; corrections are recorded in the audit log.
+Tip: Mistakes can be corrected later with **Correct** next to the record: Present, Absent, Late or Excused, with a remark. Corrections are recorded in the audit log.
 
 ### Viewing attendance
 
@@ -607,7 +607,7 @@ Note: Many institutions require at least 75% attendance to sit final exams. Stud
 
 For: SuperAdmin, Admin, Faculty.
 
-Marks are entered per subject and exam type, for example the Midterm of CS101. The page requires the department, program, subject and exam type to be chosen first, so that marks are always stored against the right assessment.
+Marks are entered per subject and exam type, for example the Midterm of CS101. The page opens with your busiest subject, its department and program filled in; choose another one at the top.
 
 Results stay private until they are published. After publishing, students can see them immediately.
 
@@ -615,18 +615,17 @@ Before you start:
 
 - Students are enrolled in the offering, and Result Calculation is set up so marks can be turned into grades.
 
-1. Open **Enter Results** and choose the **Department**.
-2. Choose the **Program/Course**.
-3. Choose the **Subject**.
-4. Choose the **Exam Type** and click **Apply**.
-5. Click **+ Enter Result**, choose the **Student**, enter **Marks Obtained** and **Max Marks**, and save. Repeat for each student, or download the CSV with **Get Template**, fill it in and upload it with **Import Results**.
-6. Review the Result Entry Grid. When it is correct, click **Publish All** to release the results to students.
-7. Use **Export CSV** or **Export PDF** to keep a copy.
+1. Open **Enter Results**. For another class choose the **Department**, the **Program/Course** and the **Subject**.
+2. Choose the **Exam Type**. The **Result Entry Grid** lists the class.
+3. Set **Max Marks**, type the marks of each student and click **Save marks**. Students left empty are skipped, so you can save part of the class and come back; marks already entered are shown and no longer typed over.
+4. For one student click **+ Enter Result** instead. To work in a spreadsheet, download the class with **Get Template**, fill it in and upload it with **Import Results**.
+5. Check the list below. An Admin then clicks **Publish All** to release the results to students.
+6. Use **Export CSV** or **Export PDF** to keep a copy.
 
 | Field | Meaning |
 |---|---|
-| Exam Type | The assessment: Midterm, Final, Quiz, Assignment, Practical, Theory or Internal. |
-| Marks Obtained / Max Marks | The student's mark and the highest possible mark. The grade is calculated automatically. |
+| Exam Type | The assessment, for example Quiz, Midterm or Final. The list shows the components set up in Result Calculation. |
+| Marks Obtained / Max Marks | The student's mark and the highest possible mark. The grade is calculated automatically; schools see the percentage. |
 | strict (import) | When ticked, the whole file is rejected if any row has a problem, so you never get a half-imported mark sheet. |
 
 What happens next: Published marks appear on the student's Results page, in the Gradebook and in result reports. The student's semester GPA and CGPA (University) or percentage (School and College) are recalculated.
@@ -1256,7 +1255,7 @@ For: SuperAdmin, Admin, Faculty, Finance.
 Report Center lists the reports your role may run, as cards. Finance users see only the Payment Summary; students do not have reports.
 
 1. Open **Report Center** and click a report card.
-2. Choose the filters (for example **Department** and **Program**) and click **Filter**. Some reports need a particular filter: Semester Results needs a semester, and Student Transcript needs a student.
+2. Choose the filters (for example **Department** and **Program**) and click **Filter**. The reports open with the department and course that have the most students, and Student Transcript with a student of that course; Payment Summary shows every receipt until you filter it.
 3. Review the results on screen. A summary line shows the number of records and key totals.
 4. Click **Excel**, **CSV** or **PDF** to download the report in that format.
 
@@ -1282,7 +1281,7 @@ Tip: Reports reflect published data only; unpublished marks are not included.
 
 For: SuperAdmin, Admin, Faculty, Finance.
 
-Analytics gives an overview of performance, attendance and assignments, with headline figures (for example average marks and overall attendance) and charts of trends over time, plus a student table you can sort and review.
+Analytics gives an overview of performance, attendance and assignments, with headline figures (for example average marks and overall attendance) and charts of trends over time, plus a student table you can sort and review. **Average marks** is a percentage of the marks possible, so that a quiz out of 10 and an exam out of 100 count alike; students without a result yet are left out of it.
 
 1. Open **Analytics**.
 2. Choose the institute, campus, department, course and semester/class you are interested in, and click **Apply Filters**.
@@ -1387,7 +1386,8 @@ Before you start:
 3. In your authenticator app, add an account and scan the QR code (or type the manual key).
 4. Enter the 6-digit code shown in the app to verify and enable 2FA.
 5. Write down the recovery codes shown and keep them somewhere safe. Each can be used once instead of a code if you lose your phone.
-6. To turn 2FA off later, return to this page, enter a current code and disable it. The old secret is deleted, so setting it up again needs a new QR code.
+6. To try a code at any time, enter it under **Test a code** and click **Check the code**.
+7. To turn 2FA off later, return to this page, enter a current code and disable it. The old secret is deleted, so setting it up again needs a new QR code.
 
 Note: If you lose your phone and your recovery codes, an administrator must reset two-factor authentication for you.
 
@@ -1470,7 +1470,9 @@ The pages in this chapter are available only to SuperAdmin users. They control t
 
 For: SuperAdmin.
 
-The SuperAdmin Dashboard explains the workspace modes and holds the API connection settings (API Base URL, access token and default department). These settings connect the portal to its back-end service. Change them only on instruction from your technical team.
+The SuperAdmin Dashboard shows today’s figures across every campus: students enrolled, average attendance, average marks and fee receipts paid. **Go to** opens the pages used most, such as Analytics, Students at risk, School Reports and Payments.
+
+At the bottom, **API connection** holds the settings that connect the portal to its back-end service. They are set when you sign in; change them only on instruction from your technical team.
 
 ### Tenant and Campus Management
 

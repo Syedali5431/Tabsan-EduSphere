@@ -651,6 +651,17 @@ textarea:focus,
   -webkit-overflow-scrolling: touch;
 }
 
+/* Tables fill their card: inside .table-responsive that box scrolls, and on wide screens there is room. */
+.app-content .table-responsive > table {
+  display: table;
+}
+
+@media (min-width: 1200px) {
+  .app-content table {
+    display: table;
+  }
+}
+
 .table {
   width: 100%;
   margin-bottom: 0;
@@ -1128,8 +1139,8 @@ tr th {
 }
 
 .global-search-wrapper {
-  min-width: min(28rem, 100%);
-  flex: 1;
+  min-width: 12rem;
+  flex: 0 1 24rem;
   display: flex;
   justify-content: center;
 }
@@ -1181,36 +1192,46 @@ tr th {
   flex-wrap: wrap;
 }
 
+/* One row from 1200 px: below that the search box has a row of its own. */
+@media (min-width: 1200px) {
+  .header-meta {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .app-header-primary {
+    flex: 1 1 0;
+    min-width: 18.5rem;
+  }
+
+  .page-eyebrow {
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+}
+
 .header-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
   min-height: 3rem;
   padding: 0.55rem 0.9rem;
-@media (min-width: 992px) {
-  .header-meta {
-    flex-wrap: nowrap;
-  }
-}
   border-radius: 999px;
   background: rgba(255,255,255,0.78);
   border: 1px solid rgba(18, 32, 51, 0.08);
 }
-  z-index: 1040;
+
 .header-chip-icon {
   width: 2rem;
   height: 2rem;
   display: grid;
   place-items: center;
-  width: min(26rem, calc(100vw - 3rem));
+  border-radius: 999px;
   background: var(--color-primary-50);
   color: var(--color-primary-700);
 }
 
 .header-chip-icon svg {
-.app-content {
-  padding-bottom: 7rem;
-}
   width: 1rem;
   height: 1rem;
 }
@@ -1472,6 +1493,10 @@ tr th {
   gap: 0.85rem;
 }
 
+.dashboard-stat-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
 .dashboard-stat-card {
   padding: 1.15rem;
   border-radius: 1.35rem;
@@ -1643,9 +1668,14 @@ tr th {
   border-radius: 1rem;
 }
 
-.table td,
+.table td {
+  overflow-wrap: break-word;
+}
+
+/* A heading breaks between words only, never inside one. */
 .table th {
-  word-break: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .modal-dialog {
@@ -3224,3 +3254,37 @@ a.calendar-chip:hover {
 
 /* Plan M20.1: the save bar stays in view while a teacher writes about a class. */
 .report-save { position: sticky; bottom: .75rem; z-index: 980; width: fit-content; max-width: 100%; background: var(--surface-1, #fff); backdrop-filter: blur(14px); }
+
+/* The pages use Bootstrap Icons class names, but no icon font is loaded: plain signs stand in for the icons that carry meaning.
+   Names without a sign here draw nothing and take no room. */
+.bi { display: inline-block; font-style: normal; line-height: 1; }
+.bi::before { font-weight: 600; }
+.bi-arrow-left::before { content: '\2190'; }
+.bi-arrow-right::before { content: '\2192'; }
+.bi-arrow-return-right::before { content: '\21b3'; }
+.bi-arrow-clockwise::before { content: '\21bb'; }
+.bi-arrow-counterclockwise::before { content: '\21ba'; }
+.bi-box-arrow-up-right::before { content: '\2197'; }
+.bi-chevron-right::before { content: '\203a'; }
+.bi-chevron-down::before { content: '\2304'; }
+.bi-plus::before, .bi-plus-lg::before, .bi-plus-circle-fill::before { content: '\2b'; }
+.bi-check2::before, .bi-check2-circle::before, .bi-check-circle::before, .bi-check-circle-fill::before, .bi-person-check::before, .bi-person-check-fill::before, .bi-clipboard-check::before, .bi-journal-check::before { content: '\2713'; }
+.bi-x-circle::before, .bi-x-circle-fill::before, .bi-trash::before { content: '\2715'; }
+.bi-dash-circle::before { content: '\2212'; }
+.bi-exclamation-triangle::before, .bi-exclamation-triangle-fill::before, .bi-exclamation-circle::before { content: '\26a0'; }
+.bi-download::before, .bi-filetype-pdf::before, .bi-filetype-csv::before, .bi-file-earmark-excel::before, .bi-file-earmark-pdf::before, .bi-file-earmark-arrow-down::before { content: '\2193'; }
+.bi-upload::before, .bi-cloud-upload::before { content: '\2191'; }
+.bi-info-circle::before, .bi-info-circle-fill::before { content: '\24d8'; }
+.bi-patch-question::before { content: '\3f'; }
+.bi-play-circle::before { content: '\25b8'; }
+.bi-circle::before { content: '\25cb'; }
+.bi-graph-up::before, .bi-graph-up-arrow::before { content: '\1f4c8'; }
+.bi-bar-chart::before, .bi-bar-chart-line::before, .bi-clipboard-data::before { content: '\1f4ca'; }
+.bi-people::before { content: '\1f465'; }
+.bi-building::before { content: '\1f3eb'; }
+.bi-calendar3::before, .bi-calendar-check::before { content: '\1f4c5'; }
+.bi-journal-text::before, .bi-file-earmark-text::before { content: '\1f4c4'; }
+.bi-mortarboard::before { content: '\1f393'; }
+.bi-award::before { content: '\1f3c5'; }
+.bi-cash-stack::before { content: '\1f4b3'; }
+.bi-search::before { content: '\1f50d'; }

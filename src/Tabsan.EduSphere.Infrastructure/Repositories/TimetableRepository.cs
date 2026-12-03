@@ -22,7 +22,7 @@ public class TimetableRepository : ITimetableRepository
               .Include(t => t.Department)
               .Include(t => t.AcademicProgram)
               .Include(t => t.Semester)
-              .OrderByDescending(t => t.CreatedAt)
+              .OrderBy(t => t.SemesterNumber).ThenByDescending(t => t.CreatedAt)
               .ToListAsync(ct);
 
     public async Task<IList<Timetable>> GetPublishedByDepartmentAsync(Guid departmentId, CancellationToken ct = default)
@@ -32,7 +32,7 @@ public class TimetableRepository : ITimetableRepository
               .Include(t => t.Department)
               .Include(t => t.AcademicProgram)
               .Include(t => t.Semester)
-              .OrderByDescending(t => t.PublishedAt)
+              .OrderBy(t => t.SemesterNumber).ThenByDescending(t => t.PublishedAt)
               .ToListAsync(ct);
 
     public Task<Timetable?> GetByIdWithEntriesAsync(Guid timetableId, CancellationToken ct = default)
@@ -80,6 +80,8 @@ public class TimetableRepository : ITimetableRepository
                 .ThenInclude(t => t.AcademicProgram)
             .Include(e => e.Timetable)
                 .ThenInclude(t => t.Semester)
+            .Include(e => e.Timetable)
+                .ThenInclude(t => t.Department)
             .Include(e => e.Building)
             .Include(e => e.Room)
                 .ThenInclude(r => r!.Building)

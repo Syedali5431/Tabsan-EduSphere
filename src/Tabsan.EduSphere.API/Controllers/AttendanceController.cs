@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tabsan.EduSphere.Application.DTOs.Attendance;
 using Tabsan.EduSphere.Application.Interfaces;
+using Tabsan.EduSphere.Domain.Academic;
 using Tabsan.EduSphere.Infrastructure.Persistence;
 
 namespace Tabsan.EduSphere.API.Controllers;
@@ -37,6 +38,8 @@ public class AttendanceController : ControllerBase
         var userId = GetCurrentUserId();
         if (userId == Guid.Empty) return Unauthorized();
 
+        if (await NotEnrolledAsync(request.CourseOfferingId, new[] { request.StudentProfileId }, ct) is { } refused) return refused;
+
         var ok = await _service.MarkAsync(request, userId, tenantId ?? GetCurrentTenantId(), campusId ?? GetCurrentCampusId(), ct);
         return ok ? Ok() : Conflict("Attendance already recorded for this student / offering / date.");
     }
@@ -48,6 +51,8 @@ public class AttendanceController : ControllerBase
     {
         var userId = GetCurrentUserId();
         if (userId == Guid.Empty) return Unauthorized();
+
+        if (await NotEnrolledAsync(request.CourseOfferingId, request.Entries.Select(e => e.StudentProfileId), ct) is { } refused) return refused;
 
         var inserted = await _service.BulkMarkAsync(request, userId, tenantId ?? GetCurrentTenantId(), campusId ?? GetCurrentCampusId(), ct);
         return Ok(new { inserted });
@@ -138,6 +143,16 @@ public class AttendanceController : ControllerBase
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    /// <summary>A refusal when one of the students is not enrolled in the course; nothing is saved then.</summary>
+    private async Task<IActionResult?> NotEnrolledAsync(Guid offeringId, IEnumerable<Guid> studentProfileIds, CancellationToken ct)
+    {
+        var asked = studentProfileIds.Distinct().ToList();
+        var enrolled = await _db.Enrollments.AsNoTracking()
+            .Where(e => e.CourseOfferingId == offeringId && e.Status == EnrollmentStatus.Active && asked.Contains(e.StudentProfileId))
+            .Select(e => e.StudentProfileId).Distinct().CountAsync(ct);
+        return enrolled == asked.Count ? null : BadRequest(new { message = "Attendance can only be taken for students enrolled in this course." });
+    }
 
     /// <summary>Extracts the authenticated user's ID from JWT claims.</summary>
     private Guid GetCurrentUserId()

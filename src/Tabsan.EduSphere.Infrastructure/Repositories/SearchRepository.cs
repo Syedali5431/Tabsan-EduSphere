@@ -28,13 +28,13 @@ public sealed class SearchRepository : ISearchRepository
             from sp in _db.StudentProfiles
             join u  in _db.Users on sp.UserId equals u.Id
             where !sp.IsDeleted && !u.IsDeleted
-               && (u.Username.Contains(term) || sp.RegistrationNumber.Contains(term))
+               && (u.Username.Contains(term) || (u.FullName != null && u.FullName.Contains(term)) || sp.RegistrationNumber.Contains(term))
                && (departmentIds == null || departmentIds.Contains(sp.DepartmentId))
             orderby u.Username
             select new
             {
                 sp.Id,
-                u.Username,
+                Name = u.FullName ?? u.Username,
                 sp.RegistrationNumber
             };
 
@@ -44,7 +44,7 @@ public sealed class SearchRepository : ISearchRepository
             .Select(r => new SearchResultItem(
                 "Student",
                 r.Id,
-                r.Username,
+                r.Name,
                 r.RegistrationNumber,
                 "/Portal/Students"))
             .ToList();
@@ -117,10 +117,10 @@ public sealed class SearchRepository : ISearchRepository
             from u in _db.Users
             join r in _db.Roles on u.RoleId equals r.Id
             where !u.IsDeleted && r.Name == "Faculty"
-               && (u.Username.Contains(term) || (u.Email != null && u.Email.Contains(term)))
+               && (u.Username.Contains(term) || (u.FullName != null && u.FullName.Contains(term)) || (u.Email != null && u.Email.Contains(term)))
                && (departmentIds == null || (u.DepartmentId != null && departmentIds.Contains(u.DepartmentId.Value)))
             orderby u.Username
-            select new { u.Id, u.Username, u.Email };
+            select new { u.Id, Name = u.FullName ?? u.Username, u.Email };
 
         var rows = await query.Take(limit).ToListAsync(ct);
 
@@ -128,7 +128,7 @@ public sealed class SearchRepository : ISearchRepository
             .Select(r => new SearchResultItem(
                 "Faculty",
                 r.Id,
-                r.Username,
+                r.Name,
                 r.Email ?? "",
                 "/Portal/AdminUsers"))
             .ToList();

@@ -491,8 +491,8 @@ public class TimetableController : ControllerBase
             u.Email,
             u.DepartmentId,
             DisplayName = string.IsNullOrWhiteSpace(u.Email)
-                ? u.Username
-                : $"{u.Username} ({u.Email})"
+                ? u.FullName ?? u.Username
+                : $"{u.FullName ?? u.Username} ({u.Email})"
         }));
     }
 

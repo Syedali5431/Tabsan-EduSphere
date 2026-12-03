@@ -166,7 +166,7 @@ module.exports = [
       {
         title: 'Timetable Admin', roles: 'SuperAdmin, Admin', index: ['Timetable'],
         intro: [
-          'Timetable Admin builds the weekly class timetable for each program level, for example "7th Semester of BBA". A timetable has an effective date and a list of entries; each entry is one class on one day.',
+          'Timetable Admin builds the weekly class timetable for each program level, for example "Class 9 of Science" in a school or "7th Semester of BBA" in a university. A timetable has an effective date and a list of entries; each entry is one class on one day.',
         ],
         before: ['The program, its courses, the teachers and the rooms already exist.'],
         steps: [
@@ -213,7 +213,7 @@ module.exports = [
           'Assignments are pieces of coursework set for an offering. Teachers create and publish them, students hand in text and/or files before the due date, and teachers mark each submission in the grading workspace with marks, a rubric, annotations and comments.',
         ],
         steps: [
-          'Open **Assignments** and choose the department and offering.',
+          'Open **Assignments** and choose the department and offering. Students see the work of all their courses together, what is due next first; choosing a course shows that course only.',
           'Faculty: create an assignment with a **Title**, **Description**, **Due Date** and **Max Marks**, then publish it so students can see it.',
           'Faculty: click **Options** next to the assignment to set when work can be handed in, give individual students their own dates, make it group work, add peer review or switch on similarity checking (Chapter 8).',
           'Students: open the assignment, type your answer and/or attach files, and hand in before the due date. If your teacher allows more than one attempt, each new hand-in is kept as a separate attempt.',
@@ -260,7 +260,7 @@ module.exports = [
         }],
         tips: [
           'Click **View Low Attendance (<75%)** to list students below the attendance threshold so you can follow up early.',
-          'Mistakes can be corrected later; corrections are recorded in the audit log.',
+          'Mistakes can be corrected later with **Correct** next to the record: Present, Absent, Late or Excused, with a remark. Corrections are recorded in the audit log.',
         ],
       },
       {
@@ -275,25 +275,24 @@ module.exports = [
       {
         title: 'Entering results', roles: 'SuperAdmin, Admin, Faculty', index: ['Results', 'Enter Results'],
         intro: [
-          'Marks are entered per subject and exam type, for example the Midterm of CS101. The page requires the department, program, subject and exam type to be chosen first, so that marks are always stored against the right assessment.',
+          'Marks are entered per subject and exam type, for example the Midterm of CS101. The page opens with your busiest subject, its department and program filled in; choose another one at the top.',
           'Results stay private until they are published. After publishing, students can see them immediately.',
         ],
         before: ['Students are enrolled in the offering, and Result Calculation is set up so marks can be turned into grades.'],
         steps: [
-          'Open **Enter Results** and choose the **Department**.',
-          'Choose the **Program/Course**.',
-          'Choose the **Subject**.',
-          'Choose the **Exam Type** and click **Apply**.',
-          'Click **+ Enter Result**, choose the **Student**, enter **Marks Obtained** and **Max Marks**, and save. Repeat for each student, or download the CSV with **Get Template**, fill it in and upload it with **Import Results**.',
-          'Review the Result Entry Grid. When it is correct, click **Publish All** to release the results to students.',
+          'Open **Enter Results**. For another class choose the **Department**, the **Program/Course** and the **Subject**.',
+          'Choose the **Exam Type**. The **Result Entry Grid** lists the class.',
+          'Set **Max Marks**, type the marks of each student and click **Save marks**. Students left empty are skipped, so you can save part of the class and come back; marks already entered are shown and no longer typed over.',
+          'For one student click **+ Enter Result** instead. To work in a spreadsheet, download the class with **Get Template**, fill it in and upload it with **Import Results**.',
+          'Check the list below. An Admin then clicks **Publish All** to release the results to students.',
           'Use **Export CSV** or **Export PDF** to keep a copy.',
         ],
         fields: [
-          ['Exam Type', 'The assessment: Midterm, Final, Quiz, Assignment, Practical, Theory or Internal.'],
-          ['Marks Obtained / Max Marks', 'The student\'s mark and the highest possible mark. The grade is calculated automatically.'],
+          ['Exam Type', 'The assessment, for example Quiz, Midterm or Final. The list shows the components set up in Result Calculation.'],
+          ['Marks Obtained / Max Marks', 'The student\'s mark and the highest possible mark. The grade is calculated automatically; schools see the percentage.'],
           ['strict (import)', 'When ticked, the whole file is rejected if any row has a problem, so you never get a half-imported mark sheet.'],
         ],
-        figs: [['flow:results-entry/1', 'Step 1: department'], ['flow:results-entry/4', 'Steps 2–4: program, subject and exam type applied; the Result Entry Grid']],
+        figs: [['flow:results-entry/4', 'Enter Results – the exam type chosen, the marks of the class in the Result Entry Grid']],
         outcome: [
           'Published marks appear on the student\'s Results page, in the Gradebook and in result reports. The student\'s semester GPA and CGPA (University) or percentage (School and College) are recalculated.',
           'To change a published mark, a teacher submits a modification request with the proposed marks and a reason; an Admin approves or rejects it. Every change is recorded in the audit log.',

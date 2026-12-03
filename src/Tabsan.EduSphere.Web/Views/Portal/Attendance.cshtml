@@ -379,7 +379,7 @@ else
                                         <td><code>@s.RegistrationNumber</code></td>
                                         <td>@s.StudentName</td>
                                         <td>
-                                            <input type="hidden" name="studentIds" value="@s.Id" />
+                                            <input type="hidden" name="studentIds" value="@s.StudentProfileId" />
                                             <input aria-label="@T.Format("Date for {0}", s.StudentName)" type="date" name="dates" class="form-control form-control-sm" style="min-width: 170px;"
                                                    value="@DateTime.Today.ToString("yyyy-MM-dd")" required disabled="@writeActionsDisabled" />
                                         </td>
