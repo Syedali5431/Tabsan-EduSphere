@@ -118,6 +118,8 @@ If your teacher turned it on, the assignment page shows *Similarity check: NN%* 
 
 Your teachers' online classes are listed under **Live Classes** and on the academic calendar. You are notified when a class is scheduled, moved or cancelled, and reminded 15 minutes before. From 15 minutes before the start, a *Live now* banner with **Join** appears on every page — joining through the portal records your attendance. Use **Add to calendar** to put a class in your phone's or computer's calendar.
 
+Classes held in Microsoft Teams count too: Teams tells EduSphere who attended, and you are recognised by your school email, your Microsoft account or your student ID. **Saved Teams chat** (on Live Classes) keeps the chat of your Teams classes and your course's Teams channel, so you can read and search them later.
+
 ## 5.4 Language (Plan M11)
 
 Choose English, اردو (Urdu) or العربية (Arabic) from the language box in the top bar or on the login page. The whole portal — menus, pages, messages — switches at once, and right-to-left for Urdu and Arabic. Your choice is remembered on every device; emails from the portal also come in your language.

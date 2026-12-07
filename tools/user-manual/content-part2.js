@@ -383,6 +383,23 @@ module.exports = [
         tips: ['Recordings appear on the class when the meeting service provides one.', 'An Admin or SuperAdmin connects the meeting service in Live Class Settings (Chapter 16).'],
       },
       {
+        title: 'Classes in Microsoft Teams', roles: 'SuperAdmin, Admin, Faculty, Student', index: ['Microsoft Teams', 'Teams attendance', 'Teams chat'],
+        intro: [
+          'When a live class is held in Microsoft Teams, EduSphere reads who attended from Teams and matches each person to a student of the course, so attendance is marked against the student and their student ID. It also saves the class chat, and the posts of a Teams channel linked to the course, for teachers and students to read later.',
+          'A person is matched by their Microsoft account (if they sign in with Microsoft), their email, a Teams address or name that is their student ID or username, or a name only one student in the course has.',
+        ],
+        steps: [
+          'Faculty: schedule the class with its Teams meeting link as the **Meeting link**, or, for a class you held in Teams without scheduling it, fill in **A class held in Microsoft Teams** on Live Classes (link, title, start time and length) and click **Add Teams class**.',
+          'After the class open **Attendance**. The **Microsoft Teams** box shows everyone Teams reported, with the student and **Student ID** each was matched to. Click **Read attendance and chat from Teams** to read it now (it is also read automatically after the class).',
+          'For anyone not matched, choose the student and click **Match**. The match is remembered for later classes.',
+          'If your school has not connected Teams, download the attendance file in Teams (open the meeting, **Attendance**, **Download**) and use **Upload attendance file**.',
+          'Click **Mark attendance now** (or wait for the automatic marking). Reading Teams again later corrects the marks the class made; marks you entered yourself are kept.',
+          'To keep a course channel: open **Saved Teams chat** on Live Classes, paste the channel link (in Teams: … next to the channel, **Get link to channel**) and click **Link channel**.',
+          'Teachers and students: open **Saved Teams chat**, choose the course, and pick a class or channel or search. Teachers can **Hide from students** any message.',
+        ],
+        tips: ['An Admin connects Teams in Microsoft Teams settings (Chapter 16).', 'Unlinking a channel keeps the messages already saved.'],
+      },
+      {
         title: 'External tools (LTI) in a course', roles: 'SuperAdmin, Admin, Faculty, Student', index: ['External tools', 'LTI'],
         intro: [
           'External tools are other learning applications registered by your institution (Chapter 16), such as interactive content, video, coding or plagiarism tools. They open from the course without a second sign-in, using the LTI 1.3 standard, and graded tools send scores back to EduSphere.',

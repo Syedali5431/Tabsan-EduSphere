@@ -1,0 +1,102 @@
+@model Tabsan.EduSphere.Web.Models.Portal.TeamsSettingsPageModel
+@{
+    ViewData["Title"] = T.Text("Microsoft Teams");
+    var s = Model.Settings;
+}
+
+@* Microsoft Teams link — the school's connection: attendance from Teams classes and the saved Teams chat. *@
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info" role="status">@T.Text(Model.Message)</div>
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <a asp-action="LiveClassSettings" class="small">@T["← Live Class Settings"]</a>
+        <h2 class="h3 mb-1">@T["Microsoft Teams"]</h2>
+        <p class="text-muted mb-0">@T["Read who attended each Teams class (matched to your students, so attendance is marked against their student ID) and save the class chat and course channels for teachers and students."]</p>
+    </div>
+    @if (Model.IsSuperAdmin)
+    {
+        <div class="btn-group btn-group-sm" role="group" aria-label="@T["Which settings"]">
+            <a class="btn btn-outline-secondary @(Model.InstallationDefault ? "" : "active")" asp-action="TeamsSettings" asp-route-installationDefault="false">@T["My institution"]</a>
+            <a class="btn btn-outline-secondary @(Model.InstallationDefault ? "active" : "")" asp-action="TeamsSettings" asp-route-installationDefault="true">@T["Installation default"]</a>
+        </div>
+    }
+</div>
+
+@if (!Model.IsConnected)
+{
+    <div class="border rounded p-3 bg-light">@T["API connection is not configured."]</div>
+}
+else if (Model.ModuleOff)
+{
+    <div class="border rounded p-3 bg-light" data-module-off>@T["Live classes are not part of your licence."]</div>
+}
+else if (s is not null)
+{
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <div class="card border-0 shadow-sm" data-teams-settings>
+                <div class="card-body">
+                    @if (s.UsesLiveClassConnection)
+                    {
+                        <p class="small text-muted" data-teams-uses-live>@T["Using the Microsoft Teams connection from Live Class Settings. Save here to use a separate app."]</p>
+                    }
+                    else if (s.Inherited)
+                    {
+                        <p class="small text-muted">@T["This institution uses the installation default until you save its own settings."]</p>
+                    }
+                    <form asp-action="SaveTeamsSettings" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="installationDefault" value="@(Model.InstallationDefault ? "true" : "false")" />
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="tm-enabled" name="isEnabled" value="true" checked="@s.IsEnabled" />
+                            <input type="hidden" name="isEnabled" value="false" />
+                            <label class="form-check-label" for="tm-enabled">@T["Connect to Microsoft Teams"]</label>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6"><label class="form-label small" for="tm-tenant">@T["Microsoft Entra tenant id"]</label><input class="form-control form-control-sm" id="tm-tenant" name="directoryTenantId" maxlength="200" value="@s.DirectoryTenantId" autocomplete="off" /></div>
+                            <div class="col-md-6"><label class="form-label small" for="tm-client">@T["Application (client) id"]</label><input class="form-control form-control-sm" id="tm-client" name="clientId" maxlength="200" value="@s.ClientId" autocomplete="off" /></div>
+                            <div class="col-12"><label class="form-label small" for="tm-secret">@T["Client secret"]</label><input class="form-control form-control-sm" id="tm-secret" name="secret" type="password" autocomplete="new-password" placeholder="@(s.HasSecret ? T.Text("Saved — leave empty to keep") : T.Text("Paste the secret"))" /></div>
+                        </div>
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" id="tm-chats" name="saveMeetingChats" value="true" checked="@s.SaveMeetingChats" />
+                            <input type="hidden" name="saveMeetingChats" value="false" />
+                            <label class="form-check-label small" for="tm-chats">@T["Save each Teams class's meeting chat"]</label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="tm-channels" name="syncChannels" value="true" checked="@s.SyncChannels" />
+                            <input type="hidden" name="syncChannels" value="false" />
+                            <label class="form-check-label small" for="tm-channels">@T["Copy linked course channels every hour"]</label>
+                        </div>
+                        <button class="btn btn-primary btn-sm">@T["Save"]</button>
+                    </form>
+                    <form asp-action="TestTeamsSettings" method="post" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="installationDefault" value="@(Model.InstallationDefault ? "true" : "false")" />
+                        <button class="btn btn-outline-secondary btn-sm">@T["Test connection"]</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="card border-0 shadow-sm" data-teams-setup>
+                <div class="card-body small">
+                    <h3 class="h6">@T["Setting up (once, by your Microsoft 365 administrator)"]</h3>
+                    <ol class="mb-2 ps-3">
+                        <li>@T["In the Microsoft Entra admin centre, register an app and create a client secret."]</li>
+                        <li>@T["Add these Microsoft Graph application permissions and grant administrator consent:"] <code>OnlineMeetings.Read.All</code>, <code>OnlineMeetingArtifact.Read.All</code>, <code>Chat.Read.All</code>, <code>ChannelMessage.Read.All</code>, <code>Channel.ReadBasic.All</code>, <code>User.Read.All</code>.</li>
+                        <li>@T["Allow the app to read teachers' meetings with a Teams application access policy (PowerShell):"] <code>New-CsApplicationAccessPolicy</code> @T["and"] <code>Grant-CsApplicationAccessPolicy -Global</code>.</li>
+                        <li>@T["Microsoft asks schools to request access to chat and channel messages (protected APIs) before they can be read by an app."]</li>
+                        <li>@T["Enter the tenant id, client id and secret here and test the connection."]</li>
+                    </ol>
+                    <h3 class="h6">@T["How students are recognised"]</h3>
+                    <p class="mb-2">@T["Each person in the Teams report is matched to an enrolled student by their Microsoft account (if they sign in with Microsoft), their email, a Teams address or name that is their student ID, or a name only one student has. Teachers match anyone left over once; it is remembered."]</p>
+                    <p class="mb-0">@T["Without a connection, teachers can still upload the attendance file from Teams. Secrets are encrypted and never shown again."]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}

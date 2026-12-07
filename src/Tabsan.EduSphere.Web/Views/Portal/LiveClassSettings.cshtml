@@ -87,6 +87,13 @@ else if (s is not null)
                     </ul>
                 </div>
             </div>
+            <div class="card border-0 shadow-sm mt-3" data-teams-settings-link>
+                <div class="card-body small">
+                    <h3 class="h6">@T["Microsoft Teams attendance and chat"]</h3>
+                    <p class="mb-2">@T["Read who attended Teams classes (matched to students by account, email or student ID) and save the class chat and course channels, even when classes are created in Teams."]</p>
+                    <a class="btn btn-outline-primary btn-sm" asp-action="TeamsSettings" asp-route-installationDefault="@(Model.InstallationDefault ? "true" : "false")">@T["Microsoft Teams settings"]</a>
+                </div>
+            </div>
         </div>
     </div>
 }

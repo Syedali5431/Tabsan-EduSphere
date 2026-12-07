@@ -130,6 +130,9 @@ public partial class PortalController : Controller
         [nameof(LiveClasses)] = "live_classes",
         [nameof(LiveSessionAttendance)] = "live_classes",
         [nameof(LiveClassSettings)] = "live_class_settings",
+        // Microsoft Teams link: settings with the live class settings; the saved chat with live classes.
+        [nameof(TeamsSettings)] = "live_class_settings",
+        [nameof(TeamsChat)] = "live_classes",
         // The calendar and its private link.
         [nameof(AcademicCalendar)] = "calendar",
         [nameof(ResetCalendarFeed)] = "calendar",

@@ -724,6 +724,26 @@ Tip: Recordings appear on the class when the meeting service provides one.
 
 Tip: An Admin or SuperAdmin connects the meeting service in Live Class Settings (Chapter 16).
 
+### Classes in Microsoft Teams
+
+For: SuperAdmin, Admin, Faculty, Student.
+
+When a live class is held in Microsoft Teams, EduSphere reads who attended from Teams and matches each person to a student of the course, so attendance is marked against the student and their student ID. It also saves the class chat, and the posts of a Teams channel linked to the course, for teachers and students to read later.
+
+A person is matched by their Microsoft account (if they sign in with Microsoft), their email, a Teams address or name that is their student ID or username, or a name only one student in the course has.
+
+1. Faculty: schedule the class with its Teams meeting link as the **Meeting link**, or, for a class you held in Teams without scheduling it, fill in **A class held in Microsoft Teams** on Live Classes (link, title, start time and length) and click **Add Teams class**.
+2. After the class open **Attendance**. The **Microsoft Teams** box shows everyone Teams reported, with the student and **Student ID** each was matched to. Click **Read attendance and chat from Teams** to read it now (it is also read automatically after the class).
+3. For anyone not matched, choose the student and click **Match**. The match is remembered for later classes.
+4. If your school has not connected Teams, download the attendance file in Teams (open the meeting, **Attendance**, **Download**) and use **Upload attendance file**.
+5. Click **Mark attendance now** (or wait for the automatic marking). Reading Teams again later corrects the marks the class made; marks you entered yourself are kept.
+6. To keep a course channel: open **Saved Teams chat** on Live Classes, paste the channel link (in Teams: … next to the channel, **Get link to channel**) and click **Link channel**.
+7. Teachers and students: open **Saved Teams chat**, choose the course, and pick a class or channel or search. Teachers can **Hide from students** any message.
+
+Tip: An Admin connects Teams in Microsoft Teams settings (Chapter 16).
+
+Tip: Unlinking a channel keeps the messages already saved.
+
 ### External tools (LTI) in a course
 
 For: SuperAdmin, Admin, Faculty, Student.
@@ -1647,7 +1667,23 @@ Live Class Settings chooses how live classes (Chapter 7) are held.
 - **BigBlueButton** – the API address and the shared secret of your BigBlueButton server.
 - **Zoom** – a Server-to-Server OAuth app: account ID, client ID and client secret. Zoom reports how long each participant stayed, for attendance.
 - **Microsoft Teams** – an Entra app (tenant ID, client ID and secret) with permission to create online meetings, and the organiser's user ID.
+- Click **Microsoft Teams settings** to read attendance and chat from Teams classes (next section).
 - Set how many minutes before the start students may join, click **Save**, then **Test connection**.
+
+### Microsoft Teams settings
+
+For: SuperAdmin, Admin.
+
+Microsoft Teams settings connects EduSphere to your school's Microsoft 365 so attendance and chat of Teams classes can be read (Chapter 7). Open it from Live Class Settings.
+
+1. Your Microsoft 365 administrator registers an app in the Microsoft Entra admin centre and creates a client secret.
+2. They add the Microsoft Graph application permissions OnlineMeetings.Read.All, OnlineMeetingArtifact.Read.All, Chat.Read.All, ChannelMessage.Read.All, Channel.ReadBasic.All and User.Read.All, and grant administrator consent.
+3. They allow the app to read teachers' meetings with a Teams application access policy (New-CsApplicationAccessPolicy and Grant-CsApplicationAccessPolicy in PowerShell), and request Microsoft's approval for reading chat and channel messages.
+4. Here, turn on **Connect to Microsoft Teams**, enter the tenant id, application (client) id and client secret, choose whether to save meeting chats and copy course channels, click **Save**, then **Test connection**.
+
+Tip: If the Live Class Settings already use Microsoft Teams, that connection is used until you save separate settings here.
+
+Tip: Without a connection, teachers can still upload the attendance file from Teams.
 
 ### Language & Translations
 

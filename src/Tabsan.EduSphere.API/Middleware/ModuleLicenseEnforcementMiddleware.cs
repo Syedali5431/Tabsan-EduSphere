@@ -89,7 +89,8 @@ public sealed class ModuleLicenseEnforcementMiddleware
         ("/api/v1/lti", "lti"),
         ("/api/v1/outcomes", "outcomes"),
         ("/api/v1/similarity", "similarity"),
-        ("/api/v1/live", "live_classes")
+        ("/api/v1/live", "live_classes"),
+        ("/api/v1/teams", "live_classes")
     ];
 
     public async Task InvokeAsync(HttpContext context, IModuleEntitlementResolver entitlementResolver)

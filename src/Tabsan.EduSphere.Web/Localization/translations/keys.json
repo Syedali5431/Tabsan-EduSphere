@@ -261,6 +261,9 @@
  "A badge": [
   "Views/Portal/Portfolio.cshtml"
  ],
+ "A class held in Microsoft Teams": [
+  "Views/Portal/LiveClasses.cshtml"
+ ],
  "A concern: say below what was done": [
   "Views/Portal/MessageReport.cshtml"
  ],
@@ -778,6 +781,9 @@
  "Add Row": [
   "Views/Portal/ResultCalculation.cshtml"
  ],
+ "Add Teams class": [
+  "Views/Portal/LiveClasses.cshtml"
+ ],
  "Add Video": [
   "Views/Portal/LmsManage.cshtml"
  ],
@@ -930,6 +936,9 @@
  ],
  "Add them all at once; switch off later what should not be booked.": [
   "Views/Portal/RoomBookings.cshtml"
+ ],
+ "Add these Microsoft Graph application permissions and grant administrator consent:": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "Add these rooms": [
   "Views/Portal/RoomBookings.cshtml"
@@ -1350,6 +1359,9 @@
   "Views/Portal/_MedicalConditionFields.cshtml",
   "Views/Portal/MedicalAlerts.cshtml"
  ],
+ "Allow the app to read teachers' meetings with a Teams application access policy (PowerShell):": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
  "Allow the tool to read the class list": [
   "Views/Portal/LtiTools.cshtml"
  ],
@@ -1562,6 +1574,9 @@
  ],
  "Appears from (your time)": [
   "Views/Portal/EditNews.cshtml"
+ ],
+ "Application (client) id": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "Application Detail": [
   "Views/Portal/GraduationApplicationDetail.cshtml"
@@ -1892,6 +1907,9 @@
  ],
  "Attendance marked.": [
   "Controllers"
+ ],
+ "Attendance read {0} UTC from {1}: {2} people, {3} matched to students.": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
  ],
  "Attendance submission contains students outside the selected offering roster.": [
   "Controllers"
@@ -2645,6 +2663,12 @@
  "Changes take effect immediately for all users.": [
   "Views/Portal/InstitutionPolicy.cshtml"
  ],
+ "Channel link": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
+ "Channel: {0}": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
  "Check a badge": [
   "Views (inline expressions)",
   "Views/Portal/../Credentials/Verify.cshtml"
@@ -2905,6 +2929,9 @@
  "Choose the students' present class.": [
   "Views/Portal/ClassBuilder.cshtml"
  ],
+ "Choose the student…": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
  "Choose the {0} to see its courses and students.": [
   "Views/Portal/Enrollments.cshtml"
  ],
@@ -3015,6 +3042,9 @@
  "Class {0}": [
   "Views/Portal/ParentLinks.cshtml",
   "Views/Portal/Analytics.cshtml"
+ ],
+ "Class: {0} ({1})": [
+  "Views/Portal/TeamsChat.cshtml"
  ],
  "Classes": [
   "Views/Portal/LiveClasses.cshtml",
@@ -3479,6 +3509,9 @@
  "Connect the portal to the API before using 2FA setup or verification.": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
+ "Connect to Microsoft Teams": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
  "Connect to the API before downloading the attendance template.": [
   "Controllers"
  ],
@@ -3552,6 +3585,9 @@
  ],
  "Copy into this course": [
   "Views/Portal/CourseCopy.cshtml"
+ ],
+ "Copy linked course channels every hour": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "Copy questions from a bank": [
   "Views/Portal/QuizBuilder.cshtml"
@@ -4817,6 +4853,9 @@
  "Each level's points; scores on aligned work are shown on this scale. Leave a row empty to remove it.": [
   "Views/Portal/Outcomes.cshtml"
  ],
+ "Each person in the Teams report is matched to an enrolled student by their Microsoft account (if they sign in with Microsoft), their email, a Teams address or name that is their student ID, or a name only one student has. Teachers match anyone left over once; it is remembered.": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
  "Each prompt has one correct answer. Wrong extra answers make it harder.": [
   "wwwroot/js/quiz-editor.js"
  ],
@@ -5121,6 +5160,9 @@
  "Enter the score or a report.": [
   "Views/Portal/SportsTeam.cshtml"
  ],
+ "Enter the tenant id, client id and secret here and test the connection.": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
  "Enter your credentials to continue.": [
   "Views/Login/Index.cshtml"
  ],
@@ -5271,6 +5313,9 @@
  ],
  "Everyone, when the poll closes": [
   "Views/Portal/EditPoll.cshtml"
+ ],
+ "Everything": [
+  "Views/Portal/TeamsChat.cshtml"
  ],
  "Everything in one place": [
   "Views/Portal/Dashboard.cshtml"
@@ -5807,6 +5852,9 @@
   "Views/Portal/SchoolEvents.cshtml",
   "Views/Portal/SchoolForms.cshtml",
   "Views/Portal/RoomBookings.cshtml"
+ ],
+ "For a class you ran in Teams without scheduling it here: paste its meeting link to read who attended (matched to your students) and save its chat.": [
+  "Views/Portal/LiveClasses.cshtml"
  ],
  "For example a consent form for an excursion: make it on the Forms page first.": [
   "Views/Portal/EditEvent.cshtml"
@@ -6373,6 +6421,9 @@
  "Hide every posted grade from students again?": [
   "Views/Portal/GradingWorkspace.cshtml"
  ],
+ "Hide from students": [
+  "Views/Portal/_TeamsMessage.cshtml"
+ ],
  "Hide grades": [
   "Views/Portal/GradingWorkspace.cshtml"
  ],
@@ -6464,6 +6515,9 @@
  ],
  "How students are feeling, week by week": [
   "Views/Portal/Pastoral.cshtml"
+ ],
+ "How students are recognised": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "How the risk score works": [
   "Views/Portal/_RiskModelExplained.cshtml"
@@ -6569,6 +6623,15 @@
  "Imported {0} payment receipts successfully.": [
   "Controllers"
  ],
+ "In Teams": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
+ "In Teams: open the meeting, choose Attendance, then Download.": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
+ "In Teams: … next to the channel → Get link to channel.": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
  "In it": [
   "Views/Portal/SportChoice.cshtml"
  ],
@@ -6582,6 +6645,9 @@
   "Views/Portal/ScormReport.cshtml",
   "Views/Shared/Components/ScormPackages/Default.cshtml",
   "wwwroot/js/scorm-page.js"
+ ],
+ "In the Microsoft Entra admin centre, register an app and create a client secret.": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "In the source": [
   "Views/Portal/SimilarityReport.cshtml"
@@ -7242,6 +7308,9 @@
  "Link address (https://…):": [
   "wwwroot/js/rich-editor.js"
  ],
+ "Link channel": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
  "Link paused. The parent no longer sees this child until the link is resumed.": [
   "Controllers/PortalController.ParentLinks.cs"
  ],
@@ -7250,6 +7319,9 @@
  ],
  "Link resumed.": [
   "Controllers/PortalController.ParentLinks.cs"
+ ],
+ "Link this course's Teams channel to copy its posts and replies here every hour.": [
+  "Views/Portal/TeamsChat.cshtml"
  ],
  "Link to share": [
   "Views/Portal/MyBadges.cshtml"
@@ -7679,6 +7751,9 @@
  "Match": [
   "Views/Portal/SportsTeam.cshtml"
  ],
+ "Matched by": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
  "Matched to a student's registration number, otherwise to the username.": [
   "Views/Portal/SsoSettings.cshtml"
  ],
@@ -7821,6 +7896,9 @@
   "Views/Portal/MessageThread.cshtml",
   "Views/Portal/Messages.cshtml"
  ],
+ "Messages from this course's Teams classes and channels, saved for reference.": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
  "Messages people reported, and messages that use the school's watch words. Look at each one with the messages around it and record what was done.": [
   "Views/Portal/MessageSafeguarding.cshtml"
  ],
@@ -7837,11 +7915,35 @@
   "Views/Portal/OutcomeAttainment.cshtml",
   "Views/Portal/_ClassBoard.cshtml"
  ],
+ "Microsoft Entra tenant id": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
+ "Microsoft Teams": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
  "Microsoft Teams (Microsoft Graph)": [
+  "Views/Portal/LiveClassSettings.cshtml"
+ ],
+ "Microsoft Teams attendance and chat": [
+  "Views/Portal/LiveClassSettings.cshtml"
+ ],
+ "Microsoft Teams is not connected for this school yet; channels are copied once an administrator connects it.": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
+ "Microsoft Teams is not connected for this school, so Teams cannot be read directly. Upload the meeting's attendance file instead.": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
+ "Microsoft Teams settings": [
   "Views/Portal/LiveClassSettings.cshtml"
  ],
  "Microsoft Teams:": [
   "Views/Portal/LiveClassSettings.cshtml"
+ ],
+ "Microsoft account": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
+ "Microsoft asks schools to request access to chat and channel messages (protected APIs) before they can be read by an app.": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "Midterm": [
   "Views/Portal/Results.cshtml"
@@ -8397,11 +8499,17 @@
  "No School student matches this search. Only students of School departments you manage are listed.": [
   "Views/Portal/ParentLinks.cshtml"
  ],
+ "No Teams messages have been saved for this course yet.": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
  "No absences to show from the last 60 days.": [
   "Views/Portal/Absences.cshtml"
  ],
  "No accessibility problems found.": [
   "wwwroot/js/rich-editor.js"
+ ],
+ "No account or email in the report — mark this person by hand.": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
  ],
  "No accounts are linked. If your institution offers single sign-on, sign out and use its button on the login page.": [
   "Views/Portal/TwoFactorSettings.cshtml"
@@ -8849,6 +8957,9 @@
  ],
  "No rubric grade found for this submission.": [
   "Views/Portal/RubricView.cshtml"
+ ],
+ "No saved messages match your search.": [
+  "Views/Portal/TeamsChat.cshtml"
  ],
  "No sidebar menu items found. Run the application once to seed defaults.": [
   "Views/Portal/SidebarSettings.cshtml"
@@ -10258,6 +10369,9 @@
  "People have voted: close the poll instead.": [
   "Views/Portal/Polls.cshtml"
  ],
+ "People in the Teams attendance report": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
  "People may choose more than one answer": [
   "Views/Portal/EditPoll.cshtml"
  ],
@@ -11064,6 +11178,9 @@
  "Read and write": [
   "Views/Portal/ApiTokens.cshtml"
  ],
+ "Read attendance and chat from Teams": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
  "Read by": [
   "Views/Portal/News.cshtml"
  ],
@@ -11073,8 +11190,14 @@
  "Read by {0} of the {1} people it is for.": [
   "Views/Portal/NewsPost.cshtml"
  ],
+ "Read now": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
  "Read only": [
   "Views/Portal/ApiTokens.cshtml"
+ ],
+ "Read the class chat": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
  ],
  "Read the report": [
   "Views/Portal/SchoolReports.cshtml"
@@ -11084,6 +11207,15 @@
  ],
  "Read what the teachers wrote, then add a comment about the student as a whole.": [
   "Views/Portal/ReportClass.cshtml"
+ ],
+ "Read who attended Teams classes (matched to students by account, email or student ID) and save the class chat and course channels, even when classes are created in Teams.": [
+  "Views/Portal/LiveClassSettings.cshtml"
+ ],
+ "Read who attended each Teams class (matched to your students, so attendance is marked against their student ID) and save the class chat and course channels for teachers and students.": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
+ "Read {0} UTC · {1} messages": [
+  "Views/Portal/TeamsChat.cshtml"
  ],
  "Ready for a new conversation": [
   "Views/Shared/ChatPanel.cshtml",
@@ -12150,6 +12282,9 @@
  "Save dates": [
   "Views/Portal/QuizBuilder.cshtml"
  ],
+ "Save each Teams class's meeting chat": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
  "Save it to a course": [
   "Views/Portal/LessonPlanner.cshtml"
  ],
@@ -12211,6 +12346,9 @@
  ],
  "Save {0}": [
   "Views/Portal/GradingConfig.cshtml"
+ ],
+ "Saved Teams chat": [
+  "Views/Portal/LiveClasses.cshtml"
  ],
  "Saved as a draft.": [
   "Controllers",
@@ -12891,6 +13029,9 @@
  "Sets of times": [
   "Views/Portal/Bookings.cshtml"
  ],
+ "Setting up (once, by your Microsoft 365 administrator)": [
+  "Views/Portal/TeamsSettings.cshtml"
+ ],
  "Settings": [
   "Views/Portal/Activity.cshtml",
   "Views/Portal/BookingSchedule.cshtml",
@@ -13059,6 +13200,9 @@
  ],
  "Show this provider on the login page": [
   "Views/Portal/SsoSettings.cshtml"
+ ],
+ "Show to students": [
+  "Views/Portal/_TeamsMessage.cshtml"
  ],
  "Show turned off": [
   "Views/Portal/Outcomes.cshtml"
@@ -13359,6 +13503,9 @@
   "Views/Portal/Quizzes.cshtml",
   "Views/Portal/ReportQuizzes.cshtml",
   "Views/Portal/TakeQuiz.cshtml"
+ ],
+ "Started (UTC)": [
+  "Views/Portal/LiveClasses.cshtml"
  ],
  "Started {0}": [
   "Views/Portal/QuizReview.cshtml"
@@ -14190,6 +14337,24 @@
  ],
  "Teams": [
   "Views/Portal/Sports.cshtml"
+ ],
+ "Teams attendance file": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
+ "Teams attendance has not been read for this class yet.": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
+ "Teams channel": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
+ "Teams channels": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
+ "Teams chat": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
+ "Teams meeting link": [
+  "Views/Portal/LiveClasses.cshtml"
  ],
  "Teams: required · Zoom: “me”": [
   "Views/Portal/LiveClassSettings.cshtml"
@@ -15604,6 +15769,9 @@
  "This card or code does not work (any more). Ask your teacher for a new one.": [
   "Views/Login/Card.cshtml"
  ],
+ "This class's link is not a Teams meeting link. If the class was held in Teams, you can still upload its attendance file.": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
  "This code was just used.": [
   "Views/Login/Card.cshtml"
  ],
@@ -16351,6 +16519,9 @@
  "Unlink": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
+ "Unlink this channel? Messages already saved are kept.": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
  "Unlink your {0} account? You will not be able to sign in with it until it is linked again.": [
   "Views/Portal/TwoFactorSettings.cshtml"
  ],
@@ -16456,6 +16627,9 @@
  ],
  "Upload and Import": [
   "Views/Portal/UserImport.cshtml"
+ ],
+ "Upload attendance file": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
  ],
  "Upload failed — check your connection.": [
   "wwwroot/js/take-quiz.js"
@@ -16575,6 +16749,9 @@
  ],
  "Uses an authenticator code, so no card": [
   "Views/Portal/SignInCards.cshtml"
+ ],
+ "Using the Microsoft Teams connection from Live Class Settings. Save here to use a separate app.": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "Valid for (days)": [
   "Views/Portal/ApiTokens.cshtml"
@@ -17066,6 +17243,9 @@
  "Without a class": [
   "Views/Portal/ClassBuilder.cshtml",
   "Views/Portal/_ClassBoardColumn.cshtml"
+ ],
+ "Without a connection, teachers can still upload the attendance file from Teams. Secrets are encrypted and never shown again.": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "Without a sport": [
   "Views/Portal/SportChoice.cshtml"
@@ -17699,6 +17879,9 @@
  "contains": [
   "Views (inline expressions)"
  ],
+ "conversations": [
+  "Views/Portal/TeamsChat.cshtml"
+ ],
  "day late": [
   "Views/Portal/AssignmentPolicies.cshtml"
  ],
@@ -17834,6 +18017,9 @@
  "e.g. © 2026 Tabsan EduSphere": [
   "Views/Portal/DashboardSettings.cshtml"
  ],
+ "edited": [
+  "Views/Portal/_TeamsMessage.cshtml"
+ ],
  "ends the lesson": [
   "Views/Portal/Activity.cshtml"
  ],
@@ -17914,6 +18100,9 @@
  ],
  "mastery {0}/{1}": [
   "Views/Portal/OutcomeMastery.cshtml"
+ ],
+ "matching messages": [
+  "Views/Portal/TeamsChat.cshtml"
  ],
  "next": [
   "Views/Portal/Bookings.cshtml"
@@ -17999,6 +18188,9 @@
  ],
  "the API address and shared secret (": [
   "Views/Portal/LiveClassSettings.cshtml"
+ ],
+ "the attendance file": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
  ],
  "the page": [
   "Views/Portal/Notebook.cshtml"
@@ -18109,6 +18301,9 @@
  ],
  "{0} cards for {1}": [
   "Views/Portal/PrintSignInCards.cshtml"
+ ],
+ "{0} chat messages saved.": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
  ],
  "{0} contributes to these program outcomes": [
   "Views/Portal/Outcomes.cshtml"
@@ -18293,6 +18488,9 @@
  "{0} parts — the package sets their order (SCORM 2004 sequencing).": [
   "Views/Shared/Components/ScormPackages/Default.cshtml"
  ],
+ "Not matched to a student: {0}. Choose who they are; the match is remembered for later classes.": [
+  "Views/Portal/LiveSessionAttendance.cshtml"
+ ],
  "{0} places": [
   "Views/Portal/Sports.cshtml"
  ],
@@ -18412,6 +18610,9 @@
  ],
  "{0} without a class": [
   "Views/Portal/_ClassBoard.cshtml"
+ ],
+ "{0} {1}": [
+  "Views/Portal/TeamsChat.cshtml"
  ],
  "{0} {1}–{2} UTC · {3} {4}": [
   "Views/Portal/LiveClasses.cshtml"
@@ -18572,6 +18773,9 @@
  ],
  "← Grading workspace": [
   "Views/Portal/SimilarityReport.cshtml"
+ ],
+ "← Live Class Settings": [
+  "Views/Portal/TeamsSettings.cshtml"
  ],
  "← Live classes": [
   "Views/Portal/LiveSessionAttendance.cshtml"

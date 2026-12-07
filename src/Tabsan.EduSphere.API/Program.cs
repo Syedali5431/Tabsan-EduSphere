@@ -572,6 +572,12 @@ builder.Services.AddHttpClient<Tabsan.EduSphere.Infrastructure.LiveClasses.Teams
 builder.Services.AddTransient<Tabsan.EduSphere.Application.LiveClasses.IConferenceProvider>(sp => sp.GetRequiredService<Tabsan.EduSphere.Infrastructure.LiveClasses.BigBlueButtonProvider>());
 builder.Services.AddTransient<Tabsan.EduSphere.Application.LiveClasses.IConferenceProvider>(sp => sp.GetRequiredService<Tabsan.EduSphere.Infrastructure.LiveClasses.ZoomProvider>());
 builder.Services.AddTransient<Tabsan.EduSphere.Application.LiveClasses.IConferenceProvider>(sp => sp.GetRequiredService<Tabsan.EduSphere.Infrastructure.LiveClasses.TeamsProvider>());
+// Microsoft Teams link: attendance from Teams classes (matched to students) and the saved Teams chat. TeamsService also reads
+// a Teams class's attendance just before LiveClassService marks it.
+builder.Services.AddScoped<Tabsan.EduSphere.Domain.Interfaces.ITeamsRepository, Tabsan.EduSphere.Infrastructure.Repositories.TeamsRepository>();
+builder.Services.AddHttpClient<Tabsan.EduSphere.Application.Teams.ITeamsGraph, Tabsan.EduSphere.Infrastructure.Teams.TeamsGraphClient>(c => c.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddScoped<Tabsan.EduSphere.Application.Teams.TeamsService>();
+builder.Services.AddScoped<Tabsan.EduSphere.Application.LiveClasses.ILiveMeetingImporter>(sp => sp.GetRequiredService<Tabsan.EduSphere.Application.Teams.TeamsService>());
 builder.Services.AddScoped<Tabsan.EduSphere.Application.LiveClasses.LiveClassService>();
 builder.Services.AddHostedService<Tabsan.EduSphere.API.Services.LiveClassWorker>();
 

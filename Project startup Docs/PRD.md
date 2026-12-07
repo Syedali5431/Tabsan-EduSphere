@@ -1,5 +1,9 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-07 — Product Requirements Synchronization (Microsoft Teams attendance and chat)
+- **Added** §28a.28 and FR-M10.4–FR-M10.5: attendance from Microsoft Teams classes matched to students (account, email, student ID, name; leftovers matched once by the teacher), the Teams attendance file when no connection exists, classes held in Teams added afterwards, and the class chat and linked course channels saved for teachers and students.
+- **User Manual 3.0**; Admin, Faculty and Student guides updated.
+
 ### 2026-12-04 — Product Requirements Synchronization (figures, names and first pages)
 - **Added** §28a.27: today's figures on the Dashboard; average marks as a percentage; people shown and found by name; students' work of all courses together; more pages that open with the busiest course; the class in a school's timetable title; pictures and past weeks in the demo data.
 - **User Manual 2.9**; Admin, Faculty, Student and SuperAdmin guides and the scripts' README updated.
@@ -6231,6 +6235,8 @@ This section states the product requirements added by Plans K, L and M (October 
 - **FR-M10.1** Live classes with BigBlueButton, Zoom, Microsoft Teams or a pasted link (per-tenant settings with encrypted secrets and a connection test).
 - **FR-M10.2** Scheduling ad hoc or for timetable slots over several weeks; notifications when scheduled/moved/cancelled, a 15-minute reminder, calendar (.ics) files, a "Live now" join banner on every page.
 - **FR-M10.3** Optional attendance from who joined (and minutes attended where the provider reports them), never overwriting a teacher's marks.
+- **FR-M10.4** Microsoft Teams attendance: each person in a Teams class's attendance report is matched to an enrolled student and their minutes count for the class (§28a.28).
+- **FR-M10.5** Saved Teams chat: a Teams class's meeting chat and the course's linked Teams channels are kept in EduSphere for the course's teachers and students (§28a.28).
 
 ### 26.13 Languages and right-to-left layout (M11)
 - **FR-M11.1** Portal, API messages, validation errors, emails and PDFs in English, Urdu and Arabic, with right-to-left layout for Urdu/Arabic.
@@ -6835,6 +6841,16 @@ The comparison, with sources and the remaining roadmap (M19.4–M19.14: medical 
 - **FR-FIG.10 Attendance from the portal.** The portal sends the name of the status, the app its number; the API accepts both (before, the portal's were refused). Saving, correcting, the CSV templates and both CSV imports use the student's id; they used the id of the enrolment. The API refuses attendance for students who are not enrolled in the course. Corrections take Present, Absent, Late and Excused.
 - **FR-FIG.11 Grading Config** is read-only for everyone but a SuperAdmin, as the API has always required. Badges opens with a teacher's own course; admins start with the school's badges.
 - Evidence: 756 portal pages opened and about 1,735 controls pressed with six demo accounts on a copy of the demo; 110 screens of the app walked as student, parent, teacher and admin without an error; attendance and results saved, corrected, imported and published in the real pages as teacher, admin and SuperAdmin. Tests: unit 1009/1009, portal 195/195, API 491/492 (1 long-standing skip), contract 1/1 (`NamesAndFiguresIntegrationTests`, `CourseLabelTests`, `PortalAttendanceCsvImportTests`, `ResultsPageModelTests`). User Manual 2.9.
+
+### 28a.28 Microsoft Teams attendance and chat (7 December 2026)
+- **FR-TMS.1 Connection.** Whoever may open Live Class Settings (SuperAdmin by default, Admins when granted; only a SuperAdmin sets the installation default) enter a Microsoft Entra app (tenant id, client id, client secret, encrypted) in **Microsoft Teams settings**, choose whether meeting chats and course channels are saved, and test it. Without its own settings a school uses the installation default, then the Live Class Settings' Teams connection. Graph application permissions: OnlineMeetings.Read.All, OnlineMeetingArtifact.Read.All, Chat.Read.All, ChannelMessage.Read.All, Channel.ReadBasic.All, User.Read.All, with a Teams application access policy; chat and channel messages also need Microsoft's approval for protected APIs.
+- **FR-TMS.2 Which classes.** Any live class whose link is a Teams meeting link (classic meetup-join links and short /meet/ links) or that was created with the Teams service. A class held in Teams without being scheduled can be added afterwards from its link (up to 60 days back). The meeting is found through the organiser in the link, the one found before, the live-class organiser, then the teacher's Microsoft account or email.
+- **FR-TMS.3 Attendance with student IDs.** The attendance reports of the occurrences that overlap the class are totalled per person. Each person is matched to an enrolled student by: a Microsoft account linked by Microsoft sign-in or by a teacher; the student's email; a Teams address or display name that is the student's registration number or username; or a display name only one enrolled student has. The class's attendance page lists every person with the student and student ID matched and how; a teacher matches the rest once and the match is remembered for later classes. Minutes count towards the class's minimum.
+- **FR-TMS.4 Marks.** Teams is read just before a class's attendance is marked, and again by the worker 15 minutes to 6 hours after the class (at most hourly), so students who joined from the Teams link count. Reading again corrects the marks this class made; marks teachers entered themselves are kept.
+- **FR-TMS.5 Attendance file.** Without a connection, a teacher uploads the attendance file downloaded from Teams (UTF-16 or UTF-8, tab or comma, current and older formats); the same matching applies.
+- **FR-TMS.6 Saved chat.** The meeting chat of a Teams class (from an hour before to 12 hours after) and the posts and replies of Teams channels linked to the course (copied every hour) are saved as plain text with attachment links (https only). **Teams chat** shows them by class or channel, as threads, with search, to the course's teachers and enrolled students; teachers can hide a message from students. Unlinking a channel keeps what was saved.
+- **FR-TMS.7 Scope.** Part of the Live Classes module (`/api/v1/teams`). Staff of the course's school and campus read Teams, match people and link channels; students only read their own courses' chat.
+- Evidence: unit tests for links, message text, the attendance file, matching and the Graph calls; integration tests through the API and database with a stand-in Microsoft Graph.
 
 ## 29. Approval
 

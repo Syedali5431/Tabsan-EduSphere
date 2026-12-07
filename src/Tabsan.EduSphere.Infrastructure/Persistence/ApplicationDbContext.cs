@@ -194,6 +194,12 @@ public class ApplicationDbContext : DbContext
     public DbSet<Tabsan.EduSphere.Domain.LiveClasses.ConferenceSetting> ConferenceSettings => Set<Tabsan.EduSphere.Domain.LiveClasses.ConferenceSetting>();
     public DbSet<Tabsan.EduSphere.Domain.LiveClasses.LiveSession> LiveSessions => Set<Tabsan.EduSphere.Domain.LiveClasses.LiveSession>();
     public DbSet<Tabsan.EduSphere.Domain.LiveClasses.LiveSessionAttendance> LiveSessionAttendances => Set<Tabsan.EduSphere.Domain.LiveClasses.LiveSessionAttendance>();
+    // Microsoft Teams link: attendance from Teams classes and the saved Teams chat.
+    public DbSet<Tabsan.EduSphere.Domain.Teams.TeamsSetting> TeamsSettings => Set<Tabsan.EduSphere.Domain.Teams.TeamsSetting>();
+    public DbSet<Tabsan.EduSphere.Domain.Teams.TeamsAccountLink> TeamsAccountLinks => Set<Tabsan.EduSphere.Domain.Teams.TeamsAccountLink>();
+    public DbSet<Tabsan.EduSphere.Domain.Teams.TeamsChannelLink> TeamsChannelLinks => Set<Tabsan.EduSphere.Domain.Teams.TeamsChannelLink>();
+    public DbSet<Tabsan.EduSphere.Domain.Teams.TeamsMeetingImport> TeamsMeetingImports => Set<Tabsan.EduSphere.Domain.Teams.TeamsMeetingImport>();
+    public DbSet<Tabsan.EduSphere.Domain.Teams.TeamsChatMessage> TeamsChatMessages => Set<Tabsan.EduSphere.Domain.Teams.TeamsChatMessage>();
     // Plan M12 — mobile app
     public DbSet<Tabsan.EduSphere.Domain.Mobile.MobileDevice> MobileDevices => Set<Tabsan.EduSphere.Domain.Mobile.MobileDevice>();
     public DbSet<Tabsan.EduSphere.Domain.Mobile.MobileCrashReport> MobileCrashReports => Set<Tabsan.EduSphere.Domain.Mobile.MobileCrashReport>();

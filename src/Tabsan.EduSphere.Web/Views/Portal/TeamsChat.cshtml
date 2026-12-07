@@ -1,0 +1,154 @@
+@model Tabsan.EduSphere.Web.Models.Portal.TeamsChatPageModel
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("Teams chat");
+    var a = Model.Archive;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var pages = a is null ? 1 : Math.Max(1, (int)Math.Ceiling(a.Total / (double)a.PageSize));
+}
+
+@* Microsoft Teams link — a course's saved Teams chat (class meeting chats and linked channels), for teachers and students. *@
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info" role="status">@T.Text(Model.Message)</div>
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <a asp-action="LiveClasses" asp-route-offeringId="@Model.OfferingId" class="small">@T["← Live classes"]</a>
+        <h2 class="h3 mb-1">@T["Teams chat"]</h2>
+        <p class="text-muted mb-0">@T["Messages from this course's Teams classes and channels, saved for reference."]</p>
+    </div>
+</div>
+
+@if (!Model.IsConnected)
+{
+    <div class="border rounded p-3 bg-light">@T["API connection is not configured."]</div>
+}
+else if (Model.ModuleOff)
+{
+    <div class="border rounded p-3 bg-light" data-module-off>@T["Live classes are not part of your licence."]</div>
+}
+else if (Model.OfferingId == Guid.Empty)
+{
+    <div class="border rounded p-3 bg-light">@(Model.IsStaff ? T.Text("You have no course offerings.") : T.Text("You are not enrolled in any course."))</div>
+}
+else
+{
+    <form method="get" asp-action="TeamsChat" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-md-4">
+            <label class="form-label small" for="tc-offering">@T["Course"]</label>
+            <select id="tc-offering" name="offeringId" class="form-select form-select-sm" onchange="this.form.sessionId.value='';this.form.channelId.value='';this.form.submit()">
+                @foreach (var o in Model.Offerings) { <option value="@o.Id" selected="@(o.Id == Model.OfferingId)">@o.Label</option> }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small" for="tc-where">@T["From"]</label>
+            <select id="tc-where" class="form-select form-select-sm" onchange="var v=this.value.split(':');this.form.sessionId.value=v[0]==='s'?v[1]:'';this.form.channelId.value=v[0]==='c'?v[1]:'';this.form.submit()">
+                <option value="">@T["Everything"]</option>
+                @if (a is not null)
+                {
+                    @foreach (var s in a.Sessions) { <option value="s:@s.SessionId" selected="@(Model.SessionId == s.SessionId)">@T.Format("Class: {0} ({1})", s.Title, LiveFormat.Utc(s.StartsAt).ToString("dd MMM"))</option> }
+                    @foreach (var c in a.Channels) { <option value="c:@c.Id" selected="@(Model.ChannelId == c.Id)">@T.Format("Channel: {0}", c.Name ?? T.Text("Teams channel"))</option> }
+                }
+            </select>
+            <input type="hidden" name="sessionId" value="@Model.SessionId" />
+            <input type="hidden" name="channelId" value="@Model.ChannelId" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small" for="tc-search">@T["Search"]</label>
+            <input id="tc-search" name="search" class="form-control form-control-sm" maxlength="100" value="@Model.Search" />
+        </div>
+        <div class="col-md-2"><button class="btn btn-sm btn-outline-secondary">@T["Show"]</button></div>
+    </form>
+
+    <div class="row g-3">
+        <div class="@(Model.IsStaff ? "col-xl-8" : "col-12")">
+            <div class="card border-0 shadow-sm" data-teams-messages>
+                <div class="card-body">
+                    @if (a is null || a.Messages.Count == 0)
+                    {
+                        <p class="small text-muted mb-0" data-no-messages>@(Model.Search is not null ? T.Text("No saved messages match your search.") : T.Text("No Teams messages have been saved for this course yet."))</p>
+                    }
+                    else
+                    {
+                        <p class="small text-muted">@T.Format("{0} {1}", a.Total, a.Searching ? T.Text("matching messages") : T.Text("conversations"))</p>
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var m in a.Messages)
+                            {
+                                <li class="border-bottom py-2 @(m.IsHidden ? "opacity-50" : "")" data-teams-message>
+                                    @await Html.PartialAsync("_TeamsMessage", (m, Model.IsStaff, Model.OfferingId, returnUrl))
+                                    @if (m.Replies.Count > 0)
+                                    {
+                                        <ul class="list-unstyled ms-4 mt-2 border-start ps-3">
+                                            @foreach (var r in m.Replies)
+                                            {
+                                                <li class="py-1 @(r.IsHidden ? "opacity-50" : "")" data-teams-reply>@await Html.PartialAsync("_TeamsMessage", (r, Model.IsStaff, Model.OfferingId, returnUrl))</li>
+                                            }
+                                        </ul>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                        @if (pages > 1)
+                        {
+                            <nav class="mt-3" aria-label="@T["Pages"]">
+                                <ul class="pagination pagination-sm mb-0">
+                                    @for (var p = 1; p <= pages && p <= 20; p++)
+                                    {
+                                        <li class="page-item @(p == a.Page ? "active" : "")"><a class="page-link" asp-action="TeamsChat" asp-route-offeringId="@Model.OfferingId" asp-route-sessionId="@Model.SessionId" asp-route-channelId="@Model.ChannelId" asp-route-search="@Model.Search" asp-route-page="@p">@p</a></li>
+                                    }
+                                </ul>
+                            </nav>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.IsStaff && a is not null)
+        {
+            <div class="col-xl-4">
+                <div class="card border-0 shadow-sm" data-teams-channels>
+                    <div class="card-body">
+                        <h3 class="h5">@T["Teams channels"]</h3>
+                        <p class="small text-muted">@T["Link this course's Teams channel to copy its posts and replies here every hour."]</p>
+                        @if (!a.Connected)
+                        {
+                            <p class="small text-muted">@T["Microsoft Teams is not connected for this school yet; channels are copied once an administrator connects it."]</p>
+                        }
+                        @foreach (var c in a.Channels)
+                        {
+                            <div class="border rounded p-2 mb-2 small" data-teams-channel>
+                                <div class="fw-semibold">@(c.Name ?? T.Text("Teams channel"))</div>
+                                <div class="text-muted">@(c.LastSyncedAt is { } at ? T.Format("Read {0} UTC · {1} messages", LiveFormat.Utc(at).ToString("dd MMM HH:mm"), c.Messages) : T.Text("Not read yet"))</div>
+                                @if (c.LastError is { } err) { <div class="text-danger">@err</div> }
+                                <div class="d-flex gap-1 mt-1">
+                                    <form asp-action="SyncTeamsChannel" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="linkId" value="@c.Id" /><input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                                        <button class="btn btn-outline-secondary btn-sm">@T["Read now"]</button>
+                                    </form>
+                                    <form asp-action="RemoveTeamsChannel" method="post" onsubmit="return confirm('@T.Js("Unlink this channel? Messages already saved are kept.")')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="linkId" value="@c.Id" /><input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                                        <button class="btn btn-outline-danger btn-sm">@T["Unlink"]</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                        <form asp-action="AddTeamsChannel" method="post" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                            <label class="form-label small" for="tc-channel">@T["Channel link"]</label>
+                            <input class="form-control form-control-sm mb-1" id="tc-channel" name="url" type="url" maxlength="2000" required placeholder="https://teams.microsoft.com/l/channel/…" />
+                            <div class="form-text mb-2">@T["In Teams: … next to the channel → Get link to channel."]</div>
+                            <button class="btn btn-outline-primary btn-sm">@T["Link channel"]</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

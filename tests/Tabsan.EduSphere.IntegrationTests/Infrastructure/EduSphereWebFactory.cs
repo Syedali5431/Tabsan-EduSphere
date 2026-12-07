@@ -201,6 +201,9 @@ public sealed class EduSphereWebFactory : WebApplicationFactory<Program>, IAsync
             services.AddSingleton<StandInZoom>();
             services.AddTransient<Tabsan.EduSphere.Application.LiveClasses.IConferenceProvider>(sp => sp.GetRequiredService<StandInBigBlueButton>());
             services.AddTransient<Tabsan.EduSphere.Application.LiveClasses.IConferenceProvider>(sp => sp.GetRequiredService<StandInZoom>());
+            // Microsoft Teams link: a stand-in Microsoft Graph.
+            services.AddSingleton<StandInTeamsGraph>();
+            services.AddSingleton<Tabsan.EduSphere.Application.Teams.ITeamsGraph>(sp => sp.GetRequiredService<StandInTeamsGraph>());
         });
     }
 

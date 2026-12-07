@@ -278,9 +278,21 @@ module.exports = [
           '**BigBlueButton** – the API address and the shared secret of your BigBlueButton server.',
           '**Zoom** – a Server-to-Server OAuth app: account ID, client ID and client secret. Zoom reports how long each participant stayed, for attendance.',
           '**Microsoft Teams** – an Entra app (tenant ID, client ID and secret) with permission to create online meetings, and the organiser\'s user ID.',
+          'Click **Microsoft Teams settings** to read attendance and chat from Teams classes (next section).',
           'Set how many minutes before the start students may join, click **Save**, then **Test connection**.',
         ],
         figs: [['flow:admin-integrations/1', 'Live Class Settings']],
+      },
+      {
+        title: 'Microsoft Teams settings', roles: 'SuperAdmin (Admins when granted Live Class Settings)', index: ['Microsoft Teams settings', 'Entra app'],
+        intro: ['Microsoft Teams settings connects EduSphere to your school\'s Microsoft 365 so attendance and chat of Teams classes can be read (Chapter 7). Open it from Live Class Settings.'],
+        steps: [
+          'Your Microsoft 365 administrator registers an app in the Microsoft Entra admin centre and creates a client secret.',
+          'They add the Microsoft Graph application permissions OnlineMeetings.Read.All, OnlineMeetingArtifact.Read.All, Chat.Read.All, ChannelMessage.Read.All, Channel.ReadBasic.All and User.Read.All, and grant administrator consent.',
+          'They allow the app to read teachers\' meetings with a Teams application access policy (New-CsApplicationAccessPolicy and Grant-CsApplicationAccessPolicy in PowerShell), and request Microsoft\'s approval for reading chat and channel messages.',
+          'Here, turn on **Connect to Microsoft Teams**, enter the tenant id, application (client) id and client secret, choose whether to save meeting chats and copy course channels, click **Save**, then **Test connection**.',
+        ],
+        tips: ['If the Live Class Settings already use Microsoft Teams, that connection is used until you save separate settings here.', 'Without a connection, teachers can still upload the attendance file from Teams.'],
       },
       {
         title: 'Language & Translations', roles: 'SuperAdmin', index: ['Translations', 'Default language'],

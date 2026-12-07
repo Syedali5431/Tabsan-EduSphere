@@ -6,7 +6,7 @@ namespace Tabsan.EduSphere.API.Services;
 
 /// <summary>
 /// Plan M10: every minute — reminders shortly before live classes, automatic attendance after them, and recording links
-/// from the provider. Does nothing while the "live_classes" module is not licensed.
+/// from the provider; then Microsoft Teams attendance and chat after Teams classes, and linked Teams channels. Does nothing while the "live_classes" module is not licensed.
 /// </summary>
 public sealed class LiveClassWorker : BackgroundService
 {
@@ -37,6 +37,9 @@ public sealed class LiveClassWorker : BackgroundService
                     var (reminded, attendance, recordings) = await scope.ServiceProvider.GetRequiredService<LiveClassService>().RunAsync(DateTime.UtcNow, stoppingToken);
                     if (reminded + attendance + recordings > 0)
                         _logger.LogInformation("Live classes: {Reminded} reminders, {Attendance} attendance runs, {Recordings} recordings.", reminded, attendance, recordings);
+                    var (teamsClasses, teamsChannels) = await scope.ServiceProvider.GetRequiredService<Tabsan.EduSphere.Application.Teams.TeamsService>().RunAsync(DateTime.UtcNow, stoppingToken);
+                    if (teamsClasses + teamsChannels > 0)
+                        _logger.LogInformation("Microsoft Teams: {Classes} classes and {Channels} channels read.", teamsClasses, teamsChannels);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }

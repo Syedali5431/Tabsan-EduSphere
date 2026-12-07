@@ -469,6 +469,16 @@ Path: Settings › **Live Class Settings** (SuperAdmin by default; grant Admins 
 - **Microsoft Teams:** an Entra app (tenant id, client id, client secret) with OnlineMeetings.ReadWrite.All and OnlineMeetingArtifact.Read.All application permissions, an application access policy, and the organiser's user id.
 - Secrets are encrypted and never shown again; changing the service forgets the old secret. **Test connection** checks the details. Set `LiveClasses:PortalBaseUrl` so calendar files link back to the portal.
 
+## Microsoft Teams settings
+
+Path: Live Class Settings › **Microsoft Teams settings** (SuperAdmin by default — it follows the *Live Class Settings* menu, so Admins granted that menu can use it too; only a SuperAdmin sets the installation default). Reads who attended Teams classes — matched to students, so attendance is marked against their student ID — and saves the class chat and linked course channels.
+
+1. Your Microsoft 365 administrator registers an app in the Microsoft Entra admin centre, creates a client secret, adds the Microsoft Graph application permissions `OnlineMeetings.Read.All`, `OnlineMeetingArtifact.Read.All`, `Chat.Read.All`, `ChannelMessage.Read.All`, `Channel.ReadBasic.All` and `User.Read.All`, and grants administrator consent.
+2. They allow the app to read teachers' meetings in Teams PowerShell: `New-CsApplicationAccessPolicy -Identity EduSphere -AppIds <client id>` then `Grant-CsApplicationAccessPolicy -PolicyName EduSphere -Global`, and request Microsoft's approval for reading chat and channel messages (protected APIs).
+3. Turn on **Connect to Microsoft Teams**, enter the tenant id, application (client) id and client secret, choose **Save each Teams class's meeting chat** and **Copy linked course channels every hour**, **Save**, then **Test connection**.
+
+If Live Class Settings already use Microsoft Teams, that connection is used until separate settings are saved here. Without any connection teachers can still upload the attendance file from Teams.
+
 ## Language & Translations (Plan M11)
 
 Path: Settings › **Language & Translations** (SuperAdmin).

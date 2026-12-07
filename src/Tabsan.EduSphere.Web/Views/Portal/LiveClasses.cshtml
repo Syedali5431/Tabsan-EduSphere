@@ -18,6 +18,10 @@
         <h2 class="h3 mb-1">@T["Live Classes"]</h2>
         <p class="text-muted mb-0">@(Model.IsStaff ? T.Text("Schedule online classes; students are notified, join from their dashboard, and attendance can be marked from who joined.") : T.Text("Your course's online classes. Joining opens shortly before the start."))</p>
     </div>
+    @if (Model.IsConnected && !Model.ModuleOff && Model.OfferingId != Guid.Empty)
+    {
+        <a class="btn btn-outline-secondary btn-sm" asp-action="TeamsChat" asp-route-offeringId="@Model.OfferingId" data-teams-chat-link>@T["Saved Teams chat"]</a>
+    }
 </div>
 
 @if (!Model.IsConnected)
@@ -160,6 +164,28 @@ else
                                     <div class="col-12"><button class="btn btn-outline-primary btn-sm">@T["Schedule weeks"]</button></div>
                                 </form>
                             }
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mt-3" data-teams-meeting-form>
+                        <div class="card-body">
+                            <h3 class="h5">@T["A class held in Microsoft Teams"]</h3>
+                            <p class="small text-muted">@T["For a class you ran in Teams without scheduling it here: paste its meeting link to read who attended (matched to your students) and save its chat."]</p>
+                            <form asp-action="AddTeamsMeeting" method="post" class="row g-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                                <div class="col-12"><label class="form-label small" for="tm-url">@T["Teams meeting link"]</label><input class="form-control form-control-sm" id="tm-url" name="url" type="url" maxlength="2000" required placeholder="https://teams.microsoft.com/l/meetup-join/…" /></div>
+                                <div class="col-12"><label class="form-label small" for="tm-title">@T["Title"]</label><input class="form-control form-control-sm" id="tm-title" name="title" maxlength="200" required /></div>
+                                <div class="col-md-7"><label class="form-label small" for="tm-start">@T["Started (UTC)"]</label><input class="form-control form-control-sm" id="tm-start" name="startsAt" type="datetime-local" required /></div>
+                                <div class="col-md-5"><label class="form-label small" for="tm-duration">@T["Minutes"]</label><input class="form-control form-control-sm" id="tm-duration" name="durationMinutes" type="number" min="5" max="600" value="60" /></div>
+                                <div class="col-md-7 form-check ms-2">
+                                    <input class="form-check-input" type="checkbox" id="tm-mark" name="markAttendance" value="true" checked="checked" />
+                                    <input type="hidden" name="markAttendance" value="false" />
+                                    <label class="form-check-label small" for="tm-mark">@T["Mark attendance from who joined"]</label>
+                                </div>
+                                <div class="col-md-4"><label class="form-label small" for="tm-min">@T["Minimum minutes"]</label><input class="form-control form-control-sm" id="tm-min" name="minimumMinutes" type="number" min="0" max="600" value="0" /></div>
+                                <div class="col-12"><button class="btn btn-outline-primary btn-sm">@T["Add Teams class"]</button></div>
+                            </form>
                         </div>
                     </div>
                 </div>
