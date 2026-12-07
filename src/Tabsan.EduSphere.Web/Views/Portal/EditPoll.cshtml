@@ -1,0 +1,98 @@
+@model Tabsan.EduSphere.Web.Models.Portal.EditPollPageModel
+@using Tabsan.EduSphere.Domain.Community
+@{
+    ViewData["Title"] = Model.Id is null ? T.Text("New poll") : T.Text("Change poll");
+    var i = Model.Input;
+}
+
+<p class="mb-2"><a asp-action="Polls" asp-route-tab="manage">← @T["Polls I manage"]</a></p>
+<h2 class="h3 mb-3">@(Model.Id is null ? T.Text("New poll") : T.Text("Change poll"))</h2>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="border border-danger rounded p-2 mb-3 text-danger" role="alert" data-poll-error>@T.Text(Model.Message)</div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."]</div>
+    return;
+}
+
+<form method="post" asp-action="SavePoll" class="card border-0 shadow-sm" data-community-form data-poll-editor>
+    @Html.AntiForgeryToken()
+    @if (Model.Id is { } id) { <input type="hidden" name="id" value="@id" /> }
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label" for="poll-question">@T["Question"]</label>
+            <input class="form-control" id="poll-question" name="Question" value="@i.Question" required maxlength="@CommunityItem.MaxTitleLength" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="poll-desc">@T["More about it"] <span class="text-muted small">(@T["optional"])</span></label>
+            <textarea class="form-control" id="poll-desc" name="Description" rows="2" maxlength="@SchoolPoll.MaxDescriptionLength">@i.Description</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="poll-answers">@T["Answers (one per line, 2 to 10)"]</label>
+            <textarea class="form-control" id="poll-answers" name="Answers" rows="5" required readonly="@Model.HasVotes" aria-describedby="poll-answers-hint">@i.Answers</textarea>
+            <p class="form-text" id="poll-answers-hint">
+                @(Model.HasVotes ? T["People have voted, so the answers can no longer change."] : T["The answers can change until the first vote."])
+            </p>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label" for="poll-results">@T["Who sees the results"]</label>
+                <select class="form-select" id="poll-results" name="Results">
+                    <option value="AfterVoting" selected="@(i.Results == "AfterVoting")">@T["Everyone, once they have voted"]</option>
+                    <option value="AfterClosing" selected="@(i.Results == "AfterClosing")">@T["Everyone, when the poll closes"]</option>
+                    <option value="StaffOnly" selected="@(i.Results == "StaffOnly")">@T["Only the people who manage the poll"]</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="poll-closes">@T["Closes (your time)"] <span class="text-muted small">(@T["optional"])</span></label>
+                <input class="form-control" id="poll-closes" type="datetime-local" data-utc-for="ClosesAt" />
+                <input type="hidden" name="ClosesAt" value="@i.ClosesAt" />
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mb-3">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="AllowMultiple" value="true" id="poll-multiple" checked="@i.AllowMultiple" />
+                <label class="form-check-label" for="poll-multiple">@T["People may choose more than one answer"]</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="Anonymous" value="true" id="poll-anonymous" checked="@i.Anonymous" />
+                <label class="form-check-label" for="poll-anonymous">@T["Anonymous: nobody sees who voted for what"]</label>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="poll-news">@T["Show it under a news post"] <span class="text-muted small">(@T["optional"])</span></label>
+            <select class="form-select" id="poll-news" name="NewsPostId" data-poll-news>
+                <option value="">@T["No, on its own"]</option>
+                @foreach (var n in Model.NewsPosts.Where(n => n.Status != "Withdrawn")) { <option value="@n.Id" selected="@(n.Id == i.NewsPostId)">@n.Title</option> }
+            </select>
+            <p class="form-text">@T["A poll under a news post is for the same people as the post."]</p>
+        </div>
+        <div data-poll-audience>
+            <partial name="_AudiencePicker" model="new AudiencePickerModel(Model.Options, i.Audience, Model.Id is null && i.Audience.CourseOfferingId is null)" />
+            <p class="small text-muted">@T["A poll for one class appears with the course; parents vote in the app."]</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" name="submit" value="open" class="btn btn-primary" data-open-poll>@T["Open for voting"]</button>
+            <button type="submit" name="submit" value="draft" class="btn btn-outline-secondary">@T["Save as draft"]</button>
+        </div>
+        <p class="small text-muted mt-2 mb-0">@T["When the poll opens, everyone it is for is told."]</p>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script>
+        // A poll under a news post is for the post's audience: the picker is hidden while one is chosen.
+        (function () {
+            var news = document.querySelector('[data-poll-news]'), audience = document.querySelector('[data-poll-audience]');
+            if (!news || !audience) return;
+            function sync() { audience.hidden = !!news.value; }
+            news.addEventListener('change', sync); sync();
+        })();
+    </script>
+}

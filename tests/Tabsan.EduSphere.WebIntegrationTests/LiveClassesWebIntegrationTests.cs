@@ -60,6 +60,9 @@ public class LiveClassesWebIntegrationTests : IClassFixture<WebApplicationFactor
         var attendance = await client.GetStringAsync($"/Portal/LiveSessionAttendance/{LiveId}?offeringId={OfferingId}");
         Assert.Contains("data-student=\"Ann Lee\"", attendance);
         Assert.Contains(">Present</span>", attendance);
+        // The API sends UTC times without a zone (the fake does too for this class): they are shown as they are, whatever the server's zone.
+        Assert.Contains("Tue 20 Oct 2026, 09:00 UTC", attendance);
+        Assert.Contains("<td>09:02 UTC</td>", attendance);
         await client.PostAsync("/Portal/TakeLiveAttendance", Form(Token(attendance), ("sessionId", LiveId), ("offeringId", OfferingId)));
         Assert.Contains(api.Writes, w => w == $"POST /api/v1/live/sessions/{LiveId}/attendance");
     }
@@ -73,6 +76,7 @@ public class LiveClassesWebIntegrationTests : IClassFixture<WebApplicationFactor
         Assert.DoesNotContain("data-schedule-form", html); // students only join
         Assert.Contains("data-live-banner", html); // the class open now is offered on every page
         Assert.Contains("aria-label=\"Join Week 6 lab now\"", html);
+        Assert.Contains("Tue 20 Oct, 09:00", html); // a zone-less UTC time from the API, not moved by the server's own zone
         Assert.DoesNotContain("Join Week 7 now", html); // not open yet
         var token = Token(html);
 
@@ -184,7 +188,7 @@ public class LiveClassesWebIntegrationTests : IClassFixture<WebApplicationFactor
         private static string Session(string id, string title, string start, string end, string state, bool canJoin)
             => $$"""{"id":"{{id}}","courseOfferingId":"{{OfferingId}}","courseCode":"CS101","courseTitle":"Programming","title":"{{title}}","description":null,"provider":"Zoom","startsAt":"{{start}}","endsAt":"{{end}}","durationMinutes":60,"status":"Scheduled","state":"{{state}}","canJoin":{{(canJoin ? "true" : "false")}},"recordingUrl":null,"autoAttendance":true,"minimumMinutes":0,"attendanceTakenAt":null,"timetableEntryId":null,"joined":3}""";
 
-        private static readonly string Sessions = "[" + Session(LiveId, "Week 6 lab", "2026-10-20T09:00:00Z", "2026-10-20T10:00:00Z", "Live", true) + ","
+        private static readonly string Sessions = "[" + Session(LiveId, "Week 6 lab", "2026-10-20T09:00:00", "2026-10-20T10:00:00", "Live", true) + ","
             + Session(LaterId, "Week 7", "2026-11-10T09:00:00Z", "2026-11-10T10:00:00Z", "Upcoming", false) + "]";
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -211,7 +215,7 @@ public class LiveClassesWebIntegrationTests : IClassFixture<WebApplicationFactor
             if (path == $"/api/v1/live/sessions/{LiveId}/calendar")
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n", Encoding.UTF8, "text/calendar") };
             if (path == $"/api/v1/live/sessions/{LiveId}/attendance" && request.Method == HttpMethod.Get)
-                return Json($$"""{"sessionId":"{{LiveId}}","title":"Week 6 lab","startsAt":"2026-10-20T09:00:00Z","attendanceTakenAt":null,"students":[{"studentProfileId":"{{StudentId}}","name":"Ann Lee","registrationNumber":"R-1","joined":true,"firstJoinedAt":"2026-10-20T09:02:00Z","minutes":55,"present":true}]}""");
+                return Json($$"""{"sessionId":"{{LiveId}}","title":"Week 6 lab","startsAt":"2026-10-20T09:00:00","attendanceTakenAt":null,"students":[{"studentProfileId":"{{StudentId}}","name":"Ann Lee","registrationNumber":"R-1","joined":true,"firstJoinedAt":"2026-10-20T09:02:00","minutes":55,"present":true}]}""");
             if (path == $"/api/v1/live/sessions/{LiveId}/attendance") return Json("""{"marked":1}""");
             if (path == "/api/v1/live/settings" && request.Method == HttpMethod.Get)
                 return Json("""{"tenantId":null,"provider":"BigBlueButton","isEnabled":true,"baseUrl":"https://bbb.example.test/bigbluebutton/api","hasSecret":true,"accountId":null,"clientId":null,"organizerUserId":null,"joinEarlyMinutes":15,"isComplete":true,"isDefault":false}""");

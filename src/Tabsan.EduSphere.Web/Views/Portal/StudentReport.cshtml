@@ -1,0 +1,93 @@
+@model Tabsan.EduSphere.Web.Models.Portal.StudentReportPageModel
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("School Reports");
+    ViewData["ActivePage"] = "school_reports";
+    var d = Model.Report;
+    var r = d.Report;
+    var ratings = r.Subjects.Any(s => s.Effort is not null || s.Behaviour is not null);
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime x) => Html.Raw($"<time datetime=\"{DateTime.SpecifyKind(x, DateTimeKind.Utc):o}\" data-local-time=\"date\">{x:dd MMM yyyy}</time>");
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-reports-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    @if (Model.IsFamily) { <a asp-action="SchoolReports">&larr; @T["School Reports"]</a> } else { <a asp-action="ReportRound" asp-route-id="@d.RoundId">&larr; @r.Round</a> }
+    <a class="btn btn-outline-primary btn-sm" asp-action="DownloadReport" asp-route-id="@d.RoundId" asp-route-studentProfileId="@d.StudentProfileId">@T["Download as PDF"]</a>
+</div>
+
+@if (!d.Final) { <div class="alert alert-warning py-2">@T["Draft: not given to the family yet"]</div> }
+else if (!Model.IsFamily && d.Held) { <div class="alert alert-warning py-2">@T["This report is held back."] @d.HeldReason</div> }
+
+<article class="card border-0 shadow-sm mb-3" data-school-report><div class="card-body">
+    <header class="border-bottom pb-3 mb-3">
+        <h2 class="h4 mb-1">@r.Student</h2>
+        <p class="mb-1">@r.Round · @r.ClassName · @r.Programme</p>
+        <p class="small text-muted mb-0">@r.School@(r.Campus is null ? "" : " · " + r.Campus) · @r.RegistrationNumber · @r.From.ToString("d MMM yyyy") – @r.To.ToString("d MMM yyyy")@if (d.CorrectedAt is { } corrected) { <span> · @T["Corrected"] @When(corrected)</span> } else if (d.PublishedAt is { } published) { <span> · @T["Published"] @When(published)</span> }</p>
+        <div class="d-flex flex-wrap gap-4 mt-3">
+            @if (r.Average is not null) { <div><div class="h4 mb-0" dir="ltr">@ReportWords.Number(r.Average)%@(r.Grade is null ? "" : $" {r.Grade}")</div><div class="small text-muted">@T["Average"]</div></div> }
+            @if (r.Attendance is { } a)
+            {
+                <div><div class="h4 mb-0" dir="ltr">@ReportWords.Number(a.Percent)%</div><div class="small text-muted">@T["Attendance"]</div></div>
+                <div><div class="h4 mb-0">@a.DaysAbsent</div><div class="small text-muted">@T["Days with an absence"]</div></div>
+                <div><div class="h4 mb-0">@a.Late</div><div class="small text-muted">@T["Late"]</div></div>
+            }
+        </div>
+    </header>
+    @foreach (var s in r.Subjects)
+    {
+        <section class="border-bottom pb-3 mb-3" data-subject="@s.Course">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+                <h3 class="h6 mb-1">@s.Course @if (s.Teacher is not null) { <span class="small text-muted fw-normal">@s.Teacher</span> }</h3>
+                @if (s.Percent is not null) { <strong dir="ltr">@ReportWords.Number(s.Percent)%@(s.Grade is null ? "" : $" {s.Grade}")</strong> }
+            </div>
+            @if (s.Marks.Count > 0) { <p class="small text-muted mb-1">@string.Join(" · ", s.Marks.Select(m => $"{T.Text(m.Type)} {ReportWords.Number(m.Obtained)}/{ReportWords.Number(m.Max)}"))</p> }
+            @if (s.Effort is not null || s.Behaviour is not null) { <p class="mb-1">@T["Effort"]: <strong>@T[ReportWords.Of(s.Effort)]</strong> · @T["Behaviour"]: <strong>@T[ReportWords.Of(s.Behaviour)]</strong></p> }
+            @if (s.Outcomes.Count > 0)
+            {
+                <ul class="list-unstyled small mb-1">@foreach (var o in s.Outcomes) { <li>@o.Title: <strong>@T.Text(o.Rating ?? ReportWords.Of(o.Status))</strong></li> }</ul>
+            }
+            @if (s.Comment is not null) { <p class="mb-0" style="white-space: pre-line" dir="auto">@s.Comment</p> }
+        </section>
+    }
+    @if (r.GeneralComment is not null) { <section class="mb-3" data-general-comment><h3 class="h6 mb-1">@T["General comment"]</h3><p class="mb-1" style="white-space: pre-line" dir="auto">@r.GeneralComment</p>@if (r.GeneralBy is not null) { <p class="small text-muted mb-0">@r.GeneralBy</p> }</section> }
+    @if (r.Message is not null) { <p class="text-muted mb-0" style="white-space: pre-line" dir="auto">@r.Message</p> }
+</div></article>
+
+@if (d.CanCorrect)
+{
+    <details class="card border-0 shadow-sm" data-correct-report>
+        <summary class="card-body h5 mb-0">@(d.Final ? T["Correct this report"] : T["Change the words"])</summary>
+        <form method="post" asp-action="CorrectReport" class="card-body pt-0" data-report-form data-ai="@(Model.AiAvailable ? "true" : null)">
+            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@d.RoundId" /><input type="hidden" name="studentProfileId" value="@d.StudentProfileId" />
+            @if (d.Final) { <p class="small text-muted">@T["The family gets the corrected report. Marks and attendance are brought up to date too."]</p> }
+            @foreach (var s in r.Subjects)
+            {
+                var key = s.OfferingId.ToString("N");
+                <fieldset class="mb-3" data-report-student="@s.Course" data-first-name="@ReportWords.First(r.Student)"><legend class="h6">@s.Course</legend><input type="hidden" name="offeringIds" value="@s.OfferingId" />
+                    <div class="row g-2">
+                        @foreach (var (label, field, value) in new[] { ("Effort", "efforts", s.Effort), ("Behaviour", "behaviours", s.Behaviour) })
+                        {
+                            if (ratings) { <div class="col-6 col-md-2"><label class="form-label small mb-1" for="@field-@key">@T[label]</label><select id="@field-@key" name="@field" class="form-select form-select-sm"><option value="">—</option>@foreach (var x in ReportWords.Ratings) { <option value="@x" selected="@(x == value)">@T[ReportWords.Of(x)]</option> }</select></div> }
+                            else { <input type="hidden" name="@field" value="" /> }
+                        }
+                        <div class="@(ratings ? "col-md-8" : "col-12")"><label class="form-label small mb-1" for="cc-@key">@T["Comment"]</label><textarea id="cc-@key" name="comments" rows="2" maxlength="1000" class="form-control" data-comment>@s.Comment</textarea></div>
+                    </div>
+                </fieldset>
+            }
+            <div class="mb-3" data-report-student="general" data-first-name="@ReportWords.First(r.Student)"><label class="form-label" for="cc-general">@T["General comment"]</label><textarea id="cc-general" name="generalComment" rows="3" maxlength="2000" class="form-control" data-comment>@r.GeneralComment</textarea></div>
+            <div class="d-flex flex-wrap align-items-center gap-3"><button class="btn btn-primary">@(d.Final ? T["Publish the corrected report"] : T["Save"])</button>
+                @if (d.Final) { <div class="form-check"><input type="checkbox" class="form-check-input" id="cc-tell" name="tell" value="true" checked /><label class="form-check-label" for="cc-tell">@T["Tell the student and the parents"]</label></div> }</div>
+        </form>
+    </details>
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-reports.js" asp-append-version="true" defer></script>
+}

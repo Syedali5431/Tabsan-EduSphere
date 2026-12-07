@@ -1,6 +1,7 @@
 // Final-Touches Phase 16 Stage 16.1/16.3 — Gradebook controller
 
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Tabsan.EduSphere.Application.DTOs.Assignments;
 using Tabsan.EduSphere.Application.Interfaces;
@@ -56,7 +57,7 @@ public class GradebookController : ControllerBase
             await _service.UpsertEntryAsync(request, userId, ct);
             return NoContent();
         }
-        catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        catch (ArgumentException ex) { return BadRequest(ex.Plain()); }
         catch (Exception ex) { return StatusCode(500, ex.Message); }
     }
 
@@ -130,7 +131,7 @@ public class GradebookController : ControllerBase
             await _service.ConfirmBulkGradeAsync(request, userId, ct);
             return NoContent();
         }
-        catch (ArgumentException ex) { return BadRequest(ex.Message); }
+        catch (ArgumentException ex) { return BadRequest(ex.Plain()); }
         catch (Exception ex) { return StatusCode(500, ex.Message); }
     }
 

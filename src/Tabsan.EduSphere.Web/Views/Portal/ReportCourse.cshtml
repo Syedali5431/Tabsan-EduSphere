@@ -1,0 +1,89 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ReportCoursePageModel
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("School Reports");
+    ViewData["ActivePage"] = "school_reports";
+    var d = Model.Reports;
+    var c = d.Course;
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime x, string format = "date") => Html.Raw($"<time datetime=\"{DateTime.SpecifyKind(x, DateTimeKind.Utc):o}\" data-local-time=\"{format}\">{x:dd MMM yyyy}</time>");
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-reports-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+<p class="mb-2"><a asp-action="ReportRound" asp-route-id="@d.RoundId">&larr; @d.Round</a></p>
+<h2 class="h3 mb-1">@c.Course</h2>
+<p class="text-muted">@c.ClassName@(c.Campus is null ? "" : " · " + c.Campus)@(c.Teacher is null || c.Mine ? "" : " · " + c.Teacher) · @T[ReportWords.Of(c.Status)]@if (d.RoundStatus == "Writing") { <span> · @T["Due"] @When(d.DueAt, "short")</span> }</p>
+
+@if (c.Note is not null && c.Status == "SentBack") { <div class="alert alert-warning" data-sent-back><strong>@T["The school asks you to change:"]</strong> @c.Note</div> }
+@if (!d.CanWrite && c.Mine && c.Status is "HandedIn" or "Approved" && d.RoundStatus == "Writing") { <div class="alert alert-light border">@T["You handed this course in. To change something, ask the school to send it back to you."]</div> }
+
+@if (d.CanDecide)
+{
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body d-flex flex-wrap align-items-end gap-3" data-decide>
+        @if (c.Status == "HandedIn") { <form method="post" asp-action="DecideReportCourse">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@d.RoundId" /><input type="hidden" name="offeringId" value="@c.OfferingId" /><button name="approve" value="true" class="btn btn-success">@T["Approve"]</button></form> }
+        <form method="post" asp-action="DecideReportCourse" class="d-flex flex-wrap align-items-end gap-2 flex-grow-1">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@d.RoundId" /><input type="hidden" name="offeringId" value="@c.OfferingId" />
+            <div class="flex-grow-1" style="min-width: 14rem; max-width: 34rem"><label class="form-label small mb-1" for="dc-note">@T["What should the teacher change?"]</label><input id="dc-note" name="note" maxlength="1000" required class="form-control" /></div>
+            <button name="approve" value="false" class="btn btn-outline-danger">@T["Send back"]</button>
+        </form>
+    </div></div>
+}
+
+@if (d.CanWrite) { <partial name="_ReportPhrases" model="d.Phrases" /> }
+
+<form method="post" asp-action="WriteReportCourse" data-report-form data-ai="@(Model.AiAvailable ? "true" : null)">
+    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@d.RoundId" /><input type="hidden" name="offeringId" value="@c.OfferingId" />
+    @foreach (var s in d.Students)
+    {
+        var key = s.StudentProfileId.ToString("N");
+        <section class="card border-0 shadow-sm mb-3" data-report-student="@s.Name" data-first-name="@ReportWords.First(s.Name)" aria-labelledby="n-@key">
+            <div class="card-body">
+                <input type="hidden" name="studentIds" value="@s.StudentProfileId" />
+                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                    <h3 class="h6 mb-0" id="n-@key">@s.Name <span class="small text-muted fw-normal">@s.RegistrationNumber</span></h3>
+                    <div class="small" dir="ltr">@if (s.Percent is not null) { <strong>@ReportWords.Number(s.Percent)%@(s.Grade is null ? "" : $" {s.Grade}")</strong> }</div>
+                </div>
+                <p class="small text-muted mb-2">
+                    @if (s.Marks.Count == 0) { <span>@T["No published results"]</span> } else { <span>@string.Join(" · ", s.Marks.Select(m => $"{T.Text(m.Type)} {ReportWords.Number(m.Obtained)}/{ReportWords.Number(m.Max)}"))</span> }
+                    @if (s.Attendance is not null) { <span> · @T["Attendance"] <span dir="ltr">@ReportWords.Number(s.Attendance)%</span></span> }
+                </p>
+                @if (d.CanWrite)
+                {
+                    <div class="row g-2">
+                        @if (d.AsksRatings)
+                        {
+                            <div class="col-6 col-md-2"><label class="form-label small mb-1" for="e-@key">@T["Effort"]</label><select id="e-@key" name="efforts" class="form-select form-select-sm"><option value="">—</option>@foreach (var x in ReportWords.Ratings) { <option value="@x" selected="@(x == s.Effort)">@T[ReportWords.Of(x)]</option> }</select></div>
+                            <div class="col-6 col-md-2"><label class="form-label small mb-1" for="b-@key">@T["Behaviour"]</label><select id="b-@key" name="behaviours" class="form-select form-select-sm"><option value="">—</option>@foreach (var x in ReportWords.Ratings) { <option value="@x" selected="@(x == s.Behaviour)">@T[ReportWords.Of(x)]</option> }</select></div>
+                        }
+                        else { <input type="hidden" name="efforts" value="@s.Effort" /><input type="hidden" name="behaviours" value="@s.Behaviour" /> }
+                        <div class="@(d.AsksRatings ? "col-md-8" : "col-12")"><label class="form-label small mb-1" for="c-@key">@T["Comment"]</label><textarea id="c-@key" name="comments" rows="3" maxlength="1000" class="form-control" data-comment>@s.Comment</textarea></div>
+                    </div>
+                    @if (s.Before is not null) { <details class="small mt-2"><summary>@T["Last report"]</summary><blockquote class="border-start ps-2 my-1" data-before>@s.Before</blockquote></details> }
+                }
+                else
+                {
+                    @if (d.AsksRatings) { <p class="mb-1">@T["Effort"]: <strong>@T[ReportWords.Of(s.Effort)]</strong> · @T["Behaviour"]: <strong>@T[ReportWords.Of(s.Behaviour)]</strong></p> }
+                    <p class="mb-0" style="white-space: pre-line" dir="auto">@(s.Comment ?? T.Text("No comment"))</p>
+                }
+            </div>
+        </section>
+    }
+    @if (d.CanWrite)
+    {
+        <div class="report-save card border-0 shadow"><div class="card-body d-flex flex-wrap align-items-center gap-3 py-2">
+            <span role="status" data-report-progress data-total="@d.Students.Count" data-ratings="@(d.AsksRatings ? "true" : null)">@T.Format("{0} of {1} finished", c.Written, c.Students)</span>
+            <button name="handIn" value="false" class="btn btn-outline-primary">@T["Save"]</button>
+            <button name="handIn" value="true" class="btn btn-primary" data-confirm-button="@T["Hand in? You cannot change it until the school sends it back."]">@T["Save and hand in"]</button>
+        </div></div>
+    }
+</form>
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-life.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-reports.js" asp-append-version="true" defer></script>
+}

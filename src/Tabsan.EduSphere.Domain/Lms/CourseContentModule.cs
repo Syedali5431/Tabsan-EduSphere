@@ -48,7 +48,7 @@ public class CourseContentModule : AuditableEntity
         OfferingId = offeringId;
         Title      = title.Trim();
         WeekNumber = weekNumber;
-        Body       = body;
+        Body       = Common.RichText.Clean(body);
     }
 
     /// <summary>Updates module content. Only allowed while unpublished or for minor corrections.</summary>
@@ -56,7 +56,7 @@ public class CourseContentModule : AuditableEntity
     {
         Title      = title.Trim();
         WeekNumber = weekNumber;
-        Body       = body;
+        Body       = Common.RichText.Clean(body);
         Touch();
     }
 

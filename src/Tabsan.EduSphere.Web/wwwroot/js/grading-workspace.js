@@ -176,8 +176,11 @@
         var filesBox = el('div', 'd-flex flex-wrap gap-1 mb-2');
         var textBox = el('div', 'small p-2 bg-light rounded mb-2');
         textBox.style.whiteSpace = 'pre-wrap';
+        var docBox = el('div', 'mb-2');
+        docBox.setAttribute('data-ws-document', '');
         box.appendChild(filesBox);
         box.appendChild(textBox);
+        box.appendChild(docBox);
         panel.appendChild(box);
 
         function show(number) {
@@ -185,6 +188,25 @@
             filesBox.textContent = '';
             textBox.textContent = attempt && attempt.textContent ? attempt.textContent : '';
             textBox.hidden = !(attempt && attempt.textContent);
+            docBox.textContent = '';
+            if (attempt && attempt.document) {
+                var doc = attempt.document;
+                var link = el('a', 'small d-inline-block mb-1', t('Open the {0} document', [doc.provider]) + ' ↗');
+                link.href = doc.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                docBox.appendChild(link);
+                if (doc.previewUrl) {
+                    var frame = document.createElement('iframe');
+                    frame.src = doc.previewUrl;
+                    frame.title = t('The handed-in document');
+                    frame.className = 'w-100 border rounded';
+                    frame.style.height = '70vh';
+                    frame.setAttribute('referrerpolicy', 'no-referrer');
+                    docBox.appendChild(frame);
+                }
+                docBox.appendChild(el('div', 'form-text', t('If the document does not show, the student needs to share it with the school (anyone with the link can view).')));
+            }
             if (!attempt || attempt.files.length === 0) {
                 filesBox.appendChild(el('span', 'small text-muted', t('No files in this attempt.')));
                 showFile(null);

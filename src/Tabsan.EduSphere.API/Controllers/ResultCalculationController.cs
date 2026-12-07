@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Tabsan.EduSphere.Application.DTOs.Assignments;
 using Tabsan.EduSphere.Application.Interfaces;
@@ -42,7 +43,7 @@ public class ResultCalculationController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return BadRequest(new { message = ex.Plain() });
         }
     }
 }

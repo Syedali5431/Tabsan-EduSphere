@@ -42,6 +42,8 @@ public partial class PortalController
         if (parents.Ok) model.Parents = JsonSerializer.Deserialize<List<ParentAccountLookupDto>>(parents.Body, ParentLinkJson) ?? [];
         else SetParentLinkError(model, parents, "Parent accounts could not be loaded.");
 
+        // Opened without a search or a choice: the first parent in the list who has children linked.
+        if (parentId is null && Request.Query.Count == 0) parentId = model.Parents.FirstOrDefault(p => p.LinkedStudents > 0)?.UserId;
         if (parentId is not { } id) return View(model);
 
         var parent = await _api.ParentPortalSendAsync(HttpMethod.Get, $"parents/{id}", null, ct);

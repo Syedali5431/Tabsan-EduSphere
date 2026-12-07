@@ -1,0 +1,32 @@
+@model (Tabsan.EduSphere.Application.Teams.TeamsMessageDto Message, bool IsStaff, Guid OfferingId, string ReturnUrl)
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    var m = Model.Message;
+}
+@* One saved Teams message (text only: formatting is removed when it is saved). *@
+<div class="d-flex flex-wrap align-items-baseline gap-2">
+    <strong>@m.SenderName</strong>
+    @if (m.FromStudent) { <span class="badge bg-light text-dark border">@T["Student"]</span> }
+    <span class="small text-muted">@LiveFormat.Utc(m.SentAt).ToString("ddd dd MMM yyyy, HH:mm") UTC@(m.EditedAt is not null ? " · " + T.Text("edited") : "")</span>
+    @if (m.Where is { } where) { <span class="small text-muted">· @where</span> }
+    @if (m.IsHidden) { <span class="badge bg-secondary">@T["Hidden from students"]</span> }
+    @if (Model.IsStaff)
+    {
+        <form asp-action="HideTeamsMessage" method="post" class="ms-auto">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="messageId" value="@m.Id" /><input type="hidden" name="offeringId" value="@Model.OfferingId" />
+            <input type="hidden" name="hidden" value="@(m.IsHidden ? "false" : "true")" /><input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <button class="btn btn-link btn-sm p-0">@(m.IsHidden ? T.Text("Show to students") : T.Text("Hide from students"))</button>
+        </form>
+    }
+</div>
+<div class="mt-1" style="white-space: pre-wrap">@m.Body</div>
+@if (m.Attachments.Count > 0)
+{
+    <ul class="list-inline small mb-0 mt-1">
+        @foreach (var f in m.Attachments)
+        {
+            <li class="list-inline-item">📎 @if (f.Url is { } url) { <a href="@url" target="_blank" rel="noopener noreferrer">@f.Name</a> } else { @f.Name }</li>
+        }
+    </ul>
+}

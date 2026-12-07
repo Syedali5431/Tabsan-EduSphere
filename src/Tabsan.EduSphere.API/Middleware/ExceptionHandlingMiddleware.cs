@@ -50,6 +50,14 @@ public class ExceptionHandlingMiddleware
             _                                           => (HttpStatusCode.InternalServerError, "An unexpected error occurred")
         };
 
+        // A code or name that has to be unique was used before: say so, instead of a server error.
+        var duplicate = exception is Microsoft.EntityFrameworkCore.DbUpdateException { InnerException: Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 } };
+        if (duplicate) (statusCode, title) = (HttpStatusCode.Conflict, "Already exists");
+
+        // The database did not answer in time (-2: timeout, 8645 and 701: no memory for the query).
+        var busy = (exception as Microsoft.Data.SqlClient.SqlException ?? exception.InnerException as Microsoft.Data.SqlClient.SqlException) is { Number: -2 or 8645 or 701 };
+        if (busy) (statusCode, title) = (HttpStatusCode.ServiceUnavailable, "Busy");
+
         context.Response.ContentType = "application/problem+json";
         context.Response.StatusCode  = (int)statusCode;
 
@@ -61,7 +69,9 @@ public class ExceptionHandlingMiddleware
             ["traceId"] = context.TraceIdentifier
         };
 
-        if (_env.IsDevelopment())
+        if (duplicate) response["detail"] = "This already exists: the code or name is used by another entry.";
+        else if (busy) response["detail"] = "The server is busy at the moment. Please try again.";
+        else if (_env.IsDevelopment())
         {
             response["detail"]    = exception.Message;
             response["exception"] = exception.ToString();

@@ -24,13 +24,14 @@ module.exports = [
       },
       {
         title: 'How this manual is organised',
-        intro: ['Chapters follow the order in which an institution normally works: first the concepts and sign-in, then academic setup, then teaching and assessment, then progression and graduation, and finally reports, finance, accounts and SuperAdmin administration.'],
+        intro: ['Chapters follow the order in which an institution normally works: first the concepts and sign-in, then academic setup, then teaching and assessment, then progression and graduation, then reports, finance, accounts and SuperAdmin administration, and finally course building, school life, insights and the mobile app.'],
         bullets: [
           'Chapter 2 explains the terms used throughout the portal. Read it once if you are new.',
           'Chapter 3 covers signing in (including single sign-on), choosing your language, finding your way around, using the portal on a phone and signing out.',
           'Chapter 4 is a quick start for each role: the handful of pages you will use most.',
           'Chapters 5 to 16 describe each screen in detail: what it is for, what you need before you start, the steps, the fields, what happens afterwards and useful tips. Chapter 7 covers teaching and online course content, Chapter 8 quizzes and assignment marking, Chapter 9 learning outcomes, and Chapter 16 the integrations a SuperAdmin sets up.',
-          'Chapter 17 answers common questions. Appendix A shows which menus each role can see, and Appendix B is a glossary.',
+          'Chapter 17 covers building courses quickly (the content editor and its AI help, copying, templates and course files), activities, videos, badges and the course catalogue; Chapter 18 school news, events, bookings, house points, pastoral care and message safeguarding; Chapter 19 Students at Risk and the Report Builder; and Chapter 20 the mobile app.',
+          'Chapter 21 answers common questions. Appendix A shows which menus each role can see, and Appendix B is a glossary.',
         ],
       },
       {
@@ -167,6 +168,7 @@ module.exports = [
           'New accounts start with a temporary password (the username) and must choose a new password at first sign-in.',
           'Two-factor authentication adds a 6-digit code from an authenticator app to sign-in (see Two-Factor Authentication).',
           'Your institution may let you sign in with its own account (Microsoft, Google or another single sign-on service) instead of an EduSphere password. It may also require it, in which case password sign-in is turned off for your account.',
+          'Several schools can share one installation. Each school sees only its own records: an address, a link or a program that asks for a record of another school gets the answer "You do not have access to this record." Students reach only their own record, parents only their children’s, and staff of a campus only that campus’s students and the departments assigned to them.',
           'Every sign-in and every important change is recorded in the audit log, including how you signed in (password or single sign-on).',
         ],
       },
@@ -236,7 +238,7 @@ module.exports = [
         bullets: [
           '**Sidebar** (left) – the menus your role can use, grouped into sections: Overview, Setup Flow, Faculty Related, Student Related, Academic Related, Settings Related and Financial Related. The highlighted item is the current page. Click the menu button (three lines) to collapse the sidebar to icons and give the page more room.',
           '**Page header** – the page title and the workspace name.',
-          '**Search** – type part of a page or feature name, such as "attendance", and click **Go** to jump straight to it.',
+          '**Search** – type a person’s name, sign-in name or registration number, a course, or part of a page or feature name, such as "attendance", and click **Go** to jump straight to it.',
           '**Language** – switches the portal between English, Urdu and Arabic.',
           '**Notifications** – opens your notification inbox. A green dot means you have unread notifications.',
           '**Live now banner** – while one of your live classes is running, a banner with a **Join** button appears at the top of every page.',
@@ -252,6 +254,7 @@ module.exports = [
         intro: [
           'Most pages start with a row of filters, such as Institute, Campus, Department, Course and Offering. Choose them from left to right; each choice refreshes the next list and the data below.',
           'The **Institute** filter (University, School or College) appears for users who can see more than one type of institution, such as SuperAdmin. Choosing an institute limits every list and drop-down on the page to it: only that institute\'s departments, programs, courses, classes or semesters and students are offered. Switching institute clears the department, course and other choices made for the previous one. Users who belong to a single institute do not see this filter; they only ever see their own institute\'s data.',
+          'Pages about one course or department, such as Assignments, Attendance, Enrollments, Gradebook, Results, Course Content, Discussion, Announcements, the reports and the timetables, open with your busiest course (a teacher’s own courses come first; for a SuperAdmin, their own school). Choose another one in the filters whenever you like. A filter you empty stays empty.',
           'Tables can be long. Use the browser\'s find feature (Ctrl+F, or Cmd+F on a Mac) to locate a name quickly, or narrow the filters.',
         ],
         figs: [
@@ -299,11 +302,13 @@ module.exports = [
           'Your institution may also offer the EduSphere mobile app for Android and iPhone, from the store link it provides. Sign in with your usual username and password (and authenticator code), or with your institution\'s sign-in button, which opens the phone\'s browser and returns to the app.',
         ],
         bullets: [
-          '**Students** see today\'s classes, what is due, courses and materials, results, attendance and report cards, and hand in assignments with a photo or a file. Quizzes open in the portal.',
-          '**Teachers** take attendance (tap a student to switch present, absent, late or excused), grade hand-ins, post announcements and talk with the class in discussions. Home shows today\'s classes and how much work waits for grading.',
-          '**Parents** see only the children linked to them: timetable, attendance, results and announcements.',
-          'Choose the language and turn notifications on under **Settings** in the app. If the app asks you to update, install the newer version from the store.',
+          '**Students** see today\'s classes, what is due, courses and materials, results, attendance and report cards, hand in assignments (an answer, a photo, a file or a Google or Microsoft document) and take quizzes (multiple-choice, true/false, multiple-answer, short-answer, number and essay questions; other quizzes continue in the browser). **More → School** has news, events, forms, wellbeing check-ins, house points and bookings.',
+          '**Teachers** take attendance (tap a student to switch present, absent, late or excused), grade hand-ins, post announcements, add pastoral notes and talk with the class in discussions. Home shows today\'s classes and how much work waits for grading.',
+          '**Parents** see only the children linked to them: timetable, homework, attendance, results, school news and events, forms to sign, and interview bookings. Choose a child at the top of each page.',
+          '**Admins and SuperAdmins** see students, teachers, courses and today\'s attendance for each campus, school news and events, messages and notifications.',
+          'Everyone has **Messages**, **Notifications** and the **Calendar** (which can be added to the phone\'s own calendar). **Settings** has the theme (light, dark or the same as the phone), changing your password, the server address and signing out. The app is in English. If the app asks you to update, install the newer version from the store.',
         ],
+        figs: [['flow:school-app/5', 'The app: signing in, and the home page of a student and of a parent']],
       },
       {
         title: 'Accessibility',
@@ -323,7 +328,7 @@ module.exports = [
         intro: [
           'If you open a page your role cannot use (for example from an old bookmark), the portal returns you to your landing page with a short message explaining why. Nothing is changed. Ask your administrator if you believe you need access.',
         ],
-        notes: [['important', 'If the product license is missing, expired or invalid, the portal switches to read-only mode: you can still view information, but saving, creating and deleting are blocked until a SuperAdmin uploads a valid license (see License Update).']],
+        notes: [['important', 'If the product license is missing, expired or invalid, the sign-in page, the portal and the app say so, and the portal switches to read-only mode: you can still view information, but saving, creating and deleting are blocked until a SuperAdmin uploads a valid license (see License Update).']],
       },
     ],
   },

@@ -1,0 +1,96 @@
+@model Tabsan.EduSphere.Web.Models.Portal.WikiPagePageModel
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Html
+@using Tabsan.EduSphere.Web.Helpers
+@{
+    var wp = Model.Page;
+    ViewData["Title"] = wp?.Title ?? T.Text("Wiki");
+    // [[Page title]] links to that page of the wiki (or shows the title when there is no such page yet).
+    IHtmlContent WithLinks(string html)
+    {
+        var pages = Model.Pages.ToDictionary(p => p.Title, p => p.Id, StringComparer.OrdinalIgnoreCase);
+        // Links are added to the cleaned page (the cleaning would drop them otherwise); titles are text, never markup.
+        var clean = Tabsan.EduSphere.Domain.Common.RichText.ToHtml(html);
+        var linked = Regex.Replace(clean, @"\[\[([^\[\]<>]{1,150})\]\]", m =>
+        {
+            var title = System.Net.WebUtility.HtmlDecode(m.Groups[1].Value).Trim();
+            var text = System.Net.WebUtility.HtmlEncode(title);
+            return pages.TryGetValue(title, out var id) ? $"<a href=\"/Portal/WikiPage?id={id}&amp;activityId={Model.ActivityId}\" data-wiki-link>{text}</a>" : $"<span class=\"text-muted\" data-wiki-missing>{text}</span>";
+        });
+        return new HtmlString(linked);
+    }
+}
+
+<p class="mb-2"><a asp-action="Activity" asp-route-id="@Model.ActivityId">&larr; @T["All pages"]</a></p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (wp is not null)
+{
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <section class="card border-0 shadow-sm mb-3" data-wiki-view="@wp.Id">
+                <div class="card-body">
+                    <h2 class="h4 mb-1">@wp.Title</h2>
+                    <p class="small text-muted">@T.Format("Version {0}, saved by {1} on {2}", wp.Version, wp.LastEditedBy, wp.UpdatedAt.ToString("dd MMM yyyy HH:mm") + " UTC")</p>
+                    @if (Model.OldBody is not null)
+                    {
+                        <div class="border border-info rounded p-2 mb-3" data-wiki-old="@Model.OldVersion">
+                            <p class="small fw-semibold mb-1">@T.Format("Version {0}", Model.OldVersion ?? 0)</p>
+                            <div class="rich-content">@RichContent.Show(Model.OldBody)</div>
+                        </div>
+                    }
+                    <div class="rich-content">@WithLinks(wp.Body)</div>
+                </div>
+            </section>
+            @if (Model.CanEdit)
+            {
+                <section class="card border-0 shadow-sm mb-3" aria-labelledby="edit-title">
+                    <div class="card-body">
+                        <h3 class="h6" id="edit-title">@T["Edit the page"]</h3>
+                        @if (Model.Draft is not null) { <p class="small text-danger">@T["Your text is below: it was not saved."]</p> }
+                        <form method="post" asp-action="SaveWikiPage" class="d-grid gap-2" data-wiki-edit>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@wp.Id" /><input type="hidden" name="activityId" value="@Model.ActivityId" /><input type="hidden" name="version" value="@wp.Version" />
+                            <label class="visually-hidden" for="wiki-text">@T["Text"]</label>
+                            <textarea class="form-control" id="wiki-text" name="body" rows="10" data-rich-editor data-rich-ai>@(Model.Draft ?? wp.Body)</textarea>
+                            <p class="small text-muted mb-0">@T["Write [[Page title]] to link to another page of the wiki."]</p>
+                            <div><button class="btn btn-primary btn-sm">@T["Save"]</button></div>
+                        </form>
+                    </div>
+                </section>
+            }
+        </div>
+        <div class="col-lg-4">
+            <section class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h3 class="h6">@T["History"]</h3>
+                    <ul class="list-unstyled small mb-0" data-wiki-history>
+                        @foreach (var r in wp.Revisions)
+                        {
+                            <li><a asp-action="WikiPage" asp-route-id="@wp.Id" asp-route-activityId="@Model.ActivityId" asp-route-version="@r.Version">@T.Format("Version {0}", r.Version)</a> · @r.EditedBy · @r.At.ToString("dd MMM yyyy HH:mm")</li>
+                        }
+                    </ul>
+                </div>
+            </section>
+            <section class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h6">@T["Pages"]</h3>
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var p in Model.Pages) { <li><a asp-action="WikiPage" asp-route-id="@p.Id" asp-route-activityId="@Model.ActivityId">@p.Title</a></li> }
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/rich-editor.js" asp-append-version="true" defer></script>
+}

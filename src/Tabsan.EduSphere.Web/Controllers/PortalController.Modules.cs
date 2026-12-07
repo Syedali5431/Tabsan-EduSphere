@@ -109,9 +109,10 @@ public partial class PortalController
         {
             switch (item.ItemType)
             {
-                case "Assignment":
+                // Those two pages are for students; staff stay on the item, which leads on to grading and to the quiz builder.
+                case "Assignment" when !model.IsStaff:
                     return Redirect($"/Portal/AssignmentSubmission?assignmentId={target}&moduleItem={id}");
-                case "Quiz":
+                case "Quiz" when !model.IsStaff:
                     return Redirect($"/Portal/TakeQuiz?quizId={target}&moduleItem={id}");
                 case "Discussion":
                     return Redirect($"/Portal/DiscussionThreadDetail?threadId={target}&offeringId={item.CourseOfferingId}&moduleItem={id}");
@@ -119,7 +120,14 @@ public partial class PortalController
                     return Redirect($"/lti/launch/{target}?returnUrl={Uri.EscapeDataString($"/Portal/CourseLms?offeringId={item.CourseOfferingId}")}");
                 case "ScormPackage" when !model.IsStaff:
                     return Redirect($"/Portal/Scorm/{target}?moduleItem={id}");
+                case "Activity":
+                    return Redirect($"/Portal/Activity?id={target}&moduleItem={id}");
             }
+        }
+        if (!item.Locked && item.ItemType == "Video" && item.TargetId is { } video)
+        {
+            var extras = await _api.VideosSendAsync(HttpMethod.Get, $"{video}/extras", null, ct);
+            if (extras.Ok) model.VideoExtras = JsonSerializer.Deserialize<Tabsan.EduSphere.Application.Lms.Activities.VideoExtrasDto>(extras.Body, ModuleJson);
         }
         var nav = await _api.ModuleSendAsync(HttpMethod.Get, $"module-items/{id}/nav", null, ct);
         if (nav.Ok) model.Nav = JsonSerializer.Deserialize<ModuleItemNavResponse>(nav.Body, ModuleJson);

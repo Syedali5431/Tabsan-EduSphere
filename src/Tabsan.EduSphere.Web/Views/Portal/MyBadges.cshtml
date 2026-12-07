@@ -1,0 +1,56 @@
+@model Tabsan.EduSphere.Web.Models.Portal.MyBadgesPageModel
+@{
+    ViewData["Title"] = T.Text("My badges");
+    ViewData["ActivePage"] = "my_badges";
+    var site = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+
+<div class="mb-3">
+    <h2 class="h3 mb-1">@T["My badges"]</h2>
+    <p class="text-muted mb-0">@T["Badges and certificates you earned. Each one has a link that shows anyone it is genuine, for an application or your CV."]</p>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+}
+else if (Model.Badges.Count == 0)
+{
+    <p class="text-muted">@T["No badges yet. Your teachers give badges, and some courses give them when you finish them."]</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" data-my-badges>
+        @foreach (var b in Model.Badges)
+        {
+            <div class="col">
+                <article class="card border-0 shadow-sm h-100" data-my-badge="@b.AwardId">
+                    <div class="card-body d-flex gap-3">
+                        <partial name="_BadgeEmblem" model="@((b.Emblem, b.Color, b.Name))" />
+                        <div>
+                            <h3 class="h6 mb-1">@b.Name</h3>
+                            @if (b.Course is not null) { <div class="small text-muted">@b.Course</div> }
+                            <div class="small text-muted">@T.Format("Earned {0}", b.AwardedAt.ToString("dd MMM yyyy"))</div>
+                            @if (!string.IsNullOrWhiteSpace(b.Criteria)) { <p class="small mb-1 mt-1">@b.Criteria</p> }
+                            @if (!string.IsNullOrWhiteSpace(b.Note)) { <p class="small fst-italic mb-1">@b.Note</p> }
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                @if (b.HasCertificate) { <a class="btn btn-sm btn-primary" asp-action="BadgeCertificate" asp-route-awardId="@b.AwardId">@T["Certificate (PDF)"]</a> }
+                                <a class="btn btn-sm btn-outline-secondary" href="/verify/@b.VerificationCode" target="_blank" rel="noopener">@T["Its link"]</a>
+                            </div>
+                            <label class="visually-hidden" for="link-@b.AwardId">@T["Link to share"]</label>
+                            <input class="form-control form-control-sm mt-2" id="link-@b.AwardId" readonly value="@site/verify/@b.VerificationCode" onfocus="this.select()" />
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

@@ -204,7 +204,9 @@ public partial class PortalController
             var programs = await _api.OutcomeSendAsync(HttpMethod.Get, "programs", null, ct);
             if (IsOutcomeModuleOff(programs)) { model.ModuleOff = true; return View(model); }
             model.Programs = ReadJson<List<OutcomeProgramInfo>>(programs) ?? [];
-            model.ProgramId = programId ?? Guid.Empty;
+            // Without a choice: the program of the busiest course.
+            var start = programId is null ? (await _api.GetSuggestedOfferingAsync(ct))?.DepartmentId : null;
+            model.ProgramId = programId ?? (model.Programs.FirstOrDefault(p => p.DepartmentId == start) ?? model.Programs.FirstOrDefault())?.Id ?? Guid.Empty;
             if (model.ProgramId != Guid.Empty)
             {
                 var raw = await _api.OutcomeSendAsync(HttpMethod.Get, $"attainment/programs/{model.ProgramId}?target={model.Target.ToString(System.Globalization.CultureInfo.InvariantCulture)}", null, ct);
@@ -251,7 +253,7 @@ public partial class PortalController
         if (identity?.IsAdmin == true || identity?.IsSuperAdmin == true)
             return (await _api.GetCourseOfferingsAsync(null, identity.TenantId, identity.CampusId, null, ct))
                 .Where(o => o.IsActive).OrderBy(o => o.CourseCode).ThenBy(o => o.SemesterName)
-                .Select(o => new LookupItem { Id = o.Id, Name = $"{o.CourseCode} {o.CourseTitle} ({o.SemesterName})" }).ToList();
+                .Select(o => new LookupItem { Id = o.Id, Name = $"{o.CourseCode} {CourseLabel.For(o.CourseTitle, o.SemesterName)}" }).ToList();
         return await _api.GetMyOfferingsAsync(ct);
     }
 }

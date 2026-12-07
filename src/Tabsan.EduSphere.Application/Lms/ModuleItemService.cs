@@ -15,14 +15,17 @@ public sealed class ModuleItemService
     private readonly IModuleItemRepository _repo;
     private readonly IAuditService _audit;
     private readonly Func<DateTime> _now;
+    private readonly ICourseProgressListener? _listener;
 
-    public ModuleItemService(IModuleItemRepository repo, IAuditService audit) : this(repo, audit, () => DateTime.UtcNow) { }
+    public ModuleItemService(IModuleItemRepository repo, IAuditService audit, ICourseProgressListener? listener = null)
+        : this(repo, audit, () => DateTime.UtcNow, listener) { }
 
-    public ModuleItemService(IModuleItemRepository repo, IAuditService audit, Func<DateTime> now)
+    public ModuleItemService(IModuleItemRepository repo, IAuditService audit, Func<DateTime> now, ICourseProgressListener? listener = null)
     {
         _repo = repo;
         _audit = audit;
         _now = now;
+        _listener = listener;
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -71,7 +74,7 @@ public sealed class ModuleItemService
             item.Update(item.Title, r.Url, r.Body, r.IndentLevel);
             item.SetRequirement(ParseRequirement(r.RequirementType), r.MinScorePercent);
         }
-        catch (ArgumentException ex) { return ModuleResult<ModuleItemResponse>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return ModuleResult<ModuleItemResponse>.Fail(400, ex.Plain()); }
         _repo.Add(item);
         await _repo.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("ModuleItemAdded", "ModuleItem", item.Id.ToString(), actorUserId: actorUserId,
@@ -90,7 +93,7 @@ public sealed class ModuleItemService
             requirementChanged = item.SetRequirement(ParseRequirement(r.RequirementType), r.MinScorePercent);
             if (item.IsPublished != r.IsPublished) item.SetPublished(r.IsPublished);
         }
-        catch (ArgumentException ex) { return ModuleResult<ModuleItemResponse>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return ModuleResult<ModuleItemResponse>.Fail(400, ex.Plain()); }
         if (requirementChanged)
             foreach (var p in await _repo.GetProgressForItemAsync(itemId, ct)) p.ResetCompletion(); // re-evaluated against the new requirement
         await _repo.SaveChangesAsync(ct);
@@ -307,6 +310,7 @@ public sealed class ModuleItemService
         public required HashSet<(Guid Thread, Guid User)> Contributions { get; init; }
         public required IReadOnlyDictionary<Guid, Guid> LtiAssignments { get; init; }
         public required IReadOnlyDictionary<(Guid Target, Guid Student), ModuleWorkEvidence> Scorm { get; init; }
+        public IReadOnlyDictionary<(Guid Target, Guid Student), ModuleWorkEvidence> Activities { get; init; } = new Dictionary<(Guid, Guid), ModuleWorkEvidence>();
         public required IReadOnlyDictionary<Guid, Guid> StudentUsers { get; init; }
         public IEnumerable<ModuleItem> ItemsOf(Guid moduleId) => Items.Where(i => i.ModuleId == moduleId).OrderBy(i => i.Position);
     }
@@ -334,6 +338,7 @@ public sealed class ModuleItemService
         var quizIds = items.Where(i => i.ItemType == ModuleItemType.Quiz).Select(i => i.TargetId!.Value).Distinct().ToList();
         var threadIds = items.Where(i => i.ItemType == ModuleItemType.Discussion).Select(i => i.TargetId!.Value).Distinct().ToList();
         var scormIds = items.Where(i => i.ItemType == ModuleItemType.ScormPackage).Select(i => i.TargetId!.Value).Distinct().ToList();
+        var activityIds = items.Where(i => i.ItemType == ModuleItemType.Activity).Select(i => i.TargetId!.Value).Distinct().ToList();
 
         var students = new Dictionary<Guid, Guid>();
         if (threadIds.Count > 0)
@@ -351,6 +356,8 @@ public sealed class ModuleItemService
             LtiAssignments = ltiAssignments,
             Scorm = studentIds.Count == 0 || scormIds.Count == 0 ? new Dictionary<(Guid, Guid), ModuleWorkEvidence>()
                 : (await _repo.GetScormEvidenceAsync(scormIds, studentIds, ct)).ToDictionary(e => (e.TargetId, e.StudentProfileId)),
+            Activities = studentIds.Count == 0 || activityIds.Count == 0 ? new Dictionary<(Guid, Guid), ModuleWorkEvidence>()
+                : (await _repo.GetActivityEvidenceAsync(activityIds, studentIds, ct)).ToDictionary(e => (e.TargetId, e.StudentProfileId)),
             StudentUsers = students
         };
     }
@@ -377,6 +384,7 @@ public sealed class ModuleItemService
                     if (c.LtiAssignments.TryGetValue(item.TargetId!.Value, out var assignmentId)) c.Assignments.TryGetValue((assignmentId, studentId), out work);
                     break;
                 case ModuleItemType.ScormPackage: c.Scorm.TryGetValue((item.TargetId!.Value, studentId), out work); break;
+                case ModuleItemType.Activity: c.Activities.TryGetValue((item.TargetId!.Value, studentId), out work); break;
                 case ModuleItemType.Discussion:
                     contributed = c.StudentUsers.TryGetValue(studentId, out var userId) && c.Contributions.Contains((item.TargetId!.Value, userId));
                     break;
@@ -403,6 +411,10 @@ public sealed class ModuleItemService
                 changed = true;
             }
             if (changed) await _repo.SaveChangesAsync(ct);
+            // Badges for finishing the course or a module.
+            if (_listener is not null)
+                await _listener.ProgressAsync(c.Offering.OfferingId, studentId, states.Select(m => (m.ModuleId, m.Completed && m.Required > 0)).ToList(),
+                    states.Sum(m => m.Required) > 0 && ModuleProgressEvaluator.CoursePercent(states) == 100, now, ct);
         }
         return states;
     }

@@ -61,6 +61,7 @@ module.exports = [
           'In your authenticator app, add an account and scan the QR code (or type the manual key).',
           'Enter the 6-digit code shown in the app to verify and enable 2FA.',
           'Write down the recovery codes shown and keep them somewhere safe. Each can be used once instead of a code if you lose your phone.',
+          'To try a code at any time, enter it under **Test a code** and click **Check the code**.',
           'To turn 2FA off later, return to this page, enter a current code and disable it. The old secret is deleted, so setting it up again needs a new QR code.',
         ],
         figs: [['testadmin:TwoFactorSettings', 'Two-Factor Authentication']],
@@ -102,6 +103,7 @@ module.exports = [
         title: 'Helpdesk', roles: ALL, index: ['Helpdesk', 'Support tickets'],
         intro: [
           'Helpdesk is the place to ask the institution for help, for example about a timetable clash, a missing mark or a sign-in problem. Each request is a ticket that staff answer and track until it is resolved. All messages in a ticket are kept together.',
+          'You see the tickets you sent and those assigned to you. Admins see the tickets of their own school: those of their departments, and those without a department.',
         ],
         steps: [
           'Open **Helpdesk**. Use the status tabs (All, Open, InProgress, Resolved, Closed) to filter your tickets.',
@@ -143,10 +145,10 @@ module.exports = [
     chapter: 'SuperAdmin Administration',
     intro: ['The pages in this chapter are available only to SuperAdmin users. They control the whole installation, so changes here affect every user.'],
     sections: [
-      { title: 'Dashboard', roles: 'SuperAdmin', index: ['Dashboard'], intro: ['The SuperAdmin Dashboard explains the workspace modes and holds the API connection settings (API Base URL, access token and default department). These settings connect the portal to its back-end service. Change them only on instruction from your technical team.'], figs: [['superadmin:Dashboard', 'SuperAdmin Dashboard']] },
+      { title: 'Dashboard', roles: 'SuperAdmin', index: ['Dashboard'], intro: ['The SuperAdmin Dashboard shows today’s figures across every campus: students enrolled, average attendance, average marks and fee receipts paid. **Go to** opens the pages used most, such as Analytics, Students at risk, School Reports and Payments.', 'At the bottom, **API connection** holds the settings that connect the portal to its back-end service. They are set when you sign in; change them only on instruction from your technical team.'], figs: [['superadmin:Dashboard', 'SuperAdmin Dashboard']] },
       {
         title: 'Tenant and Campus Management', roles: 'SuperAdmin', index: ['Tenants', 'Campuses'],
-        intro: ['A tenant is a separate institution in the installation, for example the University, the College and the School, each with its own users and data. Each tenant has one or more campuses.'],
+        intro: ['A tenant is a separate institution in the installation, for example the University, the College and the School, each with its own users and data. Each tenant has one or more campuses. Nobody except a SuperAdmin can open, change or find records of another tenant; accounts, sign-in lists, API tokens, helpdesk tickets and change requests are separate too. Semesters, academic deadlines, policy documents, incidents and accreditation templates belong to the whole installation and are shared by its tenants.'],
         steps: [
           'In **Tenant Management**, enter a **Code** and **Name** and click **Create Tenant**.',
           'Click **Manage Campuses**, choose the tenant, enter the campus **Code** and **Name**, and click **Create**.',
@@ -186,12 +188,13 @@ module.exports = [
         title: 'License Update', roles: 'SuperAdmin', index: ['License'],
         intro: ['License Update shows the current product license (status, type, activation date and expiry date) and lets you upload a new or renewed license file supplied by Tabsan.'],
         steps: ['Open **License Update**.', 'Under **Upload License File**, choose the .tablic file supplied by Tabsan.', 'Click **Upload & Activate**. The Current License table updates and the license status shows Active.'],
-        figs: [['flow:license/1', 'License Update']],
+        figs: [['flow:license/1', 'License Update'], ['flow:licence-notice/1', 'The sign-in page of a server whose licence has expired'], ['flow:school-app/19', 'In the app: on the sign-in page, for a parent (expired), and for a SuperAdmin (no licence)']],
         tables: [{
           title: 'License statuses', head: ['Status', 'Meaning'], widths: [2200, 7100], rows: [
             ['Active', 'The license is valid; the portal works normally.'],
             ['Expired', 'The expiry date has passed; the portal is read-only until a new license is uploaded.'],
             ['Invalid', 'No license, or the stored license failed its security checks; the portal is read-only.'],
+            ['Messages to people', 'Whenever somebody connects the app, signs in or opens the app again, EduSphere checks the license. When there is none, it has expired, or it is for another address, the sign-in page, every page of the portal and the app say so, and ask for a license or a renewal. Signing in still works, so that a SuperAdmin can upload the new file; the messages then disappear at once.'],
           ],
         }],
         notes: [['important', 'License files are encrypted and digitally signed. A file that has been edited in any way is rejected. The expiry date is fixed inside the file and is the same on every server it is activated on. Each license file can be activated only once.']],
@@ -275,9 +278,21 @@ module.exports = [
           '**BigBlueButton** – the API address and the shared secret of your BigBlueButton server.',
           '**Zoom** – a Server-to-Server OAuth app: account ID, client ID and client secret. Zoom reports how long each participant stayed, for attendance.',
           '**Microsoft Teams** – an Entra app (tenant ID, client ID and secret) with permission to create online meetings, and the organiser\'s user ID.',
+          'Click **Microsoft Teams settings** to read attendance and chat from Teams classes (next section).',
           'Set how many minutes before the start students may join, click **Save**, then **Test connection**.',
         ],
         figs: [['flow:admin-integrations/1', 'Live Class Settings']],
+      },
+      {
+        title: 'Microsoft Teams settings', roles: 'SuperAdmin (Admins when granted Live Class Settings)', index: ['Microsoft Teams settings', 'Entra app'],
+        intro: ['Microsoft Teams settings connects EduSphere to your school\'s Microsoft 365 so attendance and chat of Teams classes can be read (Chapter 7). Open it from Live Class Settings.'],
+        steps: [
+          'Your Microsoft 365 administrator registers an app in the Microsoft Entra admin centre and creates a client secret.',
+          'They add the Microsoft Graph application permissions OnlineMeetings.Read.All, OnlineMeetingArtifact.Read.All, Chat.Read.All, ChannelMessage.Read.All, Channel.ReadBasic.All and User.Read.All, and grant administrator consent.',
+          'They allow the app to read teachers\' meetings with a Teams application access policy (New-CsApplicationAccessPolicy and Grant-CsApplicationAccessPolicy in PowerShell), and request Microsoft\'s approval for reading chat and channel messages.',
+          'Here, turn on **Connect to Microsoft Teams**, enter the tenant id, application (client) id and client secret, choose whether to save meeting chats and copy course channels, click **Save**, then **Test connection**.',
+        ],
+        tips: ['If the Live Class Settings already use Microsoft Teams, that connection is used until you save separate settings here.', 'Without a connection, teachers can still upload the attendance file from Teams.'],
       },
       {
         title: 'Language & Translations', roles: 'SuperAdmin', index: ['Translations', 'Default language'],
@@ -353,7 +368,7 @@ module.exports = [
           head: ['Problem', 'What to do'], widths: [3300, 6000],
           rows: [
             ['I was returned to the Helpdesk with a message.', 'The page is not available to your role. The message explains why. Ask your administrator if you need access.'],
-            ['A list is empty.', 'Check the filters at the top of the page. Most pages need a department, course or offering selected first.'],
+            ['A list is empty.', 'Check the filters at the top of the page. Choose another department, course or class; pages that show one course open with your busiest one.'],
             ['Save buttons return "read-only mode".', 'The license is missing or expired. A SuperAdmin must upload a valid license in License Update.'],
             ['A student cannot enrol in a course.', 'The enrollment summary on the Enrollments page gives the reason for each student: an unmet prerequisite, a timetable clash, a closed course or semester, or a student from another institute. A full course puts the student on the waitlist instead.'],
             ['Results are not visible to students.', 'Results appear only after the teacher clicks Publish All in Enter Results.'],

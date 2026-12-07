@@ -38,11 +38,11 @@ public class ResultsPageWebIntegrationTests : IClassFixture<WebApplicationFactor
         Assert.Contains("/api/v1/result/my-results", api.Requests);
         Assert.Equal(2, rows.Count);
 
-        // A School component result: no grade point, so the grade cell stays empty.
+        // A School component result: no grade point, so the grade cell shows the percentage.
         Assert.Contains(rows, r => r.Course == "TMS-GUL-CSC09 — Computer Science (Class 9)"
                                    && r.Student == "Fatima Sheikh (TMS-GUL-09-01)"
                                    && r.Marks == "33/50"
-                                   && r.Grade == "");
+                                   && r.Grade == "66%");
         // A University "Total" row: weighted marks out of the configured weightage, with its grade point.
         Assert.Contains(rows, r => r.Course == "CS-101 — Programming Fundamentals"
                                    && r.Marks == "72.5/100"

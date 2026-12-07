@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Tabsan.EduSphere.Application;
 using Microsoft.AspNetCore.Mvc;
 using Tabsan.EduSphere.Application.Dtos;
 using Tabsan.EduSphere.Application.Interfaces;
@@ -104,7 +105,7 @@ public class AccountSecurityController : ControllerBase
         }
         catch (ArgumentException e)
         {
-            return BadRequest(new { message = e.Message });
+            return BadRequest(new { message = e.Plain() });
         }
     }
 

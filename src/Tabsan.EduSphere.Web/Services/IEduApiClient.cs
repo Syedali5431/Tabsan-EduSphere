@@ -228,6 +228,8 @@ public partial interface IEduApiClient
     Task<List<CourseItem>> GetCourseDetailsByTypeAsync(bool hasSemesters, CancellationToken ct);
     Task<List<CourseOfferingItem>> GetCourseOfferingsAsync(Guid? departmentId, Guid? tenantId, Guid? campusId, int? institutionType, CancellationToken ct);
     Task<List<LookupItem>> GetMyOfferingsAsync(CancellationToken ct);
+    /// <summary>The course a page opens with when none is chosen; null when the user has none.</summary>
+    Task<SuggestedOfferingItem?> GetSuggestedOfferingAsync(CancellationToken ct);
     // Final-Touches Phase 19 Stage 19.1/19.2 — extended create with semester/duration/grading
     Task CreateCourseAsync(string code, string title, int creditHours, Guid departmentId, bool hasSemesters, int? totalSemesters, int? durationValue, string? durationUnit, string? gradingType, Guid? tenantId, Guid? campusId, int? institutionType, CancellationToken ct);
     Task CreateCourseAsync(string code, string title, int creditHours, Guid departmentId, bool hasSemesters, int? totalSemesters, int? durationValue, string? durationUnit, string? gradingType, CancellationToken ct);
@@ -340,6 +342,8 @@ public partial interface IEduApiClient
     // Results
     Task<List<ResultItem>> GetMyResultsAsync(Guid? tenantId, Guid? campusId, CancellationToken ct);
     Task<List<ResultItem>> GetResultsByOfferingAsync(Guid offeringId, Guid? tenantId, Guid? campusId, CancellationToken ct);
+    /// <summary>The exam types whose marks can be entered for the course (set up in Result Calculation).</summary>
+    Task<List<string>> GetResultTypesAsync(Guid offeringId, CancellationToken ct);
     Task CreateResultAsync(Guid studentProfileId, Guid courseOfferingId, string resultType, decimal marksObtained, decimal maxMarks, Guid? tenantId, Guid? campusId, CancellationToken ct);
     Task CorrectResultAsync(Guid studentProfileId, Guid courseOfferingId, string resultType, decimal newMarksObtained, decimal newMaxMarks, string reason, Guid? tenantId, Guid? campusId, CancellationToken ct);
     Task PublishAllResultsAsync(Guid courseOfferingId, Guid? tenantId, Guid? campusId, CancellationToken ct);
@@ -394,7 +398,8 @@ public partial interface IEduApiClient
     // AI Chat
     Task<List<AiChatConversationItem>> GetChatConversationsAsync(CancellationToken ct);
     Task<List<AiChatMessageItem>> GetChatMessagesAsync(Guid conversationId, CancellationToken ct);
-    Task<AiChatSendResultItem?> SendChatMessageAsync(Guid? conversationId, string message, CancellationToken ct);
+    /// <param name="placeKind">The kind of page it is asked from (see AiPageContext), for the teacher's AI rules.</param>
+    Task<AiChatSendResultItem?> SendChatMessageAsync(Guid? conversationId, string message, CancellationToken ct, string? placeKind = null, Guid? placeId = null);
 
     // Student Lifecycle
     Task<List<GraduationCandidateItem>> GetGraduationCandidatesAsync(Guid departmentId, Guid? tenantId, Guid? campusId, CancellationToken ct);
@@ -821,6 +826,7 @@ public partial class EduApiClient : IEduApiClient
         {
             Id = raw.Id,
             RegistrationNumber = raw.RegistrationNumber ?? "",
+            FullName = raw.FullName,
             DepartmentId = raw.DepartmentId,
             DepartmentName = raw.DeptName ?? "",
             CurrentSemesterNumber = raw.CurrentSemesterNumber,
@@ -1947,9 +1953,16 @@ public partial class EduApiClient : IEduApiClient
     {
         if (statusCode == System.Net.HttpStatusCode.Unauthorized)
             return new InvalidOperationException("Your session has expired or is invalid. Please sign in again.");
+        if (statusCode == System.Net.HttpStatusCode.TooManyRequests)
+            return new ApiRateLimitedException();
 
         var message = string.IsNullOrWhiteSpace(body)
-            ? $"API request failed with status {(int)statusCode}."
+            ? statusCode switch
+            {
+                System.Net.HttpStatusCode.Forbidden => "Your account does not allow this.",
+                System.Net.HttpStatusCode.NotFound => "This was not found. It may have been removed.",
+                _ => $"API request failed with status {(int)statusCode}."
+            }
             : TryExtractApiErrorMessage(body) ?? body;
         return new InvalidOperationException(message);
     }
@@ -1977,6 +1990,15 @@ public partial class EduApiClient : IEduApiClient
                 if (!string.IsNullOrWhiteSpace(message))
                     return message;
             }
+
+            if (root.TryGetProperty("error", out var errorElement) && errorElement.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(errorElement.GetString()))
+                return errorElement.GetString();
+
+            // Which field was wrong says more than "One or more validation errors occurred."
+            if (root.TryGetProperty("errors", out var errorsElement) && errorsElement.ValueKind == JsonValueKind.Object)
+                foreach (var field in errorsElement.EnumerateObject())
+                    if (field.Value.ValueKind == JsonValueKind.Array && field.Value.GetArrayLength() > 0 && field.Value[0].ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(field.Value[0].GetString()))
+                        return field.Value[0].GetString();
 
             if (root.TryGetProperty("title", out var titleElement))
             {
@@ -2112,6 +2134,7 @@ public partial class EduApiClient : IEduApiClient
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
 
+            if (root.TryGetProperty("sub", out var subject) && Guid.TryParse(subject.GetString(), out var userId)) identity.UserId = userId;
             if (root.TryGetProperty("unique_name", out var un)) identity.UserName = un.GetString();
             else if (root.TryGetProperty("sub", out var sub)) identity.UserName = sub.GetString();
 
@@ -3054,6 +3077,12 @@ public partial class EduApiClient : IEduApiClient
         }).OrderBy(o => o.CourseCode).ThenBy(o => o.SemesterName).ToList();
     }
 
+    public async Task<SuggestedOfferingItem?> GetSuggestedOfferingAsync(CancellationToken ct)
+    {
+        try { return await GetAsync<SuggestedOfferingItem>("api/v1/course/offerings/my/suggested" + (PageInstitutionType is int type ? $"?institutionType={type}" : ""), ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return null; } // the page then opens without a choice, as before
+    }
+
     public async Task<List<LookupItem>> GetMyOfferingsAsync(CancellationToken ct)
     {
         var raw = await GetAsync<List<MyOfferingApiDto>>("api/v1/course/offerings/my", ct) ?? new();
@@ -3070,9 +3099,7 @@ public partial class EduApiClient : IEduApiClient
         return raw.Select(o => new LookupItem
         {
             Id = o.Id,
-            Name = string.IsNullOrWhiteSpace(o.SemesterName)
-                ? o.CourseTitle ?? "Offering"
-                : $"{o.CourseTitle ?? "Offering"} ({o.SemesterName})"
+            Name = CourseLabel.For(o.CourseTitle ?? "Offering", o.SemesterName)
         }).ToList();
     }
 
@@ -3090,8 +3117,12 @@ public partial class EduApiClient : IEduApiClient
     }
 
     // Final-Touches Phase 19 Stage 19.4 — get grading config
-    public Task<GradingConfigApiModel?> GetCourseGradingConfigAsync(Guid courseId, CancellationToken ct)
-        => GetAsync<GradingConfigApiModel>($"api/v1/grading-config/{courseId}", ct);
+    public async Task<GradingConfigApiModel?> GetCourseGradingConfigAsync(Guid courseId, CancellationToken ct)
+    {
+        // A course without grading of its own (404) uses the defaults the page shows.
+        try { return await GetAsync<GradingConfigApiModel>($"api/v1/grading-config/{courseId}", ct); }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("Not Found", StringComparison.OrdinalIgnoreCase) || ex.Message.Contains("404")) { return null; }
+    }
 
     // Final-Touches Phase 19 Stage 19.4 — save grading config
     public async Task<GradingConfigApiModel?> SaveCourseGradingConfigAsync(Guid courseId, decimal passThreshold, string gradingType, string? gradeRangesJson, CancellationToken ct)
@@ -3603,6 +3634,7 @@ public partial class EduApiClient : IEduApiClient
     {
         public Guid Id { get; set; }
         public string? RegistrationNumber { get; set; }
+        public string? FullName { get; set; }
         public Guid DepartmentId { get; set; }
         public string? DeptName { get; set; }
         public int CurrentSemesterNumber { get; set; }
@@ -3862,7 +3894,7 @@ public partial class EduApiClient : IEduApiClient
             .GroupBy(c => c.CourseOfferingId)
             .ToDictionary(g => g.Key, g => g.First());
         var profile = await GetMyStudentProfileAsync(ct);
-        var studentName = GetSessionIdentity()?.UserName ?? string.Empty;
+        var studentName = profile?.FullName ?? GetSessionIdentity()?.UserName ?? string.Empty;
 
         return records
             .GroupBy(r => r.CourseOfferingId)
@@ -4021,6 +4053,9 @@ public partial class EduApiClient : IEduApiClient
 
     // ── Result write methods ──────────────────────────────────────────────────
 
+    public async Task<List<string>> GetResultTypesAsync(Guid offeringId, CancellationToken ct)
+        => await GetAsync<List<string>>($"api/v1/result/types/{offeringId}", ct) ?? new();
+
     public Task CreateResultAsync(Guid studentProfileId, Guid courseOfferingId,
         string resultType, decimal marksObtained, decimal maxMarks, Guid? tenantId, Guid? campusId, CancellationToken ct)
     {
@@ -4041,6 +4076,9 @@ public partial class EduApiClient : IEduApiClient
     public Task CorrectResultAsync(Guid studentProfileId, Guid courseOfferingId, string resultType,
         decimal newMarksObtained, decimal newMaxMarks, string reason, Guid? tenantId, Guid? campusId, CancellationToken ct)
     {
+        // The correction form is filled from a result row; sent without one it has no student or result type.
+        if (studentProfileId == Guid.Empty || string.IsNullOrWhiteSpace(resultType))
+            throw new InvalidOperationException("Choose the result to correct first.");
         var payload = new { newMarksObtained, newMaxMarks, reason };
         var queryParts = new List<string>
         {
@@ -4396,11 +4434,12 @@ public partial class EduApiClient : IEduApiClient
         if (campusId.HasValue)
             queryParts.Add($"campusId={campusId.Value}");
 
-        var path = $"api/v1/quiz/{id}";
+        // The deactivate route (the same soft delete) is open to teachers too; DELETE is admin-only, and teachers see the Delete button.
+        var path = $"api/v1/quiz/{id}/deactivate";
         if (queryParts.Count > 0)
             path += "?" + string.Join("&", queryParts);
 
-        return DeleteAsync(path, ct);
+        return PostAsync<object, object>(path, new { }, ct);
     }
 
     private sealed class QuizCreateResponse { public Guid QuizId { get; set; } }
@@ -4639,9 +4678,9 @@ public partial class EduApiClient : IEduApiClient
         }).ToList();
     }
 
-    public async Task<AiChatSendResultItem?> SendChatMessageAsync(Guid? conversationId, string message, CancellationToken ct)
+    public async Task<AiChatSendResultItem?> SendChatMessageAsync(Guid? conversationId, string message, CancellationToken ct, string? placeKind = null, Guid? placeId = null)
     {
-        var payload = new { conversationId, message };
+        var payload = new { conversationId, message, placeKind, placeId };
         var raw = await PostAsync<object, SendMessageApiDto>("api/v1/ai/message", payload, ct);
         if (raw is null) return null;
         return new AiChatSendResultItem

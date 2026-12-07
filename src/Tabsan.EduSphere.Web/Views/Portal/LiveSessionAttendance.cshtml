@@ -21,8 +21,8 @@ else
         <div class="me-auto">
             <a asp-action="LiveClasses" asp-route-offeringId="@Model.OfferingId" class="small">@T["← Live classes"]</a>
             <h2 class="h3 mb-1">@r.Title</h2>
-            <p class="text-muted mb-0">@T.Format("{0} UTC · {1} of {2} joined", r.StartsAt.ToUniversalTime().ToString("ddd dd MMM yyyy, HH:mm"), r.Students.Count(s => s.Joined), r.Students.Count)
-                @if (r.AttendanceTakenAt is { } taken) { <text> @T.Format("· attendance marked {0} UTC", taken.ToUniversalTime().ToString("dd MMM HH:mm"))</text> }</p>
+            <p class="text-muted mb-0">@T.Format("{0} UTC · {1} of {2} joined", LiveFormat.Utc(r.StartsAt).ToString("ddd dd MMM yyyy, HH:mm"), r.Students.Count(s => s.Joined), r.Students.Count)
+                @if (r.AttendanceTakenAt is { } taken) { <text> @T.Format("· attendance marked {0} UTC", LiveFormat.Utc(taken).ToString("dd MMM HH:mm"))</text> }</p>
         </div>
         <form asp-action="TakeLiveAttendance" method="post">
             @Html.AntiForgeryToken()
@@ -40,7 +40,7 @@ else
                 {
                     <tr data-student="@s.Name">
                         <td>@s.Name <span class="small text-muted">@s.RegistrationNumber</span></td>
-                        <td>@(s.FirstJoinedAt is { } at ? at.ToUniversalTime().ToString("HH:mm") + " UTC" : "—")</td>
+                        <td>@(s.FirstJoinedAt is { } at ? LiveFormat.Utc(at).ToString("HH:mm") + " UTC" : "—")</td>
                         <td class="text-end">@(s.Minutes?.ToString() ?? "—")</td>
                         <td><span class="badge @(s.Present ? "bg-success" : "bg-secondary")">@(s.Present ? T.Text("Present") : T.Text("Absent"))</span></td>
                     </tr>
@@ -48,4 +48,113 @@ else
             </tbody>
         </table>
     </div>
+
+    @if (Model.Teams is { } tm)
+    {
+        var unmatched = tm.Attendees.Count(a => a.StudentProfileId is null);
+        <div class="card border-0 shadow-sm mt-3" data-teams-panel>
+            <div class="card-body">
+                <div class="d-flex flex-wrap align-items-start gap-2 mb-2">
+                    <div class="me-auto">
+                        <h3 class="h5 mb-1">@T["Microsoft Teams"]</h3>
+                        <p class="small text-muted mb-0">
+                            @if (tm.AttendanceImportedAt is { } read)
+                            {
+                                @T.Format("Attendance read {0} UTC from {1}: {2} people, {3} matched to students.", LiveFormat.Utc(read).ToString("dd MMM HH:mm"),
+                                    tm.Source == "File" ? T.Text("the attendance file") : T.Text("Teams"), tm.Attendees.Count, tm.Attendees.Count(a => a.StudentProfileId is not null))
+                            }
+                            else
+                            {
+                                @T["Teams attendance has not been read for this class yet."]
+                            }
+                            @if (tm.Messages > 0) { <text> </text>@T.Format("{0} chat messages saved.", tm.Messages) }
+                        </p>
+                    </div>
+                    @if (tm.Messages > 0)
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-action="TeamsChat" asp-route-offeringId="@Model.OfferingId" asp-route-sessionId="@tm.SessionId">@T["Read the class chat"]</a>
+                    }
+                    @if (tm.IsTeamsMeeting && tm.Connected)
+                    {
+                        <form asp-action="ImportTeamsAttendance" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="sessionId" value="@tm.SessionId" /><input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                            <button class="btn btn-primary btn-sm" data-teams-read>@T["Read attendance and chat from Teams"]</button>
+                        </form>
+                    }
+                </div>
+                @if (!tm.IsTeamsMeeting)
+                {
+                    <p class="small text-muted">@T["This class's link is not a Teams meeting link. If the class was held in Teams, you can still upload its attendance file."]</p>
+                }
+                else if (!tm.Connected)
+                {
+                    <p class="small text-muted" data-teams-not-connected>@T["Microsoft Teams is not connected for this school, so Teams cannot be read directly. Upload the meeting's attendance file instead."]</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(tm.LastError))
+                {
+                    <div class="alert alert-warning small py-2" role="status">@tm.LastError</div>
+                }
+                <form asp-action="UploadTeamsAttendance" method="post" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="sessionId" value="@tm.SessionId" /><input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                    <div class="col-md-7">
+                        <label class="form-label small" for="tm-file">@T["Teams attendance file"]</label>
+                        <input class="form-control form-control-sm" id="tm-file" name="file" type="file" accept=".csv,.tsv,.txt" required />
+                        <div class="form-text">@T["In Teams: open the meeting, choose Attendance, then Download."]</div>
+                    </div>
+                    <div class="col-md-5"><button class="btn btn-outline-primary btn-sm">@T["Upload attendance file"]</button></div>
+                </form>
+                @if (tm.Attendees.Count > 0)
+                {
+                    @if (unmatched > 0)
+                    {
+                        <p class="small">@T.Format("Not matched to a student: {0}. Choose who they are; the match is remembered for later classes.", unmatched)</p>
+                    }
+                    <div class="table-responsive border rounded">
+                        <table class="table table-sm align-middle mb-0" data-teams-attendees>
+                            <caption class="visually-hidden">@T["People in the Teams attendance report"]</caption>
+                            <thead class="table-light text-nowrap"><tr><th scope="col">@T["In Teams"]</th><th scope="col" class="text-end">@T["Minutes"]</th><th scope="col">@T["Student"]</th><th scope="col">@T["Student ID"]</th><th scope="col">@T["Matched by"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var a in tm.Attendees)
+                                {
+                                    <tr data-teams-attendee="@(a.StudentProfileId is null ? "unmatched" : "matched")">
+                                        <td>@(a.Name ?? "—")<div class="small text-muted">@a.Email@(a.Role is { } role && role != "Attendee" ? " · " + role : "")</div></td>
+                                        <td class="text-end">@a.Minutes</td>
+                                        @if (a.StudentProfileId is not null)
+                                        {
+                                            <td>@a.StudentName</td>
+                                            <td>@(a.RegistrationNumber ?? "—")</td>
+                                            <td><span class="badge bg-light text-dark border">@(a.How switch { "account" => T.Text("Microsoft account"), "email" => T.Text("Email"), "studentId" => T.Text("Student ID"), "name" => T.Text("Name"), _ => a.How })</span></td>
+                                        }
+                                        else
+                                        {
+                                            <td colspan="3">
+                                                @if (a.Key.StartsWith("name:"))
+                                                {
+                                                    <span class="small text-muted">@T["No account or email in the report — mark this person by hand."]</span>
+                                                }
+                                                else
+                                                {
+                                                    <form asp-action="MatchTeamsAttendee" method="post" class="d-flex flex-wrap gap-1">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="sessionId" value="@tm.SessionId" /><input type="hidden" name="offeringId" value="@Model.OfferingId" /><input type="hidden" name="key" value="@a.Key" />
+                                                        <select class="form-select form-select-sm w-auto" name="studentProfileId" aria-label="@T["Student"]">
+                                                            <option value="">@T["Choose the student…"]</option>
+                                                            @foreach (var st in tm.Students) { <option value="@st.StudentProfileId">@st.Name @(st.RegistrationNumber is null ? "" : $"({st.RegistrationNumber})")</option> }
+                                                        </select>
+                                                        <button class="btn btn-outline-primary btn-sm">@T["Match"]</button>
+                                                    </form>
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
 }

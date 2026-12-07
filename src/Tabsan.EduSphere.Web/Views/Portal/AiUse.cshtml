@@ -1,0 +1,176 @@
+@model Tabsan.EduSphere.Web.Models.Portal.AiUsePageModel
+@{
+    ViewData["Title"] = T.Text("AI use");
+    ViewData["ActivePage"] = "ai_use";
+    string KindText(string? kind) => kind switch
+    {
+        "Assignment" => T.Text("Assignment"), "Quiz" => T.Text("Quiz"), "Activity" => T.Text("Activity"), _ => T.Text("Course")
+    };
+    string FeatureText(string feature) => feature switch
+    {
+        "QuizQuestions" => T.Text("Quiz questions"), "Rubric" => T.Text("Rubric"), "LessonPlan" => T.Text("Lesson plan"),
+        "Rewrite" => T.Text("Rewriting text"), _ => T.Text("AI Assistant")
+    };
+    string OutcomeText(string outcome) => outcome switch { "Refused" => T.Text("Refused"), "Failed" => T.Text("No answer"), _ => T.Text("Answered") };
+    string RoleText(string role) => role switch
+    {
+        "Student" => T.Text("Student"), "Faculty" => T.Text("Teacher"), "Parent" => T.Text("Parent"), "Admin" => T.Text("Admin"), _ => role
+    };
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<h2 class="h3 mb-1">@T["AI use"]</h2>
+<p class="text-muted small">@T["Decide where students may use the AI assistant, and see how AI is used. Teachers and admins are never limited by these settings."]</p>
+
+<form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3" data-ai-course>
+    <div>
+        <label class="form-label small fw-semibold mb-1" for="ai-course">@T["Course"]</label>
+        <select id="ai-course" name="offeringId" class="form-select form-select-sm">
+            <option value="">@(Model.NeedsCourse ? T["Choose…"] : T["Every course"])</option>
+            @foreach (var o in Model.Offerings) { <option value="@o.Id" selected="@(o.Id == Model.OfferingId)">@o.Name</option> }
+        </select>
+    </div>
+    <button class="btn btn-sm btn-primary">@T["Open"]</button>
+</form>
+
+@if (Model.NeedsCourse && Model.OfferingId is null)
+{
+    <div class="border rounded p-3 bg-light" role="status">@T["Choose one of your courses to set where students may use the AI assistant and to see its log."]</div>
+    return;
+}
+
+@if (Model.Rules is { } rules)
+{
+    <form method="post" asp-action="SaveAiRules" class="card border-0 shadow-sm mb-4" data-ai-rules>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="offeringId" value="@rules.OfferingId" />
+        <div class="card-body">
+            <h3 class="h5">@T["AI assistant for students"]</h3>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="courseAllowed" value="true" id="ai-course-on" checked="@rules.CourseAllowed" />
+                <label class="form-check-label" for="ai-course-on">@T["On in this course"]</label>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="radio" name="courseAllowed" value="false" id="ai-course-off" checked="@(!rules.CourseAllowed)" />
+                <label class="form-check-label" for="ai-course-off">@T["Off in this course"]</label>
+            </div>
+            @if (rules.Items.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-2">
+                        <thead><tr><th scope="col">@T["Assignment, quiz or activity"]</th><th scope="col">@T["Kind"]</th><th scope="col">@T["AI assistant"]</th><th scope="col">@T["For students now"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var i in rules.Items)
+                            {
+                                var key = $"{i.Kind}:{i.TargetId}";
+                                <tr data-ai-item="@i.Title">
+                                    <th scope="row" class="fw-normal">@i.Title</th>
+                                    <td>@KindText(i.Kind)</td>
+                                    <td>
+                                        <select name="rules[@key]" class="form-select form-select-sm" style="min-width: 11rem" aria-label="@T["AI assistant"]: @i.Title">
+                                            <option value="Course" selected="@(i.Rule == "Course")">@T["As in the course"]</option>
+                                            <option value="On" selected="@(i.Rule == "On")">@T["On"]</option>
+                                            <option value="Off" selected="@(i.Rule == "Off")">@T["Off"]</option>
+                                        </select>
+                                    </td>
+                                    <td>@if (i.Allowed) { <span class="badge bg-success">@T["On"]</span> } else { <span class="badge bg-secondary">@T["Off"]</span> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">@T["Save"]</button>
+            <p class="small text-muted mt-3 mb-0">@T["Where it is off, the assistant does not answer students on those pages. While a student has an unfinished attempt at a quiz where it is off, it does not answer them on any page. On pages that are not part of the course it still answers, and EduSphere cannot limit AI outside EduSphere."]</p>
+        </div>
+    </form>
+}
+
+@if (Model.Log is { } log)
+{
+    <section class="card border-0 shadow-sm" data-ai-log>
+        <div class="card-body">
+            <h3 class="h5 mb-1">@T["AI use log"]</h3>
+            <p class="small text-muted">@T["Who used AI, where, when and how it went. The questions and answers are not in the log."]</p>
+            <form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+                <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+                <div>
+                    <label class="form-label small mb-1" for="ai-feature">@T["Feature"]</label>
+                    <select id="ai-feature" name="feature" class="form-select form-select-sm">
+                        <option value="">@T["All"]</option>
+                        @foreach (var f in new[] { "Assistant", "QuizQuestions", "Rubric", "LessonPlan", "Rewrite" }) { <option value="@f" selected="@(f == Model.Feature)">@FeatureText(f)</option> }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label small mb-1" for="ai-outcome">@T["Result"]</label>
+                    <select id="ai-outcome" name="outcome" class="form-select form-select-sm">
+                        <option value="">@T["All"]</option>
+                        @foreach (var o in new[] { "Answered", "Refused", "Failed" }) { <option value="@o" selected="@(o == Model.Outcome)">@OutcomeText(o)</option> }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label small mb-1" for="ai-days">@T["Period"]</label>
+                    <select id="ai-days" name="days" class="form-select form-select-sm">
+                        @foreach (var d in new[] { 7, 30, 90, 365 }) { <option value="@d" selected="@(d == log.Days)">@T.Format("Last {0} days", d)</option> }
+                    </select>
+                </div>
+                <button class="btn btn-sm btn-outline-primary">@T["Show"]</button>
+            </form>
+            <p class="mb-3" data-ai-totals>@T.Format("{0} uses by {1} people: {2} answered, {3} refused, {4} without an answer. {5} tokens.", log.Total, log.People, log.Answered, log.Refused, log.Failed, log.Tokens.ToString("N0"))</p>
+            @if (log.Rows.Count == 0)
+            {
+                <p class="text-muted mb-0">@T["No AI use in this period."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["When"]</th><th scope="col">@T["Person"]</th><th scope="col">@T["Feature"]</th><th scope="col">@T["Where"]</th>
+                                <th scope="col">@T["Result"]</th><th scope="col" class="text-end text-nowrap">@T["Tokens"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in log.Rows)
+                            {
+                                <tr>
+                                    <td class="text-nowrap"><time datetime="@Tabsan.EduSphere.Web.Models.Portal.CommunityFormat.Iso(r.At)" data-local-time="short">@r.At.ToString("dd MMM yyyy HH:mm") UTC</time></td>
+                                    <td>@r.Person <span class="small text-muted">@RoleText(r.Role)</span></td>
+                                    <td>@FeatureText(r.Feature)</td>
+                                    <td>@(r.Course ?? "—")@if (r.Place is not null) { <span class="small text-muted d-block">@KindText(r.PlaceKind): @r.Place</span> }</td>
+                                    <td><span class="badge @(r.Outcome switch { "Refused" => "bg-warning text-dark", "Failed" => "bg-danger", _ => "bg-success" })">@OutcomeText(r.Outcome)</span></td>
+                                    <td class="text-end">@r.Tokens.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (log.Pages > 1)
+                {
+                    <nav class="d-flex align-items-center gap-2" aria-label="@T["AI use log"]">
+                        @if (log.Page > 1) { <a class="btn btn-sm btn-outline-secondary" asp-action="AiUse" asp-route-offeringId="@Model.OfferingId" asp-route-feature="@Model.Feature" asp-route-outcome="@Model.Outcome" asp-route-days="@log.Days" asp-route-page="@(log.Page - 1)">@T["Previous"]</a> }
+                        <span class="small">@T.Format("Page {0} of {1}", log.Page, log.Pages)</span>
+                        @if (log.Page < log.Pages) { <a class="btn btn-sm btn-outline-secondary" asp-action="AiUse" asp-route-offeringId="@Model.OfferingId" asp-route-feature="@Model.Feature" asp-route-outcome="@Model.Outcome" asp-route-days="@log.Days" asp-route-page="@(log.Page + 1)">@T["Next"]</a> }
+                    </nav>
+                }
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

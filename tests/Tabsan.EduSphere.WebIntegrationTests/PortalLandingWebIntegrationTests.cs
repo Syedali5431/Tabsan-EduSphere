@@ -180,10 +180,25 @@ public class PortalLandingWebIntegrationTests : IClassFixture<WebApplicationFact
         var api = new FakeApi("Faculty", visibleMenus: Menu("assignments"));
         var (client, _) = await SignInAsync(api);
 
-        var html = await client.GetStringAsync("/Portal/Assignments");
+        // The page opens with the teacher's own course.
+        var first = await client.GetAsync("/Portal/Assignments");
+        Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
+        Assert.Contains("offeringId=", first.Headers.Location!.ToString(), StringComparison.Ordinal);
+        var html = await client.GetStringAsync(first.Headers.Location);
 
         Assert.Contains("Due Date (UTC)", html, StringComparison.Ordinal);
         Assert.DoesNotContain("aria-label=\"Due Date\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Assignments_ShowAStudentTheWorkOfAllCourses_DueNextFirst()
+    {
+        var (client, _) = await SignInAsync(new FakeApi("Student", visibleMenus: Menu("assignments")));
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Portal/Assignments"));
+
+        int At(string text) { var i = html.IndexOf(text, StringComparison.Ordinal); Assert.True(i >= 0, text); return i; }
+        Assert.True(At("Calculus homework") < At("Algebra homework")); // Algebra was due yesterday, Calculus is due in two days
     }
 
     [Fact]
@@ -311,6 +326,11 @@ public class PortalLandingWebIntegrationTests : IClassFixture<WebApplicationFact
                 return Json("[]");
             if (path == "/api/v1/course/offerings/my")
                 return Json($$"""[{"id":"{{Mth101}}","courseTitle":"Algebra","semesterName":"Class 9"},{"id":"{{Mth201}}","courseTitle":"Calculus","semesterName":"Class 9"}]""");
+            if (path.StartsWith("/api/v1/assignment/by-offering/", StringComparison.Ordinal))
+            {
+                var (title, days) = path.EndsWith(Mth101, StringComparison.OrdinalIgnoreCase) ? ("Algebra homework", -1) : ("Calculus homework", 2);
+                return Json($$"""[{"id":"{{Guid.NewGuid()}}","title":"{{title}}","dueDate":"{{DateTime.UtcNow.AddDays(days):yyyy-MM-ddTHH:mm:ssZ}}","maxMarks":10,"isPublished":true}]""");
+            }
             if (path.StartsWith("/api/v1/announcement/", StringComparison.Ordinal))
             {
                 var (title, offering) = path.EndsWith(Mth101, StringComparison.OrdinalIgnoreCase) ? ("Test on Friday", Mth101)

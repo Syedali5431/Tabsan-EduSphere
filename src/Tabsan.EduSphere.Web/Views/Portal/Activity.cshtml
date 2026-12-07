@@ -1,0 +1,338 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ActivityPageModel
+@using Tabsan.EduSphere.Domain.Lms
+@using Tabsan.EduSphere.Web.Helpers
+@{
+    ViewData["Title"] = Model.Detail?.Activity.Title ?? T.Text("Activity");
+    var d = Model.Detail;
+    var a = d?.Activity;
+    ViewData["ActivePage"] = a?.CanManage == true ? "lms_manage" : "course_content";
+    ViewData["NotebookOffering"] = a?.OfferingId;
+    string KindLabel(string kind) => kind switch { "Wiki" => T.Text("Wiki"), "Glossary" => T.Text("Glossary"), "Database" => T.Text("Database"), _ => T.Text("Lesson") };
+    string FieldTypeLabel(string t) => t switch
+    {
+        "LongText" => T.Text("Long text"), "Number" => T.Text("Number"), "Date" => T.Text("Date"), "Url" => T.Text("Link"), "Choice" => T.Text("Choice"), _ => T.Text("Short text")
+    };
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+@if (d is null || a is null) { return; }
+
+<p class="mb-2">
+    @if (Model.ModuleItem is { } item) { <a href="/Portal/ModuleItem/@item">&larr; @T["Back to the module"]</a> }
+    else { <a asp-action="Activities" asp-route-offeringId="@a.OfferingId">&larr; @T["All activities"]</a> }
+</p>
+
+@await Component.InvokeAsync("AiNotice")
+<section class="card border-0 shadow-sm mb-3" data-activity-view="@a.Id" data-kind="@a.Kind">
+    <div class="card-body">
+        <span class="badge text-bg-light border mb-1">@KindLabel(a.Kind)</span>
+        @if (!a.IsPublished) { <span class="badge bg-secondary mb-1">@T["Hidden from students"]</span> }
+        <h2 class="h4 mb-1">@a.Title</h2>
+        <p class="small text-muted">@a.Course</p>
+        @if (a.Description is not null) { <div class="rich-content">@RichContent.Show(a.Description)</div> }
+    </div>
+</section>
+
+@* ── Wiki ── *@
+@if (a.Kind == "Wiki")
+{
+    <section class="card border-0 shadow-sm mb-3" aria-labelledby="pages-title">
+        <div class="card-body">
+            <h3 class="h5" id="pages-title">@T["Pages"]</h3>
+            @if (d.WikiPages.Count == 0) { <p class="text-muted">@T["No pages yet."]</p> }
+            else
+            {
+                <ul class="list-unstyled mb-3" data-wiki-pages>
+                    @foreach (var p in d.WikiPages)
+                    {
+                        <li class="py-1" data-wiki-page="@p.Id"><a asp-action="WikiPage" asp-route-id="@p.Id" asp-route-activityId="@a.Id">@p.Title</a>
+                            <span class="small text-muted">· @T.Format("version {0}, {1}", p.Version, p.LastEditedBy)</span></li>
+                    }
+                </ul>
+            }
+            @if (a.CanContribute)
+            {
+                <form method="post" asp-action="CreateWikiPage" class="d-grid gap-2" data-new-wiki-page>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="activityId" value="@a.Id" />
+                    <label class="form-label mb-0" for="wiki-title">@T["New page"]</label>
+                    <input class="form-control" id="wiki-title" name="title" required maxlength="@WikiPage.MaxTitleLength" placeholder="@T["Page title"]" />
+                    <label class="visually-hidden" for="wiki-body">@T["Text"]</label>
+                    <textarea class="form-control" id="wiki-body" name="body" rows="5" data-rich-editor data-rich-ai></textarea>
+                    <div><button class="btn btn-sm btn-primary">@T["Make the page"]</button></div>
+                </form>
+            }
+        </div>
+    </section>
+}
+
+@* ── Glossary ── *@
+@if (a.Kind == "Glossary")
+{
+    <section class="card border-0 shadow-sm mb-3" id="entries" aria-labelledby="terms-title">
+        <div class="card-body">
+            <h3 class="h5" id="terms-title">@T["Terms"]</h3>
+            @if (d.Glossary.Count == 0) { <p class="text-muted">@T["No terms yet."]</p> }
+            else
+            {
+                <dl class="mb-3" data-glossary>
+                    @foreach (var e in d.Glossary)
+                    {
+                        <dt class="mt-2" data-term="@e.Id">@e.Term
+                            @if (!e.Approved) { <span class="badge bg-warning text-dark ms-1">@T["Waiting for approval"]</span> }
+                            @if (e.Aliases is not null) { <span class="small text-muted fw-normal">(@e.Aliases)</span> }</dt>
+                        <dd class="mb-1"><div class="rich-content">@RichContent.Show(e.Definition)</div>
+                            <div class="small text-muted d-flex flex-wrap gap-2 align-items-center">@e.Author
+                                @if (a.CanManage && !e.Approved)
+                                {
+                                    <form method="post" asp-action="ApproveGlossaryEntry" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="entryId" value="@e.Id" /><input type="hidden" name="activityId" value="@a.Id" /><button class="btn btn-sm btn-link p-0">@T["Approve"]</button></form>
+                                }
+                                @if (a.CanManage || e.Mine)
+                                {
+                                    <form method="post" asp-action="RemoveGlossaryEntry" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="entryId" value="@e.Id" /><input type="hidden" name="activityId" value="@a.Id" /><button class="btn btn-sm btn-link p-0 text-danger" onclick="return confirm('@T.Js("Remove this term?")')">@T["Remove"]</button></form>
+                                }
+                            </div></dd>
+                    }
+                </dl>
+            }
+            @if (a.CanContribute)
+            {
+                <form method="post" asp-action="AddGlossaryEntry" class="d-grid gap-2" data-new-term>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="activityId" value="@a.Id" />
+                    <label class="form-label mb-0" for="term">@T["Term"]</label>
+                    <input class="form-control" id="term" name="term" required maxlength="@GlossaryEntry.MaxTermLength" />
+                    <label class="form-label mb-0" for="definition">@T["What it means"]</label>
+                    <textarea class="form-control" id="definition" name="definition" rows="3" required data-rich-editor></textarea>
+                    <label class="form-label mb-0" for="aliases">@T["Other words for it (optional, separated by commas)"]</label>
+                    <input class="form-control" id="aliases" name="aliases" maxlength="@GlossaryEntry.MaxAliasesLength" />
+                    <div><button class="btn btn-sm btn-primary">@T["Add the term"]</button></div>
+                    @if (!a.CanManage && a.NeedsApproval) { <p class="small text-muted mb-0">@T["A teacher approves new terms before the class sees them."]</p> }
+                </form>
+            }
+        </div>
+    </section>
+}
+
+@* ── Database ── *@
+@if (a.Kind == "Database")
+{
+    @if (a.CanManage)
+    {
+        <section class="card border-0 shadow-sm mb-3" id="fields" aria-labelledby="fields-title">
+            <div class="card-body">
+                <h3 class="h5" id="fields-title">@T["Fields"]</h3>
+                @if (d.Fields.Count > 0)
+                {
+                    <ul class="list-unstyled" data-db-fields>
+                        @foreach (var f in d.Fields)
+                        {
+                            <li class="d-flex flex-wrap gap-2 align-items-center py-1" data-field="@f.Id"><strong>@f.Name</strong> <span class="small text-muted">@FieldTypeLabel(f.Type)@(f.Required ? " · " + T.Text("required") : "")</span>
+                                <form method="post" asp-action="RemoveDatabaseField" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="fieldId" value="@f.Id" /><input type="hidden" name="activityId" value="@a.Id" /><button class="btn btn-sm btn-link p-0 text-danger" onclick="return confirm('@T.Js("Remove this field? Its values in the entries are no longer shown.")')">@T["Remove"]</button></form></li>
+                        }
+                    </ul>
+                }
+                <form method="post" asp-action="AddDatabaseField" class="row g-2 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="activityId" value="@a.Id" />
+                    <div class="col-md-4"><label class="form-label small" for="field-name">@T["Field name"]</label><input class="form-control form-control-sm" id="field-name" name="name" required maxlength="@DatabaseField.MaxNameLength" /></div>
+                    <div class="col-md-3"><label class="form-label small" for="field-type">@T["Kind"]</label>
+                        <select class="form-select form-select-sm" id="field-type" name="type">
+                            @foreach (var t in Enum.GetNames<DatabaseFieldType>()) { <option value="@t">@FieldTypeLabel(t)</option> }
+                        </select></div>
+                    <div class="col-md-3"><label class="form-label small" for="field-options">@T["Choices (one per line)"]</label><textarea class="form-control form-control-sm" id="field-options" name="options" rows="1"></textarea></div>
+                    <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" id="field-required" name="required" value="true" /><label class="form-check-label small" for="field-required">@T["Required"]</label></div></div>
+                    <div class="col-12"><button class="btn btn-sm btn-outline-primary">@T["Add the field"]</button></div>
+                </form>
+            </div>
+        </section>
+    }
+    <section class="card border-0 shadow-sm mb-3" id="entries" aria-labelledby="records-title">
+        <div class="card-body">
+            <h3 class="h5" id="records-title">@T["Entries"]</h3>
+            @if (d.Records.Count == 0) { <p class="text-muted">@T["No entries yet."]</p> }
+            else
+            {
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm align-middle" data-db-records>
+                        <thead class="table-light"><tr>@foreach (var f in d.Fields) { <th scope="col">@f.Name</th> }<th scope="col">@T["By"]</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var r in d.Records)
+                            {
+                                <tr data-record="@r.Id">
+                                    @foreach (var f in d.Fields)
+                                    {
+                                        var v = r.Values.GetValueOrDefault(f.Id);
+                                        <td>@if (v is null) { } else if (f.Type == "LongText") { <div class="rich-content small">@RichContent.Show(v)</div> } else if (f.Type == "Url") { <a href="@v" target="_blank" rel="noopener noreferrer">@v</a> } else { @v }</td>
+                                    }
+                                    <td class="small">@r.Author @if (!r.Approved) { <span class="badge bg-warning text-dark">@T["Waiting for approval"]</span> }</td>
+                                    <td class="text-nowrap">
+                                        @if (a.CanManage && !r.Approved) { <form method="post" asp-action="ApproveDatabaseRecord" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="recordId" value="@r.Id" /><input type="hidden" name="activityId" value="@a.Id" /><button class="btn btn-sm btn-link p-0">@T["Approve"]</button></form> }
+                                        @if (a.CanManage || r.Mine) { <form method="post" asp-action="RemoveDatabaseRecord" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="recordId" value="@r.Id" /><input type="hidden" name="activityId" value="@a.Id" /><button class="btn btn-sm btn-link p-0 text-danger" onclick="return confirm('@T.Js("Remove this entry?")')">@T["Remove"]</button></form> }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @if (a.CanContribute && d.Fields.Count > 0)
+            {
+                <form method="post" asp-action="AddDatabaseRecord" class="row g-2" data-new-record>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="activityId" value="@a.Id" />
+                    <h4 class="h6 col-12 mb-0">@T["New entry"]</h4>
+                    @foreach (var f in d.Fields)
+                    {
+                        var id = "value-" + f.Id;
+                        <div class="@(f.Type == "LongText" ? "col-12" : "col-md-6")">
+                            <label class="form-label small" for="@id">@f.Name@(f.Required ? " *" : "")</label>
+                            @switch (f.Type)
+                            {
+                                case "LongText": <textarea class="form-control" id="@id" name="values[@f.Id]" rows="3" required="@f.Required"></textarea> break;
+                                case "Number": <input class="form-control form-control-sm" id="@id" name="values[@f.Id]" type="number" step="any" required="@f.Required" /> break;
+                                case "Date": <input class="form-control form-control-sm" id="@id" name="values[@f.Id]" type="date" required="@f.Required" /> break;
+                                case "Url": <input class="form-control form-control-sm" id="@id" name="values[@f.Id]" type="url" placeholder="https://" required="@f.Required" /> break;
+                                case "Choice":
+                                    <select class="form-select form-select-sm" id="@id" name="values[@f.Id]" required="@f.Required">
+                                        <option value="">@T["-- Choose --"]</option>
+                                        @foreach (var c in f.Choices) { <option value="@c">@c</option> }
+                                    </select>
+                                    break;
+                                default: <input class="form-control form-control-sm" id="@id" name="values[@f.Id]" maxlength="300" required="@f.Required" /> break;
+                            }
+                        </div>
+                    }
+                    <div class="col-12"><button class="btn btn-sm btn-primary">@T["Add the entry"]</button></div>
+                    @if (!a.CanManage && a.NeedsApproval) { <p class="small text-muted mb-0 col-12">@T["A teacher approves new entries before the class sees them."]</p> }
+                </form>
+            }
+        </div>
+    </section>
+}
+
+@* ── Lesson (teachers; students play it) ── *@
+@if (a.Kind == "Lesson" && a.CanManage)
+{
+    <section class="card border-0 shadow-sm mb-3" id="pages" aria-labelledby="lesson-pages-title">
+        <div class="card-body">
+            <h3 class="h5" id="lesson-pages-title">@T["Pages of the lesson"]</h3>
+            <p class="small text-muted">@T["Students see the pages in this order. A question's answers can lead to another page, or end the lesson; otherwise students go on to the next page."]</p>
+            @{
+                object Target(Tabsan.EduSphere.Application.Lms.Activities.LessonChoiceDto c)
+                    => c.EndsLesson == true ? T.Text("ends the lesson") : c.NextPageId is { } n ? T.Format("goes to {0}", d.LessonPages.FirstOrDefault(p => p.Id == n)?.Title ?? "?") : (object)T.Text("goes on to the next page");
+            }
+            @if (d.LessonPages.Count == 0) { <p class="text-muted">@T["No pages yet."]</p> }
+            <ol class="list-unstyled" data-lesson-pages>
+                @foreach (var p in d.LessonPages)
+                {
+                    <li class="border rounded p-2 mb-2" data-lesson-page="@p.Id">
+                        <div class="d-flex flex-wrap gap-2 align-items-start">
+                            <div class="me-auto"><strong>@p.Position. @p.Title</strong>
+                                @if (p.Question is not null)
+                                {
+                                    <div class="small mt-1">@T["Question:"] @p.Question</div>
+                                    <ul class="small mb-0">@foreach (var c in p.Choices) { <li>@c.Text @if (c.Correct == true) { <span class="badge bg-success">@T["Right"]</span> } <span class="text-muted">· @Target(c)</span></li> }</ul>
+                                }
+                            </div>
+                            <form method="post" asp-action="MoveLessonPage">@Html.AntiForgeryToken()<input type="hidden" name="pageId" value="@p.Id" /><input type="hidden" name="activityId" value="@a.Id" /><input type="hidden" name="up" value="true" /><button class="btn btn-sm btn-outline-secondary" aria-label="@T["Move up"]">↑</button></form>
+                            <form method="post" asp-action="MoveLessonPage">@Html.AntiForgeryToken()<input type="hidden" name="pageId" value="@p.Id" /><input type="hidden" name="activityId" value="@a.Id" /><input type="hidden" name="up" value="false" /><button class="btn btn-sm btn-outline-secondary" aria-label="@T["Move down"]">↓</button></form>
+                            <form method="post" asp-action="RemoveLessonPage">@Html.AntiForgeryToken()<input type="hidden" name="pageId" value="@p.Id" /><input type="hidden" name="activityId" value="@a.Id" /><button class="btn btn-sm btn-outline-danger" onclick="return confirm('@T.Js("Remove this page?")')">@T["Remove"]</button></form>
+                        </div>
+                    </li>
+                }
+            </ol>
+            <form method="post" asp-action="SaveLessonPage" class="d-grid gap-2" data-new-lesson-page>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="activityId" value="@a.Id" />
+                <h4 class="h6 mb-0">@T["New page"]</h4>
+                <label class="form-label mb-0" for="lp-title">@T["Title"]</label>
+                <input class="form-control" id="lp-title" name="title" required maxlength="@LessonPage.MaxTitleLength" />
+                <label class="form-label mb-0" for="lp-body">@T["Text"]</label>
+                <textarea class="form-control" id="lp-body" name="body" rows="4" data-rich-editor data-rich-ai></textarea>
+                <label class="form-label mb-0" for="lp-question">@T["Question (optional)"]</label>
+                <input class="form-control" id="lp-question" name="question" maxlength="1000" />
+                <fieldset>
+                    <legend class="form-label fs-6 mb-1">@T["Answers (for a question)"]</legend>
+                    @for (var i = 0; i < 4; i++)
+                    {
+                        <div class="row g-1 mb-1 align-items-center">
+                            <div class="col-md-6"><label class="visually-hidden" for="lp-c@(i)">@T.Format("Answer {0}", i + 1)</label><input class="form-control form-control-sm" id="lp-c@(i)" name="choices[@i].Text" maxlength="500" placeholder="@T.Format("Answer {0}", i + 1)" /></div>
+                            <div class="col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" id="lp-r@(i)" name="choices[@i].Correct" value="true" /><label class="form-check-label small" for="lp-r@(i)">@T["Right"]</label></div></div>
+                            <div class="col-md-4"><label class="visually-hidden" for="lp-n@(i)">@T["Leads to"]</label>
+                                <select class="form-select form-select-sm" id="lp-n@(i)" name="choices[@i].Next">
+                                    <option value="next">@T["The next page"]</option>
+                                    <option value="end">@T["The end of the lesson"]</option>
+                                    @foreach (var p in d.LessonPages) { <option value="@p.Id">@p.Title</option> }
+                                </select></div>
+                        </div>
+                    }
+                </fieldset>
+                <div><button class="btn btn-sm btn-primary">@T["Add the page"]</button></div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-3" aria-labelledby="attempts-title">
+        <div class="card-body">
+            <h3 class="h5" id="attempts-title">@T["Students' results"]</h3>
+            @if (d.LessonAttempts.Count == 0) { <p class="text-muted mb-0">@T["Nobody has started the lesson yet."]</p> }
+            else
+            {
+                <table class="table table-sm mb-0" data-lesson-attempts>
+                    <thead class="table-light"><tr><th scope="col">@T["Student"]</th><th scope="col">@T["Finished"]</th><th scope="col">@T["Score"]</th></tr></thead>
+                    <tbody>@foreach (var x in d.LessonAttempts) { <tr><td>@x.Student</td><td>@(x.Finished ? T.Text("Yes") : T.Text("Not yet"))</td><td>@x.ScorePercent.ToString("0.#")%</td></tr> }</tbody>
+                </table>
+            }
+        </div>
+    </section>
+}
+
+@if (a.CanManage)
+{
+    <section class="card border-0 shadow-sm mb-3" aria-labelledby="settings-title">
+        <div class="card-body">
+            <h3 class="h5" id="settings-title">@T["Settings"]</h3>
+            <form method="post" asp-action="SaveActivity" class="row g-3" data-activity-settings>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@a.Id" />
+                <div class="col-md-8"><label class="form-label" for="a-title">@T["Title"]</label><input class="form-control" id="a-title" name="title" required maxlength="@CourseActivity.MaxTitleLength" value="@a.Title" /></div>
+                <div class="col-12"><label class="form-label" for="a-description">@T["Description"]</label><textarea class="form-control" id="a-description" name="description" rows="3" data-rich-editor data-rich-ai>@a.Description</textarea></div>
+                <div class="col-12">
+                    @if (a.Kind != "Lesson")
+                    {
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="a-students" name="studentsContribute" value="true" checked="@a.StudentsContribute" /><label class="form-check-label" for="a-students">@(a.Kind == "Wiki" ? T.Text("Students write pages") : T.Text("Students add entries"))</label></div>
+                    }
+                    @if (a.Kind is "Glossary" or "Database")
+                    {
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="a-approval" name="needsApproval" value="true" checked="@a.NeedsApproval" /><label class="form-check-label" for="a-approval">@T["A teacher approves students' entries first"]</label></div>
+                    }
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a-published" name="isPublished" value="true" checked="@a.IsPublished" /><label class="form-check-label" for="a-published">@T["Published (students see it)"]</label></div>
+                </div>
+                <div class="col-12"><button class="btn btn-primary">@T["Save"]</button></div>
+            </form>
+            <form method="post" asp-action="DeleteActivity" class="mt-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@a.Id" /><input type="hidden" name="offeringId" value="@a.OfferingId" />
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('@T.Js("Delete this activity and everything in it?")')">@T["Delete the activity"]</button>
+            </form>
+            <p class="small text-muted mt-2 mb-0">@T["To put it in a module, add a module item of the kind Wiki, glossary, database or lesson on the course content page."]</p>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/rich-editor.js" asp-append-version="true" defer></script>
+}

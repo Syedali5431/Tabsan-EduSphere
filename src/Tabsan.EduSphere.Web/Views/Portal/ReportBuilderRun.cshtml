@@ -1,0 +1,65 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ReportRunPageModel
+@using Tabsan.EduSphere.Application.Insights
+@{
+    ViewData["Title"] = T.Text("Report builder");
+    ViewData["ActivePage"] = "report_builder";
+    var report = Model.Report;
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1" data-report-name>@(report?.Name ?? T.Text("Report"))</h2>
+        @if (report is not null)
+        {
+            <p class="text-muted mb-0">
+                @(ReportSources.Find(report.Source)?.Label is { } l ? T.Text(l) : report.Source)
+                @if (!report.IsOwner && report.OwnerName is not null) { <span>· @T.Format("Made by {0}", report.OwnerName)</span> }
+                @if (!string.IsNullOrWhiteSpace(report.Description)) { <span>· @report.Description</span> }
+            </p>
+        }
+    </div>
+    <a asp-action="ReportBuilder" class="btn btn-sm btn-outline-secondary">@T["All reports"]</a>
+    @if (report is not null)
+    {
+        @if (report.IsOwner)
+        {
+            <a asp-action="ReportBuilderEdit" asp-route-id="@report.Id" class="btn btn-sm btn-outline-secondary">@T["Change"]</a>
+        }
+        else
+        {
+            <form asp-action="CopyCustomReport" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@report.Id" />
+                <button class="btn btn-sm btn-outline-secondary">@T["Make my own copy"]</button>
+            </form>
+        }
+        <div class="btn-group btn-group-sm" role="group" aria-label="@T["Download"]" data-report-downloads>
+            <a asp-action="ExportCustomReport" asp-route-id="@report.Id" asp-route-format="csv" class="btn btn-outline-primary">CSV</a>
+            <a asp-action="ExportCustomReport" asp-route-id="@report.Id" asp-route-format="xlsx" class="btn btn-outline-primary">Excel</a>
+            <a asp-action="ExportCustomReport" asp-route-id="@report.Id" asp-route-format="pdf" class="btn btn-outline-primary">PDF</a>
+        </div>
+    }
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (Model.Run is not null)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <partial name="_ReportResults" model="Model.Run" />
+        </div>
+    </div>
+}

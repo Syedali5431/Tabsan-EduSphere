@@ -105,7 +105,7 @@ public sealed partial class SubmissionWorkspaceService
 
         SubmissionComment comment;
         try { comment = new SubmissionComment(submissionId, attemptNumber, actor.UserId, actor.IsStaff, body, isPrivate); }
-        catch (ArgumentException ex) { return Fail(WorkspaceError.Invalid, ex.Message); }
+        catch (ArgumentException ex) { return Fail(WorkspaceError.Invalid, ex.Plain()); }
 
         string? storedKey = null;
         try
@@ -189,7 +189,7 @@ public sealed partial class SubmissionWorkspaceService
 
         SubmissionAnnotation annotation;
         try { annotation = new SubmissionAnnotation(fileId, request.PageNumber, type, geometry!, request.Comment, color, actor.UserId); }
-        catch (ArgumentException ex) { return WorkspaceResult<AnnotationResponse>.Fail(WorkspaceError.Invalid, ex.Message); }
+        catch (ArgumentException ex) { return WorkspaceResult<AnnotationResponse>.Fail(WorkspaceError.Invalid, ex.Plain()); }
         _repo.Add(annotation);
         await _repo.SaveChangesAsync(ct);
         var names = await _repo.GetUserNamesAsync([actor.UserId], ct);
@@ -206,7 +206,7 @@ public sealed partial class SubmissionWorkspaceService
         if (error is not null) return WorkspaceResult<AnnotationResponse>.Fail(WorkspaceError.Invalid, error);
         if (type != annotation.Type) return WorkspaceResult<AnnotationResponse>.Fail(WorkspaceError.Invalid, "An annotation's type cannot change.");
         try { annotation.Update(geometry!, request.Comment, color); }
-        catch (ArgumentException ex) { return WorkspaceResult<AnnotationResponse>.Fail(WorkspaceError.Invalid, ex.Message); }
+        catch (ArgumentException ex) { return WorkspaceResult<AnnotationResponse>.Fail(WorkspaceError.Invalid, ex.Plain()); }
         await _repo.SaveChangesAsync(ct);
         var names = await _repo.GetUserNamesAsync([annotation.AuthorUserId], ct);
         return WorkspaceResult<AnnotationResponse>.Success(ToAnnotationResponse(annotation, names, actor));

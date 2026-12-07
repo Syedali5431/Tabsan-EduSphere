@@ -227,6 +227,7 @@ public class CourseController : ControllerBase
     /// <summary>Returns all offerings for the given semester or department. Returns all when no filter is provided.</summary>
     [HttpGet("offerings")]
     public async Task<IActionResult> GetOfferings(
+        [FromServices] IUserRepository users,
         [FromQuery] Guid? semesterId,
         [FromQuery] Guid? departmentId,
         [FromQuery] Guid? tenantId,
@@ -277,11 +278,12 @@ public class CourseController : ControllerBase
         }
 
         offerings = await ApplyStudentStreamFilteringAsync(offerings, ct);
+        var teachers = await users.GetDisplayNamesAsync(offerings.Where(o => o.FacultyUserId.HasValue).Select(o => o.FacultyUserId!.Value).ToList(), ct);
 
         return Ok(offerings
             .OrderBy(o => o.Course.Code)
             .ThenBy(o => o.Semester.StartDate)
-            .Select(MapCourseOfferingResponse));
+            .Select(o => MapCourseOfferingResponse(o) with { FacultyName = o.FacultyUserId is { } f ? teachers.GetValueOrDefault(f) : null }));
     }
 
     // ── GET /api/v1/course/offerings/my ───────────────────────────────────────
@@ -297,8 +299,43 @@ public class CourseController : ControllerBase
     public async Task<IActionResult> GetMyOfferings(CancellationToken ct)
     {
         // Final-Touches Phase 1 Stage 1.1 — keep "my offerings" available for all roles including SuperAdmin.
+        var offerings = await MyOfferingsAsync(ct);
+        return offerings is null ? Forbid() : Ok(offerings.Select(MapMyOfferingResponse));
+    }
+
+    /// <summary>
+    /// The course a page opens with when none is chosen: of the caller's courses the one with the most in it – a teacher's own
+    /// courses first, a SuperAdmin's own school and campus first. 204 when the caller has no course.
+    /// </summary>
+    [HttpGet("offerings/my/suggested")]
+    [Authorize(Roles = "SuperAdmin,Admin,Faculty,Student")]
+    public async Task<IActionResult> GetSuggestedOffering([FromQuery] int? institutionType, CancellationToken ct)
+    {
+        var offerings = await MyOfferingsAsync(ct);
+        if (offerings is null) return Forbid();
+
+        void Prefer(Func<CourseOffering, bool> first)
+        {
+            var some = offerings.Where(first).ToList();
+            if (some.Count > 0) offerings = some;
+        }
+        if (institutionType is { } type) offerings = offerings.Where(o => (int)o.InstitutionType == type).ToList();
         var userId = GetUserId();
-        if (userId == Guid.Empty) return Forbid();
+        if (User.IsInRole("Faculty")) Prefer(o => o.FacultyUserId == userId);
+        if (GetCurrentTenantId() is { } tenant) Prefer(o => o.TenantId == tenant);
+        if (Guid.TryParse(User.FindFirstValue("campusId") ?? User.FindFirstValue("campus_id"), out var campus)) Prefer(o => o.CampusId == campus);
+        Prefer(o => o.IsOpen);
+
+        var id = await _repo.GetBusiestOfferingAsync(offerings.Select(o => o.Id).ToList(), ct);
+        return offerings.FirstOrDefault(o => o.Id == id) is { } best
+            ? Ok(new SuggestedOfferingResponse(best.Id, best.CourseId, best.Course.DepartmentId, best.TenantId, best.CampusId, best.FacultyUserId, best.Semester.Name, best.SemesterId, (int)best.InstitutionType))
+            : NoContent();
+    }
+
+    private async Task<IReadOnlyList<CourseOffering>?> MyOfferingsAsync(CancellationToken ct)
+    {
+        var userId = GetUserId();
+        if (userId == Guid.Empty) return null;
         var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
 
         if (role.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase)
@@ -312,7 +349,7 @@ public class CourseController : ControllerBase
                 all = all.Where(o => allowedDepartmentIds.Contains(o.Course.DepartmentId)).ToList();
             }
 
-            return Ok(all.Select(MapMyOfferingResponse));
+            return all;
         }
 
         // Issue-Fix Phase 3 Stage 3.2 — Return ALL active offerings in faculty's assigned depts (not just FacultyUserId-matched).
@@ -322,8 +359,7 @@ public class CourseController : ControllerBase
             var allowedDepts = await _facultyAssignments.GetDepartmentIdsForFacultyAsync(userId, ct);
             var allOfferings = await _repo.GetAllOfferingsAsync(ct);
 
-            var filtered = allOfferings.Where(o => allowedDepts.Contains(o.Course.DepartmentId));
-            return Ok(filtered.Select(MapMyOfferingResponse));
+            return allOfferings.Where(o => allowedDepts.Contains(o.Course.DepartmentId)).ToList();
         }
 
         if (role.Equals("Student", StringComparison.OrdinalIgnoreCase))
@@ -339,18 +375,15 @@ public class CourseController : ControllerBase
                     .Select(g => g.First()!)
                     .ToList();
 
-                offerings = await ApplyStudentStreamFilteringAsync(offerings, ct);
-
-                return Ok(offerings.Select(MapMyOfferingResponse));
+                return await ApplyStudentStreamFilteringAsync(offerings, ct);
             }
 
             // Keep portal usable if legacy student tokens do not carry studentProfileId.
             var fallback = await _repo.GetAllOfferingsAsync(ct);
-            fallback = await ApplyStudentStreamFilteringAsync(fallback, ct);
-            return Ok(fallback.Select(MapMyOfferingResponse));
+            return await ApplyStudentStreamFilteringAsync(fallback, ct);
         }
 
-        return Forbid();
+        return null;
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -497,8 +530,14 @@ public class CourseController : ControllerBase
         int institutionType,
         (Guid? DepartmentId, Guid? TenantId, Guid? CampusId, int? InstitutionType, IActionResult? Error) scope)
     {
-        if (scope.DepartmentId.HasValue && departmentId != scope.DepartmentId.Value)
-            return false;
+        if (scope.DepartmentId.HasValue)
+        {
+            if (departmentId != scope.DepartmentId.Value) return false;
+            // The department was checked against the rest of the scope; older offerings carry no school, campus or kind of their own.
+            tenantId ??= scope.TenantId;
+            campusId ??= scope.CampusId;
+            if (scope.InstitutionType.HasValue && !Enum.IsDefined(typeof(InstitutionType), institutionType)) institutionType = scope.InstitutionType.Value;
+        }
         if (scope.TenantId.HasValue && tenantId != scope.TenantId.Value)
             return false;
         if (scope.CampusId.HasValue && campusId != scope.CampusId.Value)

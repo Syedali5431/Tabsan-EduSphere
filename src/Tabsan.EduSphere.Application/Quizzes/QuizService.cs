@@ -218,7 +218,7 @@ public sealed partial class QuizService : IQuizService
             await _repo.SaveChangesAsync(ct);
             return QuestionSaveResult.Ok(group.Id);
         }
-        catch (ArgumentException ex) { return QuestionSaveResult.Fail(ex.Message); }
+        catch (ArgumentException ex) { return QuestionSaveResult.Fail(ex.Plain()); }
     }
 
     public async Task<QuestionSaveResult> UpdateGroupAsync(Guid groupId, SaveQuestionGroupRequest request, CancellationToken ct = default)
@@ -231,7 +231,7 @@ public sealed partial class QuizService : IQuizService
             await _repo.SaveChangesAsync(ct);
             return QuestionSaveResult.Ok(group.Id);
         }
-        catch (ArgumentException ex) { return QuestionSaveResult.Fail(ex.Message); }
+        catch (ArgumentException ex) { return QuestionSaveResult.Fail(ex.Plain()); }
     }
 
     public async Task<bool> RemoveGroupAsync(Guid groupId, CancellationToken ct = default)

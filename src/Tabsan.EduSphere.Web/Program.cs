@@ -181,6 +181,7 @@ builder.Services.AddHttpClient("EduApi");
 builder.Services.AddHttpClient(Tabsan.EduSphere.Web.Services.EduApiClient.ScormUploadClient, c => c.Timeout = TimeSpan.FromMinutes(30));
 // Plan M11 — portal languages (English, Urdu, Arabic): translations keyed by the English text.
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<Tabsan.EduSphere.Web.Services.LicenseNoticeClient>();
 builder.Services.AddSingleton<TranslationStore>();
 builder.Services.AddSingleton<IPortalText, PortalText>();
 // Urdu and Arabic text is written as text, not as &#x…; entities (Razor's default encoder only passes Basic Latin).
@@ -230,8 +231,12 @@ if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"
 }
 app.UseResponseCompression();
 // Final-Touches Phase 34 Stage 4.2 — apply cache headers only to static files, not authenticated/dynamic MVC responses.
+// The Android app can be offered for download from wwwroot/app (not a type ASP.NET knows by default).
+var staticContentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+staticContentTypes.Mappings[".apk"] = "application/vnd.android.package-archive";
 app.UseStaticFiles(new StaticFileOptions
 {
+    ContentTypeProvider = staticContentTypes,
     OnPrepareResponse = context =>
     {
         // Plan M4.2 — the service worker must always be revalidated, or users keep an old version for days.
@@ -269,6 +274,12 @@ app.Use(async (context, next) =>
         try
         {
             var claims = new List<Claim>();
+
+            // The user id: pages compare it with owners (own tickets, own replies). Without it they always saw "someone else".
+            if (identity.UserId is { } userId)
+            {
+                claims.Add(new Claim(ClaimTypes.NameIdentifier, userId.ToString()));
+            }
 
             if (!string.IsNullOrWhiteSpace(identity.UserName))
             {
@@ -314,6 +325,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     FallBackToParentUICultures = false,
     RequestCultureProviders = [new PortalRequestCultureProvider()]
 });
+
+// The API's per-minute limit reached: a "please wait" answer (429), not the error page.
+app.UseApiRateLimitedResponse();
 
 app.UseAuthorization();
 // UseSession was moved before UseRouting above — session data must be available during auth.

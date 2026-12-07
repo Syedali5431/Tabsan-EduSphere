@@ -1,0 +1,150 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ClassRequestsPageModel
+@{
+    ViewData["Title"] = T.Text("Class Requests");
+    ViewData["ActivePage"] = "class_requests";
+    Microsoft.AspNetCore.Html.IHtmlContent Day(DateTime d) => Html.Raw($"<time datetime=\"{d:yyyy-MM-dd}T00:00:00Z\" data-local-time=\"allday\">{d:dd MMM yyyy}</time>");
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<h2 class="h3 mb-1">@T["Class Requests"]</h2>
+
+@if (!Model.IsTeacher)
+{
+    <p class="text-muted">@T["Friends to be in a class with next year, and your class once the school has published it."]</p>
+    @if (Model.Mine.Count == 0)
+    {
+        <div class="border rounded p-3 bg-light" role="status">@T["The school is not asking for requests at the moment."]</div>
+    }
+    @foreach (var p in Model.Mine)
+    {
+        <section class="card border-0 shadow-sm mb-3" data-my-classes="@p.PlanId">
+            <div class="card-body">
+                <h3 class="h5">@p.Name</h3>
+                @if (p.ClassName is not null)
+                {
+                    <p class="fs-5 mb-0" data-my-class>@T["Your class:"] <strong>@p.ClassName</strong>@if (p.Teacher is not null) { <span class="text-muted"> · @p.Teacher</span> }</p>
+                }
+                else
+                {
+                    @if (p.Open) { <p>@T.Format("You can name up to {0} friends until", p.FriendsEach) <strong>@Day(p.Until!.Value)</strong>. @T["The school tries to keep friends together but cannot promise it."]</p> }
+                    else { <p class="text-muted">@T["Requests are closed. You will see your class here when the school publishes it."]</p> }
+                    @if (p.Requests.Count > 0)
+                    {
+                        <ul class="list-group mb-3">
+                            @foreach (var r in p.Requests)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    @r.Other
+                                    @if (p.Open)
+                                    {
+                                        <form method="post" asp-action="RemoveClassRequest">
+                                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.PlanId" /><input type="hidden" name="requestId" value="@r.Id" />
+                                            <button class="btn btn-sm btn-outline-secondary" aria-label="@T["Remove"]: @r.Other">@T["Remove"]</button>
+                                        </form>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (p.Open && p.Requests.Count < p.FriendsEach)
+                    {
+                        <form method="post" asp-action="AddClassRequest" class="d-flex flex-wrap align-items-end gap-2" data-add-friend>
+                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.PlanId" /><input type="hidden" name="studentProfileId" value="@p.StudentProfileId" />
+                            <div class="flex-grow-1" style="max-width: 24rem">
+                                <label class="form-label small mb-1" for="friend-@p.PlanId">@T["Your friend's first and last name"]</label>
+                                <input id="friend-@p.PlanId" name="otherName" class="form-control" minlength="3" maxlength="120" required autocomplete="off" />
+                            </div>
+                            <button class="btn btn-primary">@T["Add friend"]</button>
+                        </form>
+                    }
+                    @if (p.Open) { <p class="small text-muted mt-3 mb-0">@T["Only the school sees your friends' names. If there is somebody you do not want to be with, talk to a teacher you trust."]</p> }
+                }
+            </div>
+        </section>
+    }
+}
+else
+{
+    <p class="text-muted">@T["Ask for students you teach to be in the same class, or not, next year. The admins see your requests when they build the classes."]</p>
+    @if (Model.Teaching.Count == 0)
+    {
+        <div class="border rounded p-3 bg-light" role="status">@T["There is no class plan with students you teach at the moment."]</div>
+    }
+    @foreach (var p in Model.Teaching)
+    {
+        <section class="card border-0 shadow-sm mb-3" data-teaching-plan="@p.PlanId">
+            <div class="card-body">
+                <h3 class="h5">@p.Name <span class="small text-muted fw-normal">@p.FromLevel → @p.ToLevel</span></h3>
+                @if (p.Status == "Published")
+                {
+                    @foreach (var g in p.Students.GroupBy(s => s.ClassName ?? "—").OrderBy(g => g.Key))
+                    {
+                        <p class="mb-1"><strong>@g.Key</strong>: @string.Join(", ", g.Select(s => s.Name))</p>
+                    }
+                }
+                else
+                {
+                    @if (p.Requests.Count > 0)
+                    {
+                        <ul class="list-group mb-3">
+                            @foreach (var r in p.Requests)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                                    <span>
+                                        <span class="badge @(r.Kind == "Apart" ? "text-bg-danger" : "text-bg-primary")">@(r.Kind == "Apart" ? T["Apart"] : T["Together"])</span>
+                                        @r.Student · @r.Other @if (r.Must) { <span class="badge text-bg-warning">@T["Must"]</span> }
+                                        @if (r.Note is not null) { <span class="small text-muted d-block">@r.Note</span> }
+                                    </span>
+                                    <form method="post" asp-action="RemoveClassRequest">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.PlanId" /><input type="hidden" name="requestId" value="@r.Id" />
+                                        <button class="btn btn-sm btn-outline-secondary" aria-label="@T["Remove"]: @r.Student, @r.Other">@T["Remove"]</button>
+                                    </form>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <form method="post" asp-action="AddClassRequest" class="row g-2 align-items-end" data-teacher-request>
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.PlanId" />
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1" for="a-@p.PlanId">@T["Student"]</label>
+                            <select id="a-@p.PlanId" name="studentProfileId" class="form-select form-select-sm" required><option value="">@T["Choose…"]</option>@foreach (var s in p.Students) { <option value="@s.StudentProfileId">@s.Name</option> }</select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small mb-1" for="k-@p.PlanId">@T["Request"]</label>
+                            <select id="k-@p.PlanId" name="kind" class="form-select form-select-sm"><option value="Together">@T["Together"]</option><option value="Apart">@T["Apart"]</option></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1" for="b-@p.PlanId">@T["Other student"]</label>
+                            <select id="b-@p.PlanId" name="otherStudentProfileId" class="form-select form-select-sm" required><option value="">@T["Choose…"]</option>@foreach (var s in p.Students) { <option value="@s.StudentProfileId">@s.Name</option> }</select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-1" for="n-@p.PlanId">@T["Why (for the admins)"]</label>
+                            <input id="n-@p.PlanId" name="note" maxlength="500" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-auto form-check ms-2">
+                            <input type="checkbox" class="form-check-input" id="m-@p.PlanId" name="must" value="true" />
+                            <label class="form-check-label" for="m-@p.PlanId">@T["This must be kept"]</label>
+                        </div>
+                        <div class="col-auto"><button class="btn btn-sm btn-primary">@T["Add request"]</button></div>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

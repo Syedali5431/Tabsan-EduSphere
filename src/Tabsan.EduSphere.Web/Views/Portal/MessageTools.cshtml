@@ -1,0 +1,164 @@
+@model Tabsan.EduSphere.Web.Models.Portal.MessageToolsPageModel
+@using Tabsan.EduSphere.Application.Messaging
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    ViewData["Title"] = T.Text("Templates and groups");
+    ViewData["ActivePage"] = "messages";
+    var editTemplate = Model.Tools?.Templates.FirstOrDefault(t => t.Id == Model.EditTemplateId && t.CanChange);
+    var editGroup = Model.Tools?.Groups.FirstOrDefault(g => g.Id == Model.EditGroupId && g.CanChange);
+    string Who(string w) => w switch { "Students" => T.Text("Students"), "Both" => T.Text("Students and parents"), _ => T.Text("Parents") };
+    var members = editGroup?.MemberIds.ToHashSet() ?? [];
+    var index = 0;
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+<p class="mb-3"><a asp-action="NewMessage">&larr; @T["New message"]</a></p>
+@if (!Model.IsConnected || Model.Tools is not { } tools)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<h2 class="h3 mb-1">@T["Templates and groups"]</h2>
+<p class="text-muted">@T["Texts you use again and people you write to often. Choose them on New message."]</p>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <section class="card border-0 shadow-sm mb-3" aria-labelledby="templates-title">
+            <div class="card-body">
+                <h3 class="h5" id="templates-title">@T["Templates"]</h3>
+                @if (tools.Templates.Count == 0) { <p class="text-muted">@T["No templates yet."]</p> }
+                <ul class="list-group list-group-flush">
+                    @foreach (var t in tools.Templates)
+                    {
+                        <li class="list-group-item px-0" data-template="@t.Name">
+                            <div class="d-flex justify-content-between gap-2">
+                                <span class="fw-semibold">@t.Name @if (t.IsShared) { <span class="badge text-bg-info">@T["School"]</span> }</span>
+                                @if (t.CanChange)
+                                {
+                                    <span class="d-flex gap-1">
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="MessageTools" asp-route-template="@t.Id" asp-fragment="template-form" aria-label="@T["Change"]: @t.Name">@T["Change"]</a>
+                                        <form method="post" asp-action="DeleteMessageTemplate" data-confirm="@T["Delete this template?"]">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Id" /><button class="btn btn-sm btn-outline-danger" aria-label="@T["Delete"]: @t.Name">@T["Delete"]</button></form>
+                                    </span>
+                                }
+                            </div>
+                            <span class="small d-block">@t.Subject</span>
+                            <span class="small text-muted d-block text-truncate">@t.Body</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+        <form method="post" asp-action="SaveMessageTemplate" class="card border-0 shadow-sm" id="template-form" data-template-form>
+            <div class="card-body">
+                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@editTemplate?.Id" />
+                <h3 class="h5">@(editTemplate is null ? T["New template"] : T["Change template"])</h3>
+                <div class="mb-2"><label class="form-label" for="mt-name">@T["Name"]</label><input id="mt-name" name="name" class="form-control" maxlength="100" required value="@editTemplate?.Name" /></div>
+                <div class="mb-2"><label class="form-label" for="mt-subject">@T["Subject"]</label><input id="mt-subject" name="subject" class="form-control" maxlength="200" required value="@editTemplate?.Subject" /></div>
+                <div class="mb-2">
+                    <label class="form-label" for="mt-body">@T["Message"]</label>
+                    <textarea id="mt-body" name="body" class="form-control" rows="6" maxlength="4000" required aria-describedby="mt-help">@editTemplate?.Body</textarea>
+                    <div class="form-text" id="mt-help">@T["{name} becomes the person's name and {student} the student it is about (for a parent: their child)."]</div>
+                </div>
+                @if (tools.CanShare)
+                {
+                    <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="mt-shared" name="isShared" value="true" checked="@(editTemplate?.IsShared == true)" /><label class="form-check-label" for="mt-shared">@T["All staff of the school may use it"]</label></div>
+                }
+                <button class="btn btn-primary">@T["Save"]</button>
+                @if (editTemplate is not null) { <a class="btn btn-link" asp-action="MessageTools">@T["Cancel"]</a> }
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="card border-0 shadow-sm mb-3" aria-labelledby="groups-title">
+            <div class="card-body">
+                <h3 class="h5" id="groups-title">@T["Groups"]</h3>
+                @if (tools.Groups.Count == 0) { <p class="text-muted">@T["No groups yet."]</p> }
+                <ul class="list-group list-group-flush">
+                    @foreach (var g in tools.Groups)
+                    {
+                        <li class="list-group-item px-0" data-group="@g.Name">
+                            <div class="d-flex justify-content-between gap-2">
+                                <span class="fw-semibold">@g.Name @if (g.IsShared) { <span class="badge text-bg-info">@T["School"]</span> }</span>
+                                @if (g.CanChange)
+                                {
+                                    <span class="d-flex gap-1">
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="MessageTools" asp-route-group="@g.Id" asp-fragment="group-form" aria-label="@T["Change"]: @g.Name">@T["Change"]</a>
+                                        <form method="post" asp-action="DeleteMessageGroup" data-confirm="@T["Delete this group?"]">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@g.Id" /><button class="btn btn-sm btn-outline-danger" aria-label="@T["Delete"]: @g.Name">@T["Delete"]</button></form>
+                                    </span>
+                                }
+                            </div>
+                            <span class="small text-muted d-block">@T.Format("People: {0}", g.People) · @(g.Kind == "Chosen" ? T.Text("Chosen people") : Who(g.Who) + " · " + g.About)</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+        <form method="post" asp-action="SaveMessageGroup" class="card border-0 shadow-sm" id="group-form" data-group-form>
+            <div class="card-body">
+                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@editGroup?.Id" />
+                <h3 class="h5">@(editGroup is null ? T["New group"] : T["Change group"])</h3>
+                <div class="mb-2"><label class="form-label" for="mg-name">@T["Name"]</label><input id="mg-name" name="name" class="form-control" maxlength="100" required value="@editGroup?.Name" placeholder="@T["e.g. Parents of Class 9, Parent committee"]" /></div>
+                <div class="mb-2">
+                    <label class="form-label" for="mg-kind">@T["Who is in it"]</label>
+                    <select id="mg-kind" name="kind" class="form-select" data-group-kind>
+                        <option value="Course" selected="@(editGroup?.Kind is null or "Course")">@T["Whoever is in a course"]</option>
+                        @if (Model.Options?.Levels.Count > 0) { <option value="Level" selected="@(editGroup?.Kind == "Level")">@T["Whoever is in a class or semester"]</option> }
+                        <option value="Chosen" selected="@(editGroup?.Kind == "Chosen")">@T["People I choose"]</option>
+                    </select>
+                </div>
+                <div class="mb-2" data-group-for="Course">
+                    <label class="form-label" for="mg-course">@T["Course"]</label>
+                    <select id="mg-course" name="courseOfferingId" class="form-select"><option value="">@T["Choose…"]</option>@foreach (var c in Model.Options?.Courses ?? []) { <option value="@c.Id" selected="@(c.Id == editGroup?.CourseOfferingId)">@c.Name</option> }</select>
+                </div>
+                <div class="mb-2" data-group-for="Level">
+                    <label class="form-label" for="mg-level">@T["Class or semester"]</label>
+                    <select id="mg-level" name="level" class="form-select"><option value="">@T["Choose…"]</option>@foreach (var l in Model.Options?.Levels ?? []) { <option value="@l.ProgramId|@l.Level" selected="@(l.ProgramId == editGroup?.ProgramId && l.Level == editGroup?.Level)">@l.Name</option> }</select>
+                </div>
+                <div class="mb-2" data-group-for="Course Level">
+                    <label class="form-label" for="mg-who">@T["Write to"]</label>
+                    <select id="mg-who" name="who" class="form-select"><option value="Parents" selected="@(editGroup?.Who is null or "Parents")">@T["Parents"]</option><option value="Students" selected="@(editGroup?.Who == "Students")">@T["Students"]</option><option value="Both" selected="@(editGroup?.Who == "Both")">@T["Students and parents"]</option></select>
+                    <div class="form-text">@T["The group follows the course or class: people who join or leave later are in or out by themselves."]</div>
+                </div>
+                <fieldset class="mb-3" data-group-for="Chosen">
+                    <legend class="form-label fs-6">@T["People"] <span class="badge text-bg-secondary" data-selected-count>@members.Count</span></legend>
+                    <input class="form-control form-control-sm mb-2" data-contact-filter placeholder="@T["Name, course or child"]" aria-label="@T["Find people"]" />
+                    <div class="contact-list border rounded p-2" data-contact-list>
+                        @foreach (var g in Model.Contacts.GroupBy(c => c.Group ?? ""))
+                        {
+                            var gid = $"mg-g-{index++}";
+                            <div class="contact-group mb-2" data-contact-group>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" id="@gid" data-select-group /><label class="form-check-label fw-semibold small" for="@gid">@(MessageFormat.IsKnownGroup(g.Key) ? T.Text(g.Key) : g.Key) <span class="text-muted">(@g.Count())</span></label></div>
+                                @foreach (var c in g)
+                                {
+                                    <div class="form-check ms-3" data-contact="@c.Name">
+                                        <input class="form-check-input" type="checkbox" name="memberIds" value="@c.UserId" id="mg-@c.UserId.ToString("N")" checked="@members.Contains(c.UserId)" />
+                                        <label class="form-check-label small" for="mg-@c.UserId.ToString("N")">@c.Name <span class="text-muted">· @(c.Role == "Parent" && c.Detail is not null ? string.Format(T.Text("Parent of {0}"), c.Detail) : T.Text(MessageFormat.RoleLabel(c.Role)))</span></label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+                @if (tools.CanShare)
+                {
+                    <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="mg-shared" name="isShared" value="true" checked="@(editGroup?.IsShared == true)" /><label class="form-check-label" for="mg-shared">@T["All staff of the school may use it (each reaches only people they may write to)"]</label></div>
+                }
+                <button class="btn btn-primary">@T["Save"]</button>
+                @if (editGroup is not null) { <a class="btn btn-link" asp-action="MessageTools">@T["Cancel"]</a> }
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/messages.js" asp-append-version="true" defer></script>
+    <script src="~/js/school-life.js" asp-append-version="true" defer></script>
+}

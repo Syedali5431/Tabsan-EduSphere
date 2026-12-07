@@ -34,7 +34,7 @@ public class CourseAnnouncement : AuditableEntity
         OfferingId = offeringId;
         AuthorId   = authorId;
         Title      = title.Trim();
-        Body       = body.Trim();
+        Body       = Common.RichText.Clean(body) ?? body.Trim();
         PostedAt   = DateTime.UtcNow;
     }
 
@@ -42,7 +42,7 @@ public class CourseAnnouncement : AuditableEntity
     public void Update(string title, string body)
     {
         Title = title.Trim();
-        Body  = body.Trim();
+        Body  = Common.RichText.Clean(body) ?? body.Trim();
         Touch();
     }
 

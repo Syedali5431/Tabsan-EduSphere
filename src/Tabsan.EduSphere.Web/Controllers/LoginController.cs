@@ -202,6 +202,38 @@ public class LoginController : Controller
         return Redirect(redirect);
     }
 
+    // ── Plan M19.14: signing in with a card ───────────────────────────────────
+
+    /// <summary>
+    /// The page a card's QR code opens (/Login/Card#CODE): the code after # stays in the browser, which fills it in; the
+    /// student then taps Sign in. Codes can also be typed or scanned here.
+    /// </summary>
+    [HttpGet("Card"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult Card()
+    {
+        ViewData["AppScheme"] = Uri.TryCreate(_config["Mobile:AppRedirectUri"], UriKind.Absolute, out var app) && app.Scheme is not ("http" or "https" or "javascript" or "data" or "file") ? app.Scheme : "edusphere";
+        ViewData["SignedInAs"] = _api.IsConnected() ? _api.GetSessionIdentity()?.UserName ?? "" : null;
+        return View();
+    }
+
+    [HttpPost("Card"), ValidateAntiForgeryToken, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Card(string? code, CancellationToken ct)
+    {
+        try
+        {
+            var payload = JsonSerializer.Serialize(new { code, deviceInfo = Request.Headers.UserAgent.ToString() });
+            using var response = await _http.CreateClient().PostAsync($"{_configuredApiBaseUrl}/api/v1/auth/card", new StringContent(payload, Encoding.UTF8, "application/json"), ct);
+            var body = await response.Content.ReadAsStringAsync(ct);
+            if (response.IsSuccessStatusCode && TryDeserialize<LoginApiResponse>(body) is { AccessToken.Length: > 0 } result) return CompleteSignIn(result, _configuredApiBaseUrl, null);
+            ViewData["Error"] = (int)response.StatusCode == 429 ? "Too many tries. Wait a minute and try again." : TryDeserialize<CardError>(body)?.Message ?? "Signing in did not work. Ask your teacher.";
+        }
+        catch (HttpRequestException) { ViewData["Error"] = "The school's server cannot be reached. Try again in a moment."; }
+        ViewData["AppScheme"] = "edusphere";
+        return View();
+    }
+
+    private sealed record CardError(string? Message);
+
     // ── Plan M1 Stage M1.2: OpenID Connect single sign-on ─────────────────────
 
     // GET /Login/Sso/{provider}?tenant=CODE&returnUrl=...

@@ -53,7 +53,7 @@ else
                             }
                             else
                             {
-                                <div class="p-2 bg-light rounded mb-2 small" style="white-space: pre-wrap; max-height: 20rem; overflow: auto;">@(string.IsNullOrWhiteSpace(item.TextResponse) ? T.Text("(no answer)") : item.TextResponse)</div>
+                                <div class="p-2 bg-light rounded mb-2 small rich-content" style="max-height: 20rem; overflow: auto;" data-essay-answer>@(string.IsNullOrWhiteSpace(item.TextResponse) ? (object)T.Text("(no answer)") : Tabsan.EduSphere.Web.Helpers.RichContent.Show(item.TextResponse))</div>
                             }
                             <form asp-action="GradeQuizAnswer" method="post" class="row g-2 align-items-end">
                                 @Html.AntiForgeryToken()

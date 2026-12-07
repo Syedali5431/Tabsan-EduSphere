@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using Tabsan.EduSphere.Application.Interfaces;
+using Tabsan.EduSphere.Domain.Academic;
 using Tabsan.EduSphere.Domain.Enums;
 using Tabsan.EduSphere.Infrastructure.Persistence;
 
@@ -17,8 +20,24 @@ namespace Tabsan.EduSphere.API.Controllers;
 public sealed class FilterController : ControllerBase
 {
     private readonly ApplicationDbContext _db;
+    private readonly IAccessScopeResolver _scope;
 
-    public FilterController(ApplicationDbContext db) => _db = db;
+    public FilterController(ApplicationDbContext db, IAccessScopeResolver scope)
+    {
+        _db = db;
+        _scope = scope;
+    }
+
+    /// <summary>The departments the caller may choose from: every one for a SuperAdmin; otherwise those of their school, of their campus, and those an admin was assigned to.</summary>
+    private IQueryable<Department> Departments()
+    {
+        var all = _db.Departments.AsNoTracking();
+        if (_scope.IsSuperAdmin() || _scope.GetTenantId() is not { } tenant) return all;
+        var campus = _scope.GetCampusId();
+        Guid? admin = User.IsInRole("Admin") && Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"), out var id) ? id : null;
+        return all.Where(d => d.TenantId == tenant && (campus == null || d.CampusId == null || d.CampusId == campus
+            || (admin != null && _db.AdminDepartmentAssignments.Any(a => a.AdminUserId == admin && a.RemovedAt == null && a.DepartmentId == d.Id))));
+    }
 
     // ── GET /api/v1/filters/tenants?institutionType= ──────────────────────────
 
@@ -67,6 +86,8 @@ public sealed class FilterController : ControllerBase
         CancellationToken ct)
     {
         var query = _db.Campuses.AsNoTracking().AsQueryable();
+        if (!_scope.IsSuperAdmin() && _scope.GetTenantId() is { } own)
+            query = query.Where(c => c.TenantId == own);
 
         if (tenantId.HasValue)
             query = query.Where(c => c.TenantId == tenantId.Value);
@@ -103,7 +124,7 @@ public sealed class FilterController : ControllerBase
         [FromQuery] InstitutionType? institutionType,
         CancellationToken ct)
     {
-        var query = _db.Departments.AsNoTracking().AsQueryable();
+        var query = Departments();
 
         if (campusId.HasValue)
             query = query.Where(d => d.CampusId == campusId.Value);
@@ -133,7 +154,8 @@ public sealed class FilterController : ControllerBase
         [FromQuery] Guid? tenantId,
         CancellationToken ct)
     {
-        var query = _db.Courses.AsNoTracking().AsQueryable();
+        var departments = Departments();
+        var query = _db.Courses.AsNoTracking().Where(c => departments.Any(d => d.Id == c.DepartmentId));
 
         if (departmentId.HasValue)
             query = query.Where(c => c.DepartmentId == departmentId.Value);
@@ -306,9 +328,8 @@ public sealed class FilterController : ControllerBase
         [FromQuery] Guid? courseId,
         CancellationToken ct)
     {
-        var query = _db.StudentProfiles
-            .AsNoTracking()
-            .AsQueryable();
+        var departments = Departments();
+        var query = _db.StudentProfiles.AsNoTracking().Where(s => departments.Any(d => d.Id == s.DepartmentId));
 
         if (campusId.HasValue)
         {

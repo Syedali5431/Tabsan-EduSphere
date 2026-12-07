@@ -130,6 +130,10 @@ public partial class PortalController
             if (!raw.Ok) model.Message ??= raw.Message ?? "The attendance could not be loaded.";
             else model.Report = ReadLive<LiveAttendanceReportDto>(raw);
             if (model.Report is not null) ViewData["Title"] = $"Attendance — {model.Report.Title}";
+            if (model.Report is not null
+                && ReadLive<Tabsan.EduSphere.Application.Teams.TeamsSessionDto>(await _api.TeamsSendAsync(HttpMethod.Get, $"sessions/{id}", null, ct)) is { } teams
+                && teams.SessionId != Guid.Empty) // an empty or unexpected answer shows no Teams box
+                model.Teams = teams with { Attendees = teams.Attendees ?? [], Students = teams.Students ?? [] };
         }
         catch (Exception ex) { model.Message = ex.Message; }
         return View(model);

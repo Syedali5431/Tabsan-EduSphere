@@ -1,0 +1,393 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ExcursionsPageModel
+@using System.Globalization
+@{
+    ViewData["Title"] = T.Text("Excursions");
+    ViewData["ActivePage"] = "excursions";
+    (string Text, string Css) State(string s) => s switch
+    {
+        "Draft" => (T.Text("Draft"), "text-bg-secondary"),
+        "AwaitingApproval" => (T.Text("Waiting for approval"), "text-bg-warning"),
+        "Approved" => (T.Text("Approved: families asked"), "text-bg-success"),
+        "Rejected" => (T.Text("Not approved"), "text-bg-danger"),
+        "Cancelled" => (T.Text("Cancelled"), "text-bg-dark"),
+        _ => (s, "text-bg-light")
+    };
+    string Decision(string d) => d switch { "Approved" => T.Text("Approved"), "Rejected" => T.Text("Not approved"), _ => T.Text("Waiting") };
+    (string Text, string Css) Consent(string c) => c switch
+    {
+        "Given" => (T.Text("Consent given"), "text-bg-success"),
+        "Declined" => (T.Text("Not going"), "text-bg-secondary"),
+        _ => (T.Text("No answer yet"), "text-bg-warning")
+    };
+    (string Text, string Css) Payment(string p) => p switch
+    {
+        "NotRequired" => (T.Text("Free"), "text-bg-light"),
+        "Unpaid" => (T.Text("Not paid"), "text-bg-warning"),
+        "ToConfirm" => (T.Text("Paid by transfer: to confirm"), "text-bg-info"),
+        "Paid" => (T.Text("Paid"), "text-bg-success"),
+        "Waived" => (T.Text("Waived"), "text-bg-secondary"),
+        _ => (p, "text-bg-light")
+    };
+    string Method(string? m) => m switch { "BankTransfer" => T.Text("Bank transfer"), "AtOffice" => T.Text("At the office"), _ => "" };
+    string Severity(string? s) => s switch { "Moderate" => T.Text("Moderate"), "Severe" => T.Text("Severe"), "LifeThreatening" => T.Text("Life-threatening"), "Mild" => T.Text("Mild"), _ => "" };
+    // Times are UTC: community.js shows them in the reader's time zone (all-day trips keep their calendar dates).
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime start, DateTime end, bool allDay) => Html.Raw(allDay
+        ? $"<time datetime=\"{Tabsan.EduSphere.Web.Models.Portal.CommunityFormat.Iso(start)}\" data-local-time=\"allday\">{start:dd MMM yyyy}</time>" + (end.Date > start.Date ? $" – <time datetime=\"{Tabsan.EduSphere.Web.Models.Portal.CommunityFormat.Iso(end)}\" data-local-time=\"allday\">{end:dd MMM yyyy}</time>" : "")
+        : $"<time datetime=\"{Tabsan.EduSphere.Web.Models.Portal.CommunityFormat.Iso(start)}\" data-local-time=\"short\">{start:dd MMM yyyy HH:mm} UTC</time> – <time datetime=\"{Tabsan.EduSphere.Web.Models.Portal.CommunityFormat.Iso(end)}\" data-local-time=\"{(end.Date == start.Date ? "time" : "short")}\">{end:HH:mm} UTC</time>");
+    string Money(decimal v) => v.ToString("N2", CultureInfo.CurrentCulture);
+    var x = Model.Excursion?.Excursion;
+}
+
+<div class="mb-3">
+    <h2 class="h3 mb-1">@T["Excursions"]</h2>
+    <p class="text-muted mb-0">@T["Plan a trip for one of your events, send it through the school's approval steps, and once it is approved families give consent and pay in one step in the app. On the day, take the roll of the students who are cleared, with their medical alerts."]</p>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-excursion-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (x is null)
+{
+    @if (Model.Planning)
+    {
+        <div class="card border-0 shadow-sm mb-3" data-excursion-plan>
+            <div class="card-body">
+                <h3 class="h5">@T["Plan an excursion"]</h3>
+                @if (Model.EventOptions.Count == 0)
+                {
+                    <p class="mb-0">@T["First create the event (its date, place and the class or year level going) in Events, for students or parents. Then plan the excursion for it here."] <a asp-action="SchoolEvents">@T["Events"]</a></p>
+                }
+                else
+                {
+                    <form asp-action="SaveExcursion" method="post" class="row g-2">
+                        @Html.AntiForgeryToken()
+                        <div class="col-12">
+                            <label class="form-label" for="eventId">@T["Event"]</label>
+                            <select class="form-select" id="eventId" name="eventId" required>
+                                @foreach (var o in Model.EventOptions) { <option value="@o.EventId">@o.Title — @o.StartsAt.ToString("ddd d MMM yyyy")</option> }
+                            </select>
+                        </div>
+                        <partial name="_ExcursionPlanFields" model="@((Tabsan.EduSphere.Application.Community.ExcursionDto?)null)" />
+                        <div class="col-12"><button class="btn btn-primary">@T["Save the plan"]</button> <a class="btn btn-link" asp-action="Excursions">@T["Back"]</a></div>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <a class="btn btn-primary mb-3" asp-action="Excursions" asp-route-plan="true">@T["Plan an excursion"]</a>
+    }
+
+    @if (Model.Steps.Count > 0)
+    {
+        <p class="small text-muted">@T.Format("Approval steps at your school: {0}.", string.Join(" → ", Model.Steps))</p>
+    }
+
+    @if (Model.Excursions.Count == 0)
+    {
+        <div class="card border-0 shadow-sm"><div class="card-body text-muted">@T["No excursions yet."]</div></div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" data-excursions>
+                    <thead><tr><th scope="col">@T["Excursion"]</th><th scope="col">@T["Status"]</th><th scope="col">@T["Families"]</th><th scope="col">@T["Planned by"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var e in Model.Excursions)
+                        {
+                            var (text, css) = State(e.Status);
+                            <tr data-excursion="@e.Id">
+                                <td>
+                                    <a class="fw-semibold" asp-action="Excursions" asp-route-id="@e.Id">@e.Title</a>
+                                    <div class="small text-muted">@When(e.StartsAt, e.EndsAt, e.AllDay)@(e.Location is null ? "" : " · " + e.Location)</div>
+                                </td>
+                                <td>
+                                    <span class="badge @css">@text</span>
+                                    @if (e.WaitingFor is not null) { <div class="small">@T.Format("Waiting for: {0}", e.WaitingFor)</div> }
+                                    @if (e.CanDecide) { <div class="small fw-semibold text-warning-emphasis">@T["Your decision is needed"]</div> }
+                                </td>
+                                <td class="small">
+                                    @if (e.Counts is { } c)
+                                    {
+                                        <div>@T.Format("{0} of {1} consented", c.Consented, c.Students)</div>
+                                        @if (e.Cost > 0) { <div>@T.Format("{0} paid, {1} to confirm", c.Paid, c.ToConfirm)</div> }
+                                    }
+                                    else { <span class="text-muted">—</span> }
+                                </td>
+                                <td class="small">@e.ProposedBy</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    return;
+}
+
+@{
+    var (stateText, stateCss) = State(x.Status);
+    var rows = Model.Excursion!.Rows;
+}
+<a class="btn btn-link px-0 mb-2" asp-action="Excursions">← @T["All excursions"]</a>
+
+<div class="card border-0 shadow-sm mb-3" data-excursion-detail="@x.Id">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                <h3 class="h4 mb-1">@x.Title</h3>
+                <div class="text-muted">@When(x.StartsAt, x.EndsAt, x.AllDay)@(x.Location is null ? "" : " · " + x.Location)</div>
+                <div class="small text-muted">@T.Format("For: {0}", string.Join(", ", new[] { x.Audience.CampusName, x.Audience.SemesterName, x.Audience.CourseName }.Where(s => !string.IsNullOrWhiteSpace(s)).DefaultIfEmpty(T.Text("the whole school"))))</div>
+                <div class="small text-muted">@T.Format("Planned by {0}", x.ProposedBy)</div>
+            </div>
+            <div class="text-end">
+                <span class="badge fs-6 @stateCss">@stateText</span>
+                <div class="mt-1">@(x.Cost > 0 ? T.Format("Cost per student: {0}", Money(x.Cost)) : T.Text("Free"))</div>
+                @if (x.PaymentDueAt is { } due) { <div class="small">@T.Format("Payment due {0}", due.ToString("d MMM yyyy"))</div> }
+            </div>
+        </div>
+        @if (x.DecisionNote is not null) { <div class="alert alert-secondary mt-2 mb-0 small">@x.DecisionNote</div> }
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h3 class="h6">@T["Approval"]</h3>
+                @if (x.Approvals.Count == 0)
+                {
+                    <p class="small text-muted">@T.Format("Not sent for approval yet. Steps: {0}.", string.Join(" → ", Model.Steps))</p>
+                }
+                else
+                {
+                    <ol class="list-group list-group-numbered mb-2" data-excursion-approvals>
+                        @foreach (var a in x.Approvals)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-start">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-semibold">@a.Step</div>
+                                    @if (a.DecidedBy is not null) { <div class="small text-muted">@a.DecidedBy · <time datetime="@Tabsan.EduSphere.Web.Models.Portal.CommunityFormat.Iso(a.DecidedAt)" data-local-time="short">@a.DecidedAt?.ToString("g") UTC</time></div> }
+                                    @if (a.Note is not null) { <div class="small">@a.Note</div> }
+                                </div>
+                                <span class="badge @(a.Decision == "Approved" ? "text-bg-success" : a.Decision == "Rejected" ? "text-bg-danger" : "text-bg-light")">@Decision(a.Decision)</span>
+                            </li>
+                        }
+                    </ol>
+                }
+                @if (x.CanDecide)
+                {
+                    <form asp-action="DecideExcursion" method="post" class="d-flex flex-column gap-2" data-excursion-decide>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@x.Id" />
+                        <label class="form-label small mb-0" for="decide-note">@T.Format("Your decision for \"{0}\" (a reason is needed to say no)", x.WaitingFor ?? "")</label>
+                        <input class="form-control form-control-sm" id="decide-note" name="note" maxlength="500" />
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-success" name="approve" value="true">@T["Approve"]</button>
+                            <button class="btn btn-sm btn-outline-danger" name="approve" value="false">@T["Do not approve"]</button>
+                        </div>
+                    </form>
+                }
+                else if (x.Status == "AwaitingApproval" && x.WaitingFor is not null)
+                {
+                    <p class="small mb-0">@T.Format("Waiting for: {0}", x.WaitingFor)</p>
+                }
+                @if (x.CanSubmit)
+                {
+                    <form asp-action="SubmitExcursion" method="post" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@x.Id" />
+                        <button class="btn btn-primary">@T["Send for approval"]</button>
+                    </form>
+                }
+                else if (x.CanEdit)
+                {
+                    <p class="small text-muted mt-2 mb-0">@T["Fill in the risk assessment to send it for approval."]</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h3 class="h6">@T["The plan"]</h3>
+                @if (x.CanEdit)
+                {
+                    <form asp-action="SaveExcursion" method="post" class="row g-2" data-excursion-edit>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@x.Id" />
+                        <input type="hidden" name="eventId" value="@x.EventId" />
+                        <partial name="_ExcursionPlanFields" model="@x" />
+                        <div class="col-12"><button class="btn btn-sm btn-outline-primary">@T["Save the plan"]</button></div>
+                    </form>
+                }
+                else
+                {
+                    <dl class="row small mb-0">
+                        <dt class="col-sm-4">@T["What students will learn"]</dt><dd class="col-sm-8" style="white-space: pre-line;">@x.Purpose</dd>
+                        <dt class="col-sm-4">@T["Risk assessment"]</dt><dd class="col-sm-8" style="white-space: pre-line;">@x.RiskAssessment</dd>
+                        <dt class="col-sm-4">@T["Transport"]</dt><dd class="col-sm-8">@x.Transport</dd>
+                        <dt class="col-sm-4">@T["Supervision"]</dt><dd class="col-sm-8">@x.Supervision</dd>
+                        <dt class="col-sm-4">@T["What parents agree to"]</dt><dd class="col-sm-8">@x.ConsentText</dd>
+                    </dl>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (x.Counts is { } counts)
+{
+    <div class="row g-2 mb-3" data-excursion-counts>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm"><div class="card-body py-2"><div class="small text-muted">@T["Consent given"]</div><div class="fs-4 fw-semibold">@counts.Consented / @counts.Students</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm"><div class="card-body py-2"><div class="small text-muted">@T["No answer yet"]</div><div class="fs-4 fw-semibold">@counts.NoAnswer</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm"><div class="card-body py-2"><div class="small text-muted">@T["Cleared to go"]</div><div class="fs-4 fw-semibold">@counts.Cleared</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm"><div class="card-body py-2"><div class="small text-muted">@T["Collected"]</div><div class="fs-4 fw-semibold">@Money(counts.Collected)</div>@if (counts.ToConfirm > 0) { <div class="small">@T.Format("{0} transfer(s) to confirm", counts.ToConfirm)</div> }</div></div></div>
+    </div>
+}
+
+@if (x.Status == "Approved")
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <form asp-action="RemindExcursion" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@x.Id" /><button class="btn btn-outline-primary">@T["Remind families who have not answered or paid"]</button></form>
+        <a class="btn btn-outline-secondary" asp-action="ExportExcursion" asp-route-id="@x.Id">@T["Download (CSV)"]</a>
+    </div>
+}
+
+@if (rows.Count > 0)
+{
+    <div class="card border-0 shadow-sm mb-3" id="families">
+        <div class="card-body">
+            <h3 class="h6">@T["Families"]</h3>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" data-excursion-families>
+                    <thead><tr><th scope="col">@T["Student"]</th><th scope="col">@T["Consent"]</th><th scope="col">@T["Payment"]</th><th scope="col">@T["Medical"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in rows)
+                        {
+                            var (cText, cCss) = Consent(r.Consent);
+                            var (pText, pCss) = Payment(r.Payment);
+                            <tr data-place="@r.PermissionId">
+                                <td>
+                                    <div class="fw-semibold">@r.Student</div>
+                                    <div class="small text-muted">@r.ClassName@(r.Parents is null ? " · " + T.Text("No parent account") : " · " + r.Parents)</div>
+                                </td>
+                                <td>
+                                    <span class="badge @cCss">@cText</span>
+                                    @if (r.SignedName is not null) { <div class="small">@T.Format("Signed: {0}", r.SignedName)</div> }
+                                    @if (r.AnsweredAt is { } at) { <div class="small text-muted">@r.AnsweredBy · <time datetime="@Tabsan.EduSphere.Web.Models.Portal.CommunityFormat.Iso(at)" data-local-time="short">@at.ToString("g") UTC</time></div> }
+                                    @if (r.ParentNote is not null) { <div class="small fst-italic">@r.ParentNote</div> }
+                                </td>
+                                <td style="min-width: 14rem;">
+                                    <span class="badge @pCss">@pText</span>
+                                    @if (r.PayMethod is not null) { <span class="small">@Method(r.PayMethod)</span> }
+                                    @if (r.PaymentReference is not null) { <div class="small">@T.Format("Reference: {0}", r.PaymentReference)</div> }
+                                    @if (r.AmountPaid is { } paid) { <div class="small">@Money(paid)</div> }
+                                    @if (x.Cost > 0 && x.Status == "Approved" && x.CanManage)
+                                    {
+                                        <form asp-action="RecordExcursionPayment" method="post" class="d-flex flex-wrap gap-1 mt-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@x.Id" />
+                                            <input type="hidden" name="placeId" value="@r.PermissionId" />
+                                            @if (r.Payment is "Unpaid" or "ToConfirm")
+                                            {
+                                                <button class="btn btn-sm btn-success" name="status" value="Paid">@(r.Payment == "ToConfirm" ? T.Text("Confirm paid") : T.Text("Mark paid"))</button>
+                                                <button class="btn btn-sm btn-outline-secondary" name="status" value="Waived">@T["Waive"]</button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-sm btn-link p-0" name="status" value="Unpaid">@T["Undo"]</button>
+                                            }
+                                        </form>
+                                    }
+                                </td>
+                                <td class="small">
+                                    @if (r.Medical is { } med)
+                                    {
+                                        @foreach (var a in med.Alerts) { <div><span class="fw-semibold">@a.Name</span> (@Severity(a.Severity))</div> }
+                                        @if (med.MedicinesAtSchool.Count > 0) { <div class="text-muted">@string.Join(", ", med.MedicinesAtSchool)</div> }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    var cleared = rows.Where(r => r.Cleared).ToList();
+    <div class="card border-0 shadow-sm mb-3" id="roll">
+        <div class="card-body">
+            <h3 class="h6">@T["Roll on the day"]</h3>
+            <p class="small text-muted">@T["Only students with consent given and nothing left to pay are on the roll. Take this list (or the CSV) with you: it shows each student's medical alerts and what to do."]</p>
+            @if (cleared.Count == 0) { <p class="small mb-0">@T["Nobody is cleared to go yet."]</p> }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" data-excursion-roll>
+                        <thead><tr><th scope="col">@T["Student"]</th><th scope="col">@T["Medical alerts and what to do"]</th><th scope="col">@T["Here?"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in cleared)
+                            {
+                                <tr>
+                                    <td>@r.Student<div class="small text-muted">@r.ClassName</div></td>
+                                    <td class="small">
+                                        @if (r.Medical is { } med)
+                                        {
+                                            @foreach (var a in med.Alerts) { <div><span class="fw-semibold">@a.Name</span> (@Severity(a.Severity))@(a.CarePlan is null ? "" : ": " + a.CarePlan)</div> }
+                                            @if (med.MedicinesAtSchool.Count > 0) { <div>@T.Format("Bring: {0}", string.Join(", ", med.MedicinesAtSchool))</div> }
+                                        }
+                                        else { <span class="text-muted">—</span> }
+                                    </td>
+                                    <td class="text-nowrap">
+                                        @if (x.Status == "Approved")
+                                        {
+                                            <form asp-action="MarkExcursionAttendance" method="post" class="d-flex gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@x.Id" />
+                                                <input type="hidden" name="placeId" value="@r.PermissionId" />
+                                                <button class="btn btn-sm @(r.Attended == true ? "btn-success" : "btn-outline-success")" name="attended" value="true" aria-pressed="@(r.Attended == true ? "true" : "false")">@T["Here"]</button>
+                                                <button class="btn btn-sm @(r.Attended == false ? "btn-danger" : "btn-outline-danger")" name="attended" value="false" aria-pressed="@(r.Attended == false ? "true" : "false")">@T["Not here"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (x.CanManage && x.Status != "Cancelled")
+{
+    <details class="mb-3">
+        <summary class="btn btn-sm btn-outline-danger">@T["Cancel the excursion"]</summary>
+        <form asp-action="CancelExcursion" method="post" class="d-flex flex-wrap gap-2 mt-2">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@x.Id" />
+            <label class="visually-hidden" for="cancel-reason">@T["Reason (sent to families)"]</label>
+            <input class="form-control form-control-sm w-auto flex-grow-1" id="cancel-reason" name="reason" maxlength="500" placeholder="@T["Reason (sent to families)"]" />
+            <button class="btn btn-sm btn-danger">@T["Cancel the excursion"]</button>
+        </form>
+    </details>
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

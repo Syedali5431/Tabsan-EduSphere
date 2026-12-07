@@ -56,6 +56,8 @@ public class Phase31Stage2SecurityHardeningTests
         {
             "AnalyticsController.GetPaymentStatus",
             "AuthController.Login",
+            // Plan M19.14: a student signs in with the code of their card (random, stored hashed; in lessons only).
+            "AuthController.Card",
             "AuthController.Refresh",
             "AuthController.SecurityProfile",
             "PortalSettingsController.GetLogoFile",
@@ -64,6 +66,8 @@ public class Phase31Stage2SecurityHardeningTests
             // Plan M9: Copyleaks calls back without a user; each check has its own one-time token (stored hashed).
             "SimilarityController.CopyleaksWebhook",
             // Plan M11: the login page needs the institution's default language before anyone signs in (read-only).
+            "LicenseController.Notice", // only whether there is a valid licence, for the sign-in pages
+
             "LocalizationController.Get",
             // Plan M12: the app reads branding/versions before sign-in, and redeems its one-time sign-in code
             // (single use, bound to the app's PKCE verifier).
@@ -80,7 +84,20 @@ public class Phase31Stage2SecurityHardeningTests
             "XapiController.About",
             "XapiController.Get",
             "XapiController.Post",
-            "XapiController.Put"
+            "XapiController.Put",
+            // The calendar feed: Google Calendar, Outlook and phones subscribe without signing in. The private link (32 random
+            // bytes, stored hashed) is the key; it can be replaced or turned off, and it only reads the owner's calendar.
+            "CalendarController.Feed",
+            // Badges and portfolios: anyone (an employer, another school) checks a badge or certificate, or opens a portfolio
+            // its owner shared by link. The link's code (16 random letters and digits) is the key; read-only; a revoked badge
+            // or an unshared portfolio stops answering.
+            "AchievementsController.OpenBadge",
+            "AchievementsController.SharedPortfolio",
+            "AchievementsController.VerifiedCertificate",
+            "AchievementsController.Verify",
+            // Plan M19.6: the "stop these emails" link in an email summary. The link is signed (HMAC) for one person; it only turns
+            // that person's summary off.
+            "EmailDigestController.Stop"
         };
 
         Assert.Equal(expected.OrderBy(x => x), allowAnonymousEndpoints);

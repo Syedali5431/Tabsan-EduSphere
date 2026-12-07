@@ -34,6 +34,7 @@ public class NotificationService : INotificationService
 
     // Plan M11 — notification emails use each recipient's language.
     private readonly Tabsan.EduSphere.Application.Localization.IPortalLanguageService? _languages;
+    private readonly IEmailDigestStore? _digests;
 
     public NotificationService(
         INotificationRepository repo,
@@ -45,9 +46,11 @@ public class NotificationService : INotificationService
         IOptions<NotificationEmailOptions>? emailOptions = null,
         IOptions<NotificationSmsOptions>? smsOptions = null,
         IPushNotificationDispatcher? pushDispatcher = null,
-        Tabsan.EduSphere.Application.Localization.IPortalLanguageService? languages = null)
+        Tabsan.EduSphere.Application.Localization.IPortalLanguageService? languages = null,
+        IEmailDigestStore? digests = null)
     {
         _languages = languages;
+        _digests = digests;
         _pushDispatcher = pushDispatcher;
         _repo = repo;
         _fanoutQueue = fanoutQueue;
@@ -83,16 +86,20 @@ public class NotificationService : INotificationService
     /// Used by background jobs (no human sender ID).
     /// Returns the new notification ID.
     /// </summary>
-    public async Task<Guid> SendSystemAsync(string title, string body, NotificationType type,
+    public Task<Guid> SendSystemAsync(string title, string body, NotificationType type,
         IReadOnlyList<Guid> recipientUserIds, CancellationToken ct = default)
+        => SendWithoutAsync(title, body, type, recipientUserIds, noEmail: false, noSms: false, ct);
+
+    public async Task<Guid> SendWithoutAsync(string title, string body, NotificationType type,
+        IReadOnlyList<Guid> recipientUserIds, bool noEmail, bool noSms, CancellationToken ct = default)
     {
         var notification = new Notification(title, body, type);
         await _repo.AddAsync(notification, ct);
         await _repo.SaveChangesAsync(ct);
 
         await FanOutRecipientsAsync(notification.Id, recipientUserIds, ct);
-        await DispatchEmailsAsync(notification.Title, notification.Body, notification.Type, recipientUserIds, ct);
-        await DispatchSmsAsync(notification.Title, notification.Body, notification.Type, recipientUserIds, ct);
+        if (!noEmail) await DispatchEmailsAsync(notification.Title, notification.Body, notification.Type, recipientUserIds, ct);
+        if (!noSms) await DispatchSmsAsync(notification.Title, notification.Body, notification.Type, recipientUserIds, ct);
         await DispatchPushAsync(notification.Title, notification.Body, notification.Type, recipientUserIds, ct);
         BumpCacheVersion();
 
@@ -221,6 +228,14 @@ public class NotificationService : INotificationService
     {
         if (!_emailOptions.Enabled || _emailDeliveryProvider is null)
             return;
+
+        // Plan M19.6: people whose email summary replaces single emails get the notification in the summary instead.
+        if (_digests is not null && recipientUserIds.Count > 0)
+        {
+            var summarised = await _digests.ReplacingSingleEmailsAsync(recipientUserIds, ct);
+            if (summarised.Count > 0) recipientUserIds = recipientUserIds.Where(id => !summarised.Contains(id)).ToList();
+            if (recipientUserIds.Count == 0) return;
+        }
 
         var emails = await _repo.GetActiveUserEmailLanguagesAsync(recipientUserIds, ct);
         if (emails.Count == 0)

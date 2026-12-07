@@ -147,9 +147,52 @@ WHERE smi.[Key] IN (
     'payments'
 ) AND ra.RoleName = 'Finance';
 
+-- ── MENUS ADDED SINCE (Plans M1 to M20: calendar, messages, school life, health, reports and more) ──
+-- Step 2 switches off every menu, so each new menu must be listed here too, as the API's DatabaseSeeder gives it out.
+-- The API creates the menus at its first start: run this script after that. Menus that are not listed stay SuperAdmin's.
+UPDATE ra SET ra.IsAllowed = 1
+FROM sidebar_menu_role_accesses ra
+JOIN sidebar_menu_items smi ON smi.Id = ra.SidebarMenuItemId
+JOIN (VALUES
+    -- Admin
+    ('Admin','absences'), ('Admin','ai_use'), ('Admin','api_tokens'), ('Admin','at_risk'),
+    ('Admin','badges'), ('Admin','bookings'), ('Admin','calendar'), ('Admin','class_builder'),
+    ('Admin','events'), ('Admin','excursions'), ('Admin','forms'), ('Admin','house_points'),
+    ('Admin','lesson_planner'), ('Admin','live_classes'), ('Admin','medical_alerts'), ('Admin','medical_records'),
+    ('Admin','message_safeguarding'), ('Admin','messages'), ('Admin','news'), ('Admin','outcomes'),
+    ('Admin','parent_links'), ('Admin','pastoral'), ('Admin','polls'), ('Admin','portfolio'),
+    ('Admin','report_builder'), ('Admin','room_bookings'), ('Admin','school_reports'), ('Admin','sign_in_cards'),
+    ('Admin','sports'),
+    -- Faculty
+    ('Faculty','absences'), ('Faculty','ai_use'), ('Faculty','at_risk'), ('Faculty','badges'),
+    ('Faculty','bookings'), ('Faculty','calendar'), ('Faculty','class_requests'), ('Faculty','events'),
+    ('Faculty','excursions'), ('Faculty','forms'), ('Faculty','house_points'), ('Faculty','lesson_planner'),
+    ('Faculty','live_classes'), ('Faculty','medical_alerts'), ('Faculty','messages'), ('Faculty','news'),
+    ('Faculty','outcomes'), ('Faculty','pastoral'), ('Faculty','polls'), ('Faculty','portfolio'),
+    ('Faculty','report_builder'), ('Faculty','room_bookings'), ('Faculty','school_reports'), ('Faculty','sign_in_cards'),
+    ('Faculty','sports'),
+    -- Student
+    ('Student','bookings'), ('Student','calendar'), ('Student','class_requests'), ('Student','course_catalog'),
+    ('Student','course_content'), ('Student','events'), ('Student','forms'), ('Student','graduation_apply'),
+    ('Student','house_points'), ('Student','live_classes'), ('Student','messages'), ('Student','my_badges'),
+    ('Student','my_outcomes'), ('Student','news'), ('Student','notebook'), ('Student','polls'),
+    ('Student','portfolio'), ('Student','school_reports'), ('Student','sports'), ('Student','wellbeing'),
+    -- Finance
+    ('Finance','events'), ('Finance','forms'), ('Finance','messages'), ('Finance','news'),
+    ('Finance','polls'), ('Finance','room_bookings')
+) AS added(RoleName, MenuKey) ON added.RoleName = ra.RoleName AND added.MenuKey = smi.[Key]
+WHERE smi.IsDeleted = 0;
+
 -- =============================================================================
 -- Verification queries
 -- =============================================================================
+PRINT '--- MENUS NOBODY BUT SUPERADMIN SEES (check that a new menu is not here by mistake) ---';
+SELECT smi.[Key], smi.Name
+FROM sidebar_menu_items smi
+WHERE smi.IsDeleted = 0
+  AND NOT EXISTS (SELECT 1 FROM sidebar_menu_role_accesses ra WHERE ra.SidebarMenuItemId = smi.Id AND ra.IsAllowed = 1 AND ra.RoleName <> 'SuperAdmin')
+ORDER BY smi.[Key];
+
 PRINT '--- SUPERADMIN visible menus ---';
 SELECT smi.[Key], smi.Name
 FROM sidebar_menu_items smi

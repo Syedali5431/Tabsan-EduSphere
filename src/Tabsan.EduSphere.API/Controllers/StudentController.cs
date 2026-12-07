@@ -61,7 +61,7 @@ public class StudentController : ControllerBase
     /// <summary>Returns the student profile for the currently authenticated user.</summary>
     [HttpGet("profile")]
     [Authorize(Roles = "Student")]
-    public async Task<IActionResult> GetMyProfile(CancellationToken ct)
+    public async Task<IActionResult> GetMyProfile([FromServices] IUserRepository users, CancellationToken ct)
     {
         var userId = GetUserId();
         var profile = await _studentRepo.GetByUserIdAsync(userId, ct);
@@ -69,7 +69,7 @@ public class StudentController : ControllerBase
 
         return Ok(new
         {
-            profile.Id, profile.RegistrationNumber, profile.ProgramId,
+            profile.Id, profile.RegistrationNumber, FullName = (await users.GetDisplayNamesAsync([userId], ct)).GetValueOrDefault(userId), profile.ProgramId,
             ProgramName = profile.Program?.Name,
             TotalSemesters = profile.Program?.TotalSemesters ?? 0,
             profile.DepartmentId, DeptName = profile.Department?.Name,
@@ -86,7 +86,7 @@ public class StudentController : ControllerBase
     // Finance needs the student list to raise and record fee payments.
     [HttpGet]
     [Authorize(Roles = "SuperAdmin,Admin,Faculty,Finance")]
-    public async Task<IActionResult> GetAll([FromQuery] Guid? departmentId, [FromQuery] int? institutionType, CancellationToken ct)
+    public async Task<IActionResult> GetAll([FromServices] IUserRepository users, [FromQuery] Guid? departmentId, [FromQuery] int? institutionType, CancellationToken ct)
     {
         var callerInstitutionType = GetCurrentInstitutionType();
 
@@ -123,6 +123,12 @@ public class StudentController : ControllerBase
             students = students.Where(sp => allowedDepartmentIds.Contains(sp.DepartmentId)).ToList();
         }
 
+        // Finance: the students of their own school (and campus).
+        if (!User.IsInRole("SuperAdmin") && Claim("tenant_id", "tenantId") is { } tenant)
+            students = students.Where(sp => sp.Department?.TenantId is null || sp.Department.TenantId == tenant).ToList();
+        if (User.IsInRole("Finance") && Claim("campus_id", "campusId") is { } campus)
+            students = students.Where(sp => sp.Department?.CampusId is null || sp.Department.CampusId == campus).ToList();
+
         if (callerInstitutionType.HasValue)
         {
             students = students
@@ -138,9 +144,10 @@ public class StudentController : ControllerBase
                 .ToList();
         }
 
+        var names = await users.GetDisplayNamesAsync(students.Select(sp => sp.UserId).ToList(), ct);
         return Ok(students.Select(sp => new
         {
-            sp.Id, sp.UserId, sp.RegistrationNumber, sp.ProgramId,
+            sp.Id, sp.UserId, sp.RegistrationNumber, FullName = names.GetValueOrDefault(sp.UserId), sp.ProgramId,
             ProgramName = sp.Program?.Name,
             sp.DepartmentId, DepartmentName = sp.Department?.Name ?? "",
             sp.Cgpa, sp.CurrentSemesterNumber, sp.AdmissionDate,
@@ -206,6 +213,8 @@ public class StudentController : ControllerBase
     }
 
     // ── Helper ─────────────────────────────────────────────────────────────────
+    private Guid? Claim(params string[] types) => types.Select(t => User.FindFirstValue(t)).FirstOrDefault(v => v is not null) is { } raw && Guid.TryParse(raw, out var id) ? id : null;
+
     private Guid GetUserId()
     {
         var raw = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;

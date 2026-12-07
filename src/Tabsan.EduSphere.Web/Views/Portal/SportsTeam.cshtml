@@ -1,0 +1,205 @@
+@model Tabsan.EduSphere.Web.Models.Portal.SportsTeamPageModel
+@using Tabsan.EduSphere.Application.Sports
+@using Tabsan.EduSphere.Web.Models.Portal
+@{
+    var t = Model.Team;
+    ViewData["Title"] = t.Team.Name;
+    ViewData["ActivePage"] = "sports";
+    var now = DateTime.UtcNow;
+    Microsoft.AspNetCore.Html.IHtmlContent When(DateTime d, string format = "short") => Html.Raw($"<time datetime=\"{DateTime.SpecifyKind(d, DateTimeKind.Utc):o}\" data-local-time=\"{format}\">{d:dd MMM yyyy HH:mm} UTC</time>");
+    string Outcome(string? o) => o switch { "Won" => T.Text("Won"), "Lost" => T.Text("Lost"), "Drawn" => T.Text("Drawn"), _ => "" };
+    var coming = t.Fixtures.Where(f => f.Status == "Planned" && f.EndsAt >= now).OrderBy(f => f.StartsAt).ToList();
+    var past = t.Fixtures.Except(coming).OrderByDescending(f => f.StartsAt).ToList();
+    var edit = t.CanCoach ? t.Fixtures.FirstOrDefault(f => f.Id == Model.EditFixtureId && f.Status != "Cancelled") : null;
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status" data-sports-message>
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+<p class="mb-2"><a asp-action="Sports">&larr; @T["Sports"]</a></p>
+<h2 class="h3 mb-1">@t.Team.Name @if (!t.Team.IsActive) { <span class="badge text-bg-secondary fs-6">@T["Closed"]</span> }</h2>
+<p class="text-muted mb-1">@t.Team.Sport@if (t.Team.Season is not null) { <text> · @t.Team.Season</text> }@if (t.Team.Campus is not null) { <text> · @t.Team.Campus</text> } · @(t.Team.Coach is null ? T.Text("No coach yet") : T.Text("Coach") + ": " + t.Team.Coach)@if (t.Assistant is not null) { <text>, @t.Assistant</text> }</p>
+@if (t.Details is not null) { <p style="white-space: pre-line">@t.Details</p> }
+@if (t.Team.Won + t.Team.Drawn + t.Team.Lost > 0)
+{
+    <p class="mb-3" data-record><span class="badge text-bg-success">@T["Won"] @t.Team.Won</span> <span class="badge text-bg-secondary">@T["Drawn"] @t.Team.Drawn</span> <span class="badge text-bg-danger">@T["Lost"] @t.Team.Lost</span></p>
+}
+
+<div class="row g-3">
+    <div class="@(t.Insider ? "col-lg-7" : "col-12")">
+        @foreach (var (title, list) in new[] { (T["Fixtures"], coming), (T["Results and past fixtures"], past) })
+        {
+            if (list.Count == 0 && list != coming) { continue; }
+            <section class="card border-0 shadow-sm mb-3"><div class="card-body">
+                <h3 class="h5">@title</h3>
+                @if (list.Count == 0) { <p class="text-muted mb-0">@T["No fixtures planned."]</p> }
+                @foreach (var f in list)
+                {
+                    <article class="border-top py-3" id="fixture-@f.Id" data-fixture="@f.Title">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <h4 class="h6 mb-0">
+                                @if (f.Kind == "Match") { <text>@T["v"] @f.Title <span class="badge text-bg-light border">@(f.IsHome ? T["Home"] : T["Away"])</span></text> } else { @(f.Title ?? T.Text("Training")) }
+                                @if (f.Status == "Cancelled") { <span class="badge text-bg-danger">@T["Cancelled"]</span> }
+                                @if (f.Outcome is not null) { <span class="badge @(f.Outcome == "Won" ? "text-bg-success" : f.Outcome == "Lost" ? "text-bg-danger" : "text-bg-secondary")">@Outcome(f.Outcome) <span dir="ltr">@f.OurScore–@f.TheirScore</span></span> }
+                            </h4>
+                            @if (t.CanCoach && f.Status != "Cancelled") { <a class="small" asp-action="SportsTeam" asp-route-id="@t.Team.Id" asp-route-fixture="@f.Id" asp-fragment="fixture-form">@T["Change"]</a> }
+                        </div>
+                        <div class="small text-muted">@When(f.StartsAt) – @When(f.EndsAt, f.StartsAt.Date == f.EndsAt.Date ? "time" : "short")@if (f.Place is not null) { <text> · @f.Place</text> }</div>
+                        @if (f.CancelReason is not null) { <div class="small">@f.CancelReason</div> }
+                        @if (f.Notes is not null) { <div class="small mt-1" style="white-space: pre-line">@f.Notes</div> }
+                        @if (f.Report is not null) { <div class="mt-1" style="white-space: pre-line">@f.Report</div> }
+                        @if (f.Coming is not null && f.Status == "Planned")
+                        {
+                            <details class="small mt-1" data-who-comes>
+                                <summary>@T.Format("Coming {0} · not coming {1} · no answer {2}", f.Coming, f.NotComing, f.NoAnswer)</summary>
+                                <ul class="mb-0">@foreach (var r in t.Replies.Where(r => r.FixtureId == f.Id)) { <li>@(r.Coming is true ? "✓" : r.Coming is false ? "✗" : "…") @r.Student@if (r.Note is not null) { <span class="text-muted">: @r.Note</span> }</li> }</ul>
+                            </details>
+                        }
+                        @if (f.AsksWhoIsComing && f.Status == "Planned" && f.StartsAt > now)
+                        {
+                            foreach (var a in f.MyAnswers)
+                            {
+                                <form method="post" asp-action="ReplyFixture" class="d-flex flex-wrap align-items-center gap-2 mt-2" data-reply>
+                                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Team.Id" /><input type="hidden" name="fixtureId" value="@f.Id" />
+                                    <span class="small fw-semibold">@(a.Coming is null ? T["Are you coming?"] : a.Coming.Value ? T["You are coming."] : T["You are not coming."])</span>
+                                    <input name="note" value="@a.Note" maxlength="300" class="form-control form-control-sm" style="max-width: 14rem" placeholder="@T["Note (optional)"]" aria-label="@T["Note (optional)"]" />
+                                    <button name="coming" value="true" class="btn btn-sm @(a.Coming is true ? "btn-success" : "btn-outline-success")">@T["I am coming"]</button>
+                                    <button name="coming" value="false" class="btn btn-sm @(a.Coming is false ? "btn-danger" : "btn-outline-danger")">@T["I cannot come"]</button>
+                                </form>
+                            }
+                        }
+                        @if (t.CanCoach && f.Status != "Cancelled")
+                        {
+                            if (f.StartsAt <= now)
+                            {
+                                <details class="mt-2" open="@(f.Status == "Planned")"><summary class="small">@(f.Status == "Played" ? T["Change the result"] : T["Enter the result"])</summary>
+                                    <form method="post" asp-action="RecordFixture" class="row g-2 align-items-end mt-1" data-result-form>
+                                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Team.Id" /><input type="hidden" name="fixtureId" value="@f.Id" />
+                                        <div class="col-4 col-sm-2"><label class="form-label small mb-1" for="us-@f.Id">@T["Us"]</label><input id="us-@f.Id" name="ourScore" type="number" min="0" max="9999" value="@f.OurScore" class="form-control form-control-sm" /></div>
+                                        <div class="col-4 col-sm-2"><label class="form-label small mb-1" for="them-@f.Id">@T["Them"]</label><input id="them-@f.Id" name="theirScore" type="number" min="0" max="9999" value="@f.TheirScore" class="form-control form-control-sm" /></div>
+                                        <div class="col-12"><label class="form-label small mb-1" for="rep-@f.Id">@T["Report (optional; the whole school can read it)"]</label><textarea id="rep-@f.Id" name="report" rows="2" maxlength="4000" class="form-control form-control-sm">@f.Report</textarea></div>
+                                        <div class="col-auto form-check ms-2"><input type="checkbox" class="form-check-input" id="tell-@f.Id" name="tell" value="true" checked="@(f.Status == "Planned")" /><label class="form-check-label small" for="tell-@f.Id">@T["Tell the team"]</label></div>
+                                        <div class="col-auto"><button class="btn btn-sm btn-primary">@T["Save result"]</button></div>
+                                    </form>
+                                </details>
+                            }
+                            else
+                            {
+                                <details class="mt-2"><summary class="small">@T["Cancel it"]</summary>
+                                    <form method="post" asp-action="CancelFixture" class="d-flex flex-wrap gap-2 mt-1">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Team.Id" /><input type="hidden" name="fixtureId" value="@f.Id" />
+                                        <input name="reason" maxlength="300" class="form-control form-control-sm" style="max-width: 18rem" placeholder="@T["Why (the team sees it)"]" aria-label="@T["Why (the team sees it)"]" />
+                                        <button class="btn btn-sm btn-outline-danger">@T["Cancel the fixture"]</button>
+                                    </form>
+                                </details>
+                            }
+                        }
+                    </article>
+                }
+            </div></section>
+        }
+
+        @if (t.CanCoach)
+        {
+            <form method="post" asp-action="SaveFixture" class="card border-0 shadow-sm mb-3" id="fixture-form" data-community-form data-fixture-form>
+                <div class="card-body">
+                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Team.Id" /><input type="hidden" name="fixtureId" value="@edit?.Id" />
+                    <input type="hidden" name="startsAt" value="@CommunityFormat.Iso(edit?.StartsAt)" /><input type="hidden" name="endsAt" value="@CommunityFormat.Iso(edit?.EndsAt)" />
+                    <h3 class="h5">@(edit is null ? T["Add a fixture"] : T["Change the fixture"])</h3>
+                    <div class="row g-2">
+                        <div class="col-sm-4"><label class="form-label" for="fx-kind">@T["Kind"]</label><select id="fx-kind" name="kind" class="form-select"><option value="Match" selected="@(edit?.Kind is null or "Match")">@T["Match"]</option><option value="Training" selected="@(edit?.Kind == "Training")">@T["Training"]</option><option value="Other" selected="@(edit?.Kind == "Other")">@T["Something else"]</option></select></div>
+                        <div class="col-sm-8"><label class="form-label" for="fx-title">@T["Opponent, or what it is"]</label><input id="fx-title" name="title" class="form-control" maxlength="120" value="@edit?.Title" /></div>
+                        <div class="col-sm-6"><label class="form-label" for="fx-start">@T["Starts"]</label><input id="fx-start" type="datetime-local" class="form-control" required data-utc-for="startsAt" /></div>
+                        <div class="col-sm-6"><label class="form-label" for="fx-end">@T["Ends"]</label><input id="fx-end" type="datetime-local" class="form-control" required data-utc-for="endsAt" /></div>
+                        <div class="col-sm-6"><label class="form-label" for="fx-place">@T["Place"]</label><input id="fx-place" name="place" class="form-control" maxlength="160" value="@edit?.Place" /></div>
+                        <div class="col-sm-6 d-flex align-items-end"><div class="form-check"><input type="checkbox" class="form-check-input" id="fx-home" name="isHome" value="true" checked="@(edit?.IsHome != false)" /><label class="form-check-label" for="fx-home">@T["At home"]</label></div></div>
+                        <div class="col-12"><label class="form-label" for="fx-notes">@T["Notes for the team (what to bring, when the bus leaves)"]</label><textarea id="fx-notes" name="notes" rows="2" class="form-control" maxlength="1000">@edit?.Notes</textarea></div>
+                        <div class="col-12 d-flex flex-wrap gap-3">
+                            <div class="form-check"><input type="checkbox" class="form-check-input" id="fx-asks" name="asksWhoIsComing" value="true" checked="@(edit?.AsksWhoIsComing != false)" /><label class="form-check-label" for="fx-asks">@T["Ask who is coming"]</label></div>
+                            <div class="form-check"><input type="checkbox" class="form-check-input" id="fx-tell" name="tell" value="true" checked /><label class="form-check-label" for="fx-tell">@T["Tell the team and their parents"]</label></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-3">@T["Save"]</button>
+                    @if (edit is not null) { <a class="btn btn-link mt-3" asp-action="SportsTeam" asp-route-id="@t.Team.Id">@T["Cancel"]</a> }
+                </div>
+            </form>
+        }
+    </div>
+
+    @if (t.Insider)
+    {
+        <div class="col-lg-5">
+            <section class="card border-0 shadow-sm mb-3"><div class="card-body">
+                <h3 class="h5">@T["Team"] <span class="text-muted fw-normal">(@t.Members.Count)</span></h3>
+                <ul class="list-group list-group-flush" data-members>
+                    @foreach (var m in t.Members)
+                    {
+                        <li class="list-group-item px-0">
+                            @if (t.CanCoach)
+                            {
+                                <details><summary><span class="@(m.IsCaptain ? "fw-bold" : "")">@m.Name</span> <span class="small text-muted">@m.ClassName@if (m.Position is not null) { <text> · @m.Position</text> }</span> @if (m.IsCaptain) { <span class="badge text-bg-warning">@T["Captain"]</span> }</summary>
+                                    <form method="post" asp-action="SaveTeamMember" class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Team.Id" /><input type="hidden" name="studentProfileId" value="@m.StudentProfileId" />
+                                        <input name="position" value="@m.Position" maxlength="60" class="form-control form-control-sm" style="max-width: 10rem" placeholder="@T["Position"]" aria-label="@T["Position"]: @m.Name" />
+                                        <div class="form-check"><input type="checkbox" class="form-check-input" id="cap-@m.StudentProfileId" name="isCaptain" value="true" checked="@m.IsCaptain" /><label class="form-check-label small" for="cap-@m.StudentProfileId">@T["Captain"]</label></div>
+                                        <button class="btn btn-sm btn-outline-primary">@T["Save"]</button>
+                                        <button name="remove" value="true" class="btn btn-sm btn-outline-danger">@T["Take out"]</button>
+                                    </form>
+                                </details>
+                            }
+                            else { <span class="@(m.IsCaptain ? "fw-bold" : "")">@m.Name</span> <span class="small text-muted">@m.ClassName@if (m.Position is not null) { <text> · @m.Position</text> }</span> if (m.IsCaptain) { <span class="badge text-bg-warning">@T["Captain"]</span> } }
+                        </li>
+                    }
+                </ul>
+                @if (t.Members.Count == 0) { <p class="text-muted">@T["Nobody is in the team yet."]</p> }
+                @if (t.CanCoach)
+                {
+                    <form method="get" asp-action="SportsTeam" asp-route-id="@t.Team.Id" class="d-flex gap-2 mt-3" role="search" data-find-students>
+                        <input type="hidden" name="id" value="@t.Team.Id" />
+                        <input name="search" value="@Model.Search" minlength="2" required class="form-control form-control-sm" placeholder="@T["Name, number or class (Class 9)"]" aria-label="@T["Find students to add"]" />
+                        <button class="btn btn-sm btn-outline-primary">@T["Find"]</button>
+                    </form>
+                    @if (Model.Search is not null)
+                    {
+                        if (Model.Found.Count == 0) { <p class="small text-muted mt-2 mb-0" role="status">@T["No other student with that name."]</p> }
+                        else
+                        {
+                            <form method="post" asp-action="AddTeamMembers" class="mt-2" data-add-members>
+                                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Team.Id" />
+                                <div class="border rounded p-2 mb-2" style="max-height: 16rem; overflow-y: auto">
+                                    @foreach (var s in Model.Found) { <div class="form-check"><input type="checkbox" class="form-check-input" id="add-@s.StudentProfileId" name="studentProfileIds" value="@s.StudentProfileId" /><label class="form-check-label small" for="add-@s.StudentProfileId">@s.Name <span class="text-muted">@s.ClassName · @s.RegistrationNumber</span></label></div> }
+                                </div>
+                                <button class="btn btn-sm btn-primary">@T["Add to the team"]</button>
+                            </form>
+                        }
+                    }
+                }
+            </div></section>
+            @if (t.Team.CanManage)
+            {
+                <form method="post" asp-action="SaveTeam" class="card border-0 shadow-sm" data-edit-team>
+                    <div class="card-body">
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Team.Id" />
+                        <h3 class="h5">@T["About the team"]</h3>
+                        <label class="form-label" for="et-name">@T["Name"]</label><input id="et-name" name="name" class="form-control mb-2" maxlength="100" required value="@t.Team.Name" />
+                        <label class="form-label" for="et-sport">@T["Sport or activity"]</label><input id="et-sport" name="sport" class="form-control mb-2" maxlength="60" required value="@t.Team.Sport" />
+                        <label class="form-label" for="et-season">@T["Season (optional)"]</label><input id="et-season" name="season" class="form-control mb-2" maxlength="60" value="@t.Team.Season" />
+                        <label class="form-label" for="et-details">@T["Details (optional)"]</label><textarea id="et-details" name="details" class="form-control mb-2" rows="2" maxlength="1000">@t.Details</textarea>
+                        <label class="form-label" for="et-coach">@T["Coach"]</label><select id="et-coach" name="coachUserId" class="form-select mb-2"><option value="">@T["Nobody yet"]</option>@foreach (var c in Model.Coaches) { <option value="@c.UserId" selected="@(c.UserId == t.CoachUserId)">@c.Name</option> }</select>
+                        <label class="form-label" for="et-assistant">@T["Second coach (optional)"]</label><select id="et-assistant" name="assistantUserId" class="form-select mb-2"><option value="">@T["Nobody"]</option>@foreach (var c in Model.Coaches) { <option value="@c.UserId" selected="@(c.UserId == t.AssistantUserId)">@c.Name</option> }</select>
+                        <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="et-active" name="isActive" value="true" checked="@t.Team.IsActive" /><label class="form-check-label" for="et-active">@T["The team is active"]</label></div>
+                        <button class="btn btn-outline-primary">@T["Save"]</button>
+                    </div>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

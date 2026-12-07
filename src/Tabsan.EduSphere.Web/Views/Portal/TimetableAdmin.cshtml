@@ -195,7 +195,7 @@ else
                                 <option value="">@T["Select campus"]</option>
                                 @if (Model.Campuses.Count == 0 && Model.SelectedCampusId.HasValue)
                                 {
-                                    <option value="@Model.SelectedCampusId" selected>@Model.SelectedCampusId</option>
+                                    <option value="@Model.SelectedCampusId" selected>@T["Your campus"]</option>
                                 }
                                 else
                                 {
@@ -310,7 +310,6 @@ else
                                            asp-route-tenantId="@Model.SelectedTenantId"
                                            asp-route-campusId="@Model.SelectedCampusId"
                                            asp-route-departmentId="@Model.SelectedDepartmentId">@t.Title</a>
-                                        <div class="small text-muted">@t.Id</div>
                                     </div>
                                     <span class="badge @(t.IsPublished ? "bg-success" : "bg-secondary")">@(t.IsPublished ? T.Text("Published") : T.Text("Draft"))</span>
                                 </li>

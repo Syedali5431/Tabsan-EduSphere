@@ -1,0 +1,75 @@
+@model (Tabsan.EduSphere.Application.Achievements.PortfolioDto Portfolio, bool Editable)
+@using Tabsan.EduSphere.Web.Helpers
+@{
+    var p = Model.Portfolio;
+}
+<ol class="list-unstyled mb-0" id="entries" aria-label="@T["What is in the portfolio"]">
+    @if (p.Entries.Count == 0)
+    {
+        <li class="text-muted">@T["Nothing here yet."]</li>
+    }
+    @foreach (var e in p.Entries)
+    {
+        <li class="portfolio-entry py-3" id="entry-@e.Id" data-entry="@e.Id" data-entry-kind="@e.Kind">
+            <div class="d-flex flex-wrap align-items-start gap-2">
+                @if (e.Badge is { } badge) { <partial name="~/Views/Portal/_BadgeEmblem.cshtml" model="@((badge.Emblem, badge.Color, badge.Name))" /> }
+                <div class="me-auto">
+                    <h3 class="h6 mb-1">@e.Title</h3>
+                    @if (e.Work is { } w)
+                    {
+                        <div class="small text-muted">@w.AssignmentTitle · @w.Course · @w.SubmittedAt.ToString("dd MMM yyyy")
+                            @if (w.Marks is { } marks && w.MaxMarks is { } max) { <span>· @T.Format("{0} out of {1}", marks.ToString("0.##"), max.ToString("0.##"))</span> }</div>
+                        @if (!string.IsNullOrWhiteSpace(w.Text)) { <div class="rich-content border-start ps-2 my-2 small">@RichContent.Show(w.Text)</div> }
+                        @if (!string.IsNullOrWhiteSpace(w.FileUrl) && Model.Editable) { <div class="small">@T["A file was handed in with it."]</div> }
+                    }
+                    @if (e.Badge is { } b)
+                    {
+                        <div class="small text-muted">@b.Name@(b.Course is null ? "" : " · " + b.Course) · @b.AwardedAt.ToString("dd MMM yyyy") · <a href="/verify/@b.VerificationCode" target="_blank" rel="noopener">@T["Check this badge"]</a></div>
+                    }
+                    @if (e.FileUrl is not null)
+                    {
+                        @if (e.FileIsPicture) { <img src="@e.FileUrl" alt="@e.Title" class="img-fluid rounded my-2" style="max-height: 24rem;" /> }
+                        else { <div class="small"><a href="@e.FileUrl">@T["Open the file"]</a></div> }
+                    }
+                    @if (e.Url is not null) { <div class="small"><a href="@e.Url" target="_blank" rel="noopener noreferrer">@e.Url</a></div> }
+                    @if (e.Body is not null) { <div class="rich-content mt-2">@RichContent.Show(e.Body)</div> }
+                </div>
+                @if (Model.Editable)
+                {
+                    <div class="d-flex gap-1">
+                        <form method="post" asp-controller="Portal" asp-action="MovePortfolioEntry">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="entryId" value="@e.Id" /><input type="hidden" name="up" value="true" />
+                            <button class="btn btn-sm btn-outline-secondary" aria-label="@T["Move up"]" title="@T["Move up"]">↑</button>
+                        </form>
+                        <form method="post" asp-controller="Portal" asp-action="MovePortfolioEntry">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="entryId" value="@e.Id" /><input type="hidden" name="up" value="false" />
+                            <button class="btn btn-sm btn-outline-secondary" aria-label="@T["Move down"]" title="@T["Move down"]">↓</button>
+                        </form>
+                        <form method="post" asp-controller="Portal" asp-action="RemovePortfolioEntry">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="entryId" value="@e.Id" />
+                            <button class="btn btn-sm btn-outline-danger" onclick="return confirm('@T.Js("Remove this from the portfolio?")')">@T["Remove"]</button>
+                        </form>
+                    </div>
+                }
+            </div>
+            @if (Model.Editable)
+            {
+                <details class="mt-2 small">
+                    <summary>@T["Change the title or text"]</summary>
+                    <form method="post" asp-controller="Portal" asp-action="UpdatePortfolioEntry" class="d-grid gap-2 mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="entryId" value="@e.Id" />
+                        <label class="form-label mb-0" for="title-@e.Id">@T["Title"]</label>
+                        <input class="form-control form-control-sm" id="title-@e.Id" name="title" value="@e.Title" required maxlength="200" />
+                        <label class="form-label mb-0" for="body-@e.Id">@T["Text"]</label>
+                        <textarea class="form-control" id="body-@e.Id" name="body" rows="4" data-rich-editor>@e.Body</textarea>
+                        <div><button class="btn btn-sm btn-primary">@T["Save"]</button></div>
+                    </form>
+                </details>
+            }
+        </li>
+    }
+</ol>

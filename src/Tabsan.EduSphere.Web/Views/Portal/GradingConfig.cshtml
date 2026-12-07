@@ -178,7 +178,7 @@
     </div>
 </div>
 
-@if (!Model.IsUniversitySelected)
+@if (!Model.IsUniversitySelected && Model.CanManageInstitutionSections)
 {
     <div class="alert alert-info">
         @T["For school and college, saving grading applies the same configuration to all subjects in the selected scope."]
@@ -267,6 +267,7 @@
         <div class="card-body">
             <form asp-action="SaveGradingConfig" method="post">
                 @Html.AntiForgeryToken()
+                <fieldset disabled="@(!Model.CanManageInstitutionSections)">
                 <input type="hidden" name="courseId" value="@Model.SelectedCourseId" />
                 <input type="hidden" name="institutionType" value="@Model.SelectedInstitutionType" />
                 <input type="hidden" name="tenantId" value="@Model.SelectedTenantId" />
@@ -314,19 +315,28 @@
                                 <input type="text" placeholder="@T["Label (e.g. A+)"]" value="@r.Label" class="form-control form-control-sm range-label" maxlength="10">
                             </div>
                             <div class="col-2">
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRow(this)">×</button>
+                                @if (Model.CanManageInstitutionSections) { <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRow(this)">×</button> }
                             </div>
                         </div>
                     }
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addRangeRow()">@T["+ Add Grade Range"]</button>
+                @if (Model.CanManageInstitutionSections)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary mb-3" onclick="addRangeRow()">@T["+ Add Grade Range"]</button>
+                }
 
                 @* Hidden field — populated by JS before submit *@
                 <input type="hidden" name="gradeRangesJson" id="gradeRangesJson" />
 
-                <div>
+                @if (Model.CanManageInstitutionSections)
+                {
                     <button type="submit" class="btn btn-primary" onclick="buildRangesJson()">@T["Save Configuration"]</button>
-                </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">@T["Only a SuperAdmin can change the grading."]</p>
+                }
+                </fieldset>
             </form>
         </div>
     </div>

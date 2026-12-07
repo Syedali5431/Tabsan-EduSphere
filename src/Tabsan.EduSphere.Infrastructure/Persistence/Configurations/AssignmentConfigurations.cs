@@ -13,7 +13,8 @@ public class AssignmentConfiguration : IEntityTypeConfiguration<Assignment>
         builder.ToTable("assignments");
         builder.HasKey(a => a.Id);
         builder.Property(a => a.Title).IsRequired().HasMaxLength(300);
-        builder.Property(a => a.Description).HasMaxLength(4000);
+        builder.Property(a => a.StarterDocumentUrl).HasMaxLength(Tabsan.EduSphere.Domain.Assignments.CloudDocument.MaxUrlLength);
+        builder.Property(a => a.Description).HasMaxLength(20_000); // editor HTML (formatting, tables, maths)
         builder.Property(a => a.MaxMarks).HasColumnType("decimal(8,2)");
         builder.Property(a => a.RowVersion).IsRowVersion();
 

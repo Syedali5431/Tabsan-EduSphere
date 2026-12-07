@@ -111,7 +111,7 @@ public sealed class AssignmentPolicyService : IAssignmentPolicyService
         var isNew = policy is null;
         policy ??= new LatePolicy(offeringId);
         try { policy.Configure(r.LateDeductionEnabled, r.DeductionPercent, interval, r.LowestGradePercent, r.MissingEnabled, r.MissingGradePercent); }
-        catch (ArgumentException ex) { return PolicyResult<LatePolicyDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return PolicyResult<LatePolicyDto>.Fail(400, ex.Plain()); }
         if (isNew) _repo.Add(policy);
         await _repo.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("LatePolicyChanged", "CourseOffering", offeringId.ToString(), actorUserId: actorUserId,
@@ -146,7 +146,7 @@ public sealed class AssignmentPolicyService : IAssignmentPolicyService
             a.ConfigureGroups(r.GroupSetId, r.GradeGroupIndividually);
             a.ConfigurePeerReview(r.PeerReviewCount, r.PeerReviewDueDate, r.PeerReviewAnonymous);
         }
-        catch (ArgumentException ex) { return PolicyResult<AssignmentOptionsDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return PolicyResult<AssignmentOptionsDto>.Fail(400, ex.Plain()); }
         await _submissions.SaveChangesAsync(ct);
         await _audit.LogAsync(new AuditLog("AssignmentOptionsChanged", "Assignment", assignmentId.ToString(), actorUserId: actorUserId,
             newValuesJson: System.Text.Json.JsonSerializer.Serialize(r)), ct);
@@ -188,7 +188,7 @@ public sealed class AssignmentPolicyService : IAssignmentPolicyService
         }
         AssignmentOverride item;
         try { item = new AssignmentOverride(assignmentId, r.StudentProfileId, r.GroupId, Utc(r.DueDate), Utc(r.AvailableFrom), Utc(r.AvailableUntil), r.Note); }
-        catch (ArgumentException ex) { return PolicyResult<AssignmentOverrideDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return PolicyResult<AssignmentOverrideDto>.Fail(400, ex.Plain()); }
         // One override per student or group: a new one replaces the old.
         foreach (var old in (await _repo.GetOverridesAsync(assignmentId, ct)).Where(o => o.StudentProfileId == r.StudentProfileId && o.GroupId == r.GroupId))
             _repo.Remove(old);

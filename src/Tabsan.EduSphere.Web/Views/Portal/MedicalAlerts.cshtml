@@ -1,0 +1,69 @@
+@model Tabsan.EduSphere.Web.Models.Portal.MedicalAlertsPageModel
+@{
+    ViewData["Title"] = T.Text("Medical alerts");
+    ViewData["ActivePage"] = "medical_alerts";
+    string Severity(string? s) => s switch
+    {
+        "Mild" => T.Text("Mild"),
+        "Moderate" => T.Text("Moderate"),
+        "Severe" => T.Text("Severe"),
+        "LifeThreatening" => T.Text("Life-threatening"),
+        _ => ""
+    };
+    string SeverityCss(string? s) => s switch
+    {
+        "LifeThreatening" => "text-bg-danger",
+        "Severe" => "text-bg-warning",
+        "Moderate" => "text-bg-info",
+        _ => "text-bg-light"
+    };
+}
+
+<div class="mb-3">
+    <h2 class="h3 mb-1">@T["Medical alerts"]</h2>
+    <p class="text-muted mb-0">@T["Allergies, conditions that need attention and medicines kept at school for the students you teach, with what to do. Keep this to yourself: it is shared with staff so they can keep students safe."]</p>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info" role="status">@T.Text(Model.Message)</div>
+}
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+@if (Model.Alerts.Count == 0)
+{
+    <div class="card border-0 shadow-sm"><div class="card-body text-muted">@T["None of your students has a medical alert."]</div></div>
+}
+else
+{
+    <div class="row g-3" data-medical-alerts>
+        @foreach (var a in Model.Alerts)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h3 class="h6 mb-0">@a.Student</h3>
+                        <p class="small text-muted">@a.RegistrationNumber</p>
+                        @foreach (var i in a.Alerts)
+                        {
+                            <div class="mb-2">
+                                <span class="fw-semibold">@i.Name</span>
+                                <span class="badge @SeverityCss(i.Severity)">@Severity(i.Severity)</span>
+                                @if (i.Kind == "Allergy") { <span class="badge text-bg-secondary">@T["Allergy"]</span> }
+                                @if (i.CarePlan is not null) { <div class="small"><span class="text-muted">@T["What to do:"]</span> @i.CarePlan</div> }
+                            </div>
+                        }
+                        @if (a.MedicinesAtSchool.Count > 0)
+                        {
+                            <div class="small"><span class="text-muted">@T["Medicines kept at school:"]</span> @string.Join(", ", a.MedicinesAtSchool)</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

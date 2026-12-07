@@ -1,0 +1,35 @@
+@* Plan M19.13: the notes panel on a course's pages (loaded and saved by notebook.js). *@
+@using Tabsan.EduSphere.Application.Lms
+@model Tabsan.EduSphere.Web.Models.Portal.NotebookPaneModel
+@{
+    var course = Model.Notebook.Courses.FirstOrDefault(c => c.Id == Model.OfferingId);
+    var here = Model.Notebook.Notes.Where(n => Model.PagePath is not null && string.Equals(n.PagePath, Model.PagePath, StringComparison.OrdinalIgnoreCase)).ToList();
+    var others = Model.Notebook.Notes.Except(here).Where(n => course is not null && n.CourseOfferingId == course.Id).Take(30).ToList();
+}
+<form method="post" asp-action="SaveNote" asp-controller="Portal" data-note-form class="mb-3">
+    @Html.AntiForgeryToken()<input type="hidden" name="pane" value="true" /><input type="hidden" name="courseOfferingId" value="@course?.Id" />
+    <input type="hidden" name="pagePath" value="@Model.PagePath" /><input type="hidden" name="pageTitle" value="@Model.PageTitle" />
+    <label class="form-label small mb-1" for="np-title">@T["Title (optional)"]</label>
+    <input id="np-title" name="title" class="form-control form-control-sm mb-2" maxlength="150" />
+    <label class="form-label small mb-1" for="np-body">@T["New note"]</label>
+    <textarea id="np-body" name="body" class="form-control" rows="5" maxlength="20000" required data-note-body></textarea>
+    <div class="d-flex justify-content-between align-items-center mt-2">
+        <span class="small text-muted">@(course?.Name ?? T.Text("No course"))</span>
+        <button class="btn btn-sm btn-primary">@T["Save note"]</button>
+    </div>
+    <div class="small text-danger mt-1" role="alert" data-note-error hidden></div>
+</form>
+@foreach (var (heading, list) in new[] { (T["On this page"], here), (T["Other notes of this course"], others) })
+{
+    if (list.Count == 0) { continue; }
+    <h3 class="h6">@heading</h3>
+    foreach (var n in list)
+    {
+        <details class="note-card mb-2" data-note="@n.Title">
+            <summary class="fw-semibold small">@(n.IsPinned ? "📌 " : "")@n.Title</summary>
+            <div class="small mt-1" style="white-space: pre-line" dir="auto">@n.Body</div>
+            <a class="small" asp-controller="Portal" asp-action="Notebook" asp-route-note="@n.Id" asp-fragment="note-@n.Id">@T["Change"]</a>
+        </details>
+    }
+}
+<p class="small text-muted mb-0">@T["Only you see your notes."] <a asp-controller="Portal" asp-action="Notebook">@T["My Notebook"]</a></p>

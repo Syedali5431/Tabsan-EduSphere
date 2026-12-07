@@ -1,0 +1,128 @@
+@model Tabsan.EduSphere.Web.Models.Portal.NewsPostPageModel
+@{
+    ViewData["Title"] = T.Text("School news");
+    var p = Model.Post;
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+<p class="mb-2"><a asp-action="News">← @T["All news"]</a></p>
+
+@if (p is not null)
+{
+    <article class="card border-0 shadow-sm" data-news-post="@p.Status">
+        @if (p.ImageUrl is not null)
+        {
+            <img src="@p.ImageUrl" alt="" class="card-img-top news-hero" referrerpolicy="no-referrer" />
+        }
+        <div class="card-body">
+            <h2 class="h3 mb-1">@p.Title @if (p.IsPinned) { <span class="badge bg-info text-dark align-middle">@T["Pinned"]</span> }</h2>
+            <p class="small text-muted mb-3">@p.AuthorName · <time datetime="@CommunityFormat.Iso(p.PublishAt)" data-local-time="short">@p.PublishAt.ToString("dd MMM yyyy HH:mm") UTC</time> · <partial name="_AudienceLabel" model="p.Audience" /></p>
+            @if (p.Summary is not null) { <p class="lead">@p.Summary</p> }
+            <div class="news-body">
+                @foreach (var para in p.Body.Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <p>
+                        @{ var lines = para.Split('\n'); }
+                        @for (var i = 0; i < lines.Length; i++)
+                        {
+                            @lines[i]
+                            if (i < lines.Length - 1) { <br /> }
+                        }
+                    </p>
+                }
+            </div>
+        </div>
+    </article>
+
+    @* Plan M19.7: the polls under the post. *@
+    @if (Model.Polls.Count > 0)
+    {
+        <div class="mt-3" id="polls">
+            @foreach (var poll in Model.Polls)
+            {
+                <partial name="_PollCard" model="new PollCardModel(poll, Context.Request.Path + Context.Request.QueryString)" />
+            }
+        </div>
+    }
+
+    @if (p.AllowComments)
+    {
+        var comments = p.Comments ?? [];
+        <section class="card border-0 shadow-sm mt-3" id="comments" aria-labelledby="news-comments-title" data-news-comments>
+            <div class="card-body">
+                <h3 class="h6" id="news-comments-title">@T.Format("Comments ({0})", comments.Count)</h3>
+                @if (comments.Count == 0)
+                {
+                    <p class="small text-muted" data-no-comments>@T["No comments yet."]</p>
+                }
+                <ul class="list-unstyled mb-3">
+                    @foreach (var c in comments)
+                    {
+                        <li class="border-bottom py-2 d-flex gap-2" data-comment="@c.Id">
+                            <div class="me-auto">
+                                <div class="small"><strong>@c.AuthorName</strong> · <time datetime="@CommunityFormat.Iso(c.CreatedAt)" data-local-time="short">@c.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC</time></div>
+                                <div style="white-space: pre-wrap;">@c.Body</div>
+                            </div>
+                            @if (c.CanRemove)
+                            {
+                                <form method="post" asp-action="RemoveNewsComment" onsubmit="return confirm('@T.Js("Take this comment down?")')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <input type="hidden" name="commentId" value="@c.Id" />
+                                    <button class="btn btn-sm btn-link text-danger p-0" aria-label="@T["Take this comment down"]">×</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+                @if (p.CanComment)
+                {
+                    <form method="post" asp-action="CommentOnNews" data-comment-form>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <label class="form-label small fw-semibold" for="comment-body">@T["Add a comment"]</label>
+                        <textarea id="comment-body" name="body" class="form-control" rows="2" maxlength="1000" required></textarea>
+                        <button class="btn btn-sm btn-primary mt-2">@T["Post the comment"]</button>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+
+    @if (p.CanManage)
+    {
+        <section class="card border-0 shadow-sm mt-3" aria-labelledby="news-manage-title" data-news-manage-card>
+            <div class="card-body">
+                <h3 class="h6" id="news-manage-title">@T["For you as its author"]</h3>
+                <p class="mb-2" data-news-seen>@T.Format("Read by {0} of the {1} people it is for.", p.SeenBy ?? 0, p.AudienceSize ?? 0)</p>
+                @if (p.ExpiresAt is { } ends)
+                {
+                    <p class="small text-muted">@T["Taken down automatically on"] <time datetime="@CommunityFormat.Iso(ends)" data-local-time="short">@ends.ToString("dd MMM yyyy HH:mm") UTC</time></p>
+                }
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="EditNews" asp-route-id="@p.Id">@T["Change"]</a>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="EditPoll" asp-route-newsPostId="@p.Id" data-add-poll>@T["Add a poll"]</a>
+                    @if (p.Status != "Withdrawn")
+                    {
+                        <form method="post" asp-action="WithdrawNews" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" data-withdraw-news>@T["Take down"]</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/community.js" asp-append-version="true" defer></script>
+}

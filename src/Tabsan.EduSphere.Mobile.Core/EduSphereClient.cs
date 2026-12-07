@@ -181,10 +181,20 @@ public sealed class EduSphereClient
     public Task<MobileConfig?> GetConfigAsync(string? tenant = null, CancellationToken ct = default)
         => SendAsync<MobileConfig>(HttpMethod.Get, "api/v1/mobile/config" + (string.IsNullOrWhiteSpace(tenant) ? "" : "?tenant=" + Uri.EscapeDataString(tenant)), null, anonymous: true, ct);
 
-    /// <summary>Username and password (and the authenticator code when the account has one).</summary>
-    public async Task<SignInResult> SignInAsync(string username, string password, string? mfaCode = null, CancellationToken ct = default)
+    /// <summary>
+    /// Username and password (and the authenticator code when the account has one). <paramref name="demoRole"/>: demo
+    /// installations only, the role whose account the shared demo sign-in opens (<see cref="MobileConfig.DemoRoles"/>).
+    /// </summary>
+    public async Task<SignInResult> SignInAsync(string username, string password, string? mfaCode = null, CancellationToken ct = default,
+        string? demoRole = null)
     {
-        using var request = Request(HttpMethod.Post, "api/v1/auth/login", new { username, password, mfaCode = string.IsNullOrWhiteSpace(mfaCode) ? null : mfaCode.Trim() }, anonymous: true);
+        using var request = Request(HttpMethod.Post, "api/v1/auth/login", new
+        {
+            username,
+            password,
+            mfaCode = string.IsNullOrWhiteSpace(mfaCode) ? null : mfaCode.Trim(),
+            demoRole = string.IsNullOrWhiteSpace(demoRole) ? null : demoRole
+        }, anonymous: true);
         using var response = await TransportAsync(request, ct);
         var body = await response.Content.ReadAsStringAsync(ct);
         if (response.IsSuccessStatusCode)
@@ -206,6 +216,15 @@ public sealed class EduSphereClient
             ((HttpStatusCode)426, _) => new SignInResult(SignInStatus.UpdateRequired, message),
             _ => new SignInResult(SignInStatus.Failed, message)
         };
+    }
+
+    /// <summary>Plan M19.14: a student signs in with the code of their card (or a code for right now).</summary>
+    public async Task<SignInResult> SignInWithCardAsync(string code, string? deviceInfo = null, CancellationToken ct = default)
+    {
+        using var request = Request(HttpMethod.Post, "api/v1/auth/card", new { code, deviceInfo }, anonymous: true);
+        using var response = await TransportAsync(request, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+        return response.IsSuccessStatusCode ? new SignInResult(SignInStatus.Success, Session: await SaveSessionAsync(body)) : new SignInResult(SignInStatus.Failed, ReadError(body).Message);
     }
 
     /// <summary>
@@ -315,6 +334,279 @@ public sealed class EduSphereClient
     public async Task<List<HomeworkItem>> GetHomeworkAsync(Guid? childProfileId = null, CancellationToken ct = default)
         => await GetAsync<List<HomeworkItem>>("api/v1/mobile/homework" + Child(childProfileId), ct) ?? [];
 
+    /// <summary>
+    /// The calendar between two UTC times: homework due dates and quiz closing times (with the student's own dates), live
+    /// classes and key dates — own, a teacher's courses, or a parent's children (one child, or all without one).
+    /// </summary>
+    public async Task<List<CalendarEntry>> GetCalendarAsync(DateTime fromUtc, DateTime toUtc, Guid? childProfileId = null, CancellationToken ct = default)
+    {
+        var path = $"api/v1/calendar/events?from={fromUtc:yyyy-MM-ddTHH:mm:ssZ}&to={toUtc:yyyy-MM-ddTHH:mm:ssZ}"
+                   + (childProfileId is { } child ? $"&studentProfileId={child}" : "");
+        return (await GetAsync<CalendarEvents>(path, ct))?.Events ?? [];
+    }
+
+    /// <summary>The person's private calendar link, created when they have none.</summary>
+    public async Task<CalendarFeed?> GetOrCreateCalendarFeedAsync(CancellationToken ct = default)
+        => await GetAsync<CalendarFeed>("api/v1/calendar/feed", ct)
+           ?? await SendAsync<CalendarFeed>(HttpMethod.Post, "api/v1/calendar/feed", null, false, ct);
+
+    /// <summary>The link a phone's calendar subscribes to (webcal:// on the server's own address).</summary>
+    public string? CalendarFeedUrl(CalendarFeed feed, bool webcal = true)
+    {
+        if (_server is null || string.IsNullOrWhiteSpace(feed.Path)) return null;
+        var url = _server.TrimEnd('/') + feed.Path;
+        return webcal ? "webcal://" + url[(url.IndexOf("://", StringComparison.Ordinal) + 3)..] : url;
+    }
+
+    /// <summary>
+    /// The address that adds the calendar on this phone: on Android, Google Calendar's "add by URL" page (Android's calendar
+    /// cannot subscribe by itself; the Google account then brings the calendar to the phone); webcal:// elsewhere (iPhone).
+    /// </summary>
+    public string? CalendarSubscribeUrl(CalendarFeed feed)
+    {
+        if (CalendarFeedUrl(feed) is not { } webcal) return null;
+        return string.Equals(_settings.Platform, "android", StringComparison.OrdinalIgnoreCase)
+            ? "https://calendar.google.com/calendar/render?cid=" + Uri.EscapeDataString(webcal)
+            : webcal;
+    }
+
+    // ── messages ──
+
+    /// <summary>The people the user may write to (their role decides; ?search narrows).</summary>
+    public async Task<List<MessageContact>> GetMessageContactsAsync(string? search = null, CancellationToken ct = default)
+        => await GetAsync<List<MessageContact>>("api/v1/messages/contacts" + (string.IsNullOrWhiteSpace(search) ? "" : "?search=" + Uri.EscapeDataString(search.Trim())), ct) ?? [];
+
+    /// <summary>The inbox (or the archived conversations), newest first.</summary>
+    public async Task<List<ConversationSummary>> GetConversationsAsync(bool archived = false, CancellationToken ct = default)
+        => await GetAsync<List<ConversationSummary>>($"api/v1/messages/conversations?archived={(archived ? "true" : "false")}", ct) ?? [];
+
+    /// <summary>A conversation with its latest messages (the server marks it read).</summary>
+    public Task<ConversationDetail?> GetConversationAsync(Guid id, CancellationToken ct = default)
+        => GetAsync<ConversationDetail>($"api/v1/messages/conversations/{id}", ct);
+
+    /// <summary>Sends a new message; each student or parent written to gets a conversation of their own.</summary>
+    /// <param name="groupIds">Staff (Plan M19.11): also everybody of these groups.</param>
+    /// <param name="email">Staff: also the whole text by email.</param>
+    public async Task<List<Guid>> StartConversationAsync(IReadOnlyCollection<Guid> recipientIds, string subject, string body, CancellationToken ct = default,
+        IReadOnlyCollection<Guid>? groupIds = null, bool email = false, bool sms = false)
+        => (await SendAsync<StartedConversations>(HttpMethod.Post, "api/v1/messages/conversations", new { recipientIds, subject, body, groupIds, email, sms }, false, ct))?.ConversationIds ?? [];
+
+    /// <summary>Plan M19.11: a staff member's message templates and groups.</summary>
+    public Task<MessageTools?> GetMessageToolsAsync(CancellationToken ct = default) => GetAsync<MessageTools>("api/v1/messages/tools", ct);
+
+    // ── Rooms and equipment (Plan M19.10) ──
+
+    public async Task<FacilityDayItem> GetFacilityDayAsync(DateOnly date, CancellationToken ct = default)
+        => await GetAsync<FacilityDayItem>($"api/v1/facilities/day?date={date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}", ct) ?? new();
+
+    public async Task<List<RoomBookingItem>> GetMyRoomBookingsAsync(CancellationToken ct = default) => await GetAsync<List<RoomBookingItem>>("api/v1/facilities/bookings/mine", ct) ?? [];
+
+    public Task BookRoomAsync(Guid resourceId, DateOnly date, TimeOnly start, TimeOnly end, int quantity, string purpose, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, "api/v1/facilities/bookings", new { resourceId, date, start, end, quantity, purpose }, false, ct);
+
+    public Task CancelRoomBookingAsync(Guid id, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, $"api/v1/facilities/bookings/{id}/cancel", new { following = false }, false, ct);
+
+    // ── Sports (Plan M19.12) ──
+
+    public async Task<SportsOverview> GetSportsAsync(CancellationToken ct = default) => await GetAsync<SportsOverview>("api/v1/sports", ct) ?? new();
+    public Task<TeamDetail?> GetTeamAsync(Guid id, CancellationToken ct = default) => GetAsync<TeamDetail>($"api/v1/sports/teams/{id}", ct);
+
+    public Task<TeamDetail?> ReplyFixtureAsync(Guid fixtureId, Guid studentProfileId, bool coming, string? note, CancellationToken ct = default)
+        => SendAsync<TeamDetail>(HttpMethod.Post, $"api/v1/sports/fixtures/{fixtureId}/reply", new { studentProfileId, coming, note }, false, ct);
+
+    public Task<TeamDetail?> RecordFixtureAsync(Guid fixtureId, int? ourScore, int? theirScore, string? report, CancellationToken ct = default)
+        => SendAsync<TeamDetail>(HttpMethod.Post, $"api/v1/sports/fixtures/{fixtureId}/result", new { ourScore, theirScore, report, tell = true }, false, ct);
+
+    public async Task<List<SportRoundItem>> GetMySportRoundsAsync(CancellationToken ct = default) => await GetAsync<List<SportRoundItem>>("api/v1/sports/choices/mine", ct) ?? [];
+
+    public async Task<List<SportRoundItem>> ChooseSportsAsync(Guid roundId, Guid studentProfileId, IReadOnlyList<Guid> optionIds, CancellationToken ct = default)
+        => await SendAsync<List<SportRoundItem>>(HttpMethod.Post, $"api/v1/sports/choices/{roundId}/choose", new { studentProfileId, optionIds }, false, ct) ?? [];
+
+    // ── The notebook (Plan M19.13) ──
+
+    public async Task<NotebookData> GetNotebookAsync(Guid? offeringId = null, string? search = null, CancellationToken ct = default)
+    {
+        var q = string.Join('&', new[] { offeringId is { } o ? $"offeringId={o}" : null, string.IsNullOrWhiteSpace(search) ? null : "search=" + Uri.EscapeDataString(search.Trim()) }.Where(x => x is not null));
+        return await GetAsync<NotebookData>("api/v1/notebook" + (q.Length == 0 ? "" : "?" + q), ct) ?? new();
+    }
+
+    public Task SaveNoteAsync(Guid? id, Guid? courseOfferingId, string? title, string? body, bool isPinned, DateTime? lastSeen, CancellationToken ct = default)
+        => SendAsync<object>(id is null ? HttpMethod.Post : HttpMethod.Put, id is null ? "api/v1/notebook" : $"api/v1/notebook/{id}", new { courseOfferingId, title, body, isPinned, lastSeen }, false, ct);
+
+    public Task DeleteNoteAsync(Guid id, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Delete, $"api/v1/notebook/{id}", null, false, ct);
+
+    public Task SendMessageAsync(Guid conversationId, string body, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, $"api/v1/messages/conversations/{conversationId}/messages", new { body }, false, ct);
+
+    /// <param name="reason">Bullying, Inappropriate, SafetyConcern, Spam or Other.</param>
+    public Task ReportMessageAsync(Guid conversationId, Guid messageId, string reason, string? note = null, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, $"api/v1/messages/conversations/{conversationId}/messages/{messageId}/report", new { reason, note }, false, ct);
+
+    public Task ArchiveConversationAsync(Guid conversationId, bool archive = true, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, $"api/v1/messages/conversations/{conversationId}/{(archive ? "archive" : "unarchive")}", null, false, ct);
+
+    /// <summary>How many conversations have messages not read yet.</summary>
+    public async Task<int> GetUnreadConversationsAsync(CancellationToken ct = default)
+        => (await GetAsync<UnreadMessages>("api/v1/messages/unread", ct))?.Conversations ?? 0;
+
+    // ── school news, events and forms ──
+
+    /// <summary>News for the person (a parent: for any of their children), pinned first, then newest.</summary>
+    public async Task<List<NewsItem>> GetNewsAsync(CancellationToken ct = default)
+        => await GetAsync<List<NewsItem>>("api/v1/community/news", ct) ?? [];
+
+    /// <summary>A news post (the server marks it read).</summary>
+    /// <summary>Comments on a news post that allows comments.</summary>
+    public Task<NewsCommentItem?> CommentOnNewsAsync(Guid postId, string body, CancellationToken ct = default)
+        => SendAsync<NewsCommentItem>(HttpMethod.Post, $"api/v1/community/news/{postId}/comments", new { body }, false, ct);
+
+    public Task RemoveNewsCommentAsync(Guid commentId, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Delete, $"api/v1/community/news/comments/{commentId}", null, false, ct);
+
+    /// <summary>A picture uploaded to the school (news pictures), or null.</summary>
+    public async Task<byte[]?> GetSchoolPictureAsync(Guid id, CancellationToken ct = default)
+    {
+        using var response = await SendRawAsync(() => Task.FromResult(Request(HttpMethod.Get, $"api/v1/editor/images/{id}", null, anonymous: false)), ct);
+        return response.IsSuccessStatusCode ? await response.Content.ReadAsByteArrayAsync(ct) : null;
+    }
+
+    public Task<NewsPostDetail?> GetNewsPostAsync(Guid id, CancellationToken ct = default)
+        => GetAsync<NewsPostDetail>($"api/v1/community/news/{id}", ct);
+
+    /// <summary>Events from yesterday to four months ahead, with the person's reply.</summary>
+    public async Task<List<SchoolEventItem>> GetSchoolEventsAsync(CancellationToken ct = default)
+        => await GetAsync<List<SchoolEventItem>>("api/v1/community/events", ct) ?? [];
+
+    /// <summary>"Going", "NotGoing" or "Maybe", with guests; the event as it now stands.</summary>
+    public Task<SchoolEventItem?> ReplyToEventAsync(Guid id, string answer, int guests, string? note = null, CancellationToken ct = default)
+        => SendAsync<SchoolEventItem>(HttpMethod.Post, $"api/v1/community/events/{id}/reply", new { answer, guests, note }, false, ct);
+
+    /// <summary>Starts (or resumes) a quiz attempt; the access code when the quiz has one.</summary>
+    public Task<QuizAttemptStart?> StartQuizAsync(Guid quizId, string? accessCode, CancellationToken ct = default)
+        => SendAsync<QuizAttemptStart>(HttpMethod.Post, $"api/v1/quiz/{quizId}/start", new { accessCode }, false, ct);
+
+    public Task<QuizPaper?> GetQuizPaperAsync(Guid attemptId, CancellationToken ct = default) => GetAsync<QuizPaper>($"api/v1/quiz/attempt/{attemptId}/paper", ct);
+
+    /// <summary>Saves answers without submitting.</summary>
+    public Task SaveQuizAnswersAsync(Guid attemptId, IReadOnlyList<object> answers, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, $"api/v1/quiz/attempt/{attemptId}/answers", new { answers }, false, ct);
+
+    /// <summary>Submits the attempt with its answers; the result as far as the quiz shows it.</summary>
+    public Task<QuizResult?> SubmitQuizAsync(Guid attemptId, IReadOnlyList<object> answers, CancellationToken ct = default)
+        => SendAsync<QuizResult>(HttpMethod.Post, "api/v1/quiz/attempt/submit", new { attemptId, answers }, false, ct);
+
+    /// <summary>The student's (or each child's) house and house points.</summary>
+    public async Task<List<MyHouseItem>> GetMyHousesAsync(CancellationToken ct = default) => await GetAsync<List<MyHouseItem>>("api/v1/house-points/mine", ct) ?? [];
+
+    /// <summary>Absences a parent was told about (their children's) or a student's own, from the last 60 days.</summary>
+    public async Task<List<AbsenceNoticeItem>> GetAbsencesAsync(CancellationToken ct = default)
+        => await GetAsync<List<AbsenceNoticeItem>>("api/v1/absences/mine", ct) ?? [];
+
+    /// <summary>A parent explains an absence: Illness, MedicalAppointment, FamilyReasons, ReligiousOrCulturalDay, Travel or Other (with a note).</summary>
+    public Task<AbsenceNoticeItem?> ExplainAbsenceAsync(Guid id, string reason, string? note, CancellationToken ct = default)
+        => SendAsync<AbsenceNoticeItem>(HttpMethod.Post, $"api/v1/absences/{id}/explain", new { reason, note }, false, ct);
+
+    // ── Medical details (parents: their children's) ─────────────────────────────────────────
+
+    public Task<MedicalRecordItem?> GetMedicalRecordAsync(Guid studentProfileId, CancellationToken ct = default)
+        => GetAsync<MedicalRecordItem>($"api/v1/medical/students/{studentProfileId}", ct);
+
+    /// <summary>The family doctor and anything else the school should know.</summary>
+    public Task<MedicalRecordItem?> SaveMedicalProfileAsync(Guid studentProfileId, string? doctorName, string? doctorPhone, string? notes, CancellationToken ct = default)
+        => SendAsync<MedicalRecordItem>(HttpMethod.Put, $"api/v1/medical/students/{studentProfileId}/profile", new { doctorName, doctorPhone, notes }, false, ct);
+
+    /// <summary>A parent adds a condition or allergy (kind Condition/Allergy; severity Mild, Moderate, Severe, LifeThreatening).</summary>
+    public Task<MedicalRecordItem?> AddMedicalConditionAsync(Guid studentProfileId, string kind, string name, string severity, string? symptoms, string? carePlan, CancellationToken ct = default)
+        => SendAsync<MedicalRecordItem>(HttpMethod.Post, $"api/v1/medical/students/{studentProfileId}/conditions", new { kind, name, severity, symptoms, carePlan }, false, ct);
+
+    public Task<MedicalRecordItem?> AddMedicationAsync(Guid studentProfileId, string name, string? dosage, string? instructions, bool heldAtSchool, DateTime? expiresOn, CancellationToken ct = default)
+        => SendAsync<MedicalRecordItem>(HttpMethod.Post, $"api/v1/medical/students/{studentProfileId}/medications", new { name, dosage, instructions, heldAtSchool, expiresOn }, false, ct);
+
+    // ── AI rules (Plan M19.8) ──
+
+    /// <summary>A student's course: whether the AI assistant is on, and the items that differ.</summary>
+    public Task<AiCourseRule?> GetMyAiRulesAsync(Guid offeringId, CancellationToken ct = default)
+        => GetAsync<AiCourseRule>($"api/v1/ai/courses/{offeringId}/mine", ct);
+
+    // ── Polls (Plan M19.7) ─────────────────────────────────────────────────────────────────
+
+    /// <summary>Polls for the person; only one course's or one news post's when given.</summary>
+    /// <summary>Plan M19.9: the student's (or each child's) class plans: friends to name, or the published class.</summary>
+    public async Task<List<FamilyClassPlanItem>> GetFamilyClassPlansAsync(CancellationToken ct = default)
+        => await GetAsync<List<FamilyClassPlanItem>>("api/v1/class-plans/family", ct) ?? [];
+
+    public Task AddClassRequestAsync(Guid planId, Guid studentProfileId, string otherName, bool apart, string? note, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, $"api/v1/class-plans/{planId}/requests", new { studentProfileId, otherName, kind = apart ? "Apart" : "Together", note, must = false }, false, ct);
+
+    public Task RemoveClassRequestAsync(Guid planId, Guid requestId, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Delete, $"api/v1/class-plans/{planId}/requests/{requestId}", null, false, ct);
+
+    public async Task<List<PollItem>> GetPollsAsync(Guid? offeringId = null, Guid? newsPostId = null, CancellationToken ct = default)
+        => await GetAsync<List<PollItem>>("api/v1/polls" + (offeringId is { } o ? $"?offeringId={o}" : newsPostId is { } n ? $"?newsPostId={n}" : ""), ct) ?? [];
+
+    public Task<PollItem?> VotePollAsync(Guid pollId, IReadOnlyCollection<Guid> optionIds, CancellationToken ct = default)
+        => SendAsync<PollItem>(HttpMethod.Post, $"api/v1/polls/{pollId}/vote", new { optionIds }, false, ct);
+
+    // ── Email summary (Plan M19.6) ─────────────────────────────────────────────────────────
+
+    public Task<EmailSummaryItem?> GetEmailSummaryAsync(CancellationToken ct = default)
+        => GetAsync<EmailSummaryItem>("api/v1/email-digest", ct);
+
+    public Task<EmailSummaryItem?> SaveEmailSummaryAsync(string frequency, int weeklyDay, int localHour, string? timeZoneId, bool alsoSingleEmails, CancellationToken ct = default)
+        => SendAsync<EmailSummaryItem>(HttpMethod.Put, "api/v1/email-digest", new { frequency, weeklyDay, localHour, timeZoneId, alsoSingleEmails }, false, ct);
+
+    // ── Excursions (parents) ────────────────────────────────────────────────────────────────
+
+    public async Task<List<FamilyExcursionItem>> GetFamilyExcursionsAsync(CancellationToken ct = default)
+        => await GetAsync<List<FamilyExcursionItem>>("api/v1/excursions/family", ct) ?? [];
+
+    /// <summary>Consent (or not) with the payment in the same step: payMethod BankTransfer (with the reference) or AtOffice.</summary>
+    public Task<FamilyExcursionItem?> AnswerExcursionAsync(Guid excursionId, Guid studentProfileId, bool consent, string? signedName, string? note, bool medicalConfirmed,
+        string? payMethod, string? reference, CancellationToken ct = default)
+        => SendAsync<FamilyExcursionItem>(HttpMethod.Post, $"api/v1/excursions/{excursionId}/answer",
+            new { studentProfileId, consent, signedName, note, medicalConfirmed, payMethod, reference }, false, ct);
+
+    /// <summary>Teachers: writes a pastoral note about a student in their class (praise, a concern or a note).</summary>
+    public Task WritePastoralNoteAsync(Guid offeringId, Guid studentProfileId, string tone, string kind, string summary, string? details, bool shareWithFamily, CancellationToken ct = default)
+        => SendAsync<object>(HttpMethod.Post, "api/v1/pastoral/records", new
+        {
+            studentProfileIds = new[] { studentProfileId }, courseOfferingId = offeringId, kind, tone, severity = "Low", summary, details,
+            confidential = false, shareWithStudent = shareWithFamily, shareWithParents = shareWithFamily
+        }, false, ct);
+
+    /// <summary>Interviews and appointments the student or parent can book, and their upcoming bookings.</summary>
+    public Task<OpenBookings?> GetOpenBookingsAsync(CancellationToken ct = default) => GetAsync<OpenBookings>("api/v1/bookings/open", ct);
+
+    public Task<BookingScheduleDetail?> GetBookingScheduleAsync(Guid id, CancellationToken ct = default) => GetAsync<BookingScheduleDetail>($"api/v1/bookings/schedules/{id}", ct);
+
+    /// <summary>Books a time (a parent says which child); an earlier booking in the same set moves.</summary>
+    public Task<BookingItem?> BookSlotAsync(Guid slotId, Guid? studentProfileId, string? note, CancellationToken ct = default)
+        => SendAsync<BookingItem>(HttpMethod.Post, $"api/v1/bookings/slots/{slotId}/book", new { studentProfileId, note }, false, ct);
+
+    public Task CancelBookingAsync(Guid bookingId, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, $"api/v1/bookings/{bookingId}/cancel", null, false, ct);
+
+    /// <summary>Open forms for the person (a parent: one per child each form is for).</summary>
+    public async Task<List<FormToFillItem>> GetFormsToFillAsync(CancellationToken ct = default)
+        => await GetAsync<List<FormToFillItem>>("api/v1/community/forms", ct) ?? [];
+
+    public Task<FormDetail?> GetFormAsync(Guid id, Guid? studentProfileId = null, CancellationToken ct = default)
+        => GetAsync<FormDetail>($"api/v1/community/forms/{id}" + (studentProfileId is { } s ? $"?studentProfileId={s}" : ""), ct);
+
+    /// <summary>Sends the answers (a parent's for one child); the form with the saved answers.</summary>
+    public Task<FormDetail?> SubmitFormAsync(Guid id, Guid? studentProfileId, IReadOnlyDictionary<Guid, string?> answers, CancellationToken ct = default)
+        => SendAsync<FormDetail>(HttpMethod.Post, $"api/v1/community/forms/{id}/responses", new { studentProfileId, answers }, false, ct);
+
+    /// <summary>Students: their check-ins and the notes and plans the school shared with them.</summary>
+    public Task<MyWellbeing?> GetMyWellbeingAsync(CancellationToken ct = default) => GetAsync<MyWellbeing>("api/v1/pastoral/mine", ct);
+
+    /// <summary>A student says how they are (1 very low … 5 great); a second answer within six hours changes the first.</summary>
+    public Task<CheckInItem?> CheckInAsync(int mood, string? note, bool wantsToTalk, CancellationToken ct = default)
+        => SendAsync<CheckInItem>(HttpMethod.Post, "api/v1/pastoral/check-ins", new { mood, note, wantsToTalk }, false, ct);
+
+    /// <summary>Parents: for each child, the notes and plans the school shared with the family.</summary>
+    public async Task<List<FamilyWellbeing>> GetFamilyWellbeingAsync(CancellationToken ct = default)
+        => await GetAsync<List<FamilyWellbeing>>("api/v1/pastoral/family", ct) ?? [];
+
     /// <summary>Day-by-day attendance, newest first (own, or a linked child's for parents), optionally of one course.</summary>
     public async Task<List<AttendanceDay>> GetAttendanceDaysAsync(Guid? childProfileId = null, Guid? offeringId = null, CancellationToken ct = default)
     {
@@ -343,9 +635,22 @@ public sealed class EduSphereClient
     public async Task<List<AttendanceCourse>> GetAttendanceAsync(Guid? childProfileId = null, CancellationToken ct = default)
         => await GetAsync<List<AttendanceCourse>>("api/v1/mobile/attendance" + Child(childProfileId), ct) ?? [];
 
-    /// <summary>Report cards, newest first (own, or a linked child's for parents).</summary>
+    /// <summary>Report cards, newest first (own, or a linked child's for parents), without the school reports, which have their own page.</summary>
     public async Task<List<ReportCard>> GetReportCardsAsync(Guid? childProfileId = null, CancellationToken ct = default)
-        => await GetAsync<List<ReportCard>>("api/v1/mobile/report-cards" + Child(childProfileId), ct) ?? [];
+        => await GetAsync<List<ReportCard>>("api/v1/mobile/report-cards?schoolReports=false" + Child(childProfileId).Replace('?', '&'), ct) ?? [];
+
+    /// <summary>Plan M20.1: published school reports, newest first (own, or a linked child's for parents).</summary>
+    public async Task<List<SchoolReportItem>> GetSchoolReportsAsync(Guid? childProfileId = null, CancellationToken ct = default)
+        => await GetAsync<List<SchoolReportItem>>("api/v1/school-reports/mine" + Child(childProfileId), ct) ?? [];
+
+    public Task<SchoolReportDetail?> GetSchoolReportAsync(Guid roundId, Guid studentProfileId, CancellationToken ct = default)
+        => GetAsync<SchoolReportDetail>($"api/v1/school-reports/{roundId}/students/{studentProfileId}", ct);
+
+    public async Task<byte[]> GetSchoolReportPdfAsync(Guid roundId, Guid studentProfileId, CancellationToken ct = default)
+    {
+        using var response = await SendRawAsync(() => Task.FromResult(Request(HttpMethod.Get, $"api/v1/school-reports/{roundId}/students/{studentProfileId}/pdf", null, false)), ct);
+        return await response.Content.ReadAsByteArrayAsync(ct);
+    }
 
     private static string Child(Guid? id) => id is { } v ? $"?studentProfileId={v}" : "";
 
@@ -357,13 +662,14 @@ public sealed class EduSphereClient
     public Task MarkNotificationReadAsync(Guid id, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, $"api/v1/notification/{id}/read", null, false, ct);
     public Task MarkAllNotificationsReadAsync(CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, "api/v1/notification/read-all", null, false, ct);
 
-    /// <summary>Hands in an assignment: text and/or files (photos from the camera, documents).</summary>
-    public async Task SubmitAssignmentAsync(Guid assignmentId, string? text, IReadOnlyList<UploadFile> files, CancellationToken ct = default)
+    /// <summary>Hands in an assignment: text and/or files (photos from the camera, documents) and/or a Google or Microsoft document link.</summary>
+    public async Task SubmitAssignmentAsync(Guid assignmentId, string? text, IReadOnlyList<UploadFile> files, CancellationToken ct = default, string? documentUrl = null)
     {
         async Task<HttpRequestMessage> Build()
         {
             var form = new MultipartFormDataContent();
             if (!string.IsNullOrWhiteSpace(text)) form.Add(new StringContent(text), "textContent");
+            if (!string.IsNullOrWhiteSpace(documentUrl)) form.Add(new StringContent(documentUrl.Trim()), "documentUrl");
             foreach (var file in files)
             {
                 var content = new StreamContent(await file.Open());

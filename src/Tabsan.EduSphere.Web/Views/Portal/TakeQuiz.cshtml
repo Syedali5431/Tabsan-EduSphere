@@ -15,6 +15,7 @@
 }
 else
 {
+    @await Component.InvokeAsync("AiNotice")
     <div class="row g-3">
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm">
@@ -30,7 +31,7 @@ else
                     </ul>
                     @if (!string.IsNullOrWhiteSpace(info.Instructions))
                     {
-                        <div class="p-3 bg-light rounded mb-3" style="white-space: pre-wrap;">@info.Instructions</div>
+                        <div class="p-3 bg-light rounded mb-3 rich-content">@RichContent.Show(info.Instructions)</div>
                     }
 
                     @if (Model.InProgress is { } current)

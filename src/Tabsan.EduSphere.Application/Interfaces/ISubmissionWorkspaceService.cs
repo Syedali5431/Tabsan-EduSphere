@@ -39,6 +39,14 @@ public interface ISubmissionWorkspaceService
     Task<WorkspaceResult<StudentAssignmentView>> GetStudentViewAsync(WorkspaceActor actor, Guid assignmentId, CancellationToken ct = default);
     Task<WorkspaceResult<SubmissionDetailResponse>> SubmitAsync(WorkspaceActor actor, Guid assignmentId, string? textContent, IReadOnlyList<IncomingFile> files, CancellationToken ct = default);
 
+    /// <summary>Submits with files, text and/or a link to a Google or Microsoft document.</summary>
+    Task<WorkspaceResult<SubmissionDetailResponse>> SubmitAsync(WorkspaceActor actor, Guid assignmentId, string? textContent, IReadOnlyList<IncomingFile> files, string? documentUrl, CancellationToken ct = default)
+        => SubmitAsync(actor, assignmentId, textContent, files, ct);
+
+    /// <summary>Sets (or clears) the Google or Microsoft document students start from.</summary>
+    Task<WorkspaceResult<AssignmentSettingsResponse>> SetStarterDocumentAsync(WorkspaceActor actor, Guid assignmentId, string? url, CancellationToken ct = default)
+        => Task.FromResult(WorkspaceResult<AssignmentSettingsResponse>.Fail(WorkspaceError.Invalid, "Starting documents are not available."));
+
     /// <summary>The pre-M3 JSON submit (file URL and/or text) recorded as an attempt.</summary>
     Task<WorkspaceResult<SubmissionDetailResponse>> SubmitLegacyAsync(WorkspaceActor actor, Guid assignmentId, string? fileUrl, string? textContent, CancellationToken ct = default);
 

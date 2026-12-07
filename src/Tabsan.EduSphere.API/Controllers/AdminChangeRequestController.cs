@@ -74,7 +74,10 @@ public class AdminChangeRequestController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
-        var request = await _service.GetChangeRequestByIdAsync(id, ct);
+        // Everybody but the administrators reads only their own requests.
+        var request = User.IsInRole("Admin") || User.IsInRole("SuperAdmin")
+            ? await _service.GetChangeRequestByIdAsync(id, ct)
+            : (await _service.GetChangeRequestsByUserAsync(GetUserId(), ct)).FirstOrDefault(r => r.Id == id);
         if (request is null) return NotFound();
         return Ok(request);
     }

@@ -21,8 +21,11 @@ public class HelpdeskController : ControllerBase
     private readonly IHelpdeskService            _helpdesk;
     private readonly IAdminAssignmentRepository  _adminAssignments;
 
-    public HelpdeskController(IHelpdeskService helpdesk, IAdminAssignmentRepository adminAssignments)
+    private readonly IAccessScopeResolver        _scope;
+
+    public HelpdeskController(IHelpdeskService helpdesk, IAdminAssignmentRepository adminAssignments, IAccessScopeResolver scope)
     {
+        _scope            = scope;
         _helpdesk         = helpdesk;
         _adminAssignments = adminAssignments;
     }
@@ -36,14 +39,7 @@ public class HelpdeskController : ControllerBase
         var (callerId, callerRole) = ExtractCaller();
         if (callerId == Guid.Empty) return Unauthorized();
 
-        IReadOnlyList<Guid>? deptIds = null;
-        if (callerRole == "Admin")
-        {
-            var ids = await _adminAssignments.GetDepartmentIdsForAdminAsync(callerId, ct);
-            deptIds = ids.ToList();
-        }
-
-        var tickets = await _helpdesk.GetTicketsAsync(callerId, callerRole, deptIds, status, page, pageSize, ct);
+        var tickets = await _helpdesk.GetTicketsAsync(callerId, callerRole, await ScopeAsync(callerId, callerRole, ct), status, page, pageSize, ct);
         return Ok(tickets);
     }
 
@@ -55,6 +51,7 @@ public class HelpdeskController : ControllerBase
         var (callerId, callerRole) = ExtractCaller();
         if (callerId == Guid.Empty) return Unauthorized();
 
+        if (!await MayOpenAsync(id, callerId, callerRole, ct)) return NotFound();
         var detail = await _helpdesk.GetTicketDetailAsync(id, callerId, callerRole, ct);
         if (detail is null) return NotFound();
         return Ok(detail);
@@ -87,6 +84,8 @@ public class HelpdeskController : ControllerBase
         var (callerId, callerRole) = ExtractCaller();
         if (callerId == Guid.Empty) return Unauthorized();
 
+        if (!await MayOpenAsync(id, callerId, callerRole, ct)) return NotFound();
+
         // Only staff may post internal notes
         bool allowInternal = callerRole is "SuperAdmin" or "Admin" or "Faculty";
         bool isInternal    = body.IsInternalNote && allowInternal;
@@ -102,7 +101,11 @@ public class HelpdeskController : ControllerBase
     [Authorize(Roles = "SuperAdmin,Admin")]
     public async Task<IActionResult> AssignTicket(Guid id, [FromBody] AssignTicketApiRequest body, CancellationToken ct)
     {
-        await _helpdesk.AssignTicketAsync(new AssignTicketRequest(id, body.AssignedToId), ct);
+        var (callerId, callerRole) = ExtractCaller();
+        if (callerId == Guid.Empty) return Unauthorized();
+        if (!await MayOpenAsync(id, callerId, callerRole, ct)) return NotFound();
+        try { await _helpdesk.AssignTicketAsync(new AssignTicketRequest(id, body.AssignedToId), ct); }
+        catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message, message = ex.Message }); }
         return NoContent();
     }
 
@@ -115,6 +118,7 @@ public class HelpdeskController : ControllerBase
         var (callerId, callerRole) = ExtractCaller();
         if (callerId == Guid.Empty) return Unauthorized();
 
+        if (!await MayOpenAsync(id, callerId, callerRole, ct)) return NotFound();
         try
         {
             await _helpdesk.ResolveTicketAsync(id, callerId, callerRole, ct);
@@ -140,6 +144,7 @@ public class HelpdeskController : ControllerBase
         var (callerId, callerRole) = ExtractCaller();
         if (callerId == Guid.Empty) return Unauthorized();
 
+        if (!await MayOpenAsync(id, callerId, callerRole, ct)) return NotFound();
         try
         {
             await _helpdesk.CloseTicketAsync(id, callerId, callerRole, ct);
@@ -181,6 +186,13 @@ public class HelpdeskController : ControllerBase
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
+
+    /// <summary>An admin's departments and school; null for the other roles.</summary>
+    private async Task<HelpdeskScope?> ScopeAsync(Guid callerId, string callerRole, CancellationToken ct)
+        => callerRole != "Admin" ? null : new HelpdeskScope(callerId, _scope.GetTenantId(), (await _adminAssignments.GetDepartmentIdsForAdminAsync(callerId, ct)).ToList());
+
+    private async Task<bool> MayOpenAsync(Guid id, Guid callerId, string callerRole, CancellationToken ct)
+        => await _helpdesk.MayOpenAsync(id, callerId, callerRole, await ScopeAsync(callerId, callerRole, ct), ct);
 
     private (Guid id, string role) ExtractCaller()
     {

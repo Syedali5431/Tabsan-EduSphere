@@ -88,6 +88,16 @@ public class UserRepository : IUserRepository
         return await GetUsersByRolesAsync(roleNames, includeInactive: false, ct);
     }
 
+    /// <inheritdoc />
+    public async Task<Dictionary<Guid, string>> GetDisplayNamesAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
+    {
+        var names = new Dictionary<Guid, string>();
+        foreach (var some in ids.Distinct().Chunk(1000))
+            foreach (var u in await _db.Users.AsNoTracking().Where(u => some.Contains(u.Id)).Select(u => new { u.Id, u.FullName, u.Username }).ToListAsync(ct))
+                names[u.Id] = string.IsNullOrWhiteSpace(u.FullName) ? u.Username : u.FullName;
+        return names;
+    }
+
     /// <summary>Returns users in the provided roles, optionally including inactive accounts.</summary>
     public async Task<IList<User>> GetUsersByRolesAsync(IReadOnlyList<string> roleNames, bool includeInactive = false, CancellationToken ct = default)
     {

@@ -1,0 +1,107 @@
+@model Tabsan.EduSphere.Web.Models.Portal.ReportBuilderPageModel
+@using Tabsan.EduSphere.Application.Insights
+@{
+    ViewData["Title"] = T.Text("Report builder");
+    ViewData["ActivePage"] = "report_builder";
+    string SourceLabel(string key) => ReportSources.Find(key)?.Label is { } l ? T.Text(l) : key;
+    string ScheduleLabel(string s) => s switch { "Daily" => T.Text("Every day"), "Weekly" => T.Text("Every week"), "Monthly" => T.Text("Every month"), _ => "—" };
+    string RoleLabel(string r) => r switch { "SuperAdmin" => T.Text("Super admins"), "Admin" => T.Text("Admins"), _ => T.Text("Teachers") };
+}
+
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    <div class="me-auto">
+        <h2 class="h3 mb-1">@T["Report builder"]</h2>
+        <p class="text-muted mb-0">@T["Make your own reports: choose what they are about, the columns, filters, sorting and totals. Save them, share them with colleagues, download them or have them sent to you. Everyone sees only the data they are allowed to see."]</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="status">
+        @T.Text(Model.Message)
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T["Close"]"></button>
+    </div>
+}
+
+@if (!Model.IsConnected)
+{
+    <div class="alert alert-warning">@T["Not connected."] <a asp-action="Dashboard">@T["Configure API"]</a>.</div>
+    return;
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <h3 class="h6">@T["Saved reports"]</h3>
+        @if (Model.Reports.Count == 0)
+        {
+            <p class="text-muted mb-0" data-no-reports>@T["No reports yet. Start one below."]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" data-saved-reports>
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["Report"]</th>
+                            <th scope="col">@T["About"]</th>
+                            <th scope="col">@T["Made by"]</th>
+                            <th scope="col">@T["Shared with"]</th>
+                            <th scope="col">@T["Sent"]</th>
+                            <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Reports)
+                        {
+                            <tr data-report="@r.Id">
+                                <td>
+                                    <a asp-action="ReportBuilderRun" asp-route-id="@r.Id" class="fw-semibold">@r.Name</a>
+                                    @if (!string.IsNullOrWhiteSpace(r.Description)) { <div class="small text-muted">@r.Description</div> }
+                                </td>
+                                <td>@SourceLabel(r.Source)</td>
+                                <td>@(r.IsOwner ? T.Text("You") : r.OwnerName ?? "—")</td>
+                                <td class="small">@(r.SharedWithRoles.Count == 0 ? T.Text("Only you") : string.Join(", ", r.SharedWithRoles.Select(RoleLabel)))</td>
+                                <td class="small">@ScheduleLabel(r.Schedule)</td>
+                                <td class="text-nowrap">
+                                    <a asp-action="ReportBuilderRun" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">@T["Run"]</a>
+                                    @if (r.IsOwner)
+                                    {
+                                        <a asp-action="ReportBuilderEdit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">@T["Change"]</a>
+                                    }
+                                    <form asp-action="CopyCustomReport" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button class="btn btn-sm btn-outline-secondary">@T["Copy"]</button>
+                                    </form>
+                                    @if (r.IsOwner)
+                                    {
+                                        <form asp-action="DeleteCustomReport" method="post" class="d-inline" onsubmit="return confirm('@T.Js("Delete the report {0}?", r.Name)')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <button class="btn btn-sm btn-outline-danger">@T["Delete"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<h3 class="h6">@T["Start a new report"]</h3>
+<div class="row g-3" data-report-sources>
+    @foreach (var s in ReportSources.All)
+    {
+        <div class="col-md-6 col-xl-3">
+            <a asp-action="ReportBuilderEdit" asp-route-source="@s.Key" class="card border-0 shadow-sm h-100 text-decoration-none" data-source="@s.Key">
+                <div class="card-body">
+                    <div class="fw-semibold text-body">@T.Text(s.Label)</div>
+                    <div class="small text-muted">@T.Text(s.Description)</div>
+                </div>
+            </a>
+        </div>
+    }
+</div>

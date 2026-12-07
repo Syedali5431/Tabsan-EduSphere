@@ -1,22 +1,27 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Tabsan.EduSphere.Application.Auth;
+using Tabsan.EduSphere.Application.Interfaces;
 using Tabsan.EduSphere.Domain.Identity;
 using Tabsan.EduSphere.Infrastructure.Persistence;
 
 namespace Tabsan.EduSphere.Infrastructure.Repositories;
 
 /// <summary>Plan M14.3 — personal access tokens.</summary>
-public sealed class ApiTokenRepository(ApplicationDbContext db) : IApiTokenRepository
+public sealed class ApiTokenRepository(ApplicationDbContext db, IAccessScopeResolver? scope = null) : IApiTokenRepository
 {
-    public Task<ApiToken?> GetAsync(Guid id, CancellationToken ct = default) => db.ApiTokens.FirstOrDefaultAsync(t => t.Id == id, ct);
+    /// <summary>The tokens an administrator may see and revoke: those of their own school's accounts; every one for a SuperAdmin.</summary>
+    private IQueryable<ApiToken> InScope()
+        => scope is null || scope.IsSuperAdmin() || scope.GetTenantId() is not { } tenant ? db.ApiTokens : db.ApiTokens.Where(t => db.Users.Any(u => u.Id == t.UserId && u.TenantId == tenant));
+
+    public Task<ApiToken?> GetAsync(Guid id, CancellationToken ct = default) => InScope().FirstOrDefaultAsync(t => t.Id == id, ct);
 
     public Task<ApiToken?> GetByHashAsync(string hash, CancellationToken ct = default) => db.ApiTokens.FirstOrDefaultAsync(t => t.TokenHash == hash, ct);
 
     public async Task<IReadOnlyList<ApiToken>> GetForUserAsync(Guid userId, CancellationToken ct = default)
         => await db.ApiTokens.Where(t => t.UserId == userId).ToListAsync(ct);
 
-    public async Task<IReadOnlyList<ApiToken>> GetAllAsync(CancellationToken ct = default) => await db.ApiTokens.AsNoTracking().ToListAsync(ct);
+    public async Task<IReadOnlyList<ApiToken>> GetAllAsync(CancellationToken ct = default) => await InScope().AsNoTracking().ToListAsync(ct);
 
     public async Task<IReadOnlyDictionary<Guid, string>> GetUserNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct = default)
         => await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.Username, ct);

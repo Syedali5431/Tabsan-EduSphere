@@ -2,7 +2,7 @@ namespace Tabsan.EduSphere.Application.DTOs.Analytics;
 
 // ── Student performance ───────────────────────────────────────────────────────
 
-/// <summary>Per-student performance summary aggregated across results.</summary>
+/// <summary>Per-student performance summary aggregated across results. AverageMarks is a percentage of the marks possible.</summary>
 public record StudentPerformanceRow(
     Guid   StudentProfileId,
     string RegistrationNumber,

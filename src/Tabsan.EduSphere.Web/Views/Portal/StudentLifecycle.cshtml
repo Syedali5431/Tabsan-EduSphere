@@ -87,14 +87,14 @@ else
         @if (Model.ShowGraduationSection)
         {
             <li class="nav-item">
-                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabGrad">
+                <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabGrad">
                     @T["Graduation Candidates"]
                     <span class="badge bg-danger ms-1">@Model.GraduationCandidates.Count</span>
                 </button>
             </li>
         }
         <li class="nav-item">
-            <button class="nav-link @(Model.ShowGraduationSection ? null : "active")" data-bs-toggle="tab" data-bs-target="#tabSem">
+            <button type="button" class="nav-link @(Model.ShowGraduationSection ? null : "active")" data-bs-toggle="tab" data-bs-target="#tabSem">
                 @T.Format("{0} Students", T.Text(Model.PeriodLabel))
                 <span class="badge bg-secondary ms-1">@Model.StudentsBySemester.Count</span>
             </button>

@@ -45,6 +45,12 @@ public sealed class ModuleLicenseEnforcementMiddleware
         ("/api/v1/student", "sis"),
         ("/api/v1/payments", "sis"),
         ("/api/v1/parent-portal", "sis"),
+        ("/api/v1/pastoral", "sis"),
+        ("/api/v1/medical", "sis"),
+        ("/api/v1/class-plans", "sis"),
+        ("/api/v1/school-reports", "sis"),
+        ("/api/v1/sign-in-cards", "sis"),
+        ("/api/v1/notebook", "courses"),
         ("/api/v1/department", "departments"),
         ("/api/v1/prerequisite", "courses"),
         ("/api/v1/study-plan", "courses"),
@@ -58,6 +64,8 @@ public sealed class ModuleLicenseEnforcementMiddleware
         ("/api/v1/quiz", "quizzes"),
         ("/api/v1/attendance", "attendance"),
         ("/api/v1/timetable", "attendance"),
+        ("/api/v1/absences", "attendance"),
+        ("/api/v1/facilities", "attendance"),
         ("/api/v1/progression", "results"),
         ("/api/v1/gradebook", "results"),
         ("/api/v1/result", "results"),
@@ -67,6 +75,11 @@ public sealed class ModuleLicenseEnforcementMiddleware
         ("/api/v1/notification", "notifications"),
         ("/api/v1/announcement", "notifications"),
         ("/api/v1/discussion", "notifications"),
+        ("/api/v1/messages", "notifications"),
+        ("/api/v1/community", "notifications"),
+        ("/api/v1/excursions", "notifications"),
+        ("/api/v1/polls", "notifications"),
+        ("/api/v1/sports", "notifications"),
         ("/api/v1/audit", "advanced_audit"),
         ("/api/v1/fyp", "fyp"),
         ("/api/v1/ai", "ai_chat"),
@@ -76,7 +89,8 @@ public sealed class ModuleLicenseEnforcementMiddleware
         ("/api/v1/lti", "lti"),
         ("/api/v1/outcomes", "outcomes"),
         ("/api/v1/similarity", "similarity"),
-        ("/api/v1/live", "live_classes")
+        ("/api/v1/live", "live_classes"),
+        ("/api/v1/teams", "live_classes")
     ];
 
     public async Task InvokeAsync(HttpContext context, IModuleEntitlementResolver entitlementResolver)

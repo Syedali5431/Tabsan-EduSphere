@@ -56,10 +56,7 @@ public sealed class HelpdeskService : IHelpdeskService
         bool showInternalNotes = callerRole is "SuperAdmin" or "Admin" or "Faculty";
         var messages = await _helpdesk.GetMessagesAsync(ticketId, showInternalNotes, ct);
 
-        var submitter = await _users.GetByIdAsync(ticket.SubmitterId, ct);
-        var assignee  = ticket.AssignedToId.HasValue
-            ? await _users.GetByIdAsync(ticket.AssignedToId.Value, ct)
-            : null;
+        var names = await _helpdesk.GetNamesAsync([ticket.SubmitterId, ticket.AssignedToId ?? Guid.Empty], ct);
 
         var messageDtos = await BuildMessageDtosAsync(messages, ct);
 
@@ -76,9 +73,9 @@ public sealed class HelpdeskService : IHelpdeskService
             ticket.Category,
             ticket.Status,
             ticket.SubmitterId,
-            submitter?.Username ?? "Unknown",
+            names.GetValueOrDefault(ticket.SubmitterId, "Unknown"),
             ticket.AssignedToId,
-            assignee?.Username,
+            ticket.AssignedToId is { } assignee ? names.GetValueOrDefault(assignee) : null,
             ticket.DepartmentId,
             ticket.CreatedAt,
             ticket.ResolvedAt,
@@ -89,7 +86,7 @@ public sealed class HelpdeskService : IHelpdeskService
 
     public async Task<TicketSummaryPageDto> GetTicketsAsync(
         Guid callerId, string callerRole,
-        IReadOnlyList<Guid>? departmentIds, TicketStatus? status, int page, int pageSize, CancellationToken ct = default)
+        HelpdeskScope? scope, TicketStatus? status, int page, int pageSize, CancellationToken ct = default)
     {
         var normalizedPage = page < 1 ? 1 : page;
         var normalizedPageSize = Math.Clamp(pageSize, 10, 100);
@@ -105,8 +102,8 @@ public sealed class HelpdeskService : IHelpdeskService
         }
         else if (callerRole is "Admin")
         {
-            totalCount = await _helpdesk.CountTicketsByDepartmentAsync(departmentIds, status, ct);
-            tickets = await _helpdesk.GetTicketsByDepartmentAsync(departmentIds, status, skip, normalizedPageSize, ct);
+            totalCount = await _helpdesk.CountTicketsByDepartmentAsync(scope ?? new HelpdeskScope(callerId, null, []), status, ct);
+            tickets = await _helpdesk.GetTicketsByDepartmentAsync(scope ?? new HelpdeskScope(callerId, null, []), status, skip, normalizedPageSize, ct);
         }
         else if (callerRole is "Faculty")
         {
@@ -120,18 +117,15 @@ public sealed class HelpdeskService : IHelpdeskService
             tickets = await _helpdesk.GetTicketsBySubmitterAsync(callerId, status, skip, normalizedPageSize, ct);
         }
 
+        var people = await _helpdesk.GetNamesAsync(tickets.SelectMany(t => new[] { t.SubmitterId, t.AssignedToId ?? Guid.Empty }).ToList(), ct);
         var summaries = new List<TicketSummaryDto>(tickets.Count);
         foreach (var t in tickets)
         {
-            var submitter = await _users.GetByIdAsync(t.SubmitterId, ct);
-            var assignee  = t.AssignedToId.HasValue
-                ? await _users.GetByIdAsync(t.AssignedToId.Value, ct)
-                : null;
             var msgCount = (await _helpdesk.GetMessagesAsync(t.Id, includeInternalNotes: false, ct)).Count;
             summaries.Add(new TicketSummaryDto(
                 t.Id, t.Subject, t.Category, t.Status,
-                t.SubmitterId, submitter?.Username ?? "Unknown",
-                t.AssignedToId, assignee?.Username,
+                t.SubmitterId, people.GetValueOrDefault(t.SubmitterId, "Unknown"),
+                t.AssignedToId, t.AssignedToId is { } a ? people.GetValueOrDefault(a) : null,
                 t.DepartmentId, t.CreatedAt, t.ResolvedAt, msgCount));
         }
 
@@ -158,7 +152,7 @@ public sealed class HelpdeskService : IHelpdeskService
             await _ticketingProvider.NotifyTicketReplyAsync(
                 ticket.SubmitterId,
                 ticket.Subject,
-                author?.Username ?? "Staff",
+                author?.FullName ?? author?.Username ?? "Staff",
                 ct);
         }
 
@@ -172,15 +166,11 @@ public sealed class HelpdeskService : IHelpdeskService
         var ticket = await _helpdesk.GetTicketByIdAsync(request.TicketId, ct)
             ?? throw new InvalidOperationException("Ticket not found.");
 
+        // Somebody the caller can see (of their own school).
+        if (await _users.GetByIdAsync(request.AssignedToId, ct) is null) throw new InvalidOperationException("Choose somebody of your school.");
         ticket.Assign(request.AssignedToId);
         await _helpdesk.SaveChangesAsync(ct);
-
-        // Notify the assignee
-        var assignee = await _users.GetByIdAsync(request.AssignedToId, ct);
-        if (assignee is not null)
-        {
-            await _ticketingProvider.NotifyTicketAssignedAsync(request.AssignedToId, ticket.Subject, ct);
-        }
+        await _ticketingProvider.NotifyTicketAssignedAsync(request.AssignedToId, ticket.Subject, ct);
     }
 
     public async Task ResolveTicketAsync(Guid ticketId, Guid callerId, string callerRole, CancellationToken ct = default)
@@ -221,6 +211,13 @@ public sealed class HelpdeskService : IHelpdeskService
         await _helpdesk.SaveChangesAsync(ct);
     }
 
+    public async Task<bool> MayOpenAsync(Guid ticketId, Guid callerId, string callerRole, HelpdeskScope? scope, CancellationToken ct = default)
+    {
+        if (callerRole is "SuperAdmin") return true;
+        if (callerRole is "Admin") return await _helpdesk.IsInScopeAsync(ticketId, scope ?? new HelpdeskScope(callerId, null, []), ct);
+        return await _helpdesk.GetTicketByIdAsync(ticketId, ct) is { } ticket && CanViewTicket(ticket, callerId, callerRole);
+    }
+
     // ── Private Helpers ───────────────────────────────────────────────────────
 
     private static bool CanViewTicket(SupportTicket ticket, Guid callerId, string role) =>
@@ -235,12 +232,12 @@ public sealed class HelpdeskService : IHelpdeskService
     private async Task<IReadOnlyList<TicketMessageDto>> BuildMessageDtosAsync(
         IReadOnlyList<SupportTicketMessage> messages, CancellationToken ct)
     {
+        var names = await _helpdesk.GetNamesAsync(messages.Select(m => m.AuthorId).ToList(), ct);
         var result = new List<TicketMessageDto>(messages.Count);
         foreach (var m in messages)
         {
-            var author = await _users.GetByIdAsync(m.AuthorId, ct);
             result.Add(new TicketMessageDto(
-                m.Id, m.AuthorId, author?.Username ?? "Unknown",
+                m.Id, m.AuthorId, names.GetValueOrDefault(m.AuthorId, "Unknown"),
                 m.Body, m.IsInternalNote, m.CreatedAt));
         }
         return result;

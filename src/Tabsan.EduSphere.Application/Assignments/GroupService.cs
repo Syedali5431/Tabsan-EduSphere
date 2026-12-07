@@ -50,7 +50,7 @@ public sealed class GroupService
     {
         GroupSet set;
         try { set = new GroupSet(offeringId, r.Name, r.SelfSignup, r.MaxSize); }
-        catch (ArgumentException ex) { return PolicyResult<GroupSetDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return PolicyResult<GroupSetDto>.Fail(400, ex.Plain()); }
         if ((await _repo.GetGroupSetsAsync(offeringId, ct)).Any(s => string.Equals(s.Name, set.Name, StringComparison.OrdinalIgnoreCase)))
             return PolicyResult<GroupSetDto>.Fail(400, "A group set with this name already exists.");
         _repo.Add(set);
@@ -64,7 +64,7 @@ public sealed class GroupService
         var set = await _repo.GetGroupSetAsync(setId, ct);
         if (set is null) return PolicyResult<GroupSetDto>.Fail(404, "Group set not found.");
         try { set.Update(r.Name, r.SelfSignup, r.MaxSize); }
-        catch (ArgumentException ex) { return PolicyResult<GroupSetDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return PolicyResult<GroupSetDto>.Fail(400, ex.Plain()); }
         await _repo.SaveChangesAsync(ct);
         await Audit("GroupSetUpdated", set.Id, actor, ct);
         return PolicyResult<GroupSetDto>.Success((await ListAsync(set.CourseOfferingId, ct)).First(s => s.Id == set.Id));
@@ -92,7 +92,7 @@ public sealed class GroupService
         if (set is null) return PolicyResult<GroupSetDto>.Fail(404, "Group set not found.");
         StudentGroup group;
         try { group = new StudentGroup(setId, r.Name); }
-        catch (ArgumentException ex) { return PolicyResult<GroupSetDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return PolicyResult<GroupSetDto>.Fail(400, ex.Plain()); }
         if ((await _repo.GetGroupsAsync([setId], ct)).Any(g => string.Equals(g.Name, group.Name, StringComparison.OrdinalIgnoreCase)))
             return PolicyResult<GroupSetDto>.Fail(400, "A group with this name already exists in the set.");
         _repo.Add(group);

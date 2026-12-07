@@ -38,7 +38,7 @@ public class LmsController : ControllerBase
     public async Task<IActionResult> GetModule(Guid moduleId, CancellationToken ct = default)
     {
         var module = await _lms.GetModuleAsync(moduleId, ct);
-        return module is null ? NotFound() : Ok(module);
+        return module is null || (!module.IsPublished && User.FindFirstValue(ClaimTypes.Role) is "Student" or "Parent") ? NotFound() : Ok(module);
     }
 
     /// <summary>Creates a new content module. Faculty/Admin/SuperAdmin only.</summary>

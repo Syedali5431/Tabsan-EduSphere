@@ -31,7 +31,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = inRoster, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = inRoster, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -56,6 +56,70 @@ public class PortalAttendanceCsvImportTests
         sut.TempData["PortalMessage"]?.ToString().Should().ContainEquivalentOf("outside the selected offering roster");
     }
 
+    /// <summary>The correction window offers all four; the student's own id is sent, not the id of the enrolment.</summary>
+    [Theory]
+    [InlineData("Present")]
+    [InlineData("Absent")]
+    [InlineData("Late")]
+    [InlineData("Excused")]
+    public async Task CorrectAttendance_TakesEveryStatusOfTheWindow(string status)
+    {
+        var student = Guid.NewGuid();
+        var (api, proxy) = CreateApiClient(isConnected: true, identity: CreateFacultyIdentity(),
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = student, StudentName = "Student One" }], offerings: [BuildOffering()]);
+
+        await CreateSut(api).CorrectAttendance(student, OfferingId, new DateTime(2026, 5, 28), status, null,
+            TenantId, CampusId, DepartmentId, CourseId, null, SemesterName, "EnterAttendance", CancellationToken.None);
+
+        proxy.CorrectCalls.Should().ContainSingle(c => c.StudentProfileId == student && c.Status == status);
+    }
+
+    /// <summary>The class grid saves every mark typed, under the student's own id; empty rows are skipped and wrong marks save nothing.</summary>
+    [Fact]
+    public async Task ClassGrid_SavesTheMarksTyped()
+    {
+        var (one, two, outsider) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var (api, proxy) = CreateApiClient(isConnected: true, identity: CreateFacultyIdentity(),
+            roster:
+            [
+                new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = one, StudentName = "Student One" },
+                new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = two, StudentName = "Student Two" }
+            ],
+            offerings: [BuildOffering()]);
+        async Task<string?> Save(string? max, params (Guid Student, string? Mark)[] marks)
+        {
+            var sut = CreateSut(api);
+            await sut.SaveClassResults(OfferingId, "Midterm", max, marks.ToDictionary(m => m.Student, m => m.Mark), TenantId, CampusId, DepartmentId, CourseId, SemesterName, CancellationToken.None);
+            return sut.TempData["PortalMessage"]?.ToString();
+        }
+
+        (await Save("50", (one, "37.5"), (two, null))).Should().Be("Results saved: 1.");
+        proxy.Results.Should().Equal((one, "Midterm", 37.5m, 50m));
+        (await Save("50", (one, "51"))).Should().Contain("valid range");
+        (await Save("0", (one, "1"))).Should().Be("Max Marks must be above 0.");
+        (await Save("50", (one, " "))).Should().Be("No marks were entered.");
+        (await Save("50", (one, "10"), (outsider, "10"))).Should().Contain("outside this class");
+        proxy.Results.Should().HaveCount(1);
+    }
+
+    /// <summary>The templates carry the ids their imports look for.</summary>
+    [Fact]
+    public async Task CsvTemplates_CarryTheStudentsOwnId()
+    {
+        var (enrolment, student) = (Guid.NewGuid(), Guid.NewGuid());
+        var (api, _) = CreateApiClient(isConnected: true, identity: CreateFacultyIdentity(),
+            roster: [new EnrollmentRosterItem { Id = enrolment, StudentProfileId = student, StudentName = "Student One" }], offerings: [BuildOffering()]);
+        var sut = CreateSut(api);
+
+        var attendance = await sut.DownloadAttendanceCsvTemplate(OfferingId, TenantId, CampusId, DepartmentId, CourseId, null, SemesterName, null, CancellationToken.None);
+        var results = await sut.DownloadResultCsvTemplate(OfferingId, SemesterName, TenantId, CampusId, DepartmentId, CourseId, OfferingId, "Final",
+            null, null, null, null, CancellationToken.None);
+
+        foreach (var file in new[] { attendance, results })
+            System.Text.Encoding.UTF8.GetString(file.Should().BeOfType<FileContentResult>().Subject.FileContents)
+                .Should().Contain(student.ToString()).And.NotContain(enrolment.ToString());
+    }
+
     [Fact]
     public async Task BulkMarkAttendance_PerRowDates_GroupsBulkCallsByDate()
     {
@@ -67,8 +131,8 @@ public class PortalAttendanceCsvImportTests
             identity: CreateFacultyIdentity(),
             roster:
             [
-                new EnrollmentRosterItem { Id = studentOne, StudentName = "Student One" },
-                new EnrollmentRosterItem { Id = studentTwo, StudentName = "Student Two" }
+                new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentOne, StudentName = "Student One" },
+                new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentTwo, StudentName = "Student Two" }
             ],
             offerings: [BuildOffering()]);
 
@@ -103,7 +167,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = studentOne, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentOne, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -136,7 +200,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = studentOne, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentOne, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -201,7 +265,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = inRoster, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = inRoster, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -237,8 +301,8 @@ public class PortalAttendanceCsvImportTests
             identity: CreateFacultyIdentity(),
             roster:
             [
-                new EnrollmentRosterItem { Id = studentOne, StudentName = "Student One" },
-                new EnrollmentRosterItem { Id = studentTwo, StudentName = "Student Two" }
+                new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentOne, StudentName = "Student One" },
+                new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentTwo, StudentName = "Student Two" }
             ],
             offerings: [BuildOffering()]);
 
@@ -279,7 +343,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = studentOne, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentOne, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -314,7 +378,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = studentOne, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentOne, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -350,7 +414,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = inRoster, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = inRoster, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -386,7 +450,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = studentOne, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentOne, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -421,7 +485,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = studentOne, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = studentOne, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -459,7 +523,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = inRoster, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = inRoster, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -499,7 +563,7 @@ public class PortalAttendanceCsvImportTests
         var (api, _) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = inRoster, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = inRoster, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -553,7 +617,7 @@ public class PortalAttendanceCsvImportTests
         var (api, _) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = inRoster, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = inRoster, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -617,7 +681,7 @@ public class PortalAttendanceCsvImportTests
             var (api, _) = CreateApiClient(
                 isConnected: true,
                 identity: CreateFacultyIdentity(),
-                roster: [new EnrollmentRosterItem { Id = inRoster, StudentName = "Student One" }],
+                roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = inRoster, StudentName = "Student One" }],
                 offerings: [BuildOffering()]);
 
             var sut = CreateSut(api);
@@ -674,7 +738,7 @@ public class PortalAttendanceCsvImportTests
         var (api, _) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = Guid.Parse("11111111-1111-1111-1111-111111111111"), StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -711,7 +775,7 @@ public class PortalAttendanceCsvImportTests
         var (api, proxy) = CreateApiClient(
             isConnected: true,
             identity: CreateFacultyIdentity(),
-            roster: [new EnrollmentRosterItem { Id = inRoster, StudentName = "Student One" }],
+            roster: [new EnrollmentRosterItem { Id = Guid.NewGuid(), StudentProfileId = inRoster, StudentName = "Student One" }],
             offerings: [BuildOffering()]);
 
         var sut = CreateSut(api);
@@ -819,6 +883,13 @@ public class AttendanceCsvEduApiClientProxy : DispatchProxy
     public List<CourseOfferingItem> Offerings { get; set; } = [];
     public List<BulkCallRecord> BulkCalls { get; } = [];
     public List<CorrectCallRecord> CorrectCalls { get; } = [];
+    public List<(Guid Student, string Type, decimal Marks, decimal Max)> Results { get; } = [];
+
+    private Task HandleCreateResultAsync(object?[] args)
+    {
+        Results.Add(((Guid)args[0]!, (string)args[2]!, (decimal)args[3]!, (decimal)args[4]!));
+        return Task.CompletedTask;
+    }
 
     protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
     {
@@ -833,6 +904,7 @@ public class AttendanceCsvEduApiClientProxy : DispatchProxy
             nameof(IEduApiClient.GetMyOfferingsAsync) => Task.FromResult(Offerings.Select(o => new LookupItem { Id = o.Id, Name = o.CourseCode + " - " + o.SemesterName }).ToList()),
             nameof(IEduApiClient.GetCourseOfferingsAsync) => Task.FromResult(Offerings),
             nameof(IEduApiClient.BulkMarkAttendanceAsync) => HandleBulkMarkAttendanceAsync(args),
+            nameof(IEduApiClient.CreateResultAsync) => HandleCreateResultAsync(args!),
             nameof(IEduApiClient.CorrectAttendanceAsync) => HandleCorrectAttendanceAsync(args),
             _ => throw new NotSupportedException($"Method '{targetMethod.Name}' is not configured for this test proxy.")
         };

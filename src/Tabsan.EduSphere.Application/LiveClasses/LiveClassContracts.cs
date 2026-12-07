@@ -105,3 +105,10 @@ public sealed class LiveClassOptions
     /// <summary>Minutes before the start when students are reminded.</summary>
     public int ReminderMinutes { get; set; } = 15;
 }
+
+/// <summary>Reads a class's attendance from another service (Microsoft Teams) just before attendance is marked.</summary>
+public interface ILiveMeetingImporter
+{
+    /// <summary>True when the service reported who attended (the conferencing provider's own report is then skipped).</summary>
+    Task<bool> ImportBeforeMarkingAsync(Tabsan.EduSphere.Domain.LiveClasses.LiveSession session, DateTime now, CancellationToken ct = default);
+}

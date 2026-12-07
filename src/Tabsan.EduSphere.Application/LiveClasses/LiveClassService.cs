@@ -27,9 +27,11 @@ public sealed class LiveClassService
     private readonly INotificationService? _notifications;
     private readonly LiveClassOptions _options;
     private readonly ILogger<LiveClassService> _logger;
+    private readonly ILiveMeetingImporter? _meetingImporter;
 
     public LiveClassService(ILiveClassRepository repo, IEnumerable<IConferenceProvider> providers, IEncryptionService encryption, IAuditService audit,
-        IOptions<LiveClassOptions> options, INotificationService? notifications = null, ILogger<LiveClassService>? logger = null)
+        IOptions<LiveClassOptions> options, INotificationService? notifications = null, ILogger<LiveClassService>? logger = null,
+        ILiveMeetingImporter? meetingImporter = null)
     {
         _repo = repo;
         // The last registration of a type wins (as with DI itself), so a deployment or test can replace a provider.
@@ -39,6 +41,7 @@ public sealed class LiveClassService
         _options = options.Value;
         _notifications = notifications;
         _logger = logger ?? NullLogger<LiveClassService>.Instance;
+        _meetingImporter = meetingImporter;
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -68,7 +71,7 @@ public sealed class LiveClassService
         var providerChanged = setting is not null && setting.Provider != provider;
         setting ??= new ConferenceSetting(tenantId);
         try { setting.Configure(provider, r.IsEnabled, r.BaseUrl, r.AccountId, r.ClientId, r.OrganizerUserId, r.JoinEarlyMinutes); }
-        catch (ArgumentException ex) { return LiveResult<ConferenceSettingsDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return LiveResult<ConferenceSettingsDto>.Fail(400, ex.Plain()); }
         if (!string.IsNullOrWhiteSpace(r.Secret)) setting.SetEncryptedSecret(_encryption.Encrypt(r.Secret.Trim()));
         else if (providerChanged || provider == ConferenceProviderType.ExternalLink) setting.SetEncryptedSecret(null); // never reuse one service's secret for another
         if (r.IsEnabled && !setting.IsComplete)
@@ -186,7 +189,7 @@ public sealed class LiveClassService
             session = new LiveSession(offering.OfferingId, title, description, provider, startsAt, duration, autoAttendance, minimumMinutes, timetableEntryId, actor,
                 Password(), Password());
         }
-        catch (ArgumentException ex) { return LiveResult<LiveSession>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return LiveResult<LiveSession>.Fail(400, ex.Plain()); }
 
         if (pasted is not null) session.SetMeeting(null, pasted, null);
         else
@@ -217,7 +220,7 @@ public sealed class LiveClassService
         if (s.Status == LiveSessionStatus.Cancelled) return LiveResult<LiveSessionDto>.Fail(409, "This class was cancelled.");
         var moved = Utc(r.StartsAt) != s.StartsAt;
         try { s.Reschedule(r.Title, r.Description, Utc(r.StartsAt), r.DurationMinutes, r.AutoAttendance, r.MinimumMinutes); }
-        catch (ArgumentException ex) { return LiveResult<LiveSessionDto>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return LiveResult<LiveSessionDto>.Fail(400, ex.Plain()); }
         if (s.Provider == ConferenceProviderType.ExternalLink && !string.IsNullOrWhiteSpace(r.MeetingUrl))
         {
             if (!Uri.TryCreate(r.MeetingUrl.Trim(), UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps) return LiveResult<LiveSessionDto>.Fail(400, "Paste the meeting's https link.");
@@ -381,8 +384,17 @@ public sealed class LiveClassService
         var students = await _repo.GetEnrolledStudentsAsync(s.CourseOfferingId, ct);
         var joins = (await _repo.GetAttendanceAsync(s.Id, ct)).Where(a => a.StudentProfileId is not null).ToDictionary(a => a.StudentProfileId!.Value);
 
+        // A Teams meeting's attendance report (matched to students by account, email or student ID) gives the minutes.
+        var imported = false;
+        if (_meetingImporter is not null)
+        {
+            try { imported = await _meetingImporter.ImportBeforeMarkingAsync(s, now, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogWarning(ex, "Reading the Teams attendance of live class {Id} failed.", s.Id); }
+            if (imported) joins = (await _repo.GetAttendanceAsync(s.Id, ct)).Where(a => a.StudentProfileId is not null).ToDictionary(a => a.StudentProfileId!.Value);
+        }
+
         // The provider's report adds minutes (and catches students who joined with the link directly).
-        if (s.ExternalMeetingId is not null && _providers.TryGetValue(s.Provider, out var p))
+        if (!imported && s.ExternalMeetingId is not null && _providers.TryGetValue(s.Provider, out var p))
         {
             try
             {

@@ -35,6 +35,9 @@ public interface ICourseRepository
     /// <summary>Returns all offerings assigned to the given faculty user.</summary>
     Task<IReadOnlyList<CourseOffering>> GetOfferingsByFacultyAsync(Guid facultyUserId, CancellationToken ct = default);
 
+    /// <summary>Of the given offerings the one with the most in it (homework, quizzes, modules, discussions, announcements, activities, groups, results).</summary>
+    Task<Guid?> GetBusiestOfferingAsync(IReadOnlyCollection<Guid> offeringIds, CancellationToken ct = default);
+
     /// <summary>Returns the offering with the given ID, or null.</summary>
     Task<CourseOffering?> GetOfferingByIdAsync(Guid offeringId, CancellationToken ct = default);
 

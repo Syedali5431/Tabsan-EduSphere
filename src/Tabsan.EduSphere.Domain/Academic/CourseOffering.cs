@@ -84,6 +84,37 @@ public class CourseOffering : AuditableEntity
         Touch();
     }
 
+    /// <summary>
+    /// A code the teacher shares so students can join the course themselves (null = off). Seats, prerequisites and
+    /// timetable clashes still apply; a code works even while the course is closed for browsing enrolment.
+    /// </summary>
+    public string? JoinCode { get; private set; }
+
+    /// <summary>Letters and digits that cannot be mistaken for each other (no 0/O, 1/I/L).</summary>
+    private const string JoinCodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+    /// <summary>Turns on a new join code (the old one stops working).</summary>
+    public string NewJoinCode()
+    {
+        JoinCode = System.Security.Cryptography.RandomNumberGenerator.GetString(JoinCodeAlphabet, 7);
+        Touch();
+        return JoinCode;
+    }
+
+    /// <summary>Turns the join code off.</summary>
+    public void RemoveJoinCode()
+    {
+        JoinCode = null;
+        Touch();
+    }
+
+    /// <summary>A typed join code as it is kept (upper case, without spaces or dashes), or null when it cannot be one.</summary>
+    public static string? NormalizeJoinCode(string? code)
+    {
+        var c = new string((code ?? "").Where(ch => ch is not (' ' or '-')).ToArray()).Trim().ToUpperInvariant();
+        return c.Length is >= 6 and <= 12 && c.All(char.IsLetterOrDigit) ? c : null;
+    }
+
     /// <summary>Changes the maximum seat count for this offering.</summary>
     public void UpdateMaxEnrollment(int newMax)
     {

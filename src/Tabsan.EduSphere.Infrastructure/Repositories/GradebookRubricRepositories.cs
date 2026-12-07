@@ -34,12 +34,12 @@ public class GradebookRepository : IGradebookRepository
             .Join(_db.Users,
                   sp  => sp.UserId,
                   u   => u.Id,
-                (sp, u) => new { sp.Id, sp.RegistrationNumber, u.Username, sp.Cgpa })
+                (sp, u) => new { sp.Id, sp.RegistrationNumber, Name = u.FullName ?? u.Username, sp.Cgpa })
             .OrderBy(r => r.RegistrationNumber)
             .Select(r => new GradebookStudentInfo(
                 r.Id,
                 r.RegistrationNumber,
-                r.Username,
+                r.Name,
                 r.Cgpa))
             .ToListAsync(ct);
 

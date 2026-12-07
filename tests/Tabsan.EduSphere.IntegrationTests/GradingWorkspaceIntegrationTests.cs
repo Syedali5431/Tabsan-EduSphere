@@ -356,6 +356,55 @@ public class GradingWorkspaceIntegrationTests
         public Task<byte[]> ConvertToPdfAsync(byte[] content, string fileName, CancellationToken ct = default) => Task.FromResult(convert(fileName));
     }
 
+    // ═════════════════════════════════════════════════════════════════════════
+    // Google and Microsoft documents: a starting document and handing in a document link
+    // ═════════════════════════════════════════════════════════════════════════
+
+    [Fact]
+    public async Task CloudDocuments_StarterCopy_AndDocumentHandIn()
+    {
+        var seed = await SeedAsync(students: 1, enrolled: 1);
+        var faculty = StaffClient("Faculty");
+        var assignmentId = await CreateAssignmentAsync(faculty, seed.OfferingId, maxMarks: 10);
+        const string starter = "https://docs.google.com/document/d/1StarterDocumentId0/edit?usp=sharing";
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await faculty.PutAsJsonAsync($"api/v1/assignment/{assignmentId}/starter-document", new { url = "https://example.com/doc" })).StatusCode);
+        var saved = await faculty.PutAsJsonAsync($"api/v1/assignment/{assignmentId}/starter-document", new { url = starter });
+        Assert.True(saved.IsSuccessStatusCode, await saved.Content.ReadAsStringAsync());
+
+        var student = StudentClient(seed.Students[0]);
+        Assert.Equal(HttpStatusCode.Forbidden, (await student.PutAsJsonAsync($"api/v1/assignment/{assignmentId}/starter-document", new { url = starter })).StatusCode);
+        var view = await student.GetFromJsonAsync<JsonElement>($"api/v1/assignment/{assignmentId}/student-view");
+        var starterDoc = view.GetProperty("settings").GetProperty("starterDocument");
+        Assert.Equal("https://docs.google.com/document/d/1StarterDocumentId0/copy", starterDoc.GetProperty("copyUrl").GetString());
+
+        // A link that is not a Google or Microsoft document is refused; a document link is a hand-in on its own.
+        Assert.Equal(HttpStatusCode.BadRequest, (await SubmitDocumentAsync(student, assignmentId, "https://example.com/my-essay")).StatusCode);
+        const string mine = "https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/edit";
+        var handedIn = await SubmitDocumentAsync(student, assignmentId, mine);
+        var body = await handedIn.Content.ReadAsStringAsync();
+        Assert.True(handedIn.IsSuccessStatusCode, body);
+        var document = JsonDocument.Parse(body).RootElement.GetProperty("attempts")[0].GetProperty("document");
+        Assert.Equal(("Google", mine, "https://docs.google.com/document/d/1MyOwnCopyOfTheDoc/preview"),
+            (document.GetProperty("provider").GetString(), document.GetProperty("url").GetString(), document.GetProperty("previewUrl").GetString()));
+
+        // The teacher sees the document in the marking workspace's submission.
+        var submissionId = JsonDocument.Parse(body).RootElement.GetProperty("submissionId").GetGuid();
+        var marking = await faculty.GetFromJsonAsync<JsonElement>($"api/v1/assignment/submissions/{submissionId}");
+        Assert.Equal(mine, marking.GetProperty("attempts")[0].GetProperty("document").GetProperty("url").GetString());
+
+        // An empty link removes the starting document.
+        Assert.True((await faculty.PutAsJsonAsync($"api/v1/assignment/{assignmentId}/starter-document", new { url = "" })).IsSuccessStatusCode);
+        var after = await student.GetFromJsonAsync<JsonElement>($"api/v1/assignment/{assignmentId}/student-view");
+        Assert.True(IsMissing(after.GetProperty("settings"), "starterDocument"));
+    }
+
+    private static Task<HttpResponseMessage> SubmitDocumentAsync(HttpClient student, Guid assignmentId, string documentUrl)
+    {
+        var form = new MultipartFormDataContent { { new StringContent(documentUrl), "documentUrl" } };
+        return student.PostAsync($"api/v1/assignment/{assignmentId}/submissions", form);
+    }
+
     private sealed record SeedStudent(Guid ProfileId, Guid UserId);
 
     private sealed record Seed(Guid OfferingId, List<SeedStudent> Students, List<string> Names);

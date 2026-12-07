@@ -146,7 +146,7 @@ public sealed class ScormService
             else if (package.AssignmentId is not null)
                 return ScormResult<ScormPackageResponse>.Fail(400, "A graded package stays graded; remove its assignment from the gradebook instead.");
         }
-        catch (ArgumentException ex) { return ScormResult<ScormPackageResponse>.Fail(400, ex.Message); }
+        catch (ArgumentException ex) { return ScormResult<ScormPackageResponse>.Fail(400, ex.Plain()); }
 
         if (package.AssignmentId is { } assignmentId && await _assignments.GetByIdAsync(assignmentId, ct) is { ScormPackageId: not null } assignment)
         {

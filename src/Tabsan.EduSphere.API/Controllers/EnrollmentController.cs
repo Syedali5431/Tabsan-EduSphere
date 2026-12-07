@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tabsan.EduSphere.Application.DTOs.Academic;
 using Tabsan.EduSphere.Application.Interfaces;
+using Tabsan.EduSphere.Domain.Academic;
 using Tabsan.EduSphere.Domain.Interfaces;
 using Tabsan.EduSphere.Infrastructure.Persistence;
 
@@ -98,6 +99,89 @@ public class EnrollmentController : ControllerBase
         var ok = await _enrollmentService.DropAsync(profile.Id, offeringId, ct);
         return ok ? NoContent() : NotFound("Active enrollment not found.");
     }
+
+    // ── GET /api/v1/enrollment/catalog ────────────────────────────────────────
+
+    /// <summary>
+    /// The course catalogue for students: courses open for enrolment in their school (this and coming terms), with the
+    /// teacher, seats left, prerequisites and whether the student is already in.
+    /// </summary>
+    [HttpGet("catalog")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> Catalog([FromQuery] string? search, CancellationToken ct)
+    {
+        var profile = await _studentRepo.GetByUserIdAsync(GetUserId(), ct);
+        if (profile is null) return BadRequest("Student profile not found.");
+        var profileId = profile.Id;
+        var today = DateTime.UtcNow.Date;
+        var query = _db.CourseOfferings.AsNoTracking().Where(o => o.IsOpen && !o.Semester.IsClosed && o.Semester.EndDate >= today);
+        // Only courses the student can join: enrolment refuses another school's or campus's course, and so did the catalogue's
+        // "Join" for courses without a school (found 2026-11-30: a Class 9 student saw 157 courses, other installations' among them).
+        if (_accessScope.GetTenantId() is { } tenant) query = query.Where(o => o.TenantId == tenant);
+        if (_accessScope.GetCampusId() is { } campus) query = query.Where(o => o.CampusId == campus);
+        var term = (search ?? "").Trim();
+        if (term.Length > 100) term = term[..100];
+        if (term.Length > 0)
+            query = query.Where(o => o.Course.Code.Contains(term) || o.Course.Title.Contains(term) || o.Course.Department.Name.Contains(term));
+
+        var rows = await query.OrderBy(o => o.Semester.StartDate).ThenBy(o => o.Course.Code).Take(300).Select(o => new
+        {
+            OfferingId = o.Id,
+            o.CourseId,
+            CourseCode = o.Course.Code,
+            CourseTitle = o.Course.Title,
+            o.Course.CreditHours,
+            Department = o.Course.Department.Name,
+            Term = o.Semester.Name,
+            TermStart = o.Semester.StartDate,
+            TermEnd = o.Semester.EndDate,
+            Places = o.MaxEnrollment,
+            Enrolled = _db.Enrollments.Count(e => e.CourseOfferingId == o.Id && e.Status == EnrollmentStatus.Active),
+            Teacher = _db.Users.Where(u => u.Id == o.FacultyUserId).Select(u => u.FullName ?? u.Username).FirstOrDefault(),
+            Mine = _db.Enrollments.Where(e => e.CourseOfferingId == o.Id && e.StudentProfileId == profileId
+                                              && (e.Status == EnrollmentStatus.Active || e.Status == EnrollmentStatus.Waitlisted))
+                .Select(e => (EnrollmentStatus?)e.Status).FirstOrDefault()
+        }).ToListAsync(ct);
+        var courseIds = rows.Select(r => r.CourseId).Distinct().ToList();
+        var prerequisites = (await _db.CoursePrerequisites.AsNoTracking().Where(p => courseIds.Contains(p.CourseId))
+                .Select(p => new { p.CourseId, p.PrerequisiteCourse.Code }).ToListAsync(ct))
+            .GroupBy(p => p.CourseId).ToDictionary(g => g.Key, g => g.Select(p => p.Code).OrderBy(c => c).ToList());
+        return Ok(rows.Select(r => new
+        {
+            r.OfferingId, r.CourseCode, r.CourseTitle, r.CreditHours, r.Department, r.Term, r.TermStart, r.TermEnd, r.Teacher, r.Places,
+            SeatsLeft = Math.Max(0, r.Places - r.Enrolled),
+            Prerequisites = prerequisites.TryGetValue(r.CourseId, out var p) ? p : [],
+            MyStatus = r.Mine?.ToString()
+        }));
+    }
+
+    // ── POST /api/v1/enrollment/join ──────────────────────────────────────────
+
+    /// <summary>Joins the course whose join code the student typed (seats, prerequisites and clashes still apply).</summary>
+    [HttpPost("join")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> Join([FromBody] JoinCourseRequest? request, CancellationToken ct)
+    {
+        var code = CourseOffering.NormalizeJoinCode(request?.Code);
+        if (code is null) return BadRequest(new { message = "Enter the join code your teacher gave you." });
+        var offeringId = await _db.CourseOfferings.AsNoTracking().Where(o => o.JoinCode == code).Select(o => (Guid?)o.Id).FirstOrDefaultAsync(ct);
+        if (offeringId is null) return NotFound(new { message = "No course has that join code. Check it with your teacher." });
+
+        var scope = await ResolveOfferingScopeAsync(offeringId.Value, null, null, ct);
+        if (scope.Error is not null) return NotFound(new { message = "No course has that join code. Check it with your teacher." });
+        var activeCheck = await EnsureEnrollmentScopeIsActiveAsync(scope.TenantId, scope.CampusId, ct);
+        if (activeCheck is not null) return activeCheck;
+        var profile = await _studentRepo.GetByUserIdAsync(GetUserId(), ct);
+        if (profile is null) return BadRequest(new { message = "Student profile not found." });
+
+        var result = await _enrollmentService.TryJoinWithCodeAsync(profile.Id, offeringId.Value, ct);
+        if (!result.IsSuccess)
+            return Conflict(new { message = result.RejectionReason, unmetPrerequisites = result.UnmetPrerequisites, clashDetails = result.ClashDetails });
+        var course = await _db.CourseOfferings.AsNoTracking().Where(o => o.Id == offeringId).Select(o => o.Course.Code + " — " + o.Course.Title).FirstAsync(ct);
+        return Ok(new { offeringId, course, status = result.Enrollment?.Status });
+    }
+
+    public sealed record JoinCourseRequest(string? Code);
 
     // ── GET /api/v1/enrollment/my-courses ─────────────────────────────────────
 
@@ -540,18 +624,19 @@ public class EnrollmentController : ControllerBase
         if (requestedScope.TenantId.HasValue && offering.TenantId != requestedScope.TenantId)
             return (null, null, Forbid());
 
-        if (requestedScope.CampusId.HasValue && offering.CampusId != requestedScope.CampusId)
+        // A campus the caller asked for must match the course's; their own campus (from the sign-in) gives way to an admin
+        // who runs the course's department on another campus.
+        if (requestedCampusId.HasValue && offering.CampusId != requestedCampusId)
             return (null, null, Forbid());
 
         if (!_accessScope.IsSuperAdmin())
         {
             var callerTenantId = _accessScope.GetTenantId();
-            var callerCampusId = _accessScope.GetCampusId();
 
             if (callerTenantId.HasValue && offering.TenantId != callerTenantId)
                 return (null, null, Forbid());
 
-            if (callerCampusId.HasValue && offering.CampusId != callerCampusId)
+            if (!await _accessScope.CoversOfferingAsync(offering.Id, offering.CampusId, ct))
                 return (null, null, Forbid());
         }
 
