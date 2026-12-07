@@ -3185,6 +3185,7 @@ public partial class PortalController : Controller
     {
         if (_api.IsConnected())
         {
+            if (id == Guid.Empty) { TempData["PortalMessage"] = "Choose the department to edit first."; return RedirectToAction(nameof(Departments), new { tenantId, campusId }); }
             try { await _api.UpdateDepartmentAsync(id, newName, institutionType, tenantId, campusId, ct); TempData["PortalMessage"] = $"Department updated to '{newName}'."; }
             catch (Exception ex) { TempData["PortalMessage"] = $"Error: {ex.Message}"; }
         }
@@ -11013,6 +11014,11 @@ public partial class PortalController : Controller
     public async Task<IActionResult> PrerequisiteAdd(Guid courseId, Guid prerequisiteCourseId, Guid? departmentId, CancellationToken ct)
     {
         if (!_api.IsConnected()) return RedirectToAction(nameof(Dashboard));
+        if (courseId == Guid.Empty || prerequisiteCourseId == Guid.Empty)
+        {
+            TempData["Message"] = "Choose the course and its prerequisite first.";
+            return RedirectToAction(nameof(Prerequisites), new { departmentId });
+        }
         try
         {
             await _api.AddPrerequisiteAsync(courseId, prerequisiteCourseId, ct);

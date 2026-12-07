@@ -4076,6 +4076,9 @@ public partial class EduApiClient : IEduApiClient
     public Task CorrectResultAsync(Guid studentProfileId, Guid courseOfferingId, string resultType,
         decimal newMarksObtained, decimal newMaxMarks, string reason, Guid? tenantId, Guid? campusId, CancellationToken ct)
     {
+        // The correction form is filled from a result row; sent without one it has no student or result type.
+        if (studentProfileId == Guid.Empty || string.IsNullOrWhiteSpace(resultType))
+            throw new InvalidOperationException("Choose the result to correct first.");
         var payload = new { newMarksObtained, newMaxMarks, reason };
         var queryParts = new List<string>
         {
@@ -4431,11 +4434,12 @@ public partial class EduApiClient : IEduApiClient
         if (campusId.HasValue)
             queryParts.Add($"campusId={campusId.Value}");
 
-        var path = $"api/v1/quiz/{id}";
+        // The deactivate route (the same soft delete) is open to teachers too; DELETE is admin-only, and teachers see the Delete button.
+        var path = $"api/v1/quiz/{id}/deactivate";
         if (queryParts.Count > 0)
             path += "?" + string.Join("&", queryParts);
 
-        return DeleteAsync(path, ct);
+        return PostAsync<object, object>(path, new { }, ct);
     }
 
     private sealed class QuizCreateResponse { public Guid QuizId { get; set; } }

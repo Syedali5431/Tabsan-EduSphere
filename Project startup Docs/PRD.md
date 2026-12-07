@@ -1,5 +1,9 @@
 <!-- markdownlint-disable MD001 MD003 MD012 MD022 MD024 MD025 MD026 MD032 MD041 MD060 -->
 
+### 2026-12-08 — Product Requirements Synchronization (every page, button and app screen checked again)
+- **Checked** every portal page and button for SuperAdmin, Admin, Finance, Teacher, Student and Parent, and every app screen for Student, Teacher, Admin and Parent, on the test copy.
+- **Fixed:** teachers can delete (switch off) quizzes of their courses, as the Delete button offered; correcting a result, editing a department or adding a prerequisite without choosing one first now says what to choose instead of showing a technical error; the portal offers the Android app for download from /app/EduSphere.apk.
+
 ### 2026-12-07 — Product Requirements Synchronization (Microsoft Teams attendance and chat)
 - **Added** §28a.28 and FR-M10.4–FR-M10.5: attendance from Microsoft Teams classes matched to students (account, email, student ID, name; leftovers matched once by the teacher), the Teams attendance file when no connection exists, classes held in Teams added afterwards, and the class chat and linked course channels saved for teachers and students.
 - **User Manual 3.0**; Admin, Faculty and Student guides updated.
